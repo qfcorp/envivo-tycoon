@@ -13,6 +13,9 @@
        el creador que apoyas y, si eres Productor Aliado, tu código (sin montos de dinero: el pago al creador es aparte).
      - Pestaña "Asociación" del chat: botón "Invitar" (Invitar.enAsociacion, lo llama js/chat.js).
      - Vitrina (js/visitas.js): insignia "Productor Aliado" y "Letrero dorado" (Invitar.distintivosHtml / Invitar.letrero).
+   App de iPhone (TukanIOS.activo(), js/ios.js; Apple 2.1): ningún código que se escriba. Sin el campo "Código de creador",
+   sin "¿Te pasaron un código de creador? / Canjear código" y sin mostrar códigos de creador o de Productor Aliado; el
+   servidor ignora el código de creador al registrarse desde el iPhone. Invitar por enlace (WhatsApp / copiar) sí sigue.
    Textos: claves inv.* en js/lang/es.js (los demás idiomas usan el español hasta la traducción final).
    API para pruebas: window.Invitar = { datos, cargar, invalidar, abrirLista, extraRegistro, distintivosHtml, letrero, enAsociacion }.
    ========================================================= */
@@ -36,6 +39,7 @@
   const lsGet = (k) => { try { return JSON.parse(root.localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { root.localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* nada */ } };
   const toast = (m) => { try { if (st.ctx && st.ctx.toast) st.ctx.toast(m); else if (root.EnVivoToast) root.EnVivoToast(m); } catch (e) { /* nada */ } };
+  const sinCodigos = () => { try { return !!(root.TukanIOS && root.TukanIOS.activo && root.TukanIOS.activo()); } catch (e) { return false; } };
   const enApp = () => { try { if (st.ctx && typeof st.ctx.enApp === 'function') return !!st.ctx.enApp(); } catch (e) { /* abajo */ } try { return /android-app:/.test(document.referrer || '') || !!(root.GooglePlay && root.GooglePlay.enApp && root.GooglePlay.enApp()); } catch (e) { return false; } };
 
   function instalacion() {
@@ -119,6 +123,7 @@
 
   /* ---------- Registro: campo del código de creador y datos extra ---------- */
   function campoCreador() {
+    if (sinCodigos()) return '';   // iPhone: sin campo de código
     const ref = refOrigen();
     const pre = ref && !esCodigoJugador(ref) ? ref.toUpperCase() : '';
     return `<label class="field inv-campo">${esc(T('inv.campo_creador'))}<input id="inv-creador" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(pre)}" placeholder="${esc(T('inv.campo_creador_ej'))}"></label>
@@ -129,7 +134,7 @@
     const ref = refOrigen();
     if (ref) o.ref = ref;
     const el = root.document && root.document.getElementById('inv-creador');
-    const cre = el ? String(el.value || '').trim() : '';
+    const cre = el && !sinCodigos() ? String(el.value || '').trim() : '';
     if (cre) o.creador = cre;
     const inst = instalacion();
     if (inst) o.instalacion = inst;
@@ -247,7 +252,7 @@
       <p class="inv-sub">${esc(meta ? T('inv.proxima', { n: meta.n, premio: premios(meta.premios) + (meta.distintivo ? ' + ' + T('inv.dist.' + meta.distintivo) : '') }) : T('inv.todas'))}</p>
       ${meta ? `<div class="inv-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${meta.n}" aria-valuenow="${act}" aria-label="${esc(T('inv.activos', { n: act }))}"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>` : ''}
       ${tieneLetrero(d.distintivos) ? `<p class="small inv-oro" data-inv="letrero">🏅 ${esc(T('inv.letrero_ok'))}</p>` : ''}
-      ${d.aliado ? `<p class="small inv-aliado" data-inv="aliado">🎬 ${esc(T('inv.aliado_corto', { codigo: d.aliado.codigo, n: d.aliado.jugadores }))}</p>` : ''}
+      ${d.aliado && !sinCodigos() ? `<p class="small inv-aliado" data-inv="aliado">🎬 ${esc(T('inv.aliado_corto', { codigo: d.aliado.codigo, n: d.aliado.jugadores }))}</p>` : ''}
       <div class="inv-fila"><button class="btn inv-wa" data-ext="${ID}" data-acc="wa">${esc(T('inv.invitar_wa'))}</button>
         <button class="btn" data-ext="${ID}" data-acc="lista" data-inv="abrir-lista">${esc(T('inv.mis_invitados', { n: d.total || 0 }))}</button></div></div>`;
   }
@@ -269,11 +274,13 @@
     const etapas = (d.etapas || []).map((e) => `<li>${esc(T('inv.etapa.' + e.clave))}: ${esc(premios(e.premios))}</li>`).join('');
     const amigos = (d.amigos || []).map(amigoHtml).join('');
     let cre = '';
-    if (d.aliado) {
+    if (sinCodigos()) { /* iPhone: nada de códigos de creador ni de Productor Aliado */ }
+    else if (d.aliado) {
       cre += `<h3>🎬 ${esc(T('inv.aliado_t'))}</h3><p class="small">${esc(T('inv.aliado_txt', { codigo: d.aliado.codigo, n: d.aliado.jugadores, c: d.aliado.creditos_mes }))}</p>
         <div class="inv-enlace"><code data-inv="codigo-aliado">${esc(d.aliado.codigo)}</code></div>`;
     }
-    if (d.creador) cre += `<p class="small" data-inv="creador">🎬 ${esc(T('inv.apoyas', { nombre: d.creador.nombre, codigo: d.creador.codigo }))}</p>`;
+    if (sinCodigos()) { /* nada */ }
+    else if (d.creador) cre += `<p class="small" data-inv="creador">🎬 ${esc(T('inv.apoyas', { nombre: d.creador.nombre, codigo: d.creador.codigo }))}</p>`;
     else cre += `<p class="small muted">${esc(T('inv.sin_creador'))} <button class="btn sm" data-ext="${ID}" data-acc="canjear" style="width:auto;display:inline-flex;margin:4px 0 0">${esc(T('inv.canjear'))}</button></p>`;
     return `<div class="inv-modal" data-inv="lista">
       <div class="row between"><h2>🤝 ${esc(T('inv.titulo'))}</h2><button class="btn sm" data-act="close" aria-label="${esc(T('comun.cerrar'))}">✕</button></div>
@@ -303,7 +310,7 @@
     if (acc === 'wa') whatsapp('ini');
     else if (acc === 'lista') abrirLista(ctx);
     else if (acc === 'copiar') copiar();
-    else if (acc === 'canjear') {
+    else if (acc === 'canjear' && !sinCodigos()) {
       try { if (ctx.closeModal) ctx.closeModal(); } catch (e) { /* nada */ }
       try { if (root.Buzon && root.Buzon.abrir) root.Buzon.abrir(ctx, 'canjear'); } catch (e) { /* nada */ }
     }

@@ -166,6 +166,9 @@ Todo error trae además `"codigo"`: un texto fijo para el juego (el `error` es p
 `/api/google/verificar` responden `403 {"ok": false, "error": "Esta opción no está disponible en esta app.", "codigo": "no_disponible_ios"}`, y
 `/pago.php` responde 403 (también con `?origen=ios`). Lo que se paga con créditos o dinero del juego no cambia. Los avisos de los bancos (webhooks) no se tocan.
 La app de iPhone NUEVA (con el puente nativo del App Store) compra con **`/api/apple/verificar`**, que SÍ se permite con TukanIOS (ver abajo y `docs/IPHONE_APP_STORE.md`).
+**Códigos en el iPhone** (revisión de Apple 2.1, 30-nov-2026): con TukanIOS o `X-EnVivo-Canal: ios`, `/api/buzon/canjear` y `/api/aliados/codigo`
+también responden `403 no_disponible_ios`, y `/api/registro` ignora el código de creador (`creador` y `?ref=CREADOR`; la invitación de un amigo por
+enlace sí cuenta). El buzón (`/api/buzon`, reclamar, borrar) sigue igual. En la web y en Android los códigos siguen igual.
 Si no hay uno propio, sale del código HTTP (`sesion_requerida` 401, `sin_creditos` 402, `prohibido` 403, `no_encontrado` 404,
 `conflicto` 409, `limite_intentos` 429, `no_disponible` 503…). Propios, por ejemplo: `producto_inactivo`, `mantenimiento`,
 `cuenta_suspendida`, `cuenta_baneada`, `email_en_uso`, `credenciales_invalidas`, `compra_ajena`, `pago_en_proceso`,

@@ -37,6 +37,12 @@ Las tablas (`buzon`, `buzon_envios`, `buzon_codigos`, `buzon_canjes`, `buzon_bor
   cuenta; lo pone `js/buzon.js` solo (nada que tocar en el HTML del encabezado). A ≤430 px con el sobre visible el título baja
   a 18 px y los botones a 32 px (16 px/30 px a ≤380 px) para que todo quede en una línea (probado a 360/390 px, con VIP y en
   escritorio). Fila «Buzón» en Inicio cuando hay regalos. Botón «Canjear código» en Tienda → Cuenta y en el buzón.
+- **App de iPhone** (revisión de Apple 2.1, 30-nov-2026; `TukanIOS.activo()` de `js/ios.js`: User-Agent `TukanIOS` o `?origen=ios`):
+  NO existe ninguna forma de canjear códigos. Sin «Canjear código» en el buzón ni en Tienda → Cuenta, sin «También puedes canjear
+  en …», sin el campo «Código de creador» al registrarse y sin códigos en «Mis invitados»; un mensaje viejo tipo `codigo` se ve
+  como «Regalo». `/canjear.html` dentro de la app solo muestra «Abrir el juego» y vuelve al juego. El servidor responde
+  `403 no_disponible_ios` a `/api/buzon/canjear` y `/api/aliados/codigo` y no usa el código de creador al registrarse.
+  El buzón y los regalos del equipo (avisos, compensaciones, eventos) siguen. Prueba: `tests/test_iphone_codigos.js`.
 
 ## Cambios en archivos compartidos (ya hechos en esta rama; todos de 1–3 líneas ancladas)
 

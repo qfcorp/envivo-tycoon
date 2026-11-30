@@ -3,7 +3,9 @@
   Canjear un código de regalo desde la web (server/INTEGRAR_BUZON.md). Se entra con la MISMA cuenta del juego
   (correo y clave, /api/entrar, con sus límites de intentos) y el premio llega al buzón del juego. Nada de datos de pago.
   Enlace para influencers: /canjear.html?codigo=DIMI2026 (el código ya aparece escrito).
-  Solo scripts propios (CSP del juego): js/canjear.js.
+  Solo scripts propios (CSP del juego): js/ios.js, js/buzon.js y js/canjear.js.
+  Dentro de la app de iPhone (js/ios.js pone class="tukan-ios" en <html>; Apple 2.1) no se ve nada de códigos: solo
+  «Abrir el juego», y js/canjear.js vuelve al juego. El servidor rechaza /api/buzon/canjear desde el iPhone (403).
 -->
 <html lang="es">
 <head>
@@ -23,12 +25,17 @@
   .cj-premios { margin: 10px 0 0; padding-left: 20px; }
   .cj-sobre { font-size: 44px; line-height: 1; margin: 6px 0 2px; }
   .cj-idioma { float: right; width: auto; padding: 6px 8px; font-size: 13px; }
+  .cj-ios { display: none; }
+  html.tukan-ios main.caja > :not(.marca):not(.cj-ios) { display: none !important; }
+  html.tukan-ios .cj-ios { display: block; }
 </style>
+<script src="/js/ios.js"></script>
 </head>
 <body>
 <main class="caja">
   <select class="cj-idioma" id="cj-idioma" aria-label="Idioma"></select>
   <div class="marca">EN VIVO <b>Tycoon</b></div>
+  <p class="cj-ios"><a class="boton grande" href="/" id="cj-ios-abrir">Abrir el juego</a></p>
   <h1 id="cj-titulo">Canjear un código de regalo</h1>
   <p class="tenue" id="cj-intro">Entra con la misma cuenta del juego. El regalo llega al buzón del juego.</p>
 

@@ -2,6 +2,8 @@
    EN VIVO Tycoon — página /canjear.html (server/INTEGRAR_BUZON.md)
    Entrar con la misma cuenta del juego (/api/entrar) y canjear un código (/api/buzon/canjear, canal "web").
    El premio llega al buzón del juego. Textos: los de js/buzon.js (10 idiomas). ?codigo=XYZ lo deja escrito.
+   Dentro de la app de iPhone (js/ios.js, Apple 2.1) esta página no sirve: no se muestra nada de códigos (html.tukan-ios
+   esconde el formulario) y se vuelve al juego. El servidor también rechaza /api/buzon/canjear desde el iPhone.
    ========================================================= */
 (function () {
   'use strict';
@@ -42,7 +44,18 @@
     else { paso('cj-entrar'); textos(); }
   }
 
+  // App de iPhone: sin canjear códigos. Solo un enlace neutro para volver al juego, y se vuelve solo.
+  function enIphone() { try { return !!(window.TukanIOS && window.TukanIOS.activo()); } catch (e) { return false; } }
+  function soloJuego() {
+    document.documentElement.classList.add('tukan-ios');
+    document.title = 'EN VIVO Tycoon';
+    const a = $('cj-ios-abrir');
+    if (a) a.textContent = t('w_abrir');
+    try { location.replace('/'); } catch (e) { /* queda el enlace */ }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    if (enIphone()) { soloJuego(); return; }
     const sel = $('cj-idioma');
     const actual = B() ? B().idioma() : 'es';
     sel.innerHTML = IDIOMAS.map(([c, n]) => `<option value="${c}"${c === actual ? ' selected' : ''}>${n}</option>`).join('');

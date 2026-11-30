@@ -13,6 +13,11 @@ En ningún iPhone aparece Pago Plux, PayPal, Tukán Pagos, Google Play ni un enl
 `403 no_disponible_ios` a `/api/orden`, `/api/plux/pago`, `/api/paypal/crear`, `/api/tukanpagos/crear` y `/api/google/verificar`
 cuando la petición viene del iPhone. Solo acepta `/api/apple/verificar`.
 
+**Sin códigos de regalo en el iPhone** (revisión de Apple 2.1 del 30-nov-2026, decisión del dueño): en la app de iPhone no existe
+ninguna forma de canjear códigos (buzón, Tienda → Cuenta, registro con código de creador, `/canjear.html`). El servidor responde
+`403 no_disponible_ios` a `/api/buzon/canjear` y `/api/aliados/codigo` y no usa el código de creador al registrarse desde el iPhone.
+El buzón y los regalos del equipo siguen. En la web y en Android todo sigue igual. Prueba: `tests/test_iphone_codigos.js`.
+
 ## Archivos
 
 | Archivo | Para qué |
@@ -118,4 +123,5 @@ No hay llaves que poner: la raíz de Apple va en el repositorio.
 php server/tests/pruebas_apple.php                                     # servidor (también dentro de server/tests/correr.sh)
 NODE_PATH=/opt/npm-tools/node_modules node tests/test_appstore.js      # el módulo y el juego en un iPhone simulado
 NODE_PATH=/opt/npm-tools/node_modules node tests/test_iphone.js        # iPhone sin el puente: nada de dinero real
+NODE_PATH=/opt/npm-tools/node_modules node tests/test_iphone_codigos.js   # iPhone sin canjear códigos (Apple 2.1)
 ```
