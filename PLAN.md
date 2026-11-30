@@ -468,4 +468,13 @@ Todo está en main y probado (servidor 106/0, 56 pruebas del juego).
   `php server/bin/apple_productos.php` (28 productos; 5 NON_CONSUMABLE). Centro de Control, facturación (forma de pago 20), Panel (canal «otro») y Aliados
   conocen el canal `apple`. Textos nuevos en español e inglés. Versión del juego **`envivo-v55`**. Pruebas: `server/tests/pruebas_apple.php` (en `correr.sh`)
   y `tests/test_appstore.js`. **Falta (dueño)**: el puente en la app de iPhone, crear los productos en App Store Connect y poner la URL de los avisos de Apple.
+- 2026-11-30: **iPhone sin canjear códigos** (rama `iphone-sin-codigos`; Apple preguntó por los «códigos de regalo», guía 2.1). Decisión del dueño:
+  en la app de iPhone NO existe ninguna forma de canjear códigos; en Android y la web todo sigue igual. Se reconoce el iPhone con lo mismo de las compras
+  (`TukanIOS.activo()`: User-Agent `TukanIOS` o `?origen=ios`; servidor `api_es_ios()`: TukanIOS o `X-EnVivo-Canal: ios`). `js/buzon.js`: sin «Canjear
+  código» (buzón y Tienda → Cuenta), sin «También puedes canjear en…», sin la vista canjear, texto «Entra a tu cuenta para usar el buzón» (`entra_ios`, 10
+  idiomas), mensajes viejos tipo `codigo` como «Regalo», `/api/buzon` con `X-EnVivo-Canal: ios`; `Buzon.sinCodigos()`. `js/invitar.js`: sin campo «Código de
+  creador», sin «¿Te pasaron un código…? / Canjear código» y sin mostrar códigos de creador o de Productor Aliado (invitar por enlace sigue).
+  `/canjear.html` en la app: solo «Abrir el juego» y vuelve al juego. Servidor: `403 no_disponible_ios` en `/api/buzon/canjear` y `/api/aliados/codigo`;
+  `/api/registro` desde el iPhone no usa el código de creador (`Invitaciones::alRegistrar(..., $conCodigos = false)`). Versión **`envivo-v56`**.
+  Pruebas: `tests/test_iphone_codigos.js` (nueva), «3-iPhone» de `correr.sh` y `pruebas_invitar.php`.
 - Próximo: lo que Dimitry encuentre al probar en el celular. Después, la traducción final (`node tools/pendientes_traduccion.js`) y la publicación.

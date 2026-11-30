@@ -199,6 +199,11 @@ check('Con el enlace ?ref=PRODUCTOR-JUAN: asociado (canal enlace)', ['enlace', n
 $U5 = $nuevo('Fan Cinco');
 $r = Invitaciones::alRegistrar($U5, ['creador' => 'NO-EXISTE-NUNCA']);
 check('Código de creador que no existe al registrarse: no rompe el registro', 'aliado_codigo', $r['aliado']['error'] ?? null);
+// App de iPhone (Apple 2.1): api_registro llama con $conCodigos = false → ni el código escrito ni el enlace ?ref=CREADOR cuentan
+$U6 = $nuevo('Fan iPhone');
+$r = Invitaciones::alRegistrar($U6, ['creador' => 'PRODUCTOR-JUAN', 'ref' => 'PRODUCTOR-JUAN', 'instalacion' => $inst(206)], false);
+check('Desde el iPhone (sin códigos): el código de creador al registrarse no se usa (ni escrito ni por enlace)', [null, 0],
+    [$r['aliado'], (int) Db::valor('SELECT COUNT(*) FROM aliados_usos WHERE jugador_id = ?', [$U6])]);
 Aliados::guardar(['codigo' => 'PRODUCTOR-BAJA', 'nombre' => 'De Baja', 'nivel' => 1, 'activo' => false], null, 'prueba');
 check('Código de un creador inactivo -> el de siempre: codigo_invalido', [404, 'codigo_invalido'], falla(fn() => Buzon::canjear($U5, 'PRODUCTOR-BAJA', 'juego')));
 
@@ -324,6 +329,26 @@ $r = $v->api('POST', '/invitar/vincular', ['ref' => Invitaciones::codigoDe($H)])
 check('Otra vez -> 409 invitacion_ya', [409, 'invitacion_ya'], [$v->http, $r['codigo'] ?? null]);
 $v->pedir('POST', '/api/invitar/vincular', '{}', ['Content-Type: application/json']);
 check('Sin X-Envivo -> 403', 403, $v->http);
+// App de iPhone (User-Agent TukanIOS o X-EnVivo-Canal: ios; revisión de Apple 2.1): ningún código se canjea ni se usa al registrarse
+$UAI = 'User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 TukanIOS/1.0.0';
+$ios = new Cli($URL, 'iphone');
+$ios->pedir('POST', '/api/registro', json_encode(['email' => 'iphone@prueba.example', 'nombre' => 'Fan del iPhone', 'clave' => 'ClaveBuena1', 'acepta_terminos' => true, 'edad_16' => true,
+    'creador' => 'PRODUCTOR-JUAN', 'instalacion' => str_repeat('a', 32)]), ['Content-Type: application/json', 'X-Envivo: 1', $UAI]);
+$I = (int) Db::valor("SELECT id FROM jugadores WHERE email = 'iphone@prueba.example'");
+check('iPhone: el registro con «creador» crea la cuenta pero NO usa el código de creador', [200, true, 0],
+    [$ios->http, $I > 0, (int) Db::valor('SELECT COUNT(*) FROM aliados_usos WHERE jugador_id = ?', [$I])]);
+$cod = fn(Cli $c) => (json_decode($c->cuerpo, true) ?: [])['codigo'] ?? null;
+$ios->pedir('POST', '/api/buzon/canjear', json_encode(['codigo' => 'PRODUCTOR-JUAN']), ['Content-Type: application/json', 'X-Envivo: 1', $UAI]);
+check('iPhone (User-Agent): POST /api/buzon/canjear -> 403 no_disponible_ios', [403, 'no_disponible_ios'], [$ios->http, $cod($ios)]);
+$ios->pedir('POST', '/api/aliados/codigo', json_encode(['codigo' => 'PRODUCTOR-JUAN']), ['Content-Type: application/json', 'X-Envivo: 1', $UAI]);
+check('iPhone (User-Agent): POST /api/aliados/codigo -> 403 no_disponible_ios', [403, 'no_disponible_ios'], [$ios->http, $cod($ios)]);
+$ios->pedir('POST', '/api/buzon/canjear', json_encode(['codigo' => 'PRODUCTOR-JUAN']), ['Content-Type: application/json', 'X-Envivo: 1', 'X-EnVivo-Canal: ios']);
+check('?origen=ios (X-EnVivo-Canal: ios): POST /api/buzon/canjear -> 403 no_disponible_ios', [403, 'no_disponible_ios'], [$ios->http, $cod($ios)]);
+$ios->pedir('GET', '/api/buzon', null, ['X-Envivo: 1', $UAI]);
+check('iPhone: el buzón sigue (GET /api/buzon 200)', 200, $ios->http);
+check('iPhone: nada se canjeó (sin creador)', 0, (int) Db::valor('SELECT COUNT(*) FROM aliados_usos WHERE jugador_id = ?', [$I]));
+$ios->pedir('POST', '/api/buzon/canjear', json_encode(['codigo' => 'PRODUCTOR-JUAN']), ['Content-Type: application/json', 'X-Envivo: 1']);
+check('La misma cuenta en la web (sin TukanIOS): sí canjea el código de creador', [200, 1], [$ios->http, (int) Db::valor('SELECT COUNT(*) FROM aliados_usos WHERE jugador_id = ?', [$I])]);
 $an = new Cli($URL, 'anonimo');
 $r = $an->api('POST', '/aliados/postular', ['nombre' => 'Canal Web', 'correo' => 'web@prueba.example', 'redes' => '@canalweb']);
 check('POST /api/aliados/postular sin cuenta: ok', [200, true], [$an->http, $r['ok'] ?? null]);

@@ -5,6 +5,10 @@
    - Aviso en Inicio cuando hay regalos por reclamar (registro window.EnVivoInicio, id "buzon").
    - Buzon.botonCanjear(ctx) → botón "Canjear código" para la Tienda → Cuenta (data-ext="buzon" data-acc="canjear").
    - También lo usa /canjear.html (solo los textos: Buzon.t, Buzon.idioma, Buzon.error).
+   - App de iPhone (TukanIOS.activo(), js/ios.js; revisión de Apple 2.1 del 30-nov-2026): NO hay ninguna forma de canjear
+     códigos. Sin "Canjear código" en el buzón ni en la Tienda → Cuenta, sin "También puedes canjear en…" y sin la palabra
+     "código" en los textos; el servidor rechaza /api/buzon/canjear con 403 no_disponible_ios. El buzón y los regalos del
+     equipo (avisos, compensaciones, eventos) siguen igual. Buzon.sinCodigos() → true en el iPhone.
    Textos en 10 idiomas aquí mismo (TEXTOS). Los títulos y mensajes los escribe el equipo en español.
    ========================================================= */
 (function (root) {
@@ -21,7 +25,7 @@
       borrar: 'Borrar', borrado: 'Mensaje borrado', recibiste: '¡Recibiste {x}!', ya: 'Este regalo ya estaba reclamado.',
       canjear_t: 'Canjear código', canjear_info: 'Códigos de eventos, redes e influencers. Uno por cuenta.', canjear_ph: 'Escribe el código',
       canjear_btn: 'Canjear', canjear_ok: '¡Código canjeado! Tu regalo llegó al buzón.', canjear_web: 'También puedes canjear en {sitio}',
-      entra: 'Entra a tu cuenta para usar el buzón y canjear códigos.', entra_btn: 'Entrar o crear cuenta',
+      entra: 'Entra a tu cuenta para usar el buzón y canjear códigos.', entra_ios: 'Entra a tu cuenta para usar el buzón.', entra_btn: 'Entrar o crear cuenta',
       inicio_tag: 'Buzón', inicio_1: 'Tienes 1 regalo por reclamar', inicio_n: 'Tienes {n} regalos por reclamar', inicio_btn: 'Abrir el buzón',
       error_carga: 'No se pudo abrir el buzón. Revisa tu internet.',
       t_aviso: 'Aviso', t_compensacion: 'Compensación', t_evento: 'Evento', t_regalo: 'Regalo', t_codigo: 'Código', t_sistema: 'Sistema',
@@ -44,7 +48,7 @@
       borrar: 'Delete', borrado: 'Message deleted', recibiste: 'You got {x}!', ya: 'This gift was already claimed.',
       canjear_t: 'Redeem code', canjear_info: 'Codes from events, social media and creators. One per account.', canjear_ph: 'Type the code',
       canjear_btn: 'Redeem', canjear_ok: 'Code redeemed! Your gift is in your mailbox.', canjear_web: 'You can also redeem at {sitio}',
-      entra: 'Sign in to use the mailbox and redeem codes.', entra_btn: 'Sign in or create account',
+      entra: 'Sign in to use the mailbox and redeem codes.', entra_ios: 'Sign in to use the mailbox.', entra_btn: 'Sign in or create account',
       inicio_tag: 'Mailbox', inicio_1: 'You have 1 gift to claim', inicio_n: 'You have {n} gifts to claim', inicio_btn: 'Open mailbox',
       error_carga: "Couldn't open the mailbox. Check your internet.",
       t_aviso: 'Notice', t_compensacion: 'Compensation', t_evento: 'Event', t_regalo: 'Gift', t_codigo: 'Code', t_sistema: 'System',
@@ -67,7 +71,7 @@
       borrar: 'Apagar', borrado: 'Mensagem apagada', recibiste: 'Você recebeu {x}!', ya: 'Este presente já foi resgatado.',
       canjear_t: 'Resgatar código', canjear_info: 'Códigos de eventos, redes e influenciadores. Um por conta.', canjear_ph: 'Digite o código',
       canjear_btn: 'Resgatar', canjear_ok: 'Código resgatado! Seu presente chegou ao correio.', canjear_web: 'Você também pode resgatar em {sitio}',
-      entra: 'Entre na sua conta para usar o correio e resgatar códigos.', entra_btn: 'Entrar ou criar conta',
+      entra: 'Entre na sua conta para usar o correio e resgatar códigos.', entra_ios: 'Entre na sua conta para usar o correio.', entra_btn: 'Entrar ou criar conta',
       inicio_tag: 'Correio', inicio_1: 'Você tem 1 presente para resgatar', inicio_n: 'Você tem {n} presentes para resgatar', inicio_btn: 'Abrir o correio',
       error_carga: 'Não foi possível abrir o correio. Verifique sua internet.',
       t_aviso: 'Aviso', t_compensacion: 'Compensação', t_evento: 'Evento', t_regalo: 'Presente', t_codigo: 'Código', t_sistema: 'Sistema',
@@ -90,7 +94,7 @@
       borrar: 'Supprimer', borrado: 'Message supprimé', recibiste: 'Tu as reçu {x} !', ya: 'Ce cadeau a déjà été récupéré.',
       canjear_t: 'Utiliser un code', canjear_info: "Codes d'événements, réseaux et créateurs. Un par compte.", canjear_ph: 'Écris le code',
       canjear_btn: 'Valider', canjear_ok: 'Code validé ! Ton cadeau est dans ta boîte aux lettres.', canjear_web: 'Tu peux aussi le valider sur {sitio}',
-      entra: 'Connecte-toi pour utiliser le courrier et les codes.', entra_btn: 'Se connecter ou créer un compte',
+      entra: 'Connecte-toi pour utiliser le courrier et les codes.', entra_ios: 'Connecte-toi pour utiliser le courrier.', entra_btn: 'Se connecter ou créer un compte',
       inicio_tag: 'Courrier', inicio_1: 'Tu as 1 cadeau à récupérer', inicio_n: 'Tu as {n} cadeaux à récupérer', inicio_btn: 'Ouvrir le courrier',
       error_carga: "Impossible d'ouvrir le courrier. Vérifie ta connexion.",
       t_aviso: 'Annonce', t_compensacion: 'Compensation', t_evento: 'Événement', t_regalo: 'Cadeau', t_codigo: 'Code', t_sistema: 'Système',
@@ -113,7 +117,7 @@
       borrar: 'Löschen', borrado: 'Nachricht gelöscht', recibiste: 'Du hast {x} erhalten!', ya: 'Dieses Geschenk wurde schon abgeholt.',
       canjear_t: 'Code einlösen', canjear_info: 'Codes von Events, sozialen Netzwerken und Creators. Einer pro Konto.', canjear_ph: 'Code eingeben',
       canjear_btn: 'Einlösen', canjear_ok: 'Code eingelöst! Dein Geschenk ist im Postfach.', canjear_web: 'Du kannst auch auf {sitio} einlösen',
-      entra: 'Melde dich an, um das Postfach und Codes zu nutzen.', entra_btn: 'Anmelden oder Konto erstellen',
+      entra: 'Melde dich an, um das Postfach und Codes zu nutzen.', entra_ios: 'Melde dich an, um das Postfach zu nutzen.', entra_btn: 'Anmelden oder Konto erstellen',
       inicio_tag: 'Postfach', inicio_1: 'Du hast 1 Geschenk zum Abholen', inicio_n: 'Du hast {n} Geschenke zum Abholen', inicio_btn: 'Postfach öffnen',
       error_carga: 'Postfach konnte nicht geöffnet werden. Prüfe dein Internet.',
       t_aviso: 'Hinweis', t_compensacion: 'Entschädigung', t_evento: 'Event', t_regalo: 'Geschenk', t_codigo: 'Code', t_sistema: 'System',
@@ -136,7 +140,7 @@
       borrar: 'Elimina', borrado: 'Messaggio eliminato', recibiste: 'Hai ricevuto {x}!', ya: 'Questo regalo era già stato riscattato.',
       canjear_t: 'Riscatta codice', canjear_info: 'Codici di eventi, social e creator. Uno per account.', canjear_ph: 'Scrivi il codice',
       canjear_btn: 'Riscatta', canjear_ok: 'Codice riscattato! Il regalo è nella tua posta.', canjear_web: 'Puoi riscattarlo anche su {sitio}',
-      entra: 'Accedi per usare la posta e riscattare codici.', entra_btn: 'Accedi o crea un account',
+      entra: 'Accedi per usare la posta e riscattare codici.', entra_ios: 'Accedi per usare la posta.', entra_btn: 'Accedi o crea un account',
       inicio_tag: 'Posta', inicio_1: 'Hai 1 regalo da riscattare', inicio_n: 'Hai {n} regali da riscattare', inicio_btn: 'Apri la posta',
       error_carga: 'Impossibile aprire la posta. Controlla la connessione.',
       t_aviso: 'Avviso', t_compensacion: 'Compensazione', t_evento: 'Evento', t_regalo: 'Regalo', t_codigo: 'Codice', t_sistema: 'Sistema',
@@ -159,7 +163,7 @@
       borrar: 'Удалить', borrado: 'Сообщение удалено', recibiste: 'Ты получил: {x}!', ya: 'Этот подарок уже получен.',
       canjear_t: 'Ввести код', canjear_info: 'Коды с событий, из соцсетей и от блогеров. Один на аккаунт.', canjear_ph: 'Введи код',
       canjear_btn: 'Активировать', canjear_ok: 'Код активирован! Подарок в почте.', canjear_web: 'Код можно ввести и на {sitio}',
-      entra: 'Войди в аккаунт, чтобы пользоваться почтой и кодами.', entra_btn: 'Войти или создать аккаунт',
+      entra: 'Войди в аккаунт, чтобы пользоваться почтой и кодами.', entra_ios: 'Войди в аккаунт, чтобы пользоваться почтой.', entra_btn: 'Войти или создать аккаунт',
       inicio_tag: 'Почта', inicio_1: 'У тебя 1 подарок в почте', inicio_n: 'Подарков в почте: {n}', inicio_btn: 'Открыть почту',
       error_carga: 'Не удалось открыть почту. Проверь интернет.',
       t_aviso: 'Новость', t_compensacion: 'Компенсация', t_evento: 'Событие', t_regalo: 'Подарок', t_codigo: 'Код', t_sistema: 'Система',
@@ -182,7 +186,7 @@
       borrar: 'Sil', borrado: 'Mesaj silindi', recibiste: '{x} kazandın!', ya: 'Bu hediye zaten alınmış.',
       canjear_t: 'Kod kullan', canjear_info: 'Etkinlik, sosyal medya ve içerik üreticisi kodları. Hesap başına bir tane.', canjear_ph: 'Kodu yaz',
       canjear_btn: 'Kullan', canjear_ok: 'Kod kullanıldı! Hediyen posta kutunda.', canjear_web: 'Kodu {sitio} adresinde de kullanabilirsin',
-      entra: 'Posta kutusu ve kodlar için hesabına giriş yap.', entra_btn: 'Giriş yap veya hesap aç',
+      entra: 'Posta kutusu ve kodlar için hesabına giriş yap.', entra_ios: 'Posta kutusu için hesabına giriş yap.', entra_btn: 'Giriş yap veya hesap aç',
       inicio_tag: 'Posta', inicio_1: 'Alınacak 1 hediyen var', inicio_n: 'Alınacak {n} hediyen var', inicio_btn: 'Posta kutusunu aç',
       error_carga: 'Posta kutusu açılamadı. İnternetini kontrol et.',
       t_aviso: 'Duyuru', t_compensacion: 'Telafi', t_evento: 'Etkinlik', t_regalo: 'Hediye', t_codigo: 'Kod', t_sistema: 'Sistem',
@@ -205,7 +209,7 @@
       borrar: 'Hapus', borrado: 'Pesan dihapus', recibiste: 'Kamu dapat {x}!', ya: 'Hadiah ini sudah diambil.',
       canjear_t: 'Tukar kode', canjear_info: 'Kode dari event, media sosial, dan kreator. Satu per akun.', canjear_ph: 'Tulis kodenya',
       canjear_btn: 'Tukar', canjear_ok: 'Kode berhasil ditukar! Hadiahmu ada di kotak surat.', canjear_web: 'Kamu juga bisa menukar di {sitio}',
-      entra: 'Masuk ke akunmu untuk memakai kotak surat dan kode.', entra_btn: 'Masuk atau buat akun',
+      entra: 'Masuk ke akunmu untuk memakai kotak surat dan kode.', entra_ios: 'Masuk ke akunmu untuk memakai kotak surat.', entra_btn: 'Masuk atau buat akun',
       inicio_tag: 'Kotak surat', inicio_1: 'Ada 1 hadiah untuk diambil', inicio_n: 'Ada {n} hadiah untuk diambil', inicio_btn: 'Buka kotak surat',
       error_carga: 'Kotak surat tidak bisa dibuka. Cek internetmu.',
       t_aviso: 'Pengumuman', t_compensacion: 'Kompensasi', t_evento: 'Event', t_regalo: 'Hadiah', t_codigo: 'Kode', t_sistema: 'Sistem',
@@ -228,7 +232,7 @@
       borrar: '删除', borrado: '邮件已删除', recibiste: '你获得了 {x}！', ya: '这个礼物已经领取过了。',
       canjear_t: '兑换码', canjear_info: '来自活动、社交平台和主播的兑换码。每个账号限一次。', canjear_ph: '输入兑换码',
       canjear_btn: '兑换', canjear_ok: '兑换成功！礼物已送到邮箱。', canjear_web: '也可以在 {sitio} 兑换',
-      entra: '登录账号后才能使用邮箱和兑换码。', entra_btn: '登录或注册',
+      entra: '登录账号后才能使用邮箱和兑换码。', entra_ios: '登录账号后才能使用邮箱。', entra_btn: '登录或注册',
       inicio_tag: '邮箱', inicio_1: '你有 1 个礼物待领取', inicio_n: '你有 {n} 个礼物待领取', inicio_btn: '打开邮箱',
       error_carga: '无法打开邮箱，请检查网络。',
       t_aviso: '公告', t_compensacion: '补偿', t_evento: '活动', t_regalo: '礼物', t_codigo: '兑换码', t_sistema: '系统',
@@ -270,13 +274,16 @@
     return (e && e.message) || t('e_red');
   }
   const escH = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /** App de iPhone (js/ios.js): ahí no existe ninguna forma de canjear códigos (Apple 2.1). */
+  function sinCodigos() { try { return !!(root.TukanIOS && typeof root.TukanIOS.activo === 'function' && root.TukanIOS.activo()); } catch (e) { return false; } }
 
   /* ---------- Servidor ---------- */
   async function pedir(method, ruta, body) {
     let r, j = null;
     try {
       r = await fetch(ruta, { method, credentials: 'same-origin', cache: 'no-store',
-        headers: { 'Content-Type': 'application/json', 'X-Envivo': '1', 'Accept-Language': idioma() },
+        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'Accept-Language': idioma() },
+          sinCodigos() ? { 'X-EnVivo-Canal': 'ios' } : {}),   // app de iPhone (también con ?origen=ios): el servidor no deja canjear
         body: body === undefined ? undefined : JSON.stringify(body) });
     } catch (e) { const er = new Error(t('e_red')); er.codigo = 'red'; throw er; }
     try { j = await r.json(); } catch (e) { j = null; }
@@ -442,6 +449,8 @@
     } catch (e) { return d.toISOString().slice(0, 10); }
   }
   const ICONO = { aviso: '📢', compensacion: '🛠️', evento: '🎉', regalo: '🎁', codigo: '🎟️', sistema: '⚙️' };
+  // En el iPhone un mensaje viejo de un código canjeado en la web se muestra como regalo (sin la palabra "código")
+  const tipoVisible = (tp) => (tp === 'codigo' && sinCodigos() ? 'regalo' : tp);
 
   /* ---------- Ventana ---------- */
   const estaAbierto = () => { try { const o = document.getElementById('overlay'); return !!(o && o.classList.contains('on') && document.querySelector('#modal [data-buzon]')); } catch (e) { return false; } };
@@ -451,6 +460,7 @@
       <button class="btn sm" data-act="close" aria-label="${esc(t('cerrar'))}" style="width:auto;margin:0">${ctx.I ? ctx.I('close', 'sm') : '✕'}</button></div>`;
   }
   function formCanje(ctx) {
+    if (sinCodigos()) return '';
     const esc = ctx.esc || escH;
     return `<div class="bz-canjear"><h3 style="margin:0 0 2px">🎟️ ${esc(t('canjear_t'))}</h3><p class="small muted" style="margin:0">${esc(t('canjear_info'))}</p>
       <div class="bz-canje"><input id="bz-codigo" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${esc(t('canjear_ph'))}" placeholder="${esc(t('canjear_ph'))}">
@@ -460,20 +470,20 @@
   function htmlLista(ctx) {
     const esc = ctx.esc || escH;
     const d = st.datos;
-    if (!d) return `<div data-buzon="lista">${cabeza(ctx, t('titulo'))}<p class="small muted">${esc(st.errorEn > st.cargadoEn ? t('error_carga') : t('cargando'))}</p><hr class="bz-sep">${formCanje(ctx)}</div>`;
+    if (!d) return `<div data-buzon="lista">${cabeza(ctx, t('titulo'))}<p class="small muted">${esc(st.errorEn > st.cargadoEn ? t('error_carga') : t('cargando'))}</p>${sinCodigos() ? '' : `<hr class="bz-sep">${formCanje(ctx)}`}</div>`;
     const ms = d.mensajes || [];
     const pr = porReclamar();
     const lista = ms.length ? `<div class="bz-list">${ms.map((m) => {
       const regalo = m.adjuntos && m.adjuntos.length;
-      const sub = (regalo ? m.adjuntos.map((a) => nombreAdjunto(a, ctx)).join(' · ') : (m.cuerpo || '').split('\n')[0]) || t('t_' + m.tipo);
+      const sub = (regalo ? m.adjuntos.map((a) => nombreAdjunto(a, ctx)).join(' · ') : (m.cuerpo || '').split('\n')[0]) || t('t_' + tipoVisible(m.tipo));
       const tag = m.reclamable ? `<span class="bz-tag">🎁 ${esc(t('regalo'))}</span>` : m.estado === 'reclamado' ? `<span class="bz-tag hecho">✓ ${esc(t('reclamado'))}</span>` : '';
       return `<button class="bz-item${m.estado === 'sin_leer' || m.reclamable ? ' nuevo' : ''}${regalo ? ' regalo' : ''}" data-ext="buzon" data-acc="ver" data-id="${m.id}">
-        <span class="bz-ico" aria-hidden="true">${ICONO[m.tipo] || '✉️'}</span>
+        <span class="bz-ico" aria-hidden="true">${ICONO[tipoVisible(m.tipo)] || '✉️'}</span>
         <span class="bz-txt"><span class="bz-tt" style="display:block">${esc(m.titulo)}</span><span class="bz-sub" style="display:block">${esc(fecha(m.creado))} · ${esc(sub)}</span></span>${tag}</button>`;
     }).join('')}</div>` : `<div class="card" style="text-align:center"><div style="font-size:34px">📭</div><h3 style="margin:4px 0">${esc(t('vacio_t'))}</h3><p class="small muted" style="margin:0">${esc(t('vacio'))}</p></div>`;
     return `<div data-buzon="lista">${cabeza(ctx, t('titulo'))}
       ${pr > 1 ? `<button class="btn green" data-ext="buzon" data-acc="todo">🎁 ${esc(t('reclamar_todo', { n: pr }))}</button>` : ''}
-      ${lista}<hr class="bz-sep">${formCanje(ctx)}</div>`;
+      ${lista}${sinCodigos() ? '' : `<hr class="bz-sep">${formCanje(ctx)}`}</div>`;
   }
   function htmlMensaje(ctx, m) {
     const esc = ctx.esc || escH;
@@ -482,7 +492,7 @@
       ? `<button class="btn green main" data-ext="buzon" data-acc="reclamar" data-id="${m.id}">🎁 ${esc(t('reclamar'))}</button>
          ${m.vence_seg !== null && m.vence_seg !== undefined ? `<p class="small" style="color:var(--amber);margin:6px 0 0">${esc(t('vence', { t: tiempo(m.vence_seg) }))}</p>` : ''}`
       : (m.adjuntos && m.adjuntos.length && m.estado === 'reclamado' ? `<p class="small" style="color:var(--green)">✓ ${esc(t('reclamado'))}</p>` : '');
-    return `<div data-buzon="mensaje" data-id="${m.id}">${cabeza(ctx, t('t_' + m.tipo) || t('titulo'), true)}
+    return `<div data-buzon="mensaje" data-id="${m.id}">${cabeza(ctx, t('t_' + tipoVisible(m.tipo)) || t('titulo'), true)}
       <p class="small muted" style="margin:0">${esc(t('de', { r: m.remitente }))} · ${esc(fecha(m.creado))}</p>
       <h3 style="margin:8px 0 0">${esc(m.titulo)}</h3>
       ${m.cuerpo ? `<div class="bz-body">${esc(m.cuerpo).replace(/\n/g, '<br>')}</div>` : ''}
@@ -499,7 +509,7 @@
     if (st.vista === 'mensaje') {
       const m = st.datos && (st.datos.mensajes || []).find((x) => x.id === st.abierto);
       h = m ? htmlMensaje(ctx, m) : htmlLista(ctx);
-    } else if (st.vista === 'canjear') h = htmlCanje(ctx);
+    } else if (st.vista === 'canjear' && !sinCodigos()) h = htmlCanje(ctx);
     else h = htmlLista(ctx);
     const yaAbierto = estaAbierto();
     const prev = yaAbierto ? document.getElementById('bz-codigo') : null;
@@ -514,9 +524,10 @@
     st.ctx = ctx || st.ctx;
     if (!logueado()) {
       const esc = ctx.esc || escH;
-      ctx.openModal(`<div data-buzon="entra">${cabeza(ctx, t('titulo'))}<p>${esc(t('entra'))}</p><button class="btn main" data-act="cuenta" data-modo="entrar">${esc(t('entra_btn'))}</button></div>`);
+      ctx.openModal(`<div data-buzon="entra">${cabeza(ctx, t('titulo'))}<p>${esc(t(sinCodigos() ? 'entra_ios' : 'entra'))}</p><button class="btn main" data-act="cuenta" data-modo="entrar">${esc(t('entra_btn'))}</button></div>`);
       return;
     }
+    if (vista === 'canjear' && sinCodigos()) vista = 'lista';   // iPhone: no hay ventana de canjear
     st.vista = vista || 'lista'; st.abierto = null;
     pintar(ctx);
     if (st.vista !== 'canjear' || !st.datos) cargar().then(() => { if (estaAbierto() && st.vista === (vista || 'lista')) pintar(ctx); }).catch(() => { if (estaAbierto()) pintar(ctx); });
@@ -539,7 +550,7 @@
     const id = el && el.dataset && el.dataset.id ? Number(el.dataset.id) : null;
     switch (acc) {
       case 'abrir': abrir(ctx, 'lista'); return;
-      case 'canjear': abrir(ctx, 'canjear'); return;
+      case 'canjear': abrir(ctx, sinCodigos() ? 'lista' : 'canjear'); return;
       case 'volver': st.vista = 'lista'; st.abierto = null; pintar(ctx); return;
       case 'ver': {
         st.vista = 'mensaje'; st.abierto = id; pintar(ctx);
@@ -579,6 +590,7 @@
         return;
       }
       case 'canjear-enviar': {
+        if (sinCodigos()) return;   // iPhone: nunca se canjea
         const inp = document.getElementById('bz-codigo');
         const er = document.getElementById('bz-error');
         const cod = inp ? inp.value.trim() : '';
@@ -632,8 +644,9 @@
     return { titulo: t('inicio_tag'), icono: 'gift', abierta: true, tono: 'amber', resumen: n === 1 ? t('inicio_1') : t('inicio_n', { n }) };
   }
   function clic(ctx, acc, el) { accion(ctx, acc, el); }
-  /** Botón "Canjear código" (para la Tienda → Cuenta). */
+  /** Botón "Canjear código" (para la Tienda → Cuenta). En la app de iPhone no hay botón. */
   function botonCanjear() {
+    if (sinCodigos()) return '';
     return `<button class="btn sm" data-ext="buzon" data-acc="canjear">🎟️ ${escH(t('canjear_t'))}</button>`;
   }
 
@@ -662,6 +675,6 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
   }
 
-  root.Buzon = { TEXTOS, t, idioma, error: textoError, cargar, abrir: (ctx, v) => abrir(ctx || st.ctx, v), botonCanjear, nombreAdjunto, estado: () => st.datos, nuevos, porReclamar, pedir };
+  root.Buzon = { TEXTOS, t, idioma, error: textoError, cargar, abrir: (ctx, v) => abrir(ctx || st.ctx, v), botonCanjear, sinCodigos, nombreAdjunto, estado: () => st.datos, nuevos, porReclamar, pedir };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Buzon;
 })(typeof window !== 'undefined' ? window : globalThis);

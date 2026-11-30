@@ -95,18 +95,19 @@ final class Invitaciones
      * creador (?ref=PRODUCTOR-JUAN); creador = código de creador escrito en el formulario. NUNCA lanza: la cuenta ya existe.
      * Devuelve lo que pasó (para pruebas y la auditoría).
      */
-    public static function alRegistrar(int $jugador, array $in): array
+    public static function alRegistrar(int $jugador, array $in, bool $conCodigos = true): array
     {
         $o = ['invitacion' => null, 'aliado' => null];
         try {
             self::preparar();
             $ref = is_string($in['ref'] ?? null) ? mb_substr(trim($in['ref']), 0, 40) : '';
-            $cre = is_string($in['creador'] ?? null) ? mb_substr(trim($in['creador']), 0, 40) : '';
+            // $conCodigos = false (app de iPhone, Apple 2.1): sin código de creador, ni escrito ni por enlace ?ref=CREADOR
+            $cre = $conCodigos && is_string($in['creador'] ?? null) ? mb_substr(trim($in['creador']), 0, 40) : '';
             $inst = self::instalacion($in['instalacion'] ?? null);
             if ($ref !== '') {
                 if (self::jugadorDeCodigo($ref) !== null) {
                     try { $o['invitacion'] = self::vincular($jugador, $ref, $inst, 'registro'); } catch (Fallo $e) { $o['invitacion'] = ['error' => $e->extra['codigo'] ?? 'error']; }
-                } elseif ($cre === '' && Aliados::esCodigo(Buzon::normalizarCodigo($ref))) {
+                } elseif ($conCodigos && $cre === '' && Aliados::esCodigo(Buzon::normalizarCodigo($ref))) {
                     $cre = $ref;   // enlace de un creador: juego.tukanec.com/?ref=PRODUCTOR-JUAN
                 }
             }

@@ -11,6 +11,10 @@ use EnVivo\{Ajustes, Apple, Catalogo, Chat, Compras, Cuentas, Db, Desafio, Duelo
 /** Rutas que crean o completan un pago con dinero real: en la app de iPhone se rechazan (403 no_disponible_ios).
  *  /apple/verificar NO va aquí: es la compra dentro de la app con el App Store (src/Apple.php), la única que Apple permite. */
 const API_RUTAS_PAGO = ['/orden', '/plux/pago', '/paypal/crear', '/tukanpagos/crear', '/google/verificar'];
+/** Rutas que canjean un código (códigos de regalo del buzón, la palabra de Black Friday, códigos de creador): en la app de
+ *  iPhone no existe ninguna forma de canjear códigos (revisión de Apple 2.1, 30-nov-2026) → 403 no_disponible_ios.
+ *  En la web (/canjear.html) y en Android todo sigue igual. El código de creador al registrarse se ignora (api_registro). */
+const API_RUTAS_CODIGOS = ['/buzon/canjear', '/aliados/codigo'];
 
 $ruta = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
 $ruta = '/' . trim(substr($ruta, strlen('/api')), '/');
@@ -23,6 +27,8 @@ try {
     // ni Google Play). Lo que se compra con créditos o dinero del juego sigue igual. Los avisos de los bancos (webhooks) no pasan por aquí.
     // Las compras del App Store (POST /api/apple/verificar, src/Apple.php) sí se permiten: es la compra dentro de la app que pide Apple.
     if (api_es_ios() && in_array($ruta, API_RUTAS_PAGO, true)) Http::error(403, 'Esta opción no está disponible en esta app.', [], 'no_disponible_ios');
+    // App de iPhone (Apple 2.1): no se canjean códigos. El buzón y los regalos del equipo (reclamar) siguen igual.
+    if (api_es_ios() && in_array($ruta, API_RUTAS_CODIGOS, true)) Http::error(403, 'Esta opción no está disponible en esta app.', [], 'no_disponible_ios');
 
     // El aviso de pago de Plux (webhook) llega desde Plux, sin la cabecera del juego: tiene su propia clave (Basic Auth).
     if ($ruta === '/plux/webhook') api_plux_webhook();
@@ -206,7 +212,9 @@ function api_registro(): never
     \EnVivo\Terminos::revisar($in);   // acepta_terminos y edad_16 (server/INTEGRAR_CUENTA.md)
     $id = Cuentas::registrar(texto_de($in, 'email'), texto_de($in, 'nombre'), texto_de($in, 'clave'));
     \EnVivo\Terminos::aceptar($id, 'registro');
-    if (class_exists(\EnVivo\Invitaciones::class)) \EnVivo\Invitaciones::alRegistrar($id, $in);   // ?ref= y código de creador (INTEGRAR_INVITAR.md); nunca falla
+    // ?ref= y código de creador (INTEGRAR_INVITAR.md); nunca falla. Desde la app de iPhone (Apple 2.1) no se usa ningún código
+    // de creador (ni escrito ni por enlace): solo la invitación de un amigo por enlace.
+    if (class_exists(\EnVivo\Invitaciones::class)) \EnVivo\Invitaciones::alRegistrar($id, $in, !api_es_ios());
     Sesiones::abrir($id);
     Http::json(200, \EnVivo\Universos::estado($id) + \EnVivo\Fusiones::estado($id) + Cuentas::estado($id) + \EnVivo\Discord::estado($id));
 }

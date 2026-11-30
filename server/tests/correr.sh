@@ -144,6 +144,17 @@ check "?origen=ios: /pago.php?origen=ios -> 403" "403" "$(curl -s -o /dev/null -
 check "iPhone: /api/apple/verificar (compras del App Store, src/Apple.php) SÍ se permite: sin JWS -> 400 datos_invalidos, no 403" "400 datos_invalidos" "$(curl -s -b "$TMP/ios.jar" -A "$UAI" -X POST -H 'Content-Type: application/json' -H 'X-Envivo: 1' -d '{"producto":"creditos_250","jws":""}' -o "$TMP/ios_apple.json" -w '%{http_code}' "$A/api/apple/verificar") $(php -r 'echo json_decode(file_get_contents($argv[1]), true)["codigo"] ?? "";' "$TMP/ios_apple.json")"
 check "iPhone: /api/estado y lo que se compra con lo ganado jugando siguen (estado 200)" "200" "$(curl -s -o /dev/null -w '%{http_code}' -b "$TMP/ios.jar" -A "$UAI" "$A/api/estado")"
 check "iPhone: el aviso del banco (webhook de Plux) no se bloquea (sin clave -> 401, no 403)" "401" "$(curl -s -o /dev/null -w '%{http_code}' -A "$UAI" -X POST -d '{}' "$A/api/plux/webhook")"
+# Revisión de Apple 2.1 (30-nov-2026): en la app de iPhone no existe ninguna forma de canjear códigos
+MAL=""
+for r in /api/buzon/canjear /api/aliados/codigo; do
+  o=$(curl -s -b "$TMP/ios.jar" -A "$UAI" -X POST -H 'Content-Type: application/json' -H 'X-Envivo: 1' -d '{"codigo":"FERIA2026"}' -w ' %{http_code}' "$A$r")
+  case "$o" in *no_disponible_ios*" 403") ;; *) MAL="$MAL $r" ;; esac
+  o=$(curl -s -b "$TMP/ios.jar" -H 'X-EnVivo-Canal: ios' -X POST -H 'Content-Type: application/json' -H 'X-Envivo: 1' -d '{"codigo":"FERIA2026"}' -w ' %{http_code}' "$A$r")
+  case "$o" in *no_disponible_ios*" 403") ;; *) MAL="$MAL $r(canal)" ;; esac
+done
+check "iPhone (TukanIOS o X-EnVivo-Canal: ios): /api/buzon/canjear y /api/aliados/codigo -> 403 no_disponible_ios" "" "$MAL"
+check "iPhone: el buzón sigue (GET /api/buzon 200)" "200" "$(curl -s -o /dev/null -w '%{http_code}' -b "$TMP/ios.jar" -A "$UAI" -H 'X-Envivo: 1' "$A/api/buzon")"
+check "Sin TukanIOS: /api/buzon/canjear sigue (código que no existe -> codigo_invalido, no 403)" "404 codigo_invalido" "$(curl -s -b "$TMP/ios.jar" -X POST -H 'Content-Type: application/json' -H 'X-Envivo: 1' -d '{"codigo":"NOEXISTE99"}' -o "$TMP/ios_canje.json" -w '%{http_code}' "$A/api/buzon/canjear") $(php -r 'echo json_decode(file_get_contents($argv[1]), true)["codigo"] ?? "";' "$TMP/ios_canje.json")"
 
 echo
 echo "== 3b. Soporte y Google Play (pruebas_soporte_google.php, con su propio Google falso y sus propios puertos)"
