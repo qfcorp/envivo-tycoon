@@ -171,12 +171,15 @@
   // Franjas grandes arriba de Inicio (ej. js/black_friday.js): un módulo con banner(ctx) → html; vacío = no se ve
   // Tema navideño (js/tema.js): saludo de fiestas; sin tema activo no sale nada (el CSS también lo oculta)
   const temaNavidad = () => { try { return !!(window.EnVivoTema && window.EnVivoTema.activo()); } catch (e) { return false; } };
-  function saludoNavidad() {
-    return temaNavidad() ? `<div class="navi-saludo"><span class="navi-ico">🎄</span><div>${T('tema.saludo')}<small>${T('tema.saludo_sub')}</small></div></div>` : '';
+  // En Inicio el saludo se puede cerrar (✕) y no vuelve hasta la próxima temporada; en la historia sale sin ✕
+  const saludoCerrado = () => { try { return localStorage.getItem('envivo_saludo') === window.EnVivoTema.temporadaId(); } catch (e) { return false; } };
+  function saludoNavidad(cerrable) {
+    if (!temaNavidad() || (cerrable && saludoCerrado())) return '';
+    return `<div class="navi-saludo"><span class="navi-ico">🎄</span><div>${T('tema.saludo')}<small>${T('tema.saludo_sub')}</small></div>${cerrable ? '<button class="navi-x" data-act="saludo_ok" aria-label="✕">✕</button>' : ''}</div>`;
   }
   function bannersInicio() {
     const ctx = ctxInicio();
-    return saludoNavidad() + modulosInicio().map((m) => {
+    return saludoNavidad(true) + modulosInicio().map((m) => {
       if (typeof m.banner !== 'function') return '';
       try { return m.banner(ctx) || ''; } catch (e) { console.error('[inicio ' + m.id + ']', e); return ''; }
     }).join('');
@@ -3963,6 +3966,7 @@
       case 'salir': cerrarSesion(); break;
       case 'cuenta-clave': if (window.Cuenta && window.Cuenta.abrirClave) window.Cuenta.abrirClave({ openModal, closeModal, toast, snd }); break;
       case 'idioma': abrirIdiomas(); break;
+      case 'saludo_ok': { try { localStorage.setItem('envivo_saludo', window.EnVivoTema.temporadaId()); } catch (e) { /* sin almacenamiento */ } snd.play('tap'); render(); break; }
       case 'tema': { const Tm = window.EnVivoTema; if (Tm) { Tm.set(Tm.pref() === 'normal' ? 'auto' : 'normal'); snd.play('tap'); render(); el.innerHTML = temaBtn().replace(/^<button[^>]*>|<\/button>$/g, ''); } break; }
       case 'set-idioma': closeModal(); elegirIdioma(el.dataset.k); snd.play('tap'); break;
       case 'comprar': comprar(el.dataset.k, el.dataset.metodo); break;

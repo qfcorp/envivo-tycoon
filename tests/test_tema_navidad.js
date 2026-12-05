@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
   const browser = await chromium.launch();
 
   async function abrir(query) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale: 'es-EC' }) // en español: las pruebas leen textos en español;
     await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
     await ctx.route(BASE + '/**', (route) => {
       const u = new URL(route.request().url());
@@ -78,6 +78,23 @@ const { chromium } = require('playwright');
     await page.waitForTimeout(300);
     await page.screenshot({ path: path.join(OUT, `modal_${modo}.png`) });
     await ctx.close();
+  }
+
+  // 3) El saludo de Inicio se cierra con ✕ y no vuelve al recargar (hasta la próxima temporada)
+  {
+    const { ctx, page } = await abrir('fecha=2026-12-10');
+    await page.click('#overlay [data-act="close"]'); await page.waitForTimeout(300);
+    ok(await page.locator('main .navi-saludo').count() > 0 || await page.locator('.navi-saludo [data-act="saludo_ok"]').count() > 0, 'Inicio muestra el saludo con ✕');
+    await page.click('.navi-saludo [data-act="saludo_ok"]'); await page.waitForTimeout(300);
+    ok(await page.locator('.navi-saludo [data-act="saludo_ok"]').count() === 0, 'el ✕ cierra el saludo');
+    ok(await page.evaluate(() => localStorage.getItem('envivo_saludo') === 'navidad-2026'), 'guarda envivo_saludo=navidad-2026');
+    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(800);
+    ok(await page.locator('.navi-saludo [data-act="saludo_ok"]').count() === 0, 'después de recargar el saludo sigue cerrado');
+    ok(await page.evaluate(() => window.EnVivoTema.temporadaId()) === 'navidad-2026', 'temporadaId en diciembre');
+    await ctx.close();
+    const b = await abrir('fecha=2027-01-03');
+    ok(await b.page.evaluate(() => window.EnVivoTema.temporadaId()) === 'navidad-2026', 'temporadaId en enero es la del año anterior');
+    await b.ctx.close();
   }
 
   await browser.close();

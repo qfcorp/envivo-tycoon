@@ -49,6 +49,8 @@
     return aplicar();
   }
 
-  root.EnVivoTema = { activo, enTemporada, pref, set };
+  // Clave de la temporada actual ('navidad-2026' vale del 1 dic 2026 al 6 ene 2027): para avisos que se cierran una vez
+  function temporadaId() { const f = fechaHoy(); const y = Number(f.slice(0, 4)); return 'navidad-' + (f.slice(5) <= '01-06' ? y - 1 : y); }
+  root.EnVivoTema = { activo, enTemporada, pref, set, temporadaId };
   aplicar();
 })(window);
