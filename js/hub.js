@@ -283,6 +283,76 @@
     return { extra, antena, letrero };
   }
 
+  /* --- Navidad en el hub: nieve, luces, corona, arbolito, gorro y copos (clases "hqn-" de art.js; sin tema no se dibuja nada) --- */
+  const NAV_SIGNO = [[152, 50, 158, 24], [150, 50, 162, 25], [146, 48, 170, 28], [144, 44, 174, 34]];   // letrero por etapa
+  const NAV_TECHO = [{ y: 84, luz: 93 }, { y: 82, luz: 92 }, { y: 82, luz: 91 }, { y: 82, luz: 91 }];
+  const NAV_ANT = [[66, 40], [66, 44], [66, 24], [62, 16]];
+  function navHub(e, noche, k) {
+    const r1 = (n) => Math.round(n * 10) / 10;
+    const COL = ['#ff3b3b', '#2ecc71', '#ffd34d', '#4da3ff'];
+    let n = 0;
+    const bomb = (x, y) => {
+      const c = COL[n % 4], d = ((n * 0.37) % 1.8).toFixed(2); n++;
+      return `<g class="hqn-luz" style="animation-delay:-${d}s">${noche ? `<circle cx="${r1(x)}" cy="${r1(y)}" r="3.4" fill="${c}" opacity=".3"/>` : ''}<circle cx="${r1(x)}" cy="${r1(y)}" r="1.8" fill="${c}" stroke="#14171d" stroke-width=".4"/></g>`;
+    };
+    const [lx, ly, lw, lh] = NAV_SIGNO[e], T = NAV_TECHO[e];
+    // cable del techo con caída suave
+    let d = '', b = '';
+    const paso = 22;
+    for (let x = 8; x < 352; x += paso) {
+      const x1 = Math.min(352, x + paso);
+      d += `M${x} ${T.luz}Q${r1((x + x1) / 2)} ${T.luz + 5} ${x1} ${T.luz}`;
+      b += bomb(x, T.luz) + bomb((x + x1) / 2, T.luz + 2.6);
+    }
+    const cable = `<path d="${d}" stroke="#14171d" stroke-width=".8" fill="none" opacity=".85"/>${b}`;
+    // contorno del letrero
+    const per = 2 * (lw + lh + 8), nb = Math.round(per / 16), w2 = lw + 4, h2 = lh + 4;
+    let sl = `<rect x="${lx - 2}" y="${ly - 2}" width="${w2}" height="${h2}" fill="none" stroke="#14171d" stroke-width=".7" opacity=".8"/>`;
+    for (let i = 0; i < nb; i++) {
+      let t = i / nb * per, x, y;
+      if (t < w2) { x = lx - 2 + t; y = ly - 2; } else if ((t -= w2) < h2) { x = lx + lw + 2; y = ly - 2 + t; } else if ((t -= h2) < w2) { x = lx + lw + 2 - t; y = ly + lh + 2; } else { t -= w2; x = lx - 2; y = ly + lh + 2 - t; }
+      sl += bomb(x, y);
+    }
+    // nieve: techo, extremos y encima del letrero
+    const nieve = `<rect x="2" y="${T.y - 6}" width="356" height="7" rx="3.5" fill="#f4f8ff"/>`
+      + Array.from({ length: 11 }, (_, i) => `<circle cx="${r1(14 + i * 33 + (i % 2) * 7)}" cy="${T.y - 6}" r="${3 + (i % 3) * 0.8}" fill="#f4f8ff"/>`).join('')
+      + Array.from({ length: 9 }, (_, i) => `<circle cx="${r1(22 + i * 40)}" cy="${T.y + 1.6}" r="1.9" fill="#f4f8ff"/>`).join('')
+      + `<rect x="${lx - 3}" y="${ly - 6.6}" width="${lw + 6}" height="4.6" rx="2.3" fill="#f4f8ff"/><circle cx="${lx + lw * 0.32}" cy="${ly - 6.6}" r="2.2" fill="#f4f8ff"/><circle cx="${lx + lw * 0.74}" cy="${ly - 6.4}" r="1.8" fill="#f4f8ff"/>`
+      + (e === 1 ? '<rect x="245" y="52" width="32" height="5" rx="2.5" fill="#f4f8ff"/>' : '');
+    // corona con moño en la esquina del letrero (no tapa el texto)
+    const cx = lx + 1, cy = ly + 3;
+    const corona = `<g transform="translate(${cx} ${cy})"><circle r="6.6" fill="none" stroke="#1f7a46" stroke-width="3.6"/><circle r="6.6" fill="none" stroke="#2fa05f" stroke-width="1.4" stroke-dasharray="2.2 2.6"/>`
+      + [[-4.6, -4.6], [4.8, -3.6], [-6.6, 2.4], [5.2, 4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#ff3b3b"/>`).join('')
+      + '<path d="M0 6.4l-4 5.6 2.4.4 1.6 2 1.6-2 2.4-.4z" fill="#d42a30"/><path d="M-3.6 5.4q3.6 2.8 7.2 0l.6 2.2q-4.2 3-8.4 0z" fill="#ff5a5a"/><circle cy="6.8" r="1.4" fill="#ffd34d"/></g>';
+    const [ax, ay] = NAV_ANT[e];
+    const gorro = `<g transform="translate(${ax} ${ay + 1}) rotate(10)"><path d="M-4.4 0Q-4.2-7.4 2.2-9.4Q4.4-6.2 4.6 0z" fill="#d42a30"/><rect x="-5.2" y="-.8" width="10.4" height="2.8" rx="1.4" fill="#fff"/><circle cx="2.6" cy="-9.8" r="1.9" fill="#fff"/></g>`;
+    const techo = `<g class="hq-nav hqn-fachada">${nieve}${cable}${sl}${corona}${gorro}</g>`;
+    // cielo: tinte frío (y estrellas titilando de noche)
+    const cielo = `<g class="hq-nav hqn-cielo"><rect width="360" height="${SUELO}" fill="${noche ? '#0a1a44' : '#2c5a96'}" opacity="${noche ? 0.3 : 0.2}"/>`
+      + (noche ? [[30, 40], [86, 14], [196, 30], [236, 8], [300, 18], [340, 34]].map(([x, y], i) => `<path class="hqn-ast" style="animation-delay:${(i * 0.5).toFixed(1)}s" transform="translate(${x} ${y})" d="M0-2.6l.7 1.9 1.9.7-1.9.7L0 2.6l-.7-1.9-1.9-.7 1.9-.7z" fill="#fff"/>`).join('') : '') + '</g>';
+    // suelo nevado: orilla de la vereda, junto a la calle y sobre el buzón
+    const suelo = `<g class="hq-nav hqn-suelo"><path d="M0 ${SUELO - 1}Q14 ${SUELO - 5} 30 ${SUELO - 2}T66 ${SUELO - 2.4} 108 ${SUELO - 1.6} 152 ${SUELO - 3} 200 ${SUELO - 2} 250 ${SUELO - 3} 300 ${SUELO - 1.8} 360 ${SUELO - 2.6}V${SUELO + 3}H0z" fill="#f4f8ff"/>`
+      + `<path d="M0 ${SUELO + 28}Q20 ${SUELO + 25} 44 ${SUELO + 28}T96 ${SUELO + 28} 150 ${SUELO + 27} 206 ${SUELO + 28.4} 262 ${SUELO + 27} 318 ${SUELO + 28} 360 ${SUELO + 27}V${SUELO + 31}H0z" fill="#f4f8ff" opacity=".9"/>`
+      + `<path d="M0 ${VB_H}V${VB_H - 5}Q30 ${VB_H - 9} 70 ${VB_H - 5}T150 ${VB_H - 5} 240 ${VB_H - 6} 360 ${VB_H - 5}V${VB_H}z" fill="#f4f8ff" opacity=".85"/>`
+      + `<path d="M118 ${SUELO - 2}q10-5 20 0z" fill="#f4f8ff"/></g>`;
+    // arbolito decorado sobre la vereda, entre la flota y el buzón
+    const bolas = [[-5, -9, '#ff3b3b'], [6, -12, '#ffd34d'], [-2, -21, '#4da3ff'], [4, -26, '#ff3b3b'], [-6, -17, '#ffd34d'], [1, -33, '#2ecc71'], [8, -6, '#4da3ff']];
+    const arbol = `<g class="hq-nav hqn-arbol" transform="translate(16 ${SUELO + 26}) scale(.72)"><ellipse cy="1" rx="13" ry="2.2" fill="#000" opacity=".3"/><rect x="-2" y="-6" width="4" height="7" fill="#6b4a2a"/>`
+      + '<path d="M0-48L-9-30h4L-13-17h5L-16-5h32L8-17h5L5-30h4z" fill="#1f7a46"/><path d="M0-48L-5-30h5zM0-33L-8-17h8zM0-20L-12-5h12z" fill="#2fa05f"/>'
+      + '<path d="M-9-30q4-3 9-2.4t9 2.4l-2 .6q-3.5-1.4-7-1.2t-7 1.2zM-13-17q6-3.4 13-2.8t13 2.8l-2.2.8q-5-2-10.8-1.8T-10.8-16zM-16-5q8-3.4 16-3t16 3l-3 .9q-6.5-2-13-1.8T-13-4z" fill="#f4f8ff"/>'
+      + bolas.map(([x, y, c], i) => `<circle class="hqn-luz" style="animation-delay:-${(i * 0.4).toFixed(1)}s" cx="${x}" cy="${y}" r="1.7" fill="${c}"/>`).join('')
+      + '<path class="hqn-ast" d="M0-56l1.8 3.8 4.2.6-3 3 .7 4.2L0-48.4l-3.7 2.2.7-4.2-3-3 4.2-.6z" fill="#ffd34d"/>'
+      + '<g transform="translate(9 0)"><rect x="0" y="-5" width="7" height="6" fill="#d42a30"/><path d="M3.5-5v6M0-2h7" stroke="#ffd34d" stroke-width="1"/></g></g>';
+    // copos: 22, en tres franjas de altura para cubrir todo el alto de la escena
+    const franjas = [-6, 112, 224];
+    const copos = Array.from({ length: 22 }, (_, i) => {
+      const x = (i * 37 + 11) % 360, r = 0.9 + (i % 3) * 0.45, dur = 9 + (i * 7) % 6, dl = -((i * 1.7) % dur), dx = ((i % 2) ? 1 : -1) * (6 + (i % 4) * 3);
+      return `<circle class="hqn-nv" cx="${x}" cy="${franjas[i % 3] + 8}" r="${r}" fill="#fff" opacity="${(0.65 + (i % 3) * 0.15).toFixed(2)}" style="--dx:${dx}px;animation-duration:${dur}s;animation-delay:${dl.toFixed(1)}s"/>`;
+    }).join('');
+    const css = k.ensureNavCss && k.ensureNavCss() ? '' : `<style>${k.NAV_CSS || ''}</style>`;
+    return { cielo, techo, suelo, arbol, copos: `<g class="hq-nav hqn-copos" pointer-events="none">${css}${copos}</g>` };
+  }
+
   /* --- la escena completa --- */
   function escena(s, info) {
     const k = K();
@@ -353,15 +423,16 @@
       const poste = `<path d="M354 ${SUELO + 26}V${SUELO - 40}h-8" stroke="#3a4150" stroke-width="2" fill="none"/>${noche ? `<g class="hqv-poste"><circle cx="346" cy="${SUELO - 38}" r="2.5" fill="#ffd27a"/><path d="M344 ${SUELO - 36}h4l14 60h-32z" fill="${U('poolW')}"/></g>` : `<circle cx="346" cy="${SUELO - 38}" r="2.5" fill="#8b95a8"/>`}`;
       const ledDef = e === 3 ? `<linearGradient id="${id}led" x1="0" x2="1"><stop offset="0" stop-color="#ff3b3b"/><stop offset=".5" stop-color="#b04dff"/><stop offset="1" stop-color="#4da3ff"/></linearGradient>` : '';
       const label = info.local || '';
+      const nav = k.temaNavidad && k.temaNavidad() ? navHub(e, noche, k) : null;
       return `<svg class="hq hub-svg" viewBox="0 0 ${VB_W} ${VB_H}" role="img" aria-label="${esc(label)}" data-etapa="${e}" data-noche="${noche ? 1 : 0}">
         ${inline}<defs>${ledDef}</defs>
         <rect width="${VB_W}" height="${SUELO}" fill="${noche ? U('night') : U('day')}"/>
-        ${cielo}<g transform="translate(0 24)">${vida.cielo}</g>${ciudad}
+        ${cielo}<g transform="translate(0 24)">${vida.cielo}</g>${ciudad}${nav ? nav.cielo : ''}
         ${T.extra}${T.antena}${T.letrero}
         <g transform="translate(0 8)">${cosm.cielo}</g>
-        ${fach}${cuartos}${vapor}
-        ${calle}${buzon}<g transform="translate(0 222)">${cosm.piso}</g>
-        <g transform="translate(0 215)">${vida.gente}</g>${poste}<g transform="translate(0 245)">${vida.trafico}</g>
+        ${fach}${cuartos}${vapor}${nav ? nav.techo : ''}
+        ${calle}${buzon}${nav ? nav.suelo : ''}<g transform="translate(0 222)">${cosm.piso}</g>
+        <g transform="translate(0 215)">${vida.gente}</g>${nav ? nav.arbol : ''}${poste}<g transform="translate(0 245)">${vida.trafico}</g>${nav ? nav.copos : ''}
         <rect x="6" y="5" width="${Math.min(240, Math.round(label.length * 6.4 + 18))}" height="19" rx="9.5" fill="#0d0f14cc" stroke="#2a3242"/>
         <text x="15" y="18.4" font-size="11" font-family="${k.FONT_B}" font-weight="600" fill="#e9edf5">${esc(label)}</text>
       </svg>`;

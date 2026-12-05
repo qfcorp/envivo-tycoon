@@ -82,6 +82,7 @@ async function abrir(browser, save, tema) {
     return route.fulfill({ status: 404, body: '' });
   });
   await page.addInitScript(([sv, t]) => {
+    window.__ENVIVO_FECHA = t ? '2026-12-10' : '2026-06-10';   // fecha fija: el tema no depende del día en que se corre la prueba
     try {
       localStorage.setItem('envivo_lang', 'es'); localStorage.setItem('envivo_tycoon_save_v1', sv);
       localStorage.setItem('envivo_aviso_cuenta', '3'); localStorage.setItem('envivo_guia_v1', '"hecha"');
