@@ -38,6 +38,7 @@ const SHELL = [
   './js/cuenta.js',     // borrar la cuenta y aceptar términos (Google Play)
   './js/analitica.js',  // analítica propia (opcional)
   './js/pwa.js',
+  './js/tema.js',      // tema de temporada (Navidad)
   './js/errores.js',   // reporte de errores del juego (opcional)
   './js/api.js',
   './js/premium.js',

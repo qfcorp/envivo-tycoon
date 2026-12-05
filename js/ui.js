@@ -169,9 +169,14 @@
     }).join('');
   }
   // Franjas grandes arriba de Inicio (ej. js/black_friday.js): un módulo con banner(ctx) → html; vacío = no se ve
+  // Tema navideño (js/tema.js): saludo de fiestas; sin tema activo no sale nada (el CSS también lo oculta)
+  const temaNavidad = () => { try { return !!(window.EnVivoTema && window.EnVivoTema.activo()); } catch (e) { return false; } };
+  function saludoNavidad() {
+    return temaNavidad() ? `<div class="navi-saludo"><span class="navi-ico">🎄</span><div>${T('tema.saludo')}<small>${T('tema.saludo_sub')}</small></div></div>` : '';
+  }
   function bannersInicio() {
     const ctx = ctxInicio();
-    return modulosInicio().map((m) => {
+    return saludoNavidad() + modulosInicio().map((m) => {
       if (typeof m.banner !== 'function') return '';
       try { return m.banner(ctx) || ''; } catch (e) { console.error('[inicio ' + m.id + ']', e); return ''; }
     }).join('');
@@ -1078,7 +1083,7 @@
     const cuentaMas = Api.logueado && Api.logueado() && window.Cuenta && window.Cuenta.tarjeta ? window.Cuenta.tarjeta()
       : (Api.disponible ? `<button class="btn" data-act="cuenta" data-modo="entrar">${I('user')}${T('cuenta.entrar_tu')}</button>` : '');
     const mas = `${installCard()}<button class="btn" data-act="idioma">${I('stream')}${T('idioma.boton')}: ${esc(nombreIdioma())}</button>
-      ${soporteBtn()}${unirseDiscordBtn()}
+      ${temaBtn()}${soporteBtn()}${unirseDiscordBtn()}
       ${window.Compartir ? window.Compartir.inicio(ctxInicio()) : ''}
       <button class="btn" data-act="new-game">${I('refresh')}${T('inicio.nueva')}</button>`;
     let vehiculos = 0, vehTipo = '', trofeos = 0, misHechas = 0;
@@ -1167,6 +1172,12 @@
   }
 
   // Botón para instalar como app (solo si el navegador lo permite)
+  // Decoración navideña (js/tema.js): solo se ofrece dentro de la temporada (1 dic - 6 ene)
+  function temaBtn() {
+    const Tm = window.EnVivoTema;
+    if (!Tm || !Tm.enTemporada || !Tm.enTemporada()) return '';
+    return `<button class="btn" data-act="tema">🎄 ${T('tema.boton')}: ${T(Tm.pref() === 'normal' ? 'tema.apagada' : 'tema.auto')}</button>`;
+  }
   function installCard() {
     const P = window.PWA;
     try {
@@ -3676,7 +3687,7 @@
     const ch = G.CHAPTERS[S.chapter];
     S.chapterSeen = S.chapter;
     save();
-    openModal(`<div class="story-tag">${T('historia.nuevo_cap')}</div><h2>${esc(TL(ch.title))}</h2>
+    openModal(`${saludoNavidad()}<div class="story-tag">${T('historia.nuevo_cap')}</div><h2>${esc(TL(ch.title))}</h2>
       ${speaker(charOf(S.chapter), esc(TL(ch.intro)))}
       <p><b>${T('historia.objetivo')}</b> ${esc(TL(ch.goal))}</p>
       <button class="btn main" data-act="close">${T('historia.entendido')}</button>`);
@@ -3952,6 +3963,7 @@
       case 'salir': cerrarSesion(); break;
       case 'cuenta-clave': if (window.Cuenta && window.Cuenta.abrirClave) window.Cuenta.abrirClave({ openModal, closeModal, toast, snd }); break;
       case 'idioma': abrirIdiomas(); break;
+      case 'tema': { const Tm = window.EnVivoTema; if (Tm) { Tm.set(Tm.pref() === 'normal' ? 'auto' : 'normal'); snd.play('tap'); render(); el.innerHTML = temaBtn().replace(/^<button[^>]*>|<\/button>$/g, ''); } break; }
       case 'set-idioma': closeModal(); elegirIdioma(el.dataset.k); snd.play('tap'); break;
       case 'comprar': comprar(el.dataset.k, el.dataset.metodo); break;
       case 'as-restaurar': restaurarApple(); break;
