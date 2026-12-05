@@ -922,8 +922,9 @@
   html[data-tema="navidad"] nav button.on span{color:var(--oro)}
   html[data-tema="navidad"] .story-tag{color:var(--oro)}
 
-  /* Cabecera: el punto rojo "en vivo" se vuelve un gorro de Papá Noel */
-  html[data-tema="navidad"] .tally{width:22px;height:20px;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M3 17C4 8 9 2 17 3c-2 3-2 6 0 9l3 5z' fill='%23e63946'/%3E%3Cpath d='M3 17C4 8 9 2 17 3' fill='none' stroke='%23ff7b84' stroke-width='1.2' stroke-linecap='round'/%3E%3Crect x='1.5' y='15.5' width='20' height='5' rx='2.5' fill='%23f6f6ef'/%3E%3Ccircle cx='18.5' cy='3.5' r='3' fill='%23f6f6ef'/%3E%3C/svg%3E") center/contain no-repeat;margin-inline-end:2px;filter:drop-shadow(0 0 5px #e6394688)}
+  /* Cabecera: el punto rojo "en vivo" se vuelve un gorro de Papá Noel (margen negativo: ocupa lo mismo que el punto, así el título no baja a 2 líneas) */
+  html[data-tema="navidad"] .tally{position:relative;width:11px;height:11px;border-radius:0;box-shadow:none;background:none}
+  html[data-tema="navidad"] .tally::before{content:"";position:absolute;left:-6px;top:-7px;width:22px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M3 17C4 8 9 2 17 3c-2 3-2 6 0 9l3 5z' fill='%23e63946'/%3E%3Cpath d='M3 17C4 8 9 2 17 3' fill='none' stroke='%23ff7b84' stroke-width='1.2' stroke-linecap='round'/%3E%3Crect x='1.5' y='15.5' width='20' height='5' rx='2.5' fill='%23f6f6ef'/%3E%3Ccircle cx='18.5' cy='3.5' r='3' fill='%23f6f6ef'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 5px #e6394688)}
   /* Luces de Navidad en el borde de abajo de la barra: dos juegos que parpadean por turnos (opacidad: casi gratis) */
   html[data-tema="navidad"] header::before,html[data-tema="navidad"] header::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:12px;pointer-events:none;
     background-repeat:repeat-x;background-size:72px 12px}
