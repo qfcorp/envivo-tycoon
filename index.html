@@ -20,6 +20,7 @@
 <script async src="js/errores.js"></script>
 <script src="js/pwa.js"></script>
 <!-- /PWA -->
+<script src="js/tema.js"></script><!-- tema de temporada (Navidad): síncrono para que data-tema esté puesto antes de la primera pintura -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -895,6 +896,79 @@
   /* Casillas del personal: toda la fila es la zona de toque (≥44 px) */
   .pick{min-height:48px;cursor:pointer}
   .pick input{flex:none;margin:0}
+
+  /* =====================================================================================================
+     Tema de temporada: NAVIDAD. Solo existe con <html data-tema="navidad"> (lo pone js/tema.js del 1 dic al 6 ene,
+     o ?tema=navidad). Fuera de la temporada nada de esto se aplica. Sin imágenes externas: SVG en data: y degradados.
+     ===================================================================================================== */
+  html[data-tema="navidad"]{
+    --bg:#08151a; --panel:#10222a; --panel2:#18303a; --line:#2c4a52;
+    --text:#f3f7f2; --muted:#a3bab6;
+    --red:#e63946; --amber:#f4c542; --green:#3fb274; --blue:#6cb6ff;
+    --pino:#1f6b4a; --oro:#f4c542;
+    background:radial-gradient(120% 55% at 50% 0,#123a35 0,transparent 70%),radial-gradient(90% 40% at 50% 100%,#2b1318 0,transparent 70%),var(--bg);
+    background-attachment:fixed;
+  }
+  html[data-tema="navidad"] body{background:transparent}
+  html[data-tema="navidad"] header{background:linear-gradient(var(--bg) 82%,#08151a00);padding-bottom:16px}
+  html[data-tema="navidad"] nav{background:#0a1a1ff2;border-top-color:#3a5a4e}
+  /* Tarjetas con un tinte verde abajo y rojo apenas arriba */
+  html[data-tema="navidad"] .card{background:linear-gradient(160deg,#15292f,var(--panel) 60%);border-color:#2f4d52}
+  html[data-tema="navidad"] .chip{background:linear-gradient(160deg,#17302f,var(--panel));border-color:#33564f}
+  /* Botón principal: rojo navideño con un brillo dorado fino */
+  html[data-tema="navidad"] .btn.main{background:linear-gradient(180deg,#f0505c,#c92a38);border-color:#f4c542aa;box-shadow:inset 0 1px 0 #ffffff50,0 0 0 1px #0004}
+  html[data-tema="navidad"] .btn.green{background:linear-gradient(180deg,#46c07f,#238a56);border-color:#46c07f;color:#04210f}
+  html[data-tema="navidad"] .tab-on,html[data-tema="navidad"] nav button.on{color:#fff}
+  html[data-tema="navidad"] nav button.on span{color:var(--oro)}
+  html[data-tema="navidad"] .story-tag{color:var(--oro)}
+
+  /* Cabecera: el punto rojo "en vivo" se vuelve un gorro de Papá Noel (margen negativo: ocupa lo mismo que el punto, así el título no baja a 2 líneas) */
+  html[data-tema="navidad"] .tally{position:relative;width:11px;height:11px;border-radius:0;box-shadow:none;background:none}
+  html[data-tema="navidad"] .tally::before{content:"";position:absolute;left:-6px;top:-7px;width:22px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M3 17C4 8 9 2 17 3c-2 3-2 6 0 9l3 5z' fill='%23e63946'/%3E%3Cpath d='M3 17C4 8 9 2 17 3' fill='none' stroke='%23ff7b84' stroke-width='1.2' stroke-linecap='round'/%3E%3Crect x='1.5' y='15.5' width='20' height='5' rx='2.5' fill='%23f6f6ef'/%3E%3Ccircle cx='18.5' cy='3.5' r='3' fill='%23f6f6ef'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 5px #e6394688)}
+  /* Luces de Navidad en el borde de abajo de la barra: dos juegos que parpadean por turnos (opacidad: casi gratis) */
+  html[data-tema="navidad"] header::before,html[data-tema="navidad"] header::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:12px;pointer-events:none;
+    background-repeat:repeat-x;background-size:72px 12px}
+  html[data-tema="navidad"] header::before{
+    background-image:radial-gradient(circle at 9px 7px,#ff4d5a 0 3.4px,#ff4d5a55 3.5px 5.5px,transparent 6px),radial-gradient(circle at 45px 7px,#ffd75a 0 3.4px,#ffd75a55 3.5px 5.5px,transparent 6px);
+    animation:navi-luz 1.8s steps(1) infinite}
+  html[data-tema="navidad"] header::after{
+    background-image:radial-gradient(circle at 27px 7px,#45d483 0 3.4px,#45d48355 3.5px 5.5px,transparent 6px),radial-gradient(circle at 63px 7px,#5fb4ff 0 3.4px,#5fb4ff55 3.5px 5.5px,transparent 6px);
+    animation:navi-luz 1.8s steps(1) infinite -.9s}
+  @keyframes navi-luz{0%{opacity:1}50%{opacity:.3}}
+  /* el cable de las luces */
+  html[data-tema="navidad"] header{border-bottom:0;box-shadow:0 5px 0 -3px #1f6b4a}
+
+  /* Ventanas: borde de bastón de caramelo arriba y adornos en el rótulo */
+  html[data-tema="navidad"] .modal{background:linear-gradient(170deg,#16303a,var(--panel) 55%);border-color:#3a5a55;border-top:0;position:relative}
+  html[data-tema="navidad"] .modal::before{content:"";display:block;height:6px;margin:-18px -16px 12px;
+    background:repeating-linear-gradient(135deg,#e63946 0 9px,#f6f6ef 9px 18px)}
+  html[data-tema="navidad"] .story-tag::before{content:"\1F384\00a0"}
+  html[data-tema="navidad"] .story-tag::after{content:"\00a0\2744\FE0E"}
+  /* Barra de abajo: gorro de nieve en el borde de arriba y un regalo en Tienda */
+  html[data-tema="navidad"] nav{position:fixed}
+  html[data-tema="navidad"] nav::before{content:"";position:absolute;left:0;right:0;top:-6px;height:7px;pointer-events:none;
+    background:radial-gradient(circle at 10px 7px,#f6f6ef 0 6px,transparent 6.5px) 0 0/20px 7px repeat-x,linear-gradient(#f6f6ef,#f6f6ef) 0 6px/100% 1px no-repeat;opacity:.92}
+  html[data-tema="navidad"] nav button[data-tab="tienda"]::after{content:"\1F381";position:absolute;top:1px;inset-inline-start:calc(50% + 7px);font-size:11px;line-height:1;pointer-events:none}
+
+  /* Saludo de fiestas (Inicio y primera ventana) */
+  .navi-saludo{display:none}
+  html[data-tema="navidad"] .navi-saludo{display:flex;align-items:center;gap:10px;margin:8px 0 12px;padding:10px 12px;border-radius:var(--radius);
+    background:linear-gradient(100deg,#7d1f2b,#1d5a40);border:1px solid #f4c54288;color:#fff;font-family:var(--f-head);font-weight:800;font-size:18px;letter-spacing:.5px}
+  html[data-tema="navidad"] .navi-saludo small{display:block;font-family:var(--f-body);font-weight:400;font-size:12.5px;letter-spacing:0;color:#ffe9b0}
+  .navi-saludo .navi-ico{font-size:26px;line-height:1}
+  .navi-saludo .navi-x{margin-left:auto;align-self:flex-start;background:none;border:0;color:#ffe9b0;font-size:16px;min-width:44px;min-height:44px;margin:-10px -12px -10px auto;cursor:pointer}
+
+  /* Nieve: dos capas fijas, solo con transform (sin JS ni nodos extra). Mosaico de 600px: la caída en 600px se repite sin salto. */
+  html[data-tema="navidad"] body::after{content:"";position:fixed;z-index:7;pointer-events:none;left:-40px;right:-40px;top:-600px;bottom:0;
+    background-image:radial-gradient(circle,#fff 0 2px,transparent 2.8px),radial-gradient(circle,#ffffffd0 0 1.5px,transparent 2.2px),radial-gradient(circle,#ffffffaa 0 3px,transparent 4px);
+    background-size:300px 300px,200px 200px,300px 300px;background-position:20px 40px,90px 10px,190px 170px;
+    animation:navi-nieve 14s linear infinite;will-change:transform}
+  html[data-tema="navidad"] body::before{box-shadow:none}
+  @keyframes navi-nieve{to{transform:translate3d(30px,600px,0)}}
+  @media (prefers-reduced-motion:reduce){
+    html[data-tema="navidad"] body::after,html[data-tema="navidad"] header::before,html[data-tema="navidad"] header::after,html[data-tema="navidad"] .tally{animation:none}
+    html[data-tema="navidad"] header::after{opacity:.7}
+  }
 </style>
 </head>
 <body>

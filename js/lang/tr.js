@@ -2319,6 +2319,11 @@
     "error.adviento_perdido": "O hediyenin günü geçti: yalnızca dünkü telafi edilebilir.",
     "error.adviento_hecho": "O günün hediyesini zaten açtın.",
     "error.meta_invalida": "Etkinlik hedefi geçerli değil.",
+    "tema.saludo": "İyi bayramlar!",
+    "tema.saludo_sub": "Yapım şirketin Noel'e büründü.",
+    "tema.boton": "Noel süslemeleri",
+    "tema.auto": "Otomatik",
+    "tema.apagada": "Kapalı",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };

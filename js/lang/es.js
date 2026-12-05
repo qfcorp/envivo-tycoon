@@ -108,6 +108,12 @@
     'historia.completa': 'Historia completa',
     'historia.cap_completado': 'Capítulo completado',
     'historia.vamos': '¡Vamos!',
+    // Tema navideño (js/tema.js)
+    'tema.saludo': '¡Felices fiestas!',
+    'tema.saludo_sub': 'Tu productora se vistió de Navidad.',
+    'tema.boton': 'Decoración navideña',
+    'tema.auto': 'Automática',
+    'tema.apagada': 'Apagada',
     'historia.nuevo_cap': 'Nuevo capítulo',
     'historia.entendido': 'Entendido',
 

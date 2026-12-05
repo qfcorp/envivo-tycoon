@@ -1,4 +1,11 @@
 
+## Navidad 2026 (5 dic 2026) — HECHO
+- Línea gráfica navideña automática (1 dic – 6 ene), sede con nieve y luces, saludo de fiestas, interruptor para apagarla.
+- Eventos nuevos: Concierto navideño, Novena, Misa de Gallo, Desfile navideño, Transmisión de Año Nuevo, Gala de Fin de Año y la temporada Día de Reyes (Cabalgata). 5 imprevistos nuevos.
+- Traducido a los 10 idiomas, probado en celular simulado. Detalle en PLAN.md (bitácora 2026-12-05) y docs/TEMPORADAS.md.
+- Para actualizar el servidor: `sudo bash /var/www/envivo/server/deploy/actualizar.sh`
+- **Falta (ideas para después):** decoración de San Valentín con el mismo sistema de `js/tema.js` (agregar otra ventana de fechas y su CSS).
+
 ## País y Ciudad en los datos de la factura (27 nov 2026)
 - La página de pago (`Facturacion::htmlPago`, `public/assets/factura.js`) pide **País** (por defecto Ecuador, visible) y **Ciudad**; el comprador los puede cambiar. `Facturacion::datosDePago` los limpia y los guarda en `facturacion_datos_compra` (sin migración: es JSON).
 - `PanelVentas::datosVenta` los manda al Panel (`comprador.pais/ciudad`, `factura.pais/ciudad/tipo_id`) y aplica la regla de exterior (`src/Exterior.php`, copia de tufactura): cédula o RUC ecuatoriano válido => con IVA; si no, país distinto de Ecuador => exterior; si no, ciudad/dirección con país extranjero; si no, tipo 08.

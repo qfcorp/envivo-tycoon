@@ -1,7 +1,7 @@
 # Temporadas: eventos especiales por fecha
 
 Pedido del dueño (23 oct 2026): "el juego nunca debe simplemente terminar". Las temporadas traen eventos especiales
-en fechas reales (Halloween, Navidad, Pase del Niño, Fin de año, San Valentín, Semana Santa y Carnaval). Funcionan
+en fechas reales (Halloween, Navidad, Pase del Niño, Fin de año, Día de Reyes, San Valentín, Semana Santa y Carnaval). Funcionan
 durante la historia y también en el modo libre, después del día ~105.
 
 Código: `js/temporadas.js`, con los textos en `js/datos.js` (TEXTOS `temp.*`, `ev.tmp_*`, `inc.tmp_*`), en `js/lang/juego/*.js`
@@ -62,3 +62,12 @@ y llamaría a `Game.registrarTipoEvento(tipo, def)` por cada evento: un tipo nue
 `def.nombre` se usa cuando no hay clave en TEXTOS. Los imprevistos y dibujos se elegirían de los que ya existen. Como la fecha
 y el progreso viven en la partida, la temporada sigue siendo determinista. Los duelos y desafíos no se ven afectados,
 porque los intentos en línea nunca aplican extensiones.
+
+## Tema navideño de la pantalla (diciembre 2026)
+
+Aparte de las temporadas de la partida, `js/tema.js` cambia la **línea gráfica** del 1 de diciembre al 6 de enero:
+pone `<html data-tema="navidad">` y todo el CSS navideño vive bajo `html[data-tema="navidad"]` en `index.html`.
+La sede navideña la dibujan `js/hub.js` (`navHub`, Inicio) y `js/art.js` (`navidadSede`, `Art.hq`); los dos usan
+`Art.temaNavidad()` (en Node se puede forzar con `Art.temaNavidad(true)`). Para demos: `?tema=navidad`, `?tema=normal`
+o `?fecha=AAAA-MM-DD`. El jugador lo apaga en Inicio → ⋯ Más (`localStorage envivo_tema = 'normal'`).
+Para otra fecha (por ejemplo San Valentín) se agrega su ventana en `js/tema.js` y su bloque de CSS con otro valor de `data-tema`.

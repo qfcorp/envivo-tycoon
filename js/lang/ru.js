@@ -2318,6 +2318,11 @@
     "error.adviento_perdido": "Этот подарок уже прошёл: можно вернуть только вчерашний.",
     "error.adviento_hecho": "Вы уже открыли подарок этого дня.",
     "error.meta_invalida": "Недопустимая цель события.",
+    "tema.saludo": "С праздниками!",
+    "tema.saludo_sub": "Ваша студия нарядилась к Рождеству.",
+    "tema.boton": "Рождественский декор",
+    "tema.auto": "Авто",
+    "tema.apagada": "Выкл.",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };

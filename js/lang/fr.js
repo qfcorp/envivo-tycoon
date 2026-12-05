@@ -2318,6 +2318,11 @@
     "error.adviento_perdido": "Ce cadeau est passé : seul celui d'hier peut être rattrapé.",
     "error.adviento_hecho": "Vous avez déjà ouvert le cadeau de ce jour.",
     "error.meta_invalida": "L'objectif de l'événement n'est pas valide.",
+    "tema.saludo": "Joyeuses fêtes !",
+    "tema.saludo_sub": "Votre société de production s'est mise aux couleurs de Noël.",
+    "tema.boton": "Décorations de Noël",
+    "tema.auto": "Automatique",
+    "tema.apagada": "Désactivées",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };
