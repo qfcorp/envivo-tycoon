@@ -130,6 +130,8 @@
     // eventos de temporada (js/temporadas.js)
     tmp_calaveras: 'concierto', tmp_arbol_ny: 'star', tmp_pase_nino: 'star', tmp_reveillon: 'concierto', tmp_anio_viejo: 'bolt',
     tmp_bodas: 'boda', tmp_serenata: 'concierto', tmp_procesion: 'misa', tmp_corso: 'concierto',
+    tmp_concierto_navideno: 'concierto', tmp_novena: 'misa', tmp_misa_gallo: 'misa', tmp_desfile_navideno: 'concierto',
+    tmp_cuenta_regresiva: 'concierto', tmp_gala_fin_anio: 'concierto', tmp_reyes: 'star',
     // temporadas nuevas (js/temporadas.js, bloque eventos_servidor)
     evs_serenata_madre: 'concierto', evs_fan_fest: 'concierto', evs_copa_fem: 'ligapro', evs_final_cont: 'final', evs_gran_final: 'final' };
   function icon(name, cls, size) {
