@@ -29,7 +29,7 @@
           positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['foso', 'hombro'], ['jib', 'grua'], ['steadicam', 'hombro'], ['dron', 'aerea']],
           req: [{ t: 'cams', n: 3 }, { t: 'grua' }] },
       } },
-    { key: 'navidad', icon: '🎄', desde: '12-01', hasta: '12-25', overlay: 'nieve', pago: 1.7, cada: 2, max: 8,
+    { key: 'navidad', icon: '🎄', desde: '12-01', hasta: '12-25', overlay: 'nieve', pago: 1.7, cada: 2, max: 10,
       meta: { n: 3 }, premios: { dinero: 5000, fama: 5, cosmetico: 'arbol' },
       eventos: {
         tmp_arbol_ny: { icon: '🎄', escena: 'concierto', posDe: 'concierto', cams: [4, 5], audio: true, stream: 1, outdoor: 1, diff: 5, pay: [4200, 8000],
@@ -37,6 +37,26 @@
           crew: P('director 1/1, productor 1/1, camarografo 3/4, cablero 1/1, sonidista 1/1, operador_graficos 1/1, piloto_dron 0/1, tecnico_transmision 1/1, coordinador_piso 1/1'),
           positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['jib', 'grua'], ['dron', 'aerea'], ['foso', 'hombro'], ['roboticas', 'robotica'], ['steadicam', 'hombro']],
           req: [{ t: 'cams', n: 4 }, { t: 'dron' }, { t: 'grua' }] },
+        tmp_concierto_navideno: { icon: '🎼', escena: 'concierto', posDe: 'concierto', cams: [3, 4], audio: true, stream: 1, outdoor: 0.2, diff: 4, pay: [3000, 5800],
+          clients: ['Coliseo Mayor Los Andes', 'Coro Sinfónico Villancico', 'Fundación Navidad para Todos'],
+          crew: P('director 1/1, productor 1/1, camarografo 3/4, cablero 1/2, sonidista 1/1, operador_graficos 0/1, tecnico_transmision 1/1, coordinador_piso 1/1'),
+          positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['foso', 'hombro'], ['jib', 'grua'], ['roboticas', 'robotica']],
+          req: [{ t: 'cams', n: 3 }, { t: 'grua' }] },
+        tmp_novena: { icon: '🕯️', escena: 'misa', posDe: 'boda', cams: [2, 2], audio: true, stream: 1, outdoor: 0.3, diff: 2, pay: [650, 1500],
+          clients: ['Parroquia San Blas', 'Comité Barrial La Floresta', 'Hermanas de la Caridad'],
+          crew: P('director 1/1, camarografo 2/2, sonidista 0/1, tecnico_transmision 1/1, runner 0/1'),
+          positions: [['frontal_altar', 'fija'], ['contraplano_fondo', 'fija'], ['gimbal', 'gimbal']],
+          req: [{ t: 'cams', n: 2 }] },
+        tmp_misa_gallo: { icon: '🐓', escena: 'misa', posDe: 'boda', cams: [3, 3], audio: true, stream: 1, outdoor: 0, diff: 3, pay: [1500, 3200],
+          clients: ['Catedral Metropolitana de San Gabriel', 'Arquidiócesis de Quito', 'Canal Católico Andino'],
+          crew: P('director 1/1, productor 0/1, camarografo 3/3, cablero 0/1, sonidista 1/1, tecnico_transmision 1/1, coordinador_piso 0/1'),
+          positions: [['frontal_altar', 'fija'], ['contraplano_fondo', 'fija'], ['gimbal', 'gimbal'], ['dron', 'aerea']],
+          req: [{ t: 'cams', n: 3 }] },
+        tmp_desfile_navideno: { icon: '🛷', escena: 'concierto', posDe: 'lanzamiento_autos', cams: [3, 4], audio: true, stream: 1, outdoor: 1, diff: 4, pay: [2400, 4800],
+          clients: ['Municipio de Loja', 'Gran Caravana Navideña del Sur', 'Cadena NBX Latinoamérica'],
+          crew: P('director 1/1, productor 1/1, camarografo 3/4, cablero 1/2, sonidista 1/1, piloto_dron 0/1, tecnico_transmision 1/1, coordinador_piso 1/1'),
+          positions: [['frontal', 'fija'], ['jib_revelacion', 'grua'], ['gimbal_auto', 'gimbal'], ['dron', 'aerea'], ['photocall', 'hombro']],
+          req: [{ t: 'cams', n: 3 }, { t: 'dron' }] },
       } },
     { key: 'pase_nino', icon: '⭐', desde: '12-15', hasta: '12-28', overlay: 'estrellas', pago: 1.3, cada: 3, max: 4,
       meta: { n: 2 }, premios: { dinero: 1500, fama: 3, cosmetico: 'pesebre' },
@@ -47,7 +67,7 @@
           positions: [['frontal_altar', 'fija'], ['gimbal', 'gimbal'], ['contraplano_fondo', 'fija'], ['dron', 'aerea']],
           req: [{ t: 'cams', n: 2 }, { t: 'dron' }] },
       } },
-    { key: 'fin_anio', icon: '🎆', desde: '12-26', hasta: '01-01', overlay: 'fuegos', pago: 1.8, cada: 2, max: 8,
+    { key: 'fin_anio', icon: '🎆', desde: '12-26', hasta: '01-01', overlay: 'fuegos', pago: 1.8, cada: 2, max: 10,
       meta: { n: 3 }, premios: { dinero: 6000, fama: 6, cosmetico: 'fuegos' },
       eventos: {
         tmp_reveillon: { icon: '🎆', escena: 'concierto', posDe: 'concierto', cams: [4, 5], audio: true, stream: 1, outdoor: 1, diff: 5, pay: [4800, 9000],
@@ -60,6 +80,25 @@
           crew: P('director 1/1, camarografo 2/3, cablero 0/1, sonidista 1/1, tecnico_transmision 1/1, coordinador_piso 0/1'),
           positions: [['frontal', 'fija'], ['abierta', 'fija'], ['gimbal_invitados', 'gimbal'], ['cenital_revelacion', 'grua']],
           req: [{ t: 'cams', n: 2 }] },
+        tmp_cuenta_regresiva: { icon: '🕛', escena: 'concierto', posDe: 'concierto', cams: [4, 5], audio: true, stream: 1, outdoor: 1, diff: 5, pay: [5200, 9600],
+          clients: ['Municipio de Quito', 'Cadena NBX Internacional', 'Plaza Grande Año Nuevo en Vivo'],
+          crew: P('director 1/1, productor 1/1, camarografo 3/4, cablero 1/1, sonidista 1/1, operador_graficos 1/1, piloto_dron 1/1, tecnico_transmision 1/1, coordinador_piso 1/1'),
+          positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['dron', 'aerea'], ['jib', 'grua'], ['foso', 'hombro'], ['roboticas', 'robotica']],
+          req: [{ t: 'cams', n: 4 }, { t: 'dron' }] },
+        tmp_gala_fin_anio: { icon: '🥂', escena: 'lanzamiento', posDe: 'lanzamiento', cams: [3, 4], audio: true, stream: 1, outdoor: 0, diff: 4, pay: [2600, 5200],
+          clients: ['Canal Estrella Producciones', 'Gala Brindis de Medianoche', 'Cadena NBX Estudios'],
+          crew: P('director 1/1, productor 1/1, camarografo 3/4, cablero 1/1, sonidista 1/1, operador_graficos 1/1, tecnico_transmision 1/1, coordinador_piso 0/1'),
+          positions: [['frontal', 'fija'], ['abierta', 'fija'], ['gimbal_invitados', 'gimbal'], ['cenital_revelacion', 'grua']],
+          req: [{ t: 'cams', n: 3 }, { t: 'grua' }] },
+      } },
+    { key: 'reyes', icon: '👑', desde: '01-02', hasta: '01-06', overlay: 'estrellas', pago: 1.4, cada: 2, max: 3,
+      meta: { n: 1 }, premios: { dinero: 1800, fama: 3, cosmetico: 'pesebre' },
+      eventos: {
+        tmp_reyes: { icon: '👑', escena: 'concierto', posDe: 'lanzamiento_autos', cams: [3, 3], audio: true, stream: 1, outdoor: 1, diff: 4, pay: [2000, 4200],
+          clients: ['Municipio de Cuenca', 'Cabalgata de Reyes Magos del Centro', 'Radio Tres Reyes FM'],
+          crew: P('director 1/1, productor 0/1, camarografo 3/3, cablero 1/1, sonidista 1/1, piloto_dron 0/1, tecnico_transmision 1/1, coordinador_piso 1/1'),
+          positions: [['frontal', 'fija'], ['jib_revelacion', 'grua'], ['gimbal_auto', 'gimbal'], ['dron', 'aerea'], ['photocall', 'hombro']],
+          req: [{ t: 'cams', n: 3 }, { t: 'dron' }] },
       } },
     { key: 'san_valentin', icon: '💘', desde: '02-07', hasta: '02-14', overlay: 'corazones', pago: 1.4, cada: 2, max: 5,
       meta: { n: 2 }, premios: { dinero: 2000, fama: 3, cosmetico: 'corazones' },
@@ -363,10 +402,18 @@
   imprevisto('tmp_frio', { when: deTemp('navidad'), need: (s) => (s.stock.battery > 0 ? null : H.NEED('need.battery')), gasta: (s) => { s.stock.battery--; }, q: [-1, -5, -10] });
   imprevisto('tmp_cuenta', { when: deTemp('navidad', 'fin_anio'), rol: 'operador_graficos', peso: 5, q: [1, -5, -9] });
   imprevisto('tmp_humo', { when: deTemp('fin_anio', 'carnaval', 'pase_nino'), need: (s, ev) => (ev.equip.some((e) => H.itemOf(e).subtipo === 'dron') ? null : H.NEED('temp.need.dron')), peso: 5, q: [3, -5, -11] });
-  imprevisto('tmp_multitud', { when: deTemp('pase_nino', 'fin_anio', 'san_valentin', 'pascua', 'carnaval', 'halloween'), rol: 'coordinador_piso', peso: 4, q: [0, -6, -9] });
+  imprevisto('tmp_multitud', { when: deTemp('pase_nino', 'fin_anio', 'reyes', 'san_valentin', 'pascua', 'carnaval', 'halloween'), rol: 'coordinador_piso', peso: 4, q: [0, -6, -9] });
   imprevisto('tmp_espuma', { when: deTemp('carnaval', 'halloween'), need: (s, ev) => (H.hasCat(ev, 'rain') ? null : H.NEED('need.rain')), peso: 4, q: [-1, -5, -9] });
   imprevisto('tmp_niebla', { when: deTemp('halloween'), rol: 'shader', peso: 6, q: [3, -5, -10] });
   imprevisto('tmp_anillo', { when: deTemp('san_valentin', 'pascua'), rol: 'productor', peso: 4, q: [4, -4, -6] });
+  // Navidad, Fin de año y Reyes: coro, Papá Noel, apagón por luces, humo sobre el dron y red saturada
+  imprevisto('tmp_coro', { when: deTemp('navidad'), rol: 'sonidista', peso: 6, q: [3, -5, -9] });
+  imprevisto('tmp_santa', { when: deTemp('navidad', 'pase_nino', 'reyes'), rol: 'productor', peso: 5, q: [3, -5, -8] });
+  imprevisto('tmp_apagon', { when: deTemp('navidad', 'fin_anio'), peso: 5, q: [2, -6, -11],
+    need: (s, ev) => (ev.equip.some((e) => ['generador_diesel', 'ups'].includes(H.itemOf(e).subtipo)) ? null : H.NEED('need.generador')) });
+  imprevisto('tmp_humo_dron', { when: deTemp('fin_anio', 'reyes'), rol: 'piloto_dron', peso: 5, q: [4, -5, -10] });
+  imprevisto('tmp_red', { when: deTemp('fin_anio', 'reyes'), peso: 6, q: [3, -6, -10],
+    need: (s, ev) => (ev.equip.some((e) => /bonding/.test(H.itemOf(e).subtipo || '')) ? null : H.NEED('need.bonding')) });
   // eventos_servidor: imprevistos propios de las temporadas nuevas (VAR que se cae, aguacero, bengalas, pantalla gigante, mariachi)
   imprevisto('evs_var', { when: deTemp('copa_femenina', 'final_continental', 'gran_final_nacional'), rol: 'operador_repeticion', peso: 6, q: [3, -5, -10] });
   imprevisto('evs_lluvia', { when: deTemp('copa_femenina', 'final_continental', 'gran_final_nacional', 'semana_finales'), need: (s, ev) => (H.hasCat(ev, 'rain') ? null : H.NEED('need.rain')), peso: 5, q: [1, -5, -10] });
