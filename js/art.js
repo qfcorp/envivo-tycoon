@@ -1513,6 +1513,117 @@
       trafico: `<g class="hq-vida hqv-trafico">${taxi}${moto}</g>`,
     };
   }
+  /* ---------- Sede en Navidad: nieve, guirnalda de luces, corona, arbolito y gorro de Papá Noel ----------
+     Se activa con data-tema="navidad" en <html> (js/tema.js, 1 dic - 6 ene). Seguro en Node (sin documento → apagado).
+     Las pruebas lo fuerzan con Art.temaNavidad(true|false|null) o con el campo temaNavidad del estado. Clases "hqn-". */
+  let navForzada = null;
+  function temaNavidad(st) {
+    if (st && typeof st.temaNavidad === 'boolean') return st.temaNavidad;
+    if (typeof navForzada === 'boolean') return navForzada;
+    try { return typeof document !== 'undefined' && document.documentElement.getAttribute('data-tema') === 'navidad'; } catch (e) { return false; }
+  }
+  const NAV_CSS = '.hq .hqn-nv{animation:hqn-nv 11s linear infinite}@keyframes hqn-nv{from{transform:translate(0,-8px)}to{transform:translate(var(--dx,8px),176px)}}'
+    + '.hq .hqn-luz{animation:hqn-luz 1.8s ease-in-out infinite}@keyframes hqn-luz{0%,100%{opacity:1}50%{opacity:.3}}'
+    + '.hq .hqn-ast{animation:hqn-ast 2.4s ease-in-out infinite}@keyframes hqn-ast{50%{opacity:.35}}'
+    + '@media (prefers-reduced-motion:reduce){.hq [class*="hqn-"]{animation:none!important}}';
+  const NAV_ID = 'art-hq-navidad';
+  function ensureNavCss() {
+    try {
+      if (typeof document === 'undefined' || !document.head) return false;
+      if (!document.getElementById(NAV_ID)) document.head.insertAdjacentHTML('beforeend', `<style id="${NAV_ID}">${NAV_CSS}</style>`);
+      return true;
+    } catch (e) { return false; }
+  }
+  // Geometría por local (garaje, oficina, estudio, centro): techo, luces, letrero, repisas con nieve, puerta y antenas
+  const NAV_GEO = [
+    { techo: [[58, 42], [180, 12], [302, 42]], gable: true, luces: [[58, 45], [180, 15], [302, 45]], letrero: [200, 46, 54, 11], repisas: [[74, 64, 18], [268, 64, 18], [93, 61, 174]], puerta: [180, 90], arbol: 334 },
+    { techo: [[56, 24], [304, 24]], luces: [[58, 37], [302, 37]], letrero: [206, 44, 68, 16], repisas: [[78, 88, 34], [118, 88, 34], [158, 88, 34], [208, 69, 64]], puerta: [240, 90], arbol: 334 },
+    { techo: [[36, 20], [324, 20]], luces: [[38, 33], [322, 33]], letrero: [218, 40, 84, 16], repisas: [[58, 43, 124], [223, 69, 74]], puerta: [260, 90], arbol: 336, hat: [282, 1] },
+    { techo: [[26, 12], [334, 12]], luces: [[28, 25], [332, 25]], letrero: [262, 34, 56, 16], repisas: [[46, 63, 48], [98, 63, 48], [150, 63, 48], [202, 63, 48], [260, 69, 60]], puerta: [290, 90], arbol: 340, hat: [290, -12] },
+  ];
+  function navidadSede(st, stage, night, u, roofX, roofY) {
+    const g = NAV_GEO[stage] || NAV_GEO[0];
+    const COL = ['#ff3b3b', '#2ecc71', '#ffd34d', '#4da3ff'];
+    const r1 = (n) => Math.round(n * 10) / 10;
+    let k = 0;
+    const bombilla = (x, y) => {
+      const c = COL[k % 4], d = ((k * 0.37) % 1.8).toFixed(2); k++;
+      return `<g class="hqn-luz" style="animation-delay:-${d}s">${night ? `<circle cx="${r1(x)}" cy="${r1(y)}" r="3.6" fill="${c}" opacity=".28"/>` : ''}<circle cx="${r1(x)}" cy="${r1(y)}" r="1.7" fill="${c}" stroke="#14171d" stroke-width=".4"/></g>`;
+    };
+    // Cable con bombillas: tramos con una pequeña caída (curva) y una bombilla al inicio y otra a la mitad
+    const cable = (pts, drop) => {
+      let d = '', b = '';
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+        const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 28));
+        for (let j = 0; j < n; j++) {
+          const ax = x0 + (x1 - x0) * j / n, ay = y0 + (y1 - y0) * j / n, bx = x0 + (x1 - x0) * (j + 1) / n, by = y0 + (y1 - y0) * (j + 1) / n;
+          const cx = (ax + bx) / 2, cy = (ay + by) / 2 + drop;
+          d += `M${r1(ax)} ${r1(ay)}Q${r1(cx)} ${r1(cy + drop)} ${r1(bx)} ${r1(by)}`;
+          b += bombilla(ax, ay) + bombilla(cx, cy + drop / 2);
+        }
+      }
+      return `<path d="${d}" stroke="#14171d" stroke-width=".7" fill="none" opacity=".8"/>${b}`;
+    };
+    // Techo: nieve gruesa con gotas; el garaje tiene techo a dos aguas, los demás plano
+    let nieveTecho = '';
+    if (g.gable) {
+      const [a, p, c] = g.techo;
+      nieveTecho = `<path d="M${a[0] - 4} ${a[1] + 1.5}L${p[0]} ${p[1] - 4}L${c[0] + 4} ${c[1] + 1.5}" stroke="#f4f8ff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`
+        + [[78, 36], [108, 28], [146, 18], [214, 18], [252, 28], [282, 36]].map(([x, y]) => `<circle cx="${x}" cy="${y + 4.5}" r="2.3" fill="#f4f8ff"/>`).join('');
+    } else {
+      const [a, c] = g.techo, w = c[0] - a[0], y = a[1];
+      nieveTecho = `<rect x="${a[0] - 3}" y="${y - 6}" width="${w + 6}" height="7" rx="3.5" fill="#f4f8ff"/>`
+        + Array.from({ length: Math.round(w / 34) }, (_, i) => `<circle cx="${r1(a[0] + 8 + i * 34 + (i % 2) * 6)}" cy="${y - 6}" r="${3 + (i % 3) * 0.7}" fill="#f4f8ff"/>`).join('')
+        + Array.from({ length: Math.round(w / 40) }, (_, i) => `<circle cx="${r1(a[0] + 14 + i * 40)}" cy="${y + 1.2}" r="2" fill="#f4f8ff"/>`).join('');
+    }
+    const repisas = g.repisas.map(([x, y, w]) => `<rect x="${x - 1}" y="${y - 2.2}" width="${w + 2}" height="3.4" rx="1.7" fill="#f4f8ff"/><circle cx="${r1(x + w * 0.3)}" cy="${y - 2.4}" r="1.6" fill="#f4f8ff"/><circle cx="${r1(x + w * 0.72)}" cy="${y - 2.2}" r="1.3" fill="#f4f8ff"/>`).join('');
+    // Luces: borde del techo y contorno del letrero (PRODUCCIONES / EN VIVO)
+    const [lx, ly, lw, lh] = g.letrero;
+    const lt = cable(g.luces, 2.2);
+    const contorno = [[lx - 2, ly - 2], [lx + lw + 2, ly - 2], [lx + lw + 2, ly + lh + 2], [lx - 2, ly + lh + 2], [lx - 2, ly - 2]];
+    let ls = `<path d="${contorno.map(([x, y], i) => (i ? 'L' : 'M') + x + ' ' + y).join('')}" stroke="#14171d" stroke-width=".7" fill="none" opacity=".8"/>`;
+    const per = 2 * (lw + lh + 8), nb = Math.max(8, Math.round(per / 15));
+    for (let i = 0; i < nb; i++) {
+      let t = i / nb * per, x, y; const w2 = lw + 4, h2 = lh + 4;
+      if (t < w2) { x = lx - 2 + t; y = ly - 2; } else if ((t -= w2) < h2) { x = lx + lw + 2; y = ly - 2 + t; } else if ((t -= h2) < w2) { x = lx + lw + 2 - t; y = ly + lh + 2; } else { t -= w2; x = lx - 2; y = ly + lh + 2 - t; }
+      ls += bombilla(x, y);
+    }
+    const capLetrero = `<rect x="${lx - 3}" y="${ly - 6}" width="${lw + 6}" height="4.4" rx="2.2" fill="#f4f8ff"/><circle cx="${lx + lw * 0.3}" cy="${ly - 6}" r="2" fill="#f4f8ff"/>`;
+    // Corona en la puerta
+    const [wx, wy] = g.puerta;
+    const corona = `<g transform="translate(${wx} ${wy})"><circle r="6.4" fill="none" stroke="#1f7a46" stroke-width="3.6"/><circle r="6.4" fill="none" stroke="#2fa05f" stroke-width="1.4" stroke-dasharray="2.2 2.6"/>`
+      + [[-4.5, -4.5], [4.8, -3.6], [0.4, 6.6], [-6.4, 2.4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#ff3b3b"/>`).join('')
+      + `<path d="M0 6.4l-4 5.6 2.4.4 1.6 2 1.6-2 2.4-.4z" fill="#d42a30"/><path d="M-3.6 5.4q3.6 2.8 7.2 0l.6 2.2q-4.2 3-8.4 0z" fill="#ff5a5a"/><circle cy="6.8" r="1.4" fill="#ffd34d"/></g>`;
+    // Gorro de Papá Noel en la antena o la punta del plato
+    const gorro = (x, y) => `<g transform="translate(${x} ${y}) rotate(12)"><path d="M-3.6 0Q-3.4-6 1.8-7.6Q3.6-5 3.8 0z" fill="#d42a30"/><rect x="-4.2" y="-.6" width="8.4" height="2.2" rx="1.1" fill="#fff"/><circle cx="2.2" cy="-7.8" r="1.5" fill="#fff"/></g>`;
+    let gorros = g.hat ? gorro(g.hat[0], g.hat[1] - 2) : '';
+    const fachada = `<g class="hq-nav hqn-fachada">${nieveTecho}${repisas}${capLetrero}${lt}${ls}${corona}${gorros}</g>`;
+    // Cielo: tinte frío, estrellas, y nieve sobre las lomas
+    const cielo = `<g class="hq-nav hqn-cielo"><rect x="0" y="-20" width="360" height="170" fill="${night ? '#0a1a44' : '#2c5a96'}" opacity="${night ? 0.34 : 0.2}"/>`
+      + (night ? [[30, -12], [66, -4], [118, -14], [196, -16], [246, -10], [300, -16], [348, -8]].map(([x, y], i) => `<path class="hqn-ast" style="animation-delay:${(i * 0.5).toFixed(1)}s" transform="translate(${x} ${y})" d="M0-2.6l.7 1.9 1.9.7-1.9.7L0 2.6l-.7-1.9-1.9-.7 1.9-.7z" fill="#fff"/>`).join('') : '')
+      + `<path d="M0 118L40 96 80 110 130 86 180 106 240 82 300 104 360 90V99L300 113 240 91 180 115 130 95 80 119 40 105 0 127z" fill="#fff" opacity="${night ? 0.5 : 0.7}"/></g>`;
+    // Suelo nevado: orilla de la vereda y montoncitos abajo (el camino queda libre para el tráfico)
+    const suelo = `<g class="hq-nav hqn-suelo"><path d="M0 141.5Q12 137.6 26 140.4T58 140.2 94 140.6 132 139.4 170 140.6 210 139.8 250 140.6 292 139.4 330 140.4 360 139.6V143H0z" fill="#f4f8ff"/>`
+      + `<path d="M0 150V147.6Q16 145.6 34 147.8T84 147.2 140 148.2 204 147 262 148 322 147 360 147.8V150z" fill="#f4f8ff" opacity=".95"/></g>`;
+    // Arbolito decorado (si ya está el árbol de temporada se corre para no encimarse)
+    const cos = st && st.temporada && Array.isArray(st.temporada.cosmeticos) ? st.temporada.cosmeticos : [];
+    const tx = cos.includes('arbol') ? 22 : g.arbol;
+    const bolas = [[-5, -9, '#ff3b3b'], [6, -12, '#ffd34d'], [-2, -21, '#4da3ff'], [4, -26, '#ff3b3b'], [-6, -17, '#ffd34d'], [1, -33, '#2ecc71'], [8, -6, '#4da3ff']];
+    const arbol = `<g class="hq-nav hqn-arbol" transform="translate(${tx} 141)"><ellipse cy="1" rx="13" ry="2.2" fill="#000" opacity=".3"/><rect x="-2" y="-6" width="4" height="7" fill="#6b4a2a"/>`
+      + '<path d="M0-48L-9-30h4L-13-17h5L-16-5h32L8-17h5L5-30h4z" fill="#1f7a46"/><path d="M0-48L-5-30h5zM0-33L-8-17h8zM0-20L-12-5h12z" fill="#2fa05f"/>'
+      + '<path d="M-9-30q4-3 9-2.4t9 2.4l-2 .6q-3.5-1.4-7-1.2t-7 1.2zM-13-17q6-3.4 13-2.8t13 2.8l-2.2.8q-5-2-10.8-1.8T-10.8-16zM-16-5q8-3.4 16-3t16 3l-3 .9q-6.5-2-13-1.8T-13-4z" fill="#f4f8ff"/>'
+      + bolas.map(([x, y, c], i) => `<circle class="hqn-luz" style="animation-delay:-${(i * 0.4).toFixed(1)}s" cx="${x}" cy="${y}" r="1.7" fill="${c}"/>`).join('')
+      + '<path class="hqn-ast" d="M0-56l1.8 3.8 4.2.6-3 3 .7 4.2L0-48.4l-3.7 2.2.7-4.2-3-3 4.2-.6z" fill="#ffd34d"/>'
+      + '<g transform="translate(9 0)"><rect x="0" y="-5" width="7" height="6" fill="#d42a30"/><path d="M3.5-5v6M0-2h7" stroke="#ffd34d" stroke-width="1"/></g></g>';
+    // Nieve que cae: ~24 copos (translate por CSS, lento)
+    const copos = Array.from({ length: 24 }, (_, i) => {
+      const x = (i * 37 + 11) % 360, r = 0.9 + (i % 3) * 0.45, dur = 9 + (i * 7) % 6, dl = -((i * 1.7) % dur), dx = ((i % 2) ? 1 : -1) * (6 + (i % 4) * 3);
+      return `<circle class="hqn-nv" cx="${x}" cy="-20" r="${r}" fill="#fff" opacity="${(0.65 + (i % 3) * 0.15).toFixed(2)}" style="--dx:${dx}px;animation-duration:${dur}s;animation-delay:${dl.toFixed(1)}s"/>`;
+    }).join('');
+    const css = ensureNavCss() ? '' : `<style>${NAV_CSS}</style>`;
+    return { cielo, suelo, fachada, arbol, copos: `<g class="hq-nav hqn-copos">${css}${copos}</g>` };
+  }
   function hq(s) {
     try {
       const st = s || {};
@@ -1596,14 +1707,15 @@
       const cosm = cosmeticosSede(st, roofX, roofY);
       const lamp = `<path d="M346 140V100" stroke="#3a4150" stroke-width="2"/><path d="M346 100h-8" stroke="#3a4150" stroke-width="2"/>${night ? `<g class="hqv-poste"><circle cx="337" cy="102" r="2.5" fill="#ffd27a"/>${cone(337, 104, 2, 36, 16, U('poolW'))}</g>` : '<circle cx="337" cy="102" r="2.5" fill="#8b95a8"/>'}`;
       const vida = vidaSede(st, stage, night, u);
+      const nav = temaNavidad(st) ? navidadSede(st, stage, night, u, roofX, roofY) : null;
       return `<svg class="hq" viewBox="0 -20 360 170" role="img" aria-label="${esc(label)}">
       <defs>${inline}${wall}</defs>
       <rect x="0" y="-20" width="360" height="170" fill="${sky}"/>
-      ${skyDeco}${vida.cielo}${hills}
+      ${skyDeco}${vida.cielo}${hills}${nav ? nav.cielo : ''}
       <ellipse cx="180" cy="141" rx="170" ry="5" fill="#000" opacity=".35"/>
-      ${building}${root.Decoracion && root.Decoracion.capa ? root.Decoracion.capa(st, stage) : ''}${vida.fachada}${roof.join('')}
+      ${building}${root.Decoracion && root.Decoracion.capa ? root.Decoracion.capa(st, stage) : ''}${vida.fachada}${roof.join('')}${nav ? nav.fachada : ''}
       <rect x="0" y="140" width="360" height="10" fill="${night ? '#1a1f2a' : '#5b6476'}"/><path d="M0 141h360" stroke="${night ? '#2a3242' : '#8f99aa'}" stroke-width="1.5"/><path d="M0 146h360" stroke="${night ? '#2a3242' : '#e9edf5'}" stroke-width="1" stroke-dasharray="10 8" opacity=".5"/>
-      ${cosm.cielo}${lamp}${side.join('')}${vida.gente}${camRow}${van}${cosm.piso}${vida.trafico}
+      ${nav ? nav.suelo : ''}${cosm.cielo}${lamp}${side.join('')}${vida.gente}${camRow}${van}${cosm.piso}${nav ? nav.arbol : ''}${vida.trafico}${nav ? nav.copos : ''}
       <rect x="8" y="-14" width="${Math.min(344, Math.round(label.length * 6.2 + 16))}" height="18" rx="9" fill="#0d0f14cc" stroke="#2a3242"/>
       <text x="16" y="-1.5" font-size="10.5" font-family="${FONT_B}" font-weight="600" fill="#e9edf5">${esc(label)}</text>
     </svg>`;
@@ -1952,7 +2064,7 @@
   }
 
   const hasIcon = (name) => Object.prototype.hasOwnProperty.call(P, name) || Object.prototype.hasOwnProperty.call(ALIAS, name);
-  root.Art = { icon, hasIcon, portrait, hq, scene, item, avatar, rarity, RARITIES, SUBTIPOS, subtipo: (t, o) => { try { return subtipoOf(t, o); } catch (e) { return 'case'; } }, PORTRAIT_NAMES,
+  root.Art = { temaNavidad: (v) => { navForzada = typeof v === 'boolean' ? v : null; return temaNavidad(); }, icon, hasIcon, portrait, hq, scene, item, avatar, rarity, RARITIES, SUBTIPOS, subtipo: (t, o) => { try { return subtipoOf(t, o); } catch (e) { return 'case'; } }, PORTRAIT_NAMES,
     // Piezas para dibujar la sede por dentro (js/hub.js): las mismas de Art.hq
-    _k: { U, uid, lin, esc, FONT_D, FONT_B, vanSide, sceneCam, droneSmall, vidaSede, cosmeticosSede, ensureShared, sharedDefs, catalogItem } };
+    _k: { temaNavidad, navidadSede, U, uid, lin, esc, FONT_D, FONT_B, vanSide, sceneCam, droneSmall, vidaSede, cosmeticosSede, ensureShared, sharedDefs, catalogItem } };
 })(typeof window !== 'undefined' ? window : globalThis);
