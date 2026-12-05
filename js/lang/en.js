@@ -1926,6 +1926,11 @@
     "res.ver_cuentas": "Where the profit comes from",
     "sw.nueva": "A new version is available",
     "sw.actualizar": "Update",
+    "tema.saludo": "Happy holidays!",
+    "tema.saludo_sub": "Your production company is dressed up for Christmas.",
+    "tema.boton": "Christmas decorations",
+    "tema.auto": "Automatic",
+    "tema.apagada": "Off",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     "clip.titulo": "Your play of the day on video",
     "clip.boton": "Share video",

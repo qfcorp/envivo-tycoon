@@ -2318,6 +2318,11 @@
     "error.adviento_perdido": "这份礼物已经过期，只能补领昨天的。",
     "error.adviento_hecho": "那天的礼物你已经打开过了。",
     "error.meta_invalida": "活动目标无效。",
+    "tema.saludo": "节日快乐！",
+    "tema.saludo_sub": "你的制作公司换上了圣诞新装。",
+    "tema.boton": "圣诞装饰",
+    "tema.auto": "自动",
+    "tema.apagada": "关闭",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };

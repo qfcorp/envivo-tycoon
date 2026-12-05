@@ -2318,6 +2318,11 @@
     "error.adviento_perdido": "Esse presente já passou: só dá para recuperar o de ontem.",
     "error.adviento_hecho": "Você já abriu o presente desse dia.",
     "error.meta_invalida": "A meta do evento não é válida.",
+    "tema.saludo": "Boas festas!",
+    "tema.saludo_sub": "Sua produtora se vestiu de Natal.",
+    "tema.boton": "Decoração de Natal",
+    "tema.auto": "Automática",
+    "tema.apagada": "Desligada",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };

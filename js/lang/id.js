@@ -2319,6 +2319,11 @@
     "error.adviento_perdido": "Hadiah itu sudah lewat: hanya hadiah kemarin yang bisa diambil.",
     "error.adviento_hecho": "Kamu sudah membuka hadiah hari itu.",
     "error.meta_invalida": "Target acara tidak valid.",
+    "tema.saludo": "Selamat hari raya!",
+    "tema.saludo_sub": "Perusahaan produksimu berdandan Natal.",
+    "tema.boton": "Dekorasi Natal",
+    "tema.auto": "Otomatis",
+    "tema.apagada": "Mati",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };

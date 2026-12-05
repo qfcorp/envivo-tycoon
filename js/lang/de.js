@@ -2319,6 +2319,11 @@
     "error.adviento_perdido": "Dieses Geschenk ist vorbei: Nur das von gestern lässt sich nachholen.",
     "error.adviento_hecho": "Du hast das Geschenk dieses Tages schon geöffnet.",
     "error.meta_invalida": "Das Eventziel ist ungültig.",
+    "tema.saludo": "Frohe Feiertage!",
+    "tema.saludo_sub": "Deine Produktionsfirma hat sich weihnachtlich herausgeputzt.",
+    "tema.boton": "Weihnachtsdeko",
+    "tema.auto": "Automatisch",
+    "tema.apagada": "Aus",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };
