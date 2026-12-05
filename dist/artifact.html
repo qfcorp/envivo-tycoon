@@ -2,6 +2,66 @@
 <title>EN VIVO Tycoon</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <!-- app de iPhone (TukanIOS): sin tienda de dinero real; el primero de los diferidos, antes de conectar con el servidor -->
+<script>
+/* EN VIVO Tycoon — Tema de temporada (línea gráfica navideña).
+   Se carga SÍNCRONO en el (justo después de js/pwa.js) para que el atributo data-tema ya esté puesto antes de la
+   primera pintura (si no, la pantalla parpadearía del tema normal al navideño). No hay scripts en línea (CSP).
+   - Activo del 1 de diciembre al 6 de enero (fecha del celular; igual que js/ui.js acepta window.__ENVIVO_FECHA y ?fecha=AAAA-MM-DD).
+   - ?tema=navidad lo fuerza, ?tema=normal lo apaga (sin guardar nada: es para demos y pruebas).
+   - Preferencia del jugador en localStorage 'envivo_tema': 'auto' (por defecto) o 'normal' (sin decoración).
+   - window.EnVivoTema = { activo() → 'navidad'|null, enTemporada() → boolean, pref() → 'auto'|'normal', set(pref) }.
+   Todo el diseño vive en index.html, bajo html[data-tema="navidad"]: fuera de temporada no cambia nada. */
+(function (root) {
+  'use strict';
+  const KEY = 'envivo_tema';
+  const COLOR_NORMAL = '#0d0f14', COLOR_NAVIDAD = '#0b1a1c';
+  const q = (n) => { try { const m = new RegExp('[?&]' + n + '=([^&#]*)').exec(root.location.search); return m ? decodeURIComponent(m[1]) : null; } catch (e) { return null; } };
+
+  function fechaHoy() {
+    try {
+      if (typeof root.__ENVIVO_FECHA === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(root.__ENVIVO_FECHA)) return root.__ENVIVO_FECHA;
+      const f = q('fecha');
+      if (f && /^\d{4}-\d{2}-\d{2}$/.test(f)) return f;
+    } catch (e) { /* sigue con el reloj */ }
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  // Del 1 de diciembre al 6 de enero (Reyes) incluidos: compara mes-día como texto
+  function enTemporada() { const md = fechaHoy().slice(5); return md >= '12-01' || md <= '01-06'; }
+
+  function pref() { try { return root.localStorage.getItem(KEY) === 'normal' ? 'normal' : 'auto'; } catch (e) { return 'auto'; } }
+
+  function activo() {
+    const url = q('tema');
+    if (url === 'navidad') return 'navidad';
+    if (url === 'normal') return null;
+    return pref() !== 'normal' && enTemporada() ? 'navidad' : null;
+  }
+
+  function aplicar() {
+    const t = activo();
+    const el = root.document.documentElement;
+    if (t) el.setAttribute('data-tema', t); else el.removeAttribute('data-tema');
+    try {
+      const m = root.document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute('content', t ? COLOR_NAVIDAD : COLOR_NORMAL);
+    } catch (e) { /* sin meta */ }
+    return t;
+  }
+
+  function set(p) {
+    try { if (p === 'normal') root.localStorage.setItem(KEY, 'normal'); else root.localStorage.removeItem(KEY); } catch (e) { /* sin almacenamiento: vale solo esta sesión */ }
+    return aplicar();
+  }
+
+  // Clave de la temporada actual ('navidad-2026' vale del 1 dic 2026 al 6 ene 2027): para avisos que se cierran una vez
+  function temporadaId() { const f = fechaHoy(); const y = Number(f.slice(0, 4)); return 'navidad-' + (f.slice(5) <= '01-06' ? y - 1 : y); }
+  root.EnVivoTema = { activo, enTemporada, pref, set, temporadaId };
+  aplicar();
+})(window);
+
+</script>
+<!-- tema de temporada (Navidad): síncrono para que data-tema esté puesto antes de la primera pintura -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -877,6 +937,78 @@
   /* Casillas del personal: toda la fila es la zona de toque (≥44 px) */
   .pick{min-height:48px;cursor:pointer}
   .pick input{flex:none;margin:0}
+
+  /* =====================================================================================================
+     Tema de temporada: NAVIDAD. Solo existe con <html data-tema="navidad"> (lo pone js/tema.js del 1 dic al 6 ene,
+     o ?tema=navidad). Fuera de la temporada nada de esto se aplica. Sin imágenes externas: SVG en data: y degradados.
+     ===================================================================================================== */
+  html[data-tema="navidad"]{
+    --bg:#08151a; --panel:#10222a; --panel2:#18303a; --line:#2c4a52;
+    --text:#f3f7f2; --muted:#a3bab6;
+    --red:#e63946; --amber:#f4c542; --green:#3fb274; --blue:#6cb6ff;
+    --pino:#1f6b4a; --oro:#f4c542;
+    background:radial-gradient(120% 55% at 50% 0,#123a35 0,transparent 70%),radial-gradient(90% 40% at 50% 100%,#2b1318 0,transparent 70%),var(--bg);
+    background-attachment:fixed;
+  }
+  html[data-tema="navidad"] body{background:transparent}
+  html[data-tema="navidad"] header{background:linear-gradient(var(--bg) 82%,#08151a00);padding-bottom:16px}
+  html[data-tema="navidad"] nav{background:#0a1a1ff2;border-top-color:#3a5a4e}
+  /* Tarjetas con un tinte verde abajo y rojo apenas arriba */
+  html[data-tema="navidad"] .card{background:linear-gradient(160deg,#15292f,var(--panel) 60%);border-color:#2f4d52}
+  html[data-tema="navidad"] .chip{background:linear-gradient(160deg,#17302f,var(--panel));border-color:#33564f}
+  /* Botón principal: rojo navideño con un brillo dorado fino */
+  html[data-tema="navidad"] .btn.main{background:linear-gradient(180deg,#f0505c,#c92a38);border-color:#f4c542aa;box-shadow:inset 0 1px 0 #ffffff50,0 0 0 1px #0004}
+  html[data-tema="navidad"] .btn.green{background:linear-gradient(180deg,#46c07f,#238a56);border-color:#46c07f;color:#04210f}
+  html[data-tema="navidad"] .tab-on,html[data-tema="navidad"] nav button.on{color:#fff}
+  html[data-tema="navidad"] nav button.on span{color:var(--oro)}
+  html[data-tema="navidad"] .story-tag{color:var(--oro)}
+
+  /* Cabecera: el punto rojo "en vivo" se vuelve un gorro de Papá Noel */
+  html[data-tema="navidad"] .tally{width:22px;height:20px;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M3 17C4 8 9 2 17 3c-2 3-2 6 0 9l3 5z' fill='%23e63946'/%3E%3Cpath d='M3 17C4 8 9 2 17 3' fill='none' stroke='%23ff7b84' stroke-width='1.2' stroke-linecap='round'/%3E%3Crect x='1.5' y='15.5' width='20' height='5' rx='2.5' fill='%23f6f6ef'/%3E%3Ccircle cx='18.5' cy='3.5' r='3' fill='%23f6f6ef'/%3E%3C/svg%3E") center/contain no-repeat;margin-inline-end:2px;filter:drop-shadow(0 0 5px #e6394688)}
+  /* Luces de Navidad en el borde de abajo de la barra: dos juegos que parpadean por turnos (opacidad: casi gratis) */
+  html[data-tema="navidad"] header::before,html[data-tema="navidad"] header::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:12px;pointer-events:none;
+    background-repeat:repeat-x;background-size:72px 12px}
+  html[data-tema="navidad"] header::before{
+    background-image:radial-gradient(circle at 9px 7px,#ff4d5a 0 3.4px,#ff4d5a55 3.5px 5.5px,transparent 6px),radial-gradient(circle at 45px 7px,#ffd75a 0 3.4px,#ffd75a55 3.5px 5.5px,transparent 6px);
+    animation:navi-luz 1.8s steps(1) infinite}
+  html[data-tema="navidad"] header::after{
+    background-image:radial-gradient(circle at 27px 7px,#45d483 0 3.4px,#45d48355 3.5px 5.5px,transparent 6px),radial-gradient(circle at 63px 7px,#5fb4ff 0 3.4px,#5fb4ff55 3.5px 5.5px,transparent 6px);
+    animation:navi-luz 1.8s steps(1) infinite -.9s}
+  @keyframes navi-luz{0%{opacity:1}50%{opacity:.3}}
+  /* el cable de las luces */
+  html[data-tema="navidad"] header{border-bottom:0;box-shadow:0 5px 0 -3px #1f6b4a}
+
+  /* Ventanas: borde de bastón de caramelo arriba y adornos en el rótulo */
+  html[data-tema="navidad"] .modal{background:linear-gradient(170deg,#16303a,var(--panel) 55%);border-color:#3a5a55;border-top:0;position:relative}
+  html[data-tema="navidad"] .modal::before{content:"";display:block;height:6px;margin:-18px -16px 12px;
+    background:repeating-linear-gradient(135deg,#e63946 0 9px,#f6f6ef 9px 18px)}
+  html[data-tema="navidad"] .story-tag::before{content:"\1F384\00a0"}
+  html[data-tema="navidad"] .story-tag::after{content:"\00a0\2744\FE0E"}
+  /* Barra de abajo: gorro de nieve en el borde de arriba y un regalo en Tienda */
+  html[data-tema="navidad"] nav{position:fixed}
+  html[data-tema="navidad"] nav::before{content:"";position:absolute;left:0;right:0;top:-6px;height:7px;pointer-events:none;
+    background:radial-gradient(circle at 10px 7px,#f6f6ef 0 6px,transparent 6.5px) 0 0/20px 7px repeat-x,linear-gradient(#f6f6ef,#f6f6ef) 0 6px/100% 1px no-repeat;opacity:.92}
+  html[data-tema="navidad"] nav button[data-tab="tienda"]::after{content:"\1F381";position:absolute;top:1px;inset-inline-start:calc(50% + 7px);font-size:11px;line-height:1;pointer-events:none}
+
+  /* Saludo de fiestas (Inicio y primera ventana) */
+  .navi-saludo{display:none}
+  html[data-tema="navidad"] .navi-saludo{display:flex;align-items:center;gap:10px;margin:8px 0 12px;padding:10px 12px;border-radius:var(--radius);
+    background:linear-gradient(100deg,#7d1f2b,#1d5a40);border:1px solid #f4c54288;color:#fff;font-family:var(--f-head);font-weight:800;font-size:18px;letter-spacing:.5px}
+  html[data-tema="navidad"] .navi-saludo small{display:block;font-family:var(--f-body);font-weight:400;font-size:12.5px;letter-spacing:0;color:#ffe9b0}
+  .navi-saludo .navi-ico{font-size:26px;line-height:1}
+  .navi-saludo .navi-x{margin-left:auto;align-self:flex-start;background:none;border:0;color:#ffe9b0;font-size:16px;min-width:44px;min-height:44px;margin:-10px -12px -10px auto;cursor:pointer}
+
+  /* Nieve: dos capas fijas, solo con transform (sin JS ni nodos extra). Mosaico de 600px: la caída en 600px se repite sin salto. */
+  html[data-tema="navidad"] body::after{content:"";position:fixed;z-index:7;pointer-events:none;left:-40px;right:-40px;top:-600px;bottom:0;
+    background-image:radial-gradient(circle,#fff 0 2px,transparent 2.8px),radial-gradient(circle,#ffffffd0 0 1.5px,transparent 2.2px),radial-gradient(circle,#ffffffaa 0 3px,transparent 4px);
+    background-size:300px 300px,200px 200px,300px 300px;background-position:20px 40px,90px 10px,190px 170px;
+    animation:navi-nieve 14s linear infinite;will-change:transform}
+  html[data-tema="navidad"] body::before{box-shadow:none}
+  @keyframes navi-nieve{to{transform:translate3d(30px,600px,0)}}
+  @media (prefers-reduced-motion:reduce){
+    html[data-tema="navidad"] body::after,html[data-tema="navidad"] header::before,html[data-tema="navidad"] header::after,html[data-tema="navidad"] .tally{animation:none}
+    html[data-tema="navidad"] header::after{opacity:.7}
+  }
 </style>
 <header class="gut">
   <div class="brand"><span class="tally"></span> En Vivo Tycoon<span class="vipbadge" id="vipBadge" hidden>VIP</span><button class="iconbtn" id="muteBtn" data-act="mute" aria-label="Sonido" data-i18n-aria="head.sonido"></button><button class="iconbtn" id="musicBtn" data-act="music" aria-label="Música" data-i18n-aria="head.musica" hidden></button><button class="iconbtn langbtn" id="langBtn" data-act="idioma" aria-label="Idioma" data-i18n-aria="idioma.boton" hidden></button></div>
@@ -2841,6 +2973,11 @@
     "res.ver_cuentas": "Where the profit comes from",
     "sw.nueva": "A new version is available",
     "sw.actualizar": "Update",
+    "tema.saludo": "Happy holidays!",
+    "tema.saludo_sub": "Your production company is dressed up for Christmas.",
+    "tema.boton": "Christmas decorations",
+    "tema.auto": "Automatic",
+    "tema.apagada": "Off",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     "clip.titulo": "Your play of the day on video",
     "clip.boton": "Share video",
@@ -5083,6 +5220,46 @@
     "inc.evs_mariachi.r0": "{nombre} set it all up in two minutes: the moms cried with emotion",
     "inc.evs_mariachi.r1": "{nombre} tried, but you hear the crowd more than the trumpets",
     "inc.evs_mariachi.r2": "The serenade sounded distant and windy",
+    "temp.reyes.nombre": "Three Kings' Day",
+    "temp.reyes.premio": "Three Kings star on the roof",
+    "temp.reyes.trofeo": "Three Kings Trophy",
+    "ev.tmp_concierto_navideno": "Grand Christmas Choir and Orchestra Concert at the Coliseum",
+    "ev.tmp_novena": "Neighborhood Christmas novena",
+    "ev.tmp_misa_gallo": "Midnight Mass at the Cathedral",
+    "ev.tmp_desfile_navideno": "Grand Christmas Float Parade",
+    "ev.tmp_cuenta_regresiva": "New Year's countdown broadcast at Plaza Grande",
+    "ev.tmp_gala_fin_anio": "Year-End Gala at the TV studio",
+    "ev.tmp_reyes": "Three Kings cavalcade through the city",
+    "inc.tmp_coro.t": "The choir's wireless mics pick up another signal and a buzz comes through",
+    "inc.tmp_coro.o0": "Have the sound engineer change frequency",
+    "inc.tmp_coro.o1": "Keep going with the buzz",
+    "inc.tmp_coro.r0": "{nombre} found a clean frequency: the choir sounds crystal clear",
+    "inc.tmp_coro.r1": "{nombre} changed frequency, but the carol solo got cut off",
+    "inc.tmp_coro.r2": "The buzz crept into the whole carol",
+    "inc.tmp_santa.t": "Santa is late and the host runs out of things to say",
+    "inc.tmp_santa.o0": "Have the producer stretch the show with guests",
+    "inc.tmp_santa.o1": "Stay on the static shot and wait",
+    "inc.tmp_santa.r0": "{nombre} put together a filler segment with the kids and Santa walked in to cheers",
+    "inc.tmp_santa.r1": "{nombre} couldn't find anything to put on and the show dragged on forever",
+    "inc.tmp_santa.r2": "Minutes of silence staring at an empty sleigh",
+    "inc.tmp_apagon.t": "So many Christmas lights on stage trip the breaker: the power goes out",
+    "inc.tmp_apagon.o0": "Switch the stage to the generator or UPS",
+    "inc.tmp_apagon.o1": "Wait for the power to come back",
+    "inc.tmp_apagon.r0": "The backup kicked in on time and almost nobody noticed the blackout",
+    "inc.tmp_apagon.r1": "The backup was slow to start and the picture cut out for a moment",
+    "inc.tmp_apagon.r2": "The broadcast went black until the power came back",
+    "inc.tmp_humo_dron.t": "Firework smoke blinds the drone",
+    "inc.tmp_humo_dron.o0": "Have the pilot fly the drone above the smoke",
+    "inc.tmp_humo_dron.o1": "Land and wait",
+    "inc.tmp_humo_dron.r0": "{nombre} climbed above the smoke: spectacular aerial shot of the fireworks",
+    "inc.tmp_humo_dron.r1": "{nombre} lost the image and had to make an emergency landing",
+    "inc.tmp_humo_dron.r2": "No aerial shots for the whole show",
+    "inc.tmp_red.t": "The crowd overloads the mobile network and the stream upload keeps stuttering",
+    "inc.tmp_red.o0": "Switch to the multi-network bonding backpack",
+    "inc.tmp_red.o1": "Stay on the current network",
+    "inc.tmp_red.r0": "The bonding backpack combined the networks and the signal came out stable",
+    "inc.tmp_red.r1": "Even the bonding got overloaded: the picture froze several times",
+    "inc.tmp_red.r2": "The stream stuttered right at the key moment",
   };
   if (root.I18N && typeof root.I18N.registrarJuego === 'function') root.I18N.registrarJuego("en", D);
   else { root.I18N_JUEGO = root.I18N_JUEGO || {}; root.I18N_JUEGO["en"] = D; }
@@ -7411,6 +7588,11 @@
     "error.adviento_perdido": "Esse presente já passou: só dá para recuperar o de ontem.",
     "error.adviento_hecho": "Você já abriu o presente desse dia.",
     "error.meta_invalida": "A meta do evento não é válida.",
+    "tema.saludo": "Boas festas!",
+    "tema.saludo_sub": "Sua produtora se vestiu de Natal.",
+    "tema.boton": "Decoração de Natal",
+    "tema.auto": "Automática",
+    "tema.apagada": "Desligada",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };
@@ -9240,6 +9422,46 @@
     "inc.evs_mariachi.r0": "{nombre} montou tudo em dois minutos: as mães choraram de emoção",
     "inc.evs_mariachi.r1": "{nombre} tentou, mas se ouve mais o público do que os trompetes",
     "inc.evs_mariachi.r2": "A serenata soou distante e com vento",
+    "temp.reyes.nombre": "Dia de Reis",
+    "temp.reyes.premio": "Estrela dos Reis Magos no teto",
+    "temp.reyes.trofeo": "Troféu Reis Magos",
+    "ev.tmp_concierto_navideno": "Grande Concerto de Natal de Coro e Orquestra no Coliseu",
+    "ev.tmp_novena": "Novena de Natal do bairro",
+    "ev.tmp_misa_gallo": "Missa do Galo na Catedral",
+    "ev.tmp_desfile_navideno": "Grande Desfile de Carros Alegóricos de Natal",
+    "ev.tmp_cuenta_regresiva": "Transmissão de Ano Novo na Plaza Grande",
+    "ev.tmp_gala_fin_anio": "Gala de Fim de Ano no estúdio de TV",
+    "ev.tmp_reyes": "Cavalgada dos Reis Magos pela cidade",
+    "inc.tmp_coro.t": "Os microfones sem fio do coro pegam outro sinal e surge um zumbido",
+    "inc.tmp_coro.o0": "Pedir que o técnico de som mude de frequência",
+    "inc.tmp_coro.o1": "Seguir com o zumbido",
+    "inc.tmp_coro.r0": "{nombre} achou uma frequência limpa: o coro soa nítido",
+    "inc.tmp_coro.r1": "{nombre} mudou de frequência, mas o solo da canção de Natal foi cortado",
+    "inc.tmp_coro.r2": "O zumbido tomou conta de toda a canção",
+    "inc.tmp_santa.t": "O Papai Noel está atrasado e o apresentador fica sem assunto",
+    "inc.tmp_santa.o0": "Pedir que o produtor estique o programa com convidados",
+    "inc.tmp_santa.o1": "Ficar no plano fixo e esperar",
+    "inc.tmp_santa.r0": "{nombre} montou um enchimento com as crianças e o Papai Noel entrou sob aplausos",
+    "inc.tmp_santa.r1": "{nombre} não achou o que colocar no ar e o programa se arrastou",
+    "inc.tmp_santa.r2": "Minutos de silêncio olhando para um trenó vazio",
+    "inc.tmp_apagon.t": "Tantas luzes de Natal no palco derrubam a tomada: acaba a luz",
+    "inc.tmp_apagon.o0": "Passar o palco para o gerador ou nobreak",
+    "inc.tmp_apagon.o1": "Esperar a luz voltar",
+    "inc.tmp_apagon.r0": "O backup ligou a tempo e quase ninguém notou o apagão",
+    "inc.tmp_apagon.r1": "O backup demorou a ligar e a imagem caiu por um instante",
+    "inc.tmp_apagon.r2": "A transmissão ficou preta até a luz voltar",
+    "inc.tmp_humo_dron.t": "A fumaça dos fogos de artifício deixa o drone cego",
+    "inc.tmp_humo_dron.o0": "Pedir que o piloto suba o drone acima da fumaça",
+    "inc.tmp_humo_dron.o1": "Pousar e esperar",
+    "inc.tmp_humo_dron.r0": "{nombre} subiu acima da fumaça: tomada aérea espetacular dos fogos",
+    "inc.tmp_humo_dron.r1": "{nombre} perdeu a imagem e teve de pousar de emergência",
+    "inc.tmp_humo_dron.r2": "Ficou sem tomadas aéreas durante todo o espetáculo",
+    "inc.tmp_red.t": "A multidão satura a rede móvel e o envio da transmissão fica picotado",
+    "inc.tmp_red.o0": "Passar para a mochila de bonding com várias redes",
+    "inc.tmp_red.o1": "Seguir com a rede que há",
+    "inc.tmp_red.r0": "A mochila de bonding somou as redes e o sinal saiu estável",
+    "inc.tmp_red.r1": "Até o bonding saturou: a imagem congelou várias vezes",
+    "inc.tmp_red.r2": "A transmissão picotou justo no momento-chave",
   };
   if (root.I18N && typeof root.I18N.registrarJuego === 'function') root.I18N.registrarJuego("pt-BR", D);
   else { root.I18N_JUEGO = root.I18N_JUEGO || {}; root.I18N_JUEGO["pt-BR"] = D; }
@@ -11568,6 +11790,11 @@
     "error.adviento_perdido": "Ce cadeau est passé : seul celui d'hier peut être rattrapé.",
     "error.adviento_hecho": "Vous avez déjà ouvert le cadeau de ce jour.",
     "error.meta_invalida": "L'objectif de l'événement n'est pas valide.",
+    "tema.saludo": "Joyeuses fêtes !",
+    "tema.saludo_sub": "Votre société de production s'est mise aux couleurs de Noël.",
+    "tema.boton": "Décorations de Noël",
+    "tema.auto": "Automatique",
+    "tema.apagada": "Désactivées",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };
@@ -13397,6 +13624,46 @@
     "inc.evs_mariachi.r0": "{nombre} a tout monté en deux minutes : les mamans ont pleuré d'émotion",
     "inc.evs_mariachi.r1": "{nombre} a essayé, mais on entend plus le public que les trompettes",
     "inc.evs_mariachi.r2": "La sérénade s'est entendue au loin, avec du vent",
+    "temp.reyes.nombre": "Fête des Rois",
+    "temp.reyes.premio": "Étoile des Rois mages sur le toit",
+    "temp.reyes.trofeo": "Trophée des Rois mages",
+    "ev.tmp_concierto_navideno": "Grand concert de Noël du chœur et de l'orchestre au Colisée",
+    "ev.tmp_novena": "Neuvaine de Noël du quartier",
+    "ev.tmp_misa_gallo": "Messe de minuit à la cathédrale",
+    "ev.tmp_desfile_navideno": "Grand défilé de chars de Noël",
+    "ev.tmp_cuenta_regresiva": "Direct du Nouvel An sur la Plaza Grande",
+    "ev.tmp_gala_fin_anio": "Gala de fin d'année au studio de télé",
+    "ev.tmp_reyes": "Cavalcade des Rois mages à travers la ville",
+    "inc.tmp_coro.t": "Les micros sans fil du chœur captent un autre signal et un bourdonnement s'installe",
+    "inc.tmp_coro.o0": "Demander à l'ingénieur du son de changer de fréquence",
+    "inc.tmp_coro.o1": "Continuer avec le bourdonnement",
+    "inc.tmp_coro.r0": "{nombre} a trouvé une fréquence propre : le chœur s'entend parfaitement",
+    "inc.tmp_coro.r1": "{nombre} a changé de fréquence, mais le solo du chant de Noël a été coupé",
+    "inc.tmp_coro.r2": "Le bourdonnement a gâché tout le chant de Noël",
+    "inc.tmp_santa.t": "Le Père Noël est en retard et l'animateur n'a plus rien à dire",
+    "inc.tmp_santa.o0": "Demander au producteur de rallonger l'émission avec des invités",
+    "inc.tmp_santa.o1": "Rester sur le plan fixe et attendre",
+    "inc.tmp_santa.r0": "{nombre} a improvisé un remplissage avec les enfants et le Père Noël est entré sous les applaudissements",
+    "inc.tmp_santa.r1": "{nombre} n'a rien trouvé à diffuser et l'émission s'est éternisée",
+    "inc.tmp_santa.r2": "Des minutes de silence devant un traîneau vide",
+    "inc.tmp_apagon.t": "Tant de guirlandes de Noël sur scène font sauter le disjoncteur : plus de courant",
+    "inc.tmp_apagon.o0": "Basculer la scène sur le groupe électrogène ou l'onduleur",
+    "inc.tmp_apagon.o1": "Attendre le retour du courant",
+    "inc.tmp_apagon.r0": "Le secours s'est enclenché à temps et presque personne n'a remarqué la panne",
+    "inc.tmp_apagon.r1": "Le secours a tardé à démarrer et l'image a coupé un instant",
+    "inc.tmp_apagon.r2": "La diffusion est passée au noir jusqu'au retour du courant",
+    "inc.tmp_humo_dron.t": "La fumée des feux d'artifice aveugle le drone",
+    "inc.tmp_humo_dron.o0": "Demander au pilote de monter le drone au-dessus de la fumée",
+    "inc.tmp_humo_dron.o1": "Atterrir et attendre",
+    "inc.tmp_humo_dron.r0": "{nombre} est monté au-dessus de la fumée : prise de vue aérienne spectaculaire du feu d'artifice",
+    "inc.tmp_humo_dron.r1": "{nombre} a perdu l'image et a dû atterrir en urgence",
+    "inc.tmp_humo_dron.r2": "Plus aucune prise de vue aérienne pendant tout le spectacle",
+    "inc.tmp_red.t": "La foule sature le réseau mobile et l'envoi du direct saccade",
+    "inc.tmp_red.o0": "Passer au sac à dos de bonding multi-réseaux",
+    "inc.tmp_red.o1": "Rester sur le réseau actuel",
+    "inc.tmp_red.r0": "Le sac à dos de bonding a additionné les réseaux et le signal est resté stable",
+    "inc.tmp_red.r1": "Même le bonding a saturé : l'image s'est figée plusieurs fois",
+    "inc.tmp_red.r2": "Le direct a saccadé juste au moment clé",
   };
   if (root.I18N && typeof root.I18N.registrarJuego === 'function') root.I18N.registrarJuego("fr", D);
   else { root.I18N_JUEGO = root.I18N_JUEGO || {}; root.I18N_JUEGO["fr"] = D; }
@@ -15726,6 +15993,11 @@
     "error.adviento_perdido": "Dieses Geschenk ist vorbei: Nur das von gestern lässt sich nachholen.",
     "error.adviento_hecho": "Du hast das Geschenk dieses Tages schon geöffnet.",
     "error.meta_invalida": "Das Eventziel ist ungültig.",
+    "tema.saludo": "Frohe Feiertage!",
+    "tema.saludo_sub": "Deine Produktionsfirma hat sich weihnachtlich herausgeputzt.",
+    "tema.boton": "Weihnachtsdeko",
+    "tema.auto": "Automatisch",
+    "tema.apagada": "Aus",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };
@@ -17555,6 +17827,46 @@
     "inc.evs_mariachi.r0": "{nombre} hat alles in zwei Minuten aufgebaut: Die Mamas haben vor Rührung geweint",
     "inc.evs_mariachi.r1": "{nombre} hat es versucht, aber man hört das Publikum mehr als die Trompeten",
     "inc.evs_mariachi.r2": "Das Ständchen klang weit weg und windig",
+    "temp.reyes.nombre": "Dreikönigstag",
+    "temp.reyes.premio": "Stern der Heiligen Drei Könige auf dem Dach",
+    "temp.reyes.trofeo": "Trophäe Heilige Drei Könige",
+    "ev.tmp_concierto_navideno": "Großes Weihnachtskonzert von Chor und Orchester im Kolosseum",
+    "ev.tmp_novena": "Weihnachtsnovene im Viertel",
+    "ev.tmp_misa_gallo": "Christmette in der Kathedrale",
+    "ev.tmp_desfile_navideno": "Großer Weihnachts-Festwagenumzug",
+    "ev.tmp_cuenta_regresiva": "Neujahrsübertragung auf der Plaza Grande",
+    "ev.tmp_gala_fin_anio": "Silvestergala im TV-Studio",
+    "ev.tmp_reyes": "Dreikönigs-Kavalkade durch die Stadt",
+    "inc.tmp_coro.t": "Die Funkmikros des Chors fangen ein anderes Signal ein und es brummt",
+    "inc.tmp_coro.o0": "Den Tonmeister die Frequenz wechseln lassen",
+    "inc.tmp_coro.o1": "Mit dem Brummen weitermachen",
+    "inc.tmp_coro.r0": "{nombre} fand eine saubere Frequenz: der Chor klingt klar",
+    "inc.tmp_coro.r1": "{nombre} wechselte die Frequenz, aber das Solo des Weihnachtslieds brach ab",
+    "inc.tmp_coro.r2": "Das Brummen zog sich durch das ganze Weihnachtslied",
+    "inc.tmp_santa.t": "Der Weihnachtsmann kommt zu spät und dem Moderator geht der Stoff aus",
+    "inc.tmp_santa.o0": "Den Produzenten die Sendung mit Gästen strecken lassen",
+    "inc.tmp_santa.o1": "Bei der festen Einstellung bleiben und warten",
+    "inc.tmp_santa.r0": "{nombre} baute mit den Kindern einen Lückenfüller und der Weihnachtsmann kam unter Applaus herein",
+    "inc.tmp_santa.r1": "{nombre} fand keinen Inhalt und die Sendung zog sich endlos",
+    "inc.tmp_santa.r2": "Minuten der Stille vor einem leeren Schlitten",
+    "inc.tmp_apagon.t": "So viele Weihnachtslichter auf der Bühne lassen die Sicherung fliegen: der Strom fällt aus",
+    "inc.tmp_apagon.o0": "Die Bühne auf Generator oder USV umschalten",
+    "inc.tmp_apagon.o1": "Warten, bis der Strom zurückkommt",
+    "inc.tmp_apagon.r0": "Die Notstromversorgung sprang rechtzeitig an und kaum jemand bemerkte den Ausfall",
+    "inc.tmp_apagon.r1": "Die Notstromversorgung sprang spät an und das Bild fiel kurz aus",
+    "inc.tmp_apagon.r2": "Die Übertragung wurde schwarz, bis der Strom zurückkam",
+    "inc.tmp_humo_dron.t": "Der Rauch des Feuerwerks macht die Drohne blind",
+    "inc.tmp_humo_dron.o0": "Den Piloten die Drohne über den Rauch steigen lassen",
+    "inc.tmp_humo_dron.o1": "Landen und warten",
+    "inc.tmp_humo_dron.r0": "{nombre} stieg über den Rauch: spektakuläre Luftaufnahme des Feuerwerks",
+    "inc.tmp_humo_dron.r1": "{nombre} verlor das Bild und musste notlanden",
+    "inc.tmp_humo_dron.r2": "Während der ganzen Show keine Luftaufnahmen",
+    "inc.tmp_red.t": "Die Menge überlastet das Mobilfunknetz und der Upload der Übertragung ruckelt",
+    "inc.tmp_red.o0": "Auf den Bonding-Rucksack mit mehreren Netzen wechseln",
+    "inc.tmp_red.o1": "Beim vorhandenen Netz bleiben",
+    "inc.tmp_red.r0": "Der Bonding-Rucksack bündelte die Netze und das Signal blieb stabil",
+    "inc.tmp_red.r1": "Sogar das Bonding war überlastet: das Bild fror mehrmals ein",
+    "inc.tmp_red.r2": "Die Übertragung ruckelte genau im entscheidenden Moment",
   };
   if (root.I18N && typeof root.I18N.registrarJuego === 'function') root.I18N.registrarJuego("de", D);
   else { root.I18N_JUEGO = root.I18N_JUEGO || {}; root.I18N_JUEGO["de"] = D; }
@@ -19883,6 +20195,11 @@
     "error.adviento_perdido": "Quel regalo è passato: si recupera solo quello di ieri.",
     "error.adviento_hecho": "Hai già aperto il regalo di quel giorno.",
     "error.meta_invalida": "L'obiettivo dell'evento non è valido.",
+    "tema.saludo": "Buone feste!",
+    "tema.saludo_sub": "La tua produzione si è vestita a festa per il Natale.",
+    "tema.boton": "Decorazioni natalizie",
+    "tema.auto": "Automatica",
+    "tema.apagada": "Spente",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };
@@ -21712,6 +22029,46 @@
     "inc.evs_mariachi.r0": "{nombre} ha montato tutto in due minuti: le mamme hanno pianto dall'emozione",
     "inc.evs_mariachi.r1": "{nombre} ci ha provato, ma si sente più il pubblico delle trombe",
     "inc.evs_mariachi.r2": "La serenata si è sentita lontana e piena di vento",
+    "temp.reyes.nombre": "Giorno dei Re Magi",
+    "temp.reyes.premio": "Stella dei Re Magi sul tetto",
+    "temp.reyes.trofeo": "Trofeo Re Magi",
+    "ev.tmp_concierto_navideno": "Grande Concerto di Natale di Coro e Orchestra al Colosseo",
+    "ev.tmp_novena": "Novena di Natale del quartiere",
+    "ev.tmp_misa_gallo": "Messa di mezzanotte in Cattedrale",
+    "ev.tmp_desfile_navideno": "Grande Sfilata di Carri Allegorici di Natale",
+    "ev.tmp_cuenta_regresiva": "Diretta di Capodanno in Plaza Grande",
+    "ev.tmp_gala_fin_anio": "Gran Galà di fine anno nello studio TV",
+    "ev.tmp_reyes": "Cavalcata dei Re Magi per la città",
+    "inc.tmp_coro.t": "I microfoni wireless del coro agganciano un altro segnale e si sente un ronzio",
+    "inc.tmp_coro.o0": "Far cambiare frequenza al fonico",
+    "inc.tmp_coro.o1": "Andare avanti con il ronzio",
+    "inc.tmp_coro.r0": "{nombre} ha trovato una frequenza pulita: il coro si sente benissimo",
+    "inc.tmp_coro.r1": "{nombre} ha cambiato frequenza, ma l'assolo del canto natalizio si è interrotto",
+    "inc.tmp_coro.r2": "Il ronzio si è infilato in tutto il canto natalizio",
+    "inc.tmp_santa.t": "Babbo Natale è in ritardo e il conduttore resta senza parole",
+    "inc.tmp_santa.o0": "Far allungare il programma al produttore con degli ospiti",
+    "inc.tmp_santa.o1": "Restare sull'inquadratura fissa e aspettare",
+    "inc.tmp_santa.r0": "{nombre} ha messo insieme un riempitivo con i bambini e Babbo Natale è entrato tra gli applausi",
+    "inc.tmp_santa.r1": "{nombre} non ha trovato cosa mandare in onda e il programma si è trascinato",
+    "inc.tmp_santa.r2": "Minuti di silenzio davanti a una slitta vuota",
+    "inc.tmp_apagon.t": "Troppe luci natalizie sul palco fanno saltare la presa: va via la corrente",
+    "inc.tmp_apagon.o0": "Passare il palco al generatore o al gruppo di continuità",
+    "inc.tmp_apagon.o1": "Aspettare che torni la corrente",
+    "inc.tmp_apagon.r0": "Il backup è partito in tempo e quasi nessuno si è accorto del blackout",
+    "inc.tmp_apagon.r1": "Il backup è partito in ritardo e l'immagine è saltata per un attimo",
+    "inc.tmp_apagon.r2": "La trasmissione è andata a nero finché non è tornata la corrente",
+    "inc.tmp_humo_dron.t": "Il fumo dei fuochi d'artificio acceca il drone",
+    "inc.tmp_humo_dron.o0": "Far salire il drone al pilota sopra il fumo",
+    "inc.tmp_humo_dron.o1": "Atterrare e aspettare",
+    "inc.tmp_humo_dron.r0": "{nombre} è salito sopra il fumo: ripresa aerea spettacolare dei fuochi",
+    "inc.tmp_humo_dron.r1": "{nombre} ha perso l'immagine e ha dovuto atterrare d'emergenza",
+    "inc.tmp_humo_dron.r2": "Nessuna ripresa aerea per tutto lo spettacolo",
+    "inc.tmp_red.t": "La folla satura la rete mobile e l'invio della diretta singhiozza",
+    "inc.tmp_red.o0": "Passare allo zaino bonding con più reti",
+    "inc.tmp_red.o1": "Restare sulla rete attuale",
+    "inc.tmp_red.r0": "Lo zaino bonding ha sommato le reti e il segnale è uscito stabile",
+    "inc.tmp_red.r1": "Anche il bonding si è saturato: l'immagine si è bloccata più volte",
+    "inc.tmp_red.r2": "La diretta ha singhiozzato proprio nel momento chiave",
   };
   if (root.I18N && typeof root.I18N.registrarJuego === 'function') root.I18N.registrarJuego("it", D);
   else { root.I18N_JUEGO = root.I18N_JUEGO || {}; root.I18N_JUEGO["it"] = D; }
@@ -24040,6 +24397,11 @@
     "error.adviento_perdido": "Этот подарок уже прошёл: можно вернуть только вчерашний.",
     "error.adviento_hecho": "Вы уже открыли подарок этого дня.",
     "error.meta_invalida": "Недопустимая цель события.",
+    "tema.saludo": "С праздниками!",
+    "tema.saludo_sub": "Ваша студия нарядилась к Рождеству.",
+    "tema.boton": "Рождественский декор",
+    "tema.auto": "Авто",
+    "tema.apagada": "Выкл.",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };
@@ -25869,6 +26231,46 @@
     "inc.evs_mariachi.r0": "{nombre} всё собрал за две минуты: мамы плакали от счастья",
     "inc.evs_mariachi.r1": "{nombre} старался, но зрителей слышно лучше, чем трубы",
     "inc.evs_mariachi.r2": "Серенада звучала издалека и с ветром",
+    "temp.reyes.nombre": "День Трёх Королей",
+    "temp.reyes.premio": "Звезда волхвов на крыше",
+    "temp.reyes.trofeo": "Трофей «Три волхва»",
+    "ev.tmp_concierto_navideno": "Большой рождественский концерт хора и оркестра в Колизее",
+    "ev.tmp_novena": "Рождественская новена в районе",
+    "ev.tmp_misa_gallo": "Рождественская полуночная месса в соборе",
+    "ev.tmp_desfile_navideno": "Большой рождественский парад карнавальных платформ",
+    "ev.tmp_cuenta_regresiva": "Новогодняя трансляция на Пласа-Гранде",
+    "ev.tmp_gala_fin_anio": "Новогодний гала-вечер в телестудии",
+    "ev.tmp_reyes": "Кавалькада Трёх Королей по городу",
+    "inc.tmp_coro.t": "Беспроводные микрофоны хора ловят чужой сигнал, и в звуке появляется гул",
+    "inc.tmp_coro.o0": "Пусть звукорежиссёр сменит частоту",
+    "inc.tmp_coro.o1": "Продолжать с гулом",
+    "inc.tmp_coro.r0": "{nombre} нашёл чистую частоту: хор слышно отлично",
+    "inc.tmp_coro.r1": "{nombre} сменил частоту, но соло в рождественской песне оборвалось",
+    "inc.tmp_coro.r2": "Гул прошёл через всю рождественскую песню",
+    "inc.tmp_santa.t": "Санта-Клаус опаздывает, и ведущему нечего сказать",
+    "inc.tmp_santa.o0": "Пусть продюсер растянет эфир с помощью гостей",
+    "inc.tmp_santa.o1": "Остаться на статичном плане и ждать",
+    "inc.tmp_santa.r0": "{nombre} собрал вставку с детьми, и Санта-Клаус вошёл под аплодисменты",
+    "inc.tmp_santa.r1": "{nombre} не нашёл, что показать, и эфир тянулся бесконечно",
+    "inc.tmp_santa.r2": "Минуты тишины перед пустыми санями",
+    "inc.tmp_apagon.t": "Столько рождественских гирлянд на сцене выбивают пробки: пропадает свет",
+    "inc.tmp_apagon.o0": "Перевести сцену на генератор или ИБП",
+    "inc.tmp_apagon.o1": "Ждать, пока дадут свет",
+    "inc.tmp_apagon.r0": "Резерв включился вовремя, и почти никто не заметил отключения",
+    "inc.tmp_apagon.r1": "Резерв запустился с задержкой, и картинка на миг пропала",
+    "inc.tmp_apagon.r2": "Трансляция ушла в чёрное, пока не вернулся свет",
+    "inc.tmp_humo_dron.t": "Дым от фейерверка ослепляет дрон",
+    "inc.tmp_humo_dron.o0": "Пусть пилот поднимет дрон над дымом",
+    "inc.tmp_humo_dron.o1": "Приземлиться и ждать",
+    "inc.tmp_humo_dron.r0": "{nombre} поднялся над дымом: эффектный кадр фейерверка с воздуха",
+    "inc.tmp_humo_dron.r1": "{nombre} потерял картинку и совершил аварийную посадку",
+    "inc.tmp_humo_dron.r2": "Всё шоу прошло без аэросъёмки",
+    "inc.tmp_red.t": "Толпа перегружает мобильную сеть, и отправка трансляции прерывается",
+    "inc.tmp_red.o0": "Перейти на бондинг-рюкзак с несколькими сетями",
+    "inc.tmp_red.o1": "Остаться на текущей сети",
+    "inc.tmp_red.r0": "Бондинг-рюкзак объединил сети, и сигнал вышел стабильным",
+    "inc.tmp_red.r1": "Даже бондинг перегрузился: картинка несколько раз зависла",
+    "inc.tmp_red.r2": "Трансляция прерывалась именно в ключевой момент",
   };
   if (root.I18N && typeof root.I18N.registrarJuego === 'function') root.I18N.registrarJuego("ru", D);
   else { root.I18N_JUEGO = root.I18N_JUEGO || {}; root.I18N_JUEGO["ru"] = D; }
@@ -28198,6 +28600,11 @@
     "error.adviento_perdido": "O hediyenin günü geçti: yalnızca dünkü telafi edilebilir.",
     "error.adviento_hecho": "O günün hediyesini zaten açtın.",
     "error.meta_invalida": "Etkinlik hedefi geçerli değil.",
+    "tema.saludo": "İyi bayramlar!",
+    "tema.saludo_sub": "Yapım şirketin Noel'e büründü.",
+    "tema.boton": "Noel süslemeleri",
+    "tema.auto": "Otomatik",
+    "tema.apagada": "Kapalı",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };
@@ -30028,6 +30435,46 @@
     "inc.evs_mariachi.r0": "{nombre} her şeyi iki dakikada kurdu: anneler duygulanıp ağladı",
     "inc.evs_mariachi.r1": "{nombre} denedi ama seyirci trompetlerden daha çok duyuluyor",
     "inc.evs_mariachi.r2": "Serenat uzaktan ve rüzgârlı duyuldu",
+    "temp.reyes.nombre": "Üç Kral Günü",
+    "temp.reyes.premio": "Çatıda Üç Kral yıldızı",
+    "temp.reyes.trofeo": "Üç Kral Kupası",
+    "ev.tmp_concierto_navideno": "Colosseum'da Büyük Noel Korosu ve Orkestra Konseri",
+    "ev.tmp_novena": "Mahalle Noel noveni",
+    "ev.tmp_misa_gallo": "Katedral'de Gece Yarısı Ayini",
+    "ev.tmp_desfile_navideno": "Büyük Noel Alegorik Araç Geçidi",
+    "ev.tmp_cuenta_regresiva": "Plaza Grande'de Yılbaşı yayını",
+    "ev.tmp_gala_fin_anio": "TV stüdyosunda Yılsonu Galası",
+    "ev.tmp_reyes": "Şehirde Üç Kral atlı geçidi",
+    "inc.tmp_coro.t": "Koronun kablosuz mikrofonları başka bir sinyale karışıyor ve uğultu geliyor",
+    "inc.tmp_coro.o0": "Ses teknisyeni frekansı değiştirsin",
+    "inc.tmp_coro.o1": "Uğultuyla devam et",
+    "inc.tmp_coro.r0": "{nombre} temiz bir frekans buldu: koro net duyuluyor",
+    "inc.tmp_coro.r1": "{nombre} frekansı değiştirdi ama Noel şarkısının solosu kesildi",
+    "inc.tmp_coro.r2": "Uğultu bütün Noel şarkısına sızdı",
+    "inc.tmp_santa.t": "Noel Baba geç kalıyor ve sunucunun söyleyecek sözü kalmıyor",
+    "inc.tmp_santa.o0": "Yapımcı programı konuklarla uzatsın",
+    "inc.tmp_santa.o1": "Sabit planda kalıp bekle",
+    "inc.tmp_santa.r0": "{nombre} çocuklarla bir dolgu hazırladı ve Noel Baba alkışlarla girdi",
+    "inc.tmp_santa.r1": "{nombre} yayına koyacak bir şey bulamadı ve program bitmek bilmedi",
+    "inc.tmp_santa.r2": "Boş bir kızağa bakarak geçen dakikalarca sessizlik",
+    "inc.tmp_apagon.t": "Sahnedeki onca Noel ışığı sigortayı attırıyor: elektrikler kesiliyor",
+    "inc.tmp_apagon.o0": "Sahneyi jeneratöre veya UPS'e al",
+    "inc.tmp_apagon.o1": "Elektriğin gelmesini bekle",
+    "inc.tmp_apagon.r0": "Yedek zamanında devreye girdi ve kesintiyi neredeyse kimse fark etmedi",
+    "inc.tmp_apagon.r1": "Yedek geç çalıştı ve görüntü bir an kesildi",
+    "inc.tmp_apagon.r2": "Elektrik gelene kadar yayın karardı",
+    "inc.tmp_humo_dron.t": "Havai fişek dumanı dronu kör ediyor",
+    "inc.tmp_humo_dron.o0": "Pilot dronu dumanın üstüne çıkarsın",
+    "inc.tmp_humo_dron.o1": "İn ve bekle",
+    "inc.tmp_humo_dron.r0": "{nombre} dumanın üstüne çıktı: havai fişeklerin muhteşem hava çekimi",
+    "inc.tmp_humo_dron.r1": "{nombre} görüntüyü kaybetti ve acil iniş yapmak zorunda kaldı",
+    "inc.tmp_humo_dron.r2": "Gösteri boyunca hava çekimi yapılamadı",
+    "inc.tmp_red.t": "Kalabalık mobil ağı dolduruyor ve yayının yüklemesi kesik kesik gidiyor",
+    "inc.tmp_red.o0": "Birden çok ağlı bonding sırt çantasına geç",
+    "inc.tmp_red.o1": "Mevcut ağla devam et",
+    "inc.tmp_red.r0": "Bonding sırt çantası ağları birleştirdi ve sinyal kararlı çıktı",
+    "inc.tmp_red.r1": "Bonding bile doldu: görüntü birkaç kez dondu",
+    "inc.tmp_red.r2": "Yayın tam kritik anda kesildi",
   };
   if (root.I18N && typeof root.I18N.registrarJuego === 'function') root.I18N.registrarJuego("tr", D);
   else { root.I18N_JUEGO = root.I18N_JUEGO || {}; root.I18N_JUEGO["tr"] = D; }
@@ -32357,6 +32804,11 @@
     "error.adviento_perdido": "Hadiah itu sudah lewat: hanya hadiah kemarin yang bisa diambil.",
     "error.adviento_hecho": "Kamu sudah membuka hadiah hari itu.",
     "error.meta_invalida": "Target acara tidak valid.",
+    "tema.saludo": "Selamat hari raya!",
+    "tema.saludo_sub": "Perusahaan produksimu berdandan Natal.",
+    "tema.boton": "Dekorasi Natal",
+    "tema.auto": "Otomatis",
+    "tema.apagada": "Mati",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };
@@ -34186,6 +34638,46 @@
     "inc.evs_mariachi.r0": "{nombre} menyiapkan semuanya dalam dua menit: para ibu menangis haru",
     "inc.evs_mariachi.r1": "{nombre} sudah mencoba, tapi suara penonton lebih keras daripada terompetnya",
     "inc.evs_mariachi.r2": "Serenadenya terdengar jauh dan kena angin",
+    "temp.reyes.nombre": "Hari Tiga Raja",
+    "temp.reyes.premio": "Bintang Tiga Raja di atap",
+    "temp.reyes.trofeo": "Trofi Tiga Raja",
+    "ev.tmp_concierto_navideno": "Konser Natal Akbar Paduan Suara dan Orkestra di Coliseum",
+    "ev.tmp_novena": "Novena Natal lingkungan",
+    "ev.tmp_misa_gallo": "Misa Tengah Malam di Katedral",
+    "ev.tmp_desfile_navideno": "Parade Kendaraan Hias Natal Akbar",
+    "ev.tmp_cuenta_regresiva": "Siaran Tahun Baru di Plaza Grande",
+    "ev.tmp_gala_fin_anio": "Gala Akhir Tahun di studio TV",
+    "ev.tmp_reyes": "Kirab Tiga Raja keliling kota",
+    "inc.tmp_coro.t": "Mikrofon nirkabel paduan suara bentrok dengan sinyal lain dan terdengar dengung",
+    "inc.tmp_coro.o0": "Minta penata suara ganti frekuensi",
+    "inc.tmp_coro.o1": "Lanjut dengan dengungnya",
+    "inc.tmp_coro.r0": "{nombre} menemukan frekuensi bersih: paduan suara terdengar jernih",
+    "inc.tmp_coro.r1": "{nombre} ganti frekuensi, tetapi solo lagu Natal terpotong",
+    "inc.tmp_coro.r2": "Dengung merembes ke seluruh lagu Natal",
+    "inc.tmp_santa.t": "Sinterklas terlambat dan pembawa acara kehabisan bahan bicara",
+    "inc.tmp_santa.o0": "Minta produser mengulur acara dengan tamu",
+    "inc.tmp_santa.o1": "Bertahan di gambar statis dan menunggu",
+    "inc.tmp_santa.r0": "{nombre} menyusun segmen pengisi bersama anak-anak dan Sinterklas masuk disambut tepuk tangan",
+    "inc.tmp_santa.r1": "{nombre} tidak menemukan apa yang bisa ditayangkan dan acara terasa tak berujung",
+    "inc.tmp_santa.r2": "Menit-menit hening menatap kereta luncur kosong",
+    "inc.tmp_apagon.t": "Terlalu banyak lampu Natal di panggung membuat listrik njeglek: lampu padam",
+    "inc.tmp_apagon.o0": "Pindahkan panggung ke genset atau UPS",
+    "inc.tmp_apagon.o1": "Tunggu listrik menyala lagi",
+    "inc.tmp_apagon.r0": "Cadangan menyala tepat waktu dan hampir tak ada yang sadar listrik padam",
+    "inc.tmp_apagon.r1": "Cadangan lambat menyala dan gambar sempat terputus",
+    "inc.tmp_apagon.r2": "Siaran jadi hitam sampai listrik menyala lagi",
+    "inc.tmp_humo_dron.t": "Asap kembang api membuat drone buta",
+    "inc.tmp_humo_dron.o0": "Minta pilot menaikkan drone di atas asap",
+    "inc.tmp_humo_dron.o1": "Mendarat dan menunggu",
+    "inc.tmp_humo_dron.r0": "{nombre} naik di atas asap: gambar udara kembang api yang spektakuler",
+    "inc.tmp_humo_dron.r1": "{nombre} kehilangan gambar dan harus mendarat darurat",
+    "inc.tmp_humo_dron.r2": "Tidak ada gambar udara sepanjang pertunjukan",
+    "inc.tmp_red.t": "Kerumunan membuat jaringan seluler penuh dan unggahan siaran putus-putus",
+    "inc.tmp_red.o0": "Pindah ke ransel bonding multi-jaringan",
+    "inc.tmp_red.o1": "Tetap dengan jaringan yang ada",
+    "inc.tmp_red.r0": "Ransel bonding menggabungkan jaringan dan sinyal keluar stabil",
+    "inc.tmp_red.r1": "Bonding pun ikut penuh: gambar beku beberapa kali",
+    "inc.tmp_red.r2": "Siaran putus-putus tepat di momen penting",
   };
   if (root.I18N && typeof root.I18N.registrarJuego === 'function') root.I18N.registrarJuego("id", D);
   else { root.I18N_JUEGO = root.I18N_JUEGO || {}; root.I18N_JUEGO["id"] = D; }
@@ -36514,6 +37006,11 @@
     "error.adviento_perdido": "这份礼物已经过期，只能补领昨天的。",
     "error.adviento_hecho": "那天的礼物你已经打开过了。",
     "error.meta_invalida": "活动目标无效。",
+    "tema.saludo": "节日快乐！",
+    "tema.saludo_sub": "你的制作公司换上了圣诞新装。",
+    "tema.boton": "圣诞装饰",
+    "tema.auto": "自动",
+    "tema.apagada": "关闭",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };
@@ -38343,6 +38840,46 @@
     "inc.evs_mariachi.r0": "{nombre} 两分钟就搞定了：妈妈们都感动哭了",
     "inc.evs_mariachi.r1": "{nombre} 尽力了，但观众的声音比小号还大",
     "inc.evs_mariachi.r2": "小夜曲听起来又远又全是风声",
+    "temp.reyes.nombre": "三王节",
+    "temp.reyes.premio": "屋顶上的三王之星",
+    "temp.reyes.trofeo": "三王奖杯",
+    "ev.tmp_concierto_navideno": "体育馆圣诞大型合唱与管弦乐音乐会",
+    "ev.tmp_novena": "街区圣诞九日祷",
+    "ev.tmp_misa_gallo": "大教堂子夜弥撒",
+    "ev.tmp_desfile_navideno": "圣诞花车大巡游",
+    "ev.tmp_cuenta_regresiva": "大广场跨年直播",
+    "ev.tmp_gala_fin_anio": "电视演播室年终盛典",
+    "ev.tmp_reyes": "三王骑行巡游全城",
+    "inc.tmp_coro.t": "合唱团的无线麦克风串到别的信号，传出嗡嗡声",
+    "inc.tmp_coro.o0": "让调音师换频率",
+    "inc.tmp_coro.o1": "继续忍着嗡嗡声",
+    "inc.tmp_coro.r0": "{nombre}找到了干净的频率：合唱听得清清楚楚",
+    "inc.tmp_coro.r1": "{nombre}换了频率，但圣诞颂歌的独唱被切断了",
+    "inc.tmp_coro.r2": "嗡嗡声混进了整首圣诞颂歌",
+    "inc.tmp_santa.t": "圣诞老人迟到了，主持人没话可说",
+    "inc.tmp_santa.o0": "让制片人请嘉宾把节目拖长",
+    "inc.tmp_santa.o1": "守着固定镜头等待",
+    "inc.tmp_santa.r0": "{nombre}拉孩子们凑了一段垫场，圣诞老人在掌声中入场",
+    "inc.tmp_santa.r1": "{nombre}想不出该播什么，节目变得漫长无比",
+    "inc.tmp_santa.r2": "盯着空雪橇，沉默了好几分钟",
+    "inc.tmp_apagon.t": "舞台上圣诞灯太多，跳闸了：停电了",
+    "inc.tmp_apagon.o0": "把舞台切到发电机或UPS",
+    "inc.tmp_apagon.o1": "等电恢复",
+    "inc.tmp_apagon.r0": "备用电源及时启动，几乎没人察觉停电",
+    "inc.tmp_apagon.r1": "备用电源启动慢了，画面中断了一瞬",
+    "inc.tmp_apagon.r2": "直播黑屏，直到电力恢复",
+    "inc.tmp_humo_dron.t": "烟花的烟雾让无人机什么也看不见",
+    "inc.tmp_humo_dron.o0": "让飞手把无人机升到烟雾上方",
+    "inc.tmp_humo_dron.o1": "降落并等待",
+    "inc.tmp_humo_dron.r0": "{nombre}升到烟雾上方：拍到了壮观的烟花航拍镜头",
+    "inc.tmp_humo_dron.r1": "{nombre}丢了画面，只得紧急降落",
+    "inc.tmp_humo_dron.r2": "整场演出都没有航拍镜头",
+    "inc.tmp_red.t": "人群挤爆了移动网络，直播上传断断续续",
+    "inc.tmp_red.o0": "切换到多网络聚合背包",
+    "inc.tmp_red.o1": "继续用现有网络",
+    "inc.tmp_red.r0": "聚合背包叠加了多个网络，信号稳定输出",
+    "inc.tmp_red.r1": "连聚合都挤爆了：画面卡住了好几次",
+    "inc.tmp_red.r2": "直播偏偏在关键时刻断断续续",
   };
   if (root.I18N && typeof root.I18N.registrarJuego === 'function') root.I18N.registrarJuego("zh-CN", D);
   else { root.I18N_JUEGO = root.I18N_JUEGO || {}; root.I18N_JUEGO["zh-CN"] = D; }
@@ -38771,6 +39308,12 @@
     'historia.completa': 'Historia completa',
     'historia.cap_completado': 'Capítulo completado',
     'historia.vamos': '¡Vamos!',
+    // Tema navideño (js/tema.js)
+    'tema.saludo': '¡Felices fiestas!',
+    'tema.saludo_sub': 'Tu productora se vistió de Navidad.',
+    'tema.boton': 'Decoración navideña',
+    'tema.auto': 'Automática',
+    'tema.apagada': 'Apagada',
     'historia.nuevo_cap': 'Nuevo capítulo',
     'historia.entendido': 'Entendido',
 
@@ -42172,6 +42715,16 @@
     "ev.tmp_serenata": "Gran Serenata de San Valentín",
     "ev.tmp_procesion": "Procesión de los Cucuruchos en el Centro Histórico",
     "ev.tmp_corso": "Gran Corso del Carnaval Andino",
+    "temp.reyes.nombre": "Día de Reyes",
+    "temp.reyes.premio": "Estrella de los Reyes Magos en el techo",
+    "temp.reyes.trofeo": "Trofeo Reyes Magos",
+    "ev.tmp_concierto_navideno": "Gran Concierto Navideño de Coro y Orquesta en el Coliseo",
+    "ev.tmp_novena": "Novena navideña del barrio",
+    "ev.tmp_misa_gallo": "Misa de Gallo en la Catedral",
+    "ev.tmp_desfile_navideno": "Gran Desfile de Carros Alegóricos de Navidad",
+    "ev.tmp_cuenta_regresiva": "Transmisión de Año Nuevo en la Plaza Grande",
+    "ev.tmp_gala_fin_anio": "Gala de Fin de Año en el estudio de TV",
+    "ev.tmp_reyes": "Cabalgata de Reyes Magos por la ciudad",
     "temp.req.dron": "dron",
     "temp.req.grua": "grúa",
     "temp.req.cams": "{n} cámaras o más",
@@ -42230,6 +42783,36 @@
     "inc.tmp_anillo.r0": "{nombre} los encontró: ¡aplausos en vivo!",
     "inc.tmp_anillo.r1": "{nombre} no los encontró y la pareja lloró en cámara",
     "inc.tmp_anillo.r2": "El público se quedó con la duda",
+    "inc.tmp_coro.t": "Los micrófonos inalámbricos del coro se cruzan con otra señal y suena un zumbido",
+    "inc.tmp_coro.o0": "Que el sonidista cambie de frecuencia",
+    "inc.tmp_coro.o1": "Seguir con el zumbido",
+    "inc.tmp_coro.r0": "{nombre} buscó una frecuencia limpia: el coro se escucha clarito",
+    "inc.tmp_coro.r1": "{nombre} cambió de frecuencia, pero se cortó el solo del villancico",
+    "inc.tmp_coro.r2": "El zumbido se coló en todo el villancico",
+    "inc.tmp_santa.t": "Papá Noel llega tarde y el animador se queda sin cosas que decir",
+    "inc.tmp_santa.o0": "Que el productor alargue el programa con invitados",
+    "inc.tmp_santa.o1": "Quedarse con el plano fijo y esperar",
+    "inc.tmp_santa.r0": "{nombre} armó un relleno con los niños y Papá Noel entró a puro aplauso",
+    "inc.tmp_santa.r1": "{nombre} no encontró qué poner y el programa se hizo eterno",
+    "inc.tmp_santa.r2": "Minutos de silencio mirando un trineo vacío",
+    "inc.tmp_apagon.t": "Tantas luces navideñas en el escenario botan el tomacorriente: se va la luz",
+    "inc.tmp_apagon.o0": "Pasar el escenario al generador o UPS",
+    "inc.tmp_apagon.o1": "Esperar a que vuelva la luz",
+    "inc.tmp_apagon.r0": "El respaldo prendió a tiempo y casi nadie notó el apagón",
+    "inc.tmp_apagon.r1": "El respaldo tardó en arrancar y se cortó la imagen un momento",
+    "inc.tmp_apagon.r2": "La transmisión se fue a negro hasta que volvió la luz",
+    "inc.tmp_humo_dron.t": "El humo de los fuegos artificiales deja ciego al dron",
+    "inc.tmp_humo_dron.o0": "Que el piloto suba el dron sobre el humo",
+    "inc.tmp_humo_dron.o1": "Aterrizar y esperar",
+    "inc.tmp_humo_dron.r0": "{nombre} subió sobre el humo: toma aérea espectacular de los fuegos",
+    "inc.tmp_humo_dron.r1": "{nombre} perdió la imagen y tuvo que aterrizar de emergencia",
+    "inc.tmp_humo_dron.r2": "Se quedó sin tomas aéreas durante todo el espectáculo",
+    "inc.tmp_red.t": "La multitud satura la red móvil y la subida de la transmisión se entrecorta",
+    "inc.tmp_red.o0": "Pasar a la mochila de bonding con varias redes",
+    "inc.tmp_red.o1": "Seguir con la red que hay",
+    "inc.tmp_red.r0": "La mochila de bonding sumó las redes y la señal salió estable",
+    "inc.tmp_red.r1": "Hasta el bonding se saturó: la imagen se congeló varias veces",
+    "inc.tmp_red.r2": "La transmisión se entrecortó justo en el momento clave",
     // eventos_servidor: temporadas nuevas de la partida (js/temporadas.js, bloque eventos_servidor). Nombres inventados
     "temp.dia_madre.nombre": "Día de la Madre",
     "temp.dia_madre.premio": "Jardín de rosas en la entrada",
@@ -46932,7 +47515,7 @@
           positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['foso', 'hombro'], ['jib', 'grua'], ['steadicam', 'hombro'], ['dron', 'aerea']],
           req: [{ t: 'cams', n: 3 }, { t: 'grua' }] },
       } },
-    { key: 'navidad', icon: '🎄', desde: '12-01', hasta: '12-25', overlay: 'nieve', pago: 1.7, cada: 2, max: 8,
+    { key: 'navidad', icon: '🎄', desde: '12-01', hasta: '12-25', overlay: 'nieve', pago: 1.7, cada: 2, max: 10,
       meta: { n: 3 }, premios: { dinero: 5000, fama: 5, cosmetico: 'arbol' },
       eventos: {
         tmp_arbol_ny: { icon: '🎄', escena: 'concierto', posDe: 'concierto', cams: [4, 5], audio: true, stream: 1, outdoor: 1, diff: 5, pay: [4200, 8000],
@@ -46940,6 +47523,26 @@
           crew: P('director 1/1, productor 1/1, camarografo 3/4, cablero 1/1, sonidista 1/1, operador_graficos 1/1, piloto_dron 0/1, tecnico_transmision 1/1, coordinador_piso 1/1'),
           positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['jib', 'grua'], ['dron', 'aerea'], ['foso', 'hombro'], ['roboticas', 'robotica'], ['steadicam', 'hombro']],
           req: [{ t: 'cams', n: 4 }, { t: 'dron' }, { t: 'grua' }] },
+        tmp_concierto_navideno: { icon: '🎼', escena: 'concierto', posDe: 'concierto', cams: [3, 4], audio: true, stream: 1, outdoor: 0.2, diff: 4, pay: [3000, 5800],
+          clients: ['Coliseo Mayor Los Andes', 'Coro Sinfónico Villancico', 'Fundación Navidad para Todos'],
+          crew: P('director 1/1, productor 1/1, camarografo 3/4, cablero 1/2, sonidista 1/1, operador_graficos 0/1, tecnico_transmision 1/1, coordinador_piso 1/1'),
+          positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['foso', 'hombro'], ['jib', 'grua'], ['roboticas', 'robotica']],
+          req: [{ t: 'cams', n: 3 }, { t: 'grua' }] },
+        tmp_novena: { icon: '🕯️', escena: 'misa', posDe: 'boda', cams: [2, 2], audio: true, stream: 1, outdoor: 0.3, diff: 2, pay: [650, 1500],
+          clients: ['Parroquia San Blas', 'Comité Barrial La Floresta', 'Hermanas de la Caridad'],
+          crew: P('director 1/1, camarografo 2/2, sonidista 0/1, tecnico_transmision 1/1, runner 0/1'),
+          positions: [['frontal_altar', 'fija'], ['contraplano_fondo', 'fija'], ['gimbal', 'gimbal']],
+          req: [{ t: 'cams', n: 2 }] },
+        tmp_misa_gallo: { icon: '🐓', escena: 'misa', posDe: 'boda', cams: [3, 3], audio: true, stream: 1, outdoor: 0, diff: 3, pay: [1500, 3200],
+          clients: ['Catedral Metropolitana de San Gabriel', 'Arquidiócesis de Quito', 'Canal Católico Andino'],
+          crew: P('director 1/1, productor 0/1, camarografo 3/3, cablero 0/1, sonidista 1/1, tecnico_transmision 1/1, coordinador_piso 0/1'),
+          positions: [['frontal_altar', 'fija'], ['contraplano_fondo', 'fija'], ['gimbal', 'gimbal'], ['dron', 'aerea']],
+          req: [{ t: 'cams', n: 3 }] },
+        tmp_desfile_navideno: { icon: '🛷', escena: 'concierto', posDe: 'lanzamiento_autos', cams: [3, 4], audio: true, stream: 1, outdoor: 1, diff: 4, pay: [2400, 4800],
+          clients: ['Municipio de Loja', 'Gran Caravana Navideña del Sur', 'Cadena NBX Latinoamérica'],
+          crew: P('director 1/1, productor 1/1, camarografo 3/4, cablero 1/2, sonidista 1/1, piloto_dron 0/1, tecnico_transmision 1/1, coordinador_piso 1/1'),
+          positions: [['frontal', 'fija'], ['jib_revelacion', 'grua'], ['gimbal_auto', 'gimbal'], ['dron', 'aerea'], ['photocall', 'hombro']],
+          req: [{ t: 'cams', n: 3 }, { t: 'dron' }] },
       } },
     { key: 'pase_nino', icon: '⭐', desde: '12-15', hasta: '12-28', overlay: 'estrellas', pago: 1.3, cada: 3, max: 4,
       meta: { n: 2 }, premios: { dinero: 1500, fama: 3, cosmetico: 'pesebre' },
@@ -46950,7 +47553,7 @@
           positions: [['frontal_altar', 'fija'], ['gimbal', 'gimbal'], ['contraplano_fondo', 'fija'], ['dron', 'aerea']],
           req: [{ t: 'cams', n: 2 }, { t: 'dron' }] },
       } },
-    { key: 'fin_anio', icon: '🎆', desde: '12-26', hasta: '01-01', overlay: 'fuegos', pago: 1.8, cada: 2, max: 8,
+    { key: 'fin_anio', icon: '🎆', desde: '12-26', hasta: '01-01', overlay: 'fuegos', pago: 1.8, cada: 2, max: 10,
       meta: { n: 3 }, premios: { dinero: 6000, fama: 6, cosmetico: 'fuegos' },
       eventos: {
         tmp_reveillon: { icon: '🎆', escena: 'concierto', posDe: 'concierto', cams: [4, 5], audio: true, stream: 1, outdoor: 1, diff: 5, pay: [4800, 9000],
@@ -46963,6 +47566,25 @@
           crew: P('director 1/1, camarografo 2/3, cablero 0/1, sonidista 1/1, tecnico_transmision 1/1, coordinador_piso 0/1'),
           positions: [['frontal', 'fija'], ['abierta', 'fija'], ['gimbal_invitados', 'gimbal'], ['cenital_revelacion', 'grua']],
           req: [{ t: 'cams', n: 2 }] },
+        tmp_cuenta_regresiva: { icon: '🕛', escena: 'concierto', posDe: 'concierto', cams: [4, 5], audio: true, stream: 1, outdoor: 1, diff: 5, pay: [5200, 9600],
+          clients: ['Municipio de Quito', 'Cadena NBX Internacional', 'Plaza Grande Año Nuevo en Vivo'],
+          crew: P('director 1/1, productor 1/1, camarografo 3/4, cablero 1/1, sonidista 1/1, operador_graficos 1/1, piloto_dron 1/1, tecnico_transmision 1/1, coordinador_piso 1/1'),
+          positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['dron', 'aerea'], ['jib', 'grua'], ['foso', 'hombro'], ['roboticas', 'robotica']],
+          req: [{ t: 'cams', n: 4 }, { t: 'dron' }] },
+        tmp_gala_fin_anio: { icon: '🥂', escena: 'lanzamiento', posDe: 'lanzamiento', cams: [3, 4], audio: true, stream: 1, outdoor: 0, diff: 4, pay: [2600, 5200],
+          clients: ['Canal Estrella Producciones', 'Gala Brindis de Medianoche', 'Cadena NBX Estudios'],
+          crew: P('director 1/1, productor 1/1, camarografo 3/4, cablero 1/1, sonidista 1/1, operador_graficos 1/1, tecnico_transmision 1/1, coordinador_piso 0/1'),
+          positions: [['frontal', 'fija'], ['abierta', 'fija'], ['gimbal_invitados', 'gimbal'], ['cenital_revelacion', 'grua']],
+          req: [{ t: 'cams', n: 3 }, { t: 'grua' }] },
+      } },
+    { key: 'reyes', icon: '👑', desde: '01-02', hasta: '01-06', overlay: 'estrellas', pago: 1.4, cada: 2, max: 3,
+      meta: { n: 1 }, premios: { dinero: 1800, fama: 3, cosmetico: 'pesebre' },
+      eventos: {
+        tmp_reyes: { icon: '👑', escena: 'concierto', posDe: 'lanzamiento_autos', cams: [3, 3], audio: true, stream: 1, outdoor: 1, diff: 4, pay: [2000, 4200],
+          clients: ['Municipio de Cuenca', 'Cabalgata de Reyes Magos del Centro', 'Radio Tres Reyes FM'],
+          crew: P('director 1/1, productor 0/1, camarografo 3/3, cablero 1/1, sonidista 1/1, piloto_dron 0/1, tecnico_transmision 1/1, coordinador_piso 1/1'),
+          positions: [['frontal', 'fija'], ['jib_revelacion', 'grua'], ['gimbal_auto', 'gimbal'], ['dron', 'aerea'], ['photocall', 'hombro']],
+          req: [{ t: 'cams', n: 3 }, { t: 'dron' }] },
       } },
     { key: 'san_valentin', icon: '💘', desde: '02-07', hasta: '02-14', overlay: 'corazones', pago: 1.4, cada: 2, max: 5,
       meta: { n: 2 }, premios: { dinero: 2000, fama: 3, cosmetico: 'corazones' },
@@ -47266,10 +47888,18 @@
   imprevisto('tmp_frio', { when: deTemp('navidad'), need: (s) => (s.stock.battery > 0 ? null : H.NEED('need.battery')), gasta: (s) => { s.stock.battery--; }, q: [-1, -5, -10] });
   imprevisto('tmp_cuenta', { when: deTemp('navidad', 'fin_anio'), rol: 'operador_graficos', peso: 5, q: [1, -5, -9] });
   imprevisto('tmp_humo', { when: deTemp('fin_anio', 'carnaval', 'pase_nino'), need: (s, ev) => (ev.equip.some((e) => H.itemOf(e).subtipo === 'dron') ? null : H.NEED('temp.need.dron')), peso: 5, q: [3, -5, -11] });
-  imprevisto('tmp_multitud', { when: deTemp('pase_nino', 'fin_anio', 'san_valentin', 'pascua', 'carnaval', 'halloween'), rol: 'coordinador_piso', peso: 4, q: [0, -6, -9] });
+  imprevisto('tmp_multitud', { when: deTemp('pase_nino', 'fin_anio', 'reyes', 'san_valentin', 'pascua', 'carnaval', 'halloween'), rol: 'coordinador_piso', peso: 4, q: [0, -6, -9] });
   imprevisto('tmp_espuma', { when: deTemp('carnaval', 'halloween'), need: (s, ev) => (H.hasCat(ev, 'rain') ? null : H.NEED('need.rain')), peso: 4, q: [-1, -5, -9] });
   imprevisto('tmp_niebla', { when: deTemp('halloween'), rol: 'shader', peso: 6, q: [3, -5, -10] });
   imprevisto('tmp_anillo', { when: deTemp('san_valentin', 'pascua'), rol: 'productor', peso: 4, q: [4, -4, -6] });
+  // Navidad, Fin de año y Reyes: coro, Papá Noel, apagón por luces, humo sobre el dron y red saturada
+  imprevisto('tmp_coro', { when: deTemp('navidad'), rol: 'sonidista', peso: 6, q: [3, -5, -9] });
+  imprevisto('tmp_santa', { when: deTemp('navidad', 'pase_nino', 'reyes'), rol: 'productor', peso: 5, q: [3, -5, -8] });
+  imprevisto('tmp_apagon', { when: deTemp('navidad', 'fin_anio'), peso: 5, q: [2, -6, -11],
+    need: (s, ev) => (ev.equip.some((e) => ['generador_diesel', 'ups'].includes(H.itemOf(e).subtipo)) ? null : H.NEED('need.generador')) });
+  imprevisto('tmp_humo_dron', { when: deTemp('fin_anio', 'reyes'), rol: 'piloto_dron', peso: 5, q: [4, -5, -10] });
+  imprevisto('tmp_red', { when: deTemp('fin_anio', 'reyes'), peso: 6, q: [3, -6, -10],
+    need: (s, ev) => (ev.equip.some((e) => /bonding/.test(H.itemOf(e).subtipo || '')) ? null : H.NEED('need.bonding')) });
   // eventos_servidor: imprevistos propios de las temporadas nuevas (VAR que se cae, aguacero, bengalas, pantalla gigante, mariachi)
   imprevisto('evs_var', { when: deTemp('copa_femenina', 'final_continental', 'gran_final_nacional'), rol: 'operador_repeticion', peso: 6, q: [3, -5, -10] });
   imprevisto('evs_lluvia', { when: deTemp('copa_femenina', 'final_continental', 'gran_final_nacional', 'semana_finales'), need: (s, ev) => (H.hasCat(ev, 'rain') ? null : H.NEED('need.rain')), peso: 5, q: [1, -5, -10] });
@@ -49806,6 +50436,8 @@
     // eventos de temporada (js/temporadas.js)
     tmp_calaveras: 'concierto', tmp_arbol_ny: 'star', tmp_pase_nino: 'star', tmp_reveillon: 'concierto', tmp_anio_viejo: 'bolt',
     tmp_bodas: 'boda', tmp_serenata: 'concierto', tmp_procesion: 'misa', tmp_corso: 'concierto',
+    tmp_concierto_navideno: 'concierto', tmp_novena: 'misa', tmp_misa_gallo: 'misa', tmp_desfile_navideno: 'concierto',
+    tmp_cuenta_regresiva: 'concierto', tmp_gala_fin_anio: 'concierto', tmp_reyes: 'star',
     // temporadas nuevas (js/temporadas.js, bloque eventos_servidor)
     evs_serenata_madre: 'concierto', evs_fan_fest: 'concierto', evs_copa_fem: 'ligapro', evs_final_cont: 'final', evs_gran_final: 'final' };
   function icon(name, cls, size) {
@@ -51189,6 +51821,117 @@
       trafico: `<g class="hq-vida hqv-trafico">${taxi}${moto}</g>`,
     };
   }
+  /* ---------- Sede en Navidad: nieve, guirnalda de luces, corona, arbolito y gorro de Papá Noel ----------
+     Se activa con data-tema="navidad" en <html> (js/tema.js, 1 dic - 6 ene). Seguro en Node (sin documento → apagado).
+     Las pruebas lo fuerzan con Art.temaNavidad(true|false|null) o con el campo temaNavidad del estado. Clases "hqn-". */
+  let navForzada = null;
+  function temaNavidad(st) {
+    if (st && typeof st.temaNavidad === 'boolean') return st.temaNavidad;
+    if (typeof navForzada === 'boolean') return navForzada;
+    try { return typeof document !== 'undefined' && document.documentElement.getAttribute('data-tema') === 'navidad'; } catch (e) { return false; }
+  }
+  const NAV_CSS = '.hq .hqn-nv{animation:hqn-nv 11s linear infinite}@keyframes hqn-nv{from{transform:translate(0,-8px)}to{transform:translate(var(--dx,8px),176px)}}'
+    + '.hq .hqn-luz{animation:hqn-luz 1.8s ease-in-out infinite}@keyframes hqn-luz{0%,100%{opacity:1}50%{opacity:.3}}'
+    + '.hq .hqn-ast{animation:hqn-ast 2.4s ease-in-out infinite}@keyframes hqn-ast{50%{opacity:.35}}'
+    + '@media (prefers-reduced-motion:reduce){.hq [class*="hqn-"]{animation:none!important}}';
+  const NAV_ID = 'art-hq-navidad';
+  function ensureNavCss() {
+    try {
+      if (typeof document === 'undefined' || !document.head) return false;
+      if (!document.getElementById(NAV_ID)) document.head.insertAdjacentHTML('beforeend', `<style id="${NAV_ID}">${NAV_CSS}</style>`);
+      return true;
+    } catch (e) { return false; }
+  }
+  // Geometría por local (garaje, oficina, estudio, centro): techo, luces, letrero, repisas con nieve, puerta y antenas
+  const NAV_GEO = [
+    { techo: [[58, 42], [180, 12], [302, 42]], gable: true, luces: [[58, 45], [180, 15], [302, 45]], letrero: [200, 46, 54, 11], repisas: [[74, 64, 18], [268, 64, 18], [93, 61, 174]], puerta: [180, 90], arbol: 334 },
+    { techo: [[56, 24], [304, 24]], luces: [[58, 37], [302, 37]], letrero: [206, 44, 68, 16], repisas: [[78, 88, 34], [118, 88, 34], [158, 88, 34], [208, 69, 64]], puerta: [240, 90], arbol: 334 },
+    { techo: [[36, 20], [324, 20]], luces: [[38, 33], [322, 33]], letrero: [218, 40, 84, 16], repisas: [[58, 43, 124], [223, 69, 74]], puerta: [260, 90], arbol: 336, hat: [282, 1] },
+    { techo: [[26, 12], [334, 12]], luces: [[28, 25], [332, 25]], letrero: [262, 34, 56, 16], repisas: [[46, 63, 48], [98, 63, 48], [150, 63, 48], [202, 63, 48], [260, 69, 60]], puerta: [290, 90], arbol: 340, hat: [290, -12] },
+  ];
+  function navidadSede(st, stage, night, u, roofX, roofY) {
+    const g = NAV_GEO[stage] || NAV_GEO[0];
+    const COL = ['#ff3b3b', '#2ecc71', '#ffd34d', '#4da3ff'];
+    const r1 = (n) => Math.round(n * 10) / 10;
+    let k = 0;
+    const bombilla = (x, y) => {
+      const c = COL[k % 4], d = ((k * 0.37) % 1.8).toFixed(2); k++;
+      return `<g class="hqn-luz" style="animation-delay:-${d}s">${night ? `<circle cx="${r1(x)}" cy="${r1(y)}" r="3.6" fill="${c}" opacity=".28"/>` : ''}<circle cx="${r1(x)}" cy="${r1(y)}" r="1.7" fill="${c}" stroke="#14171d" stroke-width=".4"/></g>`;
+    };
+    // Cable con bombillas: tramos con una pequeña caída (curva) y una bombilla al inicio y otra a la mitad
+    const cable = (pts, drop) => {
+      let d = '', b = '';
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+        const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 28));
+        for (let j = 0; j < n; j++) {
+          const ax = x0 + (x1 - x0) * j / n, ay = y0 + (y1 - y0) * j / n, bx = x0 + (x1 - x0) * (j + 1) / n, by = y0 + (y1 - y0) * (j + 1) / n;
+          const cx = (ax + bx) / 2, cy = (ay + by) / 2 + drop;
+          d += `M${r1(ax)} ${r1(ay)}Q${r1(cx)} ${r1(cy + drop)} ${r1(bx)} ${r1(by)}`;
+          b += bombilla(ax, ay) + bombilla(cx, cy + drop / 2);
+        }
+      }
+      return `<path d="${d}" stroke="#14171d" stroke-width=".7" fill="none" opacity=".8"/>${b}`;
+    };
+    // Techo: nieve gruesa con gotas; el garaje tiene techo a dos aguas, los demás plano
+    let nieveTecho = '';
+    if (g.gable) {
+      const [a, p, c] = g.techo;
+      nieveTecho = `<path d="M${a[0] - 4} ${a[1] + 1.5}L${p[0]} ${p[1] - 4}L${c[0] + 4} ${c[1] + 1.5}" stroke="#f4f8ff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`
+        + [[78, 36], [108, 28], [146, 18], [214, 18], [252, 28], [282, 36]].map(([x, y]) => `<circle cx="${x}" cy="${y + 4.5}" r="2.3" fill="#f4f8ff"/>`).join('');
+    } else {
+      const [a, c] = g.techo, w = c[0] - a[0], y = a[1];
+      nieveTecho = `<rect x="${a[0] - 3}" y="${y - 6}" width="${w + 6}" height="7" rx="3.5" fill="#f4f8ff"/>`
+        + Array.from({ length: Math.round(w / 34) }, (_, i) => `<circle cx="${r1(a[0] + 8 + i * 34 + (i % 2) * 6)}" cy="${y - 6}" r="${3 + (i % 3) * 0.7}" fill="#f4f8ff"/>`).join('')
+        + Array.from({ length: Math.round(w / 40) }, (_, i) => `<circle cx="${r1(a[0] + 14 + i * 40)}" cy="${y + 1.2}" r="2" fill="#f4f8ff"/>`).join('');
+    }
+    const repisas = g.repisas.map(([x, y, w]) => `<rect x="${x - 1}" y="${y - 2.2}" width="${w + 2}" height="3.4" rx="1.7" fill="#f4f8ff"/><circle cx="${r1(x + w * 0.3)}" cy="${y - 2.4}" r="1.6" fill="#f4f8ff"/><circle cx="${r1(x + w * 0.72)}" cy="${y - 2.2}" r="1.3" fill="#f4f8ff"/>`).join('');
+    // Luces: borde del techo y contorno del letrero (PRODUCCIONES / EN VIVO)
+    const [lx, ly, lw, lh] = g.letrero;
+    const lt = cable(g.luces, 2.2);
+    const contorno = [[lx - 2, ly - 2], [lx + lw + 2, ly - 2], [lx + lw + 2, ly + lh + 2], [lx - 2, ly + lh + 2], [lx - 2, ly - 2]];
+    let ls = `<path d="${contorno.map(([x, y], i) => (i ? 'L' : 'M') + x + ' ' + y).join('')}" stroke="#14171d" stroke-width=".7" fill="none" opacity=".8"/>`;
+    const per = 2 * (lw + lh + 8), nb = Math.max(8, Math.round(per / 15));
+    for (let i = 0; i < nb; i++) {
+      let t = i / nb * per, x, y; const w2 = lw + 4, h2 = lh + 4;
+      if (t < w2) { x = lx - 2 + t; y = ly - 2; } else if ((t -= w2) < h2) { x = lx + lw + 2; y = ly - 2 + t; } else if ((t -= h2) < w2) { x = lx + lw + 2 - t; y = ly + lh + 2; } else { t -= w2; x = lx - 2; y = ly + lh + 2 - t; }
+      ls += bombilla(x, y);
+    }
+    const capLetrero = `<rect x="${lx - 3}" y="${ly - 6}" width="${lw + 6}" height="4.4" rx="2.2" fill="#f4f8ff"/><circle cx="${lx + lw * 0.3}" cy="${ly - 6}" r="2" fill="#f4f8ff"/>`;
+    // Corona en la puerta
+    const [wx, wy] = g.puerta;
+    const corona = `<g transform="translate(${wx} ${wy})"><circle r="6.4" fill="none" stroke="#1f7a46" stroke-width="3.6"/><circle r="6.4" fill="none" stroke="#2fa05f" stroke-width="1.4" stroke-dasharray="2.2 2.6"/>`
+      + [[-4.5, -4.5], [4.8, -3.6], [0.4, 6.6], [-6.4, 2.4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#ff3b3b"/>`).join('')
+      + `<path d="M0 6.4l-4 5.6 2.4.4 1.6 2 1.6-2 2.4-.4z" fill="#d42a30"/><path d="M-3.6 5.4q3.6 2.8 7.2 0l.6 2.2q-4.2 3-8.4 0z" fill="#ff5a5a"/><circle cy="6.8" r="1.4" fill="#ffd34d"/></g>`;
+    // Gorro de Papá Noel en la antena o la punta del plato
+    const gorro = (x, y) => `<g transform="translate(${x} ${y}) rotate(12)"><path d="M-3.6 0Q-3.4-6 1.8-7.6Q3.6-5 3.8 0z" fill="#d42a30"/><rect x="-4.2" y="-.6" width="8.4" height="2.2" rx="1.1" fill="#fff"/><circle cx="2.2" cy="-7.8" r="1.5" fill="#fff"/></g>`;
+    let gorros = g.hat ? gorro(g.hat[0], g.hat[1] - 2) : '';
+    const fachada = `<g class="hq-nav hqn-fachada">${nieveTecho}${repisas}${capLetrero}${lt}${ls}${corona}${gorros}</g>`;
+    // Cielo: tinte frío, estrellas, y nieve sobre las lomas
+    const cielo = `<g class="hq-nav hqn-cielo"><rect x="0" y="-20" width="360" height="170" fill="${night ? '#0a1a44' : '#2c5a96'}" opacity="${night ? 0.34 : 0.2}"/>`
+      + (night ? [[30, -12], [66, -4], [118, -14], [196, -16], [246, -10], [300, -16], [348, -8]].map(([x, y], i) => `<path class="hqn-ast" style="animation-delay:${(i * 0.5).toFixed(1)}s" transform="translate(${x} ${y})" d="M0-2.6l.7 1.9 1.9.7-1.9.7L0 2.6l-.7-1.9-1.9-.7 1.9-.7z" fill="#fff"/>`).join('') : '')
+      + `<path d="M0 118L40 96 80 110 130 86 180 106 240 82 300 104 360 90V99L300 113 240 91 180 115 130 95 80 119 40 105 0 127z" fill="#fff" opacity="${night ? 0.5 : 0.7}"/></g>`;
+    // Suelo nevado: orilla de la vereda y montoncitos abajo (el camino queda libre para el tráfico)
+    const suelo = `<g class="hq-nav hqn-suelo"><path d="M0 141.5Q12 137.6 26 140.4T58 140.2 94 140.6 132 139.4 170 140.6 210 139.8 250 140.6 292 139.4 330 140.4 360 139.6V143H0z" fill="#f4f8ff"/>`
+      + `<path d="M0 150V147.6Q16 145.6 34 147.8T84 147.2 140 148.2 204 147 262 148 322 147 360 147.8V150z" fill="#f4f8ff" opacity=".95"/></g>`;
+    // Arbolito decorado (si ya está el árbol de temporada se corre para no encimarse)
+    const cos = st && st.temporada && Array.isArray(st.temporada.cosmeticos) ? st.temporada.cosmeticos : [];
+    const tx = cos.includes('arbol') ? 22 : g.arbol;
+    const bolas = [[-5, -9, '#ff3b3b'], [6, -12, '#ffd34d'], [-2, -21, '#4da3ff'], [4, -26, '#ff3b3b'], [-6, -17, '#ffd34d'], [1, -33, '#2ecc71'], [8, -6, '#4da3ff']];
+    const arbol = `<g class="hq-nav hqn-arbol" transform="translate(${tx} 141)"><ellipse cy="1" rx="13" ry="2.2" fill="#000" opacity=".3"/><rect x="-2" y="-6" width="4" height="7" fill="#6b4a2a"/>`
+      + '<path d="M0-48L-9-30h4L-13-17h5L-16-5h32L8-17h5L5-30h4z" fill="#1f7a46"/><path d="M0-48L-5-30h5zM0-33L-8-17h8zM0-20L-12-5h12z" fill="#2fa05f"/>'
+      + '<path d="M-9-30q4-3 9-2.4t9 2.4l-2 .6q-3.5-1.4-7-1.2t-7 1.2zM-13-17q6-3.4 13-2.8t13 2.8l-2.2.8q-5-2-10.8-1.8T-10.8-16zM-16-5q8-3.4 16-3t16 3l-3 .9q-6.5-2-13-1.8T-13-4z" fill="#f4f8ff"/>'
+      + bolas.map(([x, y, c], i) => `<circle class="hqn-luz" style="animation-delay:-${(i * 0.4).toFixed(1)}s" cx="${x}" cy="${y}" r="1.7" fill="${c}"/>`).join('')
+      + '<path class="hqn-ast" d="M0-56l1.8 3.8 4.2.6-3 3 .7 4.2L0-48.4l-3.7 2.2.7-4.2-3-3 4.2-.6z" fill="#ffd34d"/>'
+      + '<g transform="translate(9 0)"><rect x="0" y="-5" width="7" height="6" fill="#d42a30"/><path d="M3.5-5v6M0-2h7" stroke="#ffd34d" stroke-width="1"/></g></g>';
+    // Nieve que cae: ~24 copos (translate por CSS, lento)
+    const copos = Array.from({ length: 24 }, (_, i) => {
+      const x = (i * 37 + 11) % 360, r = 0.9 + (i % 3) * 0.45, dur = 9 + (i * 7) % 6, dl = -((i * 1.7) % dur), dx = ((i % 2) ? 1 : -1) * (6 + (i % 4) * 3);
+      return `<circle class="hqn-nv" cx="${x}" cy="-20" r="${r}" fill="#fff" opacity="${(0.65 + (i % 3) * 0.15).toFixed(2)}" style="--dx:${dx}px;animation-duration:${dur}s;animation-delay:${dl.toFixed(1)}s"/>`;
+    }).join('');
+    const css = ensureNavCss() ? '' : `<style>${NAV_CSS}</style>`;
+    return { cielo, suelo, fachada, arbol, copos: `<g class="hq-nav hqn-copos">${css}${copos}</g>` };
+  }
   function hq(s) {
     try {
       const st = s || {};
@@ -51272,14 +52015,15 @@
       const cosm = cosmeticosSede(st, roofX, roofY);
       const lamp = `<path d="M346 140V100" stroke="#3a4150" stroke-width="2"/><path d="M346 100h-8" stroke="#3a4150" stroke-width="2"/>${night ? `<g class="hqv-poste"><circle cx="337" cy="102" r="2.5" fill="#ffd27a"/>${cone(337, 104, 2, 36, 16, U('poolW'))}</g>` : '<circle cx="337" cy="102" r="2.5" fill="#8b95a8"/>'}`;
       const vida = vidaSede(st, stage, night, u);
+      const nav = temaNavidad(st) ? navidadSede(st, stage, night, u, roofX, roofY) : null;
       return `<svg class="hq" viewBox="0 -20 360 170" role="img" aria-label="${esc(label)}">
       <defs>${inline}${wall}</defs>
       <rect x="0" y="-20" width="360" height="170" fill="${sky}"/>
-      ${skyDeco}${vida.cielo}${hills}
+      ${skyDeco}${vida.cielo}${hills}${nav ? nav.cielo : ''}
       <ellipse cx="180" cy="141" rx="170" ry="5" fill="#000" opacity=".35"/>
-      ${building}${root.Decoracion && root.Decoracion.capa ? root.Decoracion.capa(st, stage) : ''}${vida.fachada}${roof.join('')}
+      ${building}${root.Decoracion && root.Decoracion.capa ? root.Decoracion.capa(st, stage) : ''}${vida.fachada}${roof.join('')}${nav ? nav.fachada : ''}
       <rect x="0" y="140" width="360" height="10" fill="${night ? '#1a1f2a' : '#5b6476'}"/><path d="M0 141h360" stroke="${night ? '#2a3242' : '#8f99aa'}" stroke-width="1.5"/><path d="M0 146h360" stroke="${night ? '#2a3242' : '#e9edf5'}" stroke-width="1" stroke-dasharray="10 8" opacity=".5"/>
-      ${cosm.cielo}${lamp}${side.join('')}${vida.gente}${camRow}${van}${cosm.piso}${vida.trafico}
+      ${nav ? nav.suelo : ''}${cosm.cielo}${lamp}${side.join('')}${vida.gente}${camRow}${van}${cosm.piso}${nav ? nav.arbol : ''}${vida.trafico}${nav ? nav.copos : ''}
       <rect x="8" y="-14" width="${Math.min(344, Math.round(label.length * 6.2 + 16))}" height="18" rx="9" fill="#0d0f14cc" stroke="#2a3242"/>
       <text x="16" y="-1.5" font-size="10.5" font-family="${FONT_B}" font-weight="600" fill="#e9edf5">${esc(label)}</text>
     </svg>`;
@@ -51628,9 +52372,9 @@
   }
 
   const hasIcon = (name) => Object.prototype.hasOwnProperty.call(P, name) || Object.prototype.hasOwnProperty.call(ALIAS, name);
-  root.Art = { icon, hasIcon, portrait, hq, scene, item, avatar, rarity, RARITIES, SUBTIPOS, subtipo: (t, o) => { try { return subtipoOf(t, o); } catch (e) { return 'case'; } }, PORTRAIT_NAMES,
+  root.Art = { temaNavidad: (v) => { navForzada = typeof v === 'boolean' ? v : null; return temaNavidad(); }, icon, hasIcon, portrait, hq, scene, item, avatar, rarity, RARITIES, SUBTIPOS, subtipo: (t, o) => { try { return subtipoOf(t, o); } catch (e) { return 'case'; } }, PORTRAIT_NAMES,
     // Piezas para dibujar la sede por dentro (js/hub.js): las mismas de Art.hq
-    _k: { U, uid, lin, esc, FONT_D, FONT_B, vanSide, sceneCam, droneSmall, vidaSede, cosmeticosSede, ensureShared, sharedDefs, catalogItem } };
+    _k: { temaNavidad, navidadSede, ensureNavCss, NAV_CSS, U, uid, lin, esc, FONT_D, FONT_B, vanSide, sceneCam, droneSmall, vidaSede, cosmeticosSede, ensureShared, sharedDefs, catalogItem } };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -53034,7 +53778,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     try {
       const r = await fetch(ruta, {
         method,
-        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v56', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
+        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v57', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
           canalIOS()),   // app de iPhone (también con ?origen=ios): el servidor rechaza los pagos con dinero real
         credentials: 'same-origin',
         cache: 'no-store',
@@ -54172,9 +54916,17 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     }).join('');
   }
   // Franjas grandes arriba de Inicio (ej. js/black_friday.js): un módulo con banner(ctx) → html; vacío = no se ve
+  // Tema navideño (js/tema.js): saludo de fiestas; sin tema activo no sale nada (el CSS también lo oculta)
+  const temaNavidad = () => { try { return !!(window.EnVivoTema && window.EnVivoTema.activo()); } catch (e) { return false; } };
+  // En Inicio el saludo se puede cerrar (✕) y no vuelve hasta la próxima temporada; en la historia sale sin ✕
+  const saludoCerrado = () => { try { return localStorage.getItem('envivo_saludo') === window.EnVivoTema.temporadaId(); } catch (e) { return false; } };
+  function saludoNavidad(cerrable) {
+    if (!temaNavidad() || (cerrable && saludoCerrado())) return '';
+    return `<div class="navi-saludo"><span class="navi-ico">🎄</span><div>${T('tema.saludo')}<small>${T('tema.saludo_sub')}</small></div>${cerrable ? '<button class="navi-x" data-act="saludo_ok" aria-label="✕">✕</button>' : ''}</div>`;
+  }
   function bannersInicio() {
     const ctx = ctxInicio();
-    return modulosInicio().map((m) => {
+    return saludoNavidad(true) + modulosInicio().map((m) => {
       if (typeof m.banner !== 'function') return '';
       try { return m.banner(ctx) || ''; } catch (e) { console.error('[inicio ' + m.id + ']', e); return ''; }
     }).join('');
@@ -55081,7 +55833,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     const cuentaMas = Api.logueado && Api.logueado() && window.Cuenta && window.Cuenta.tarjeta ? window.Cuenta.tarjeta()
       : (Api.disponible ? `<button class="btn" data-act="cuenta" data-modo="entrar">${I('user')}${T('cuenta.entrar_tu')}</button>` : '');
     const mas = `${installCard()}<button class="btn" data-act="idioma">${I('stream')}${T('idioma.boton')}: ${esc(nombreIdioma())}</button>
-      ${soporteBtn()}${unirseDiscordBtn()}
+      ${temaBtn()}${soporteBtn()}${unirseDiscordBtn()}
       ${window.Compartir ? window.Compartir.inicio(ctxInicio()) : ''}
       <button class="btn" data-act="new-game">${I('refresh')}${T('inicio.nueva')}</button>`;
     let vehiculos = 0, vehTipo = '', trofeos = 0, misHechas = 0;
@@ -55170,6 +55922,12 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   }
 
   // Botón para instalar como app (solo si el navegador lo permite)
+  // Decoración navideña (js/tema.js): solo se ofrece dentro de la temporada (1 dic - 6 ene)
+  function temaBtn() {
+    const Tm = window.EnVivoTema;
+    if (!Tm || !Tm.enTemporada || !Tm.enTemporada()) return '';
+    return `<button class="btn" data-act="tema">🎄 ${T('tema.boton')}: ${T(Tm.pref() === 'normal' ? 'tema.apagada' : 'tema.auto')}</button>`;
+  }
   function installCard() {
     const P = window.PWA;
     try {
@@ -57679,7 +58437,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     const ch = G.CHAPTERS[S.chapter];
     S.chapterSeen = S.chapter;
     save();
-    openModal(`<div class="story-tag">${T('historia.nuevo_cap')}</div><h2>${esc(TL(ch.title))}</h2>
+    openModal(`${saludoNavidad()}<div class="story-tag">${T('historia.nuevo_cap')}</div><h2>${esc(TL(ch.title))}</h2>
       ${speaker(charOf(S.chapter), esc(TL(ch.intro)))}
       <p><b>${T('historia.objetivo')}</b> ${esc(TL(ch.goal))}</p>
       <button class="btn main" data-act="close">${T('historia.entendido')}</button>`);
@@ -57955,6 +58713,8 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       case 'salir': cerrarSesion(); break;
       case 'cuenta-clave': if (window.Cuenta && window.Cuenta.abrirClave) window.Cuenta.abrirClave({ openModal, closeModal, toast, snd }); break;
       case 'idioma': abrirIdiomas(); break;
+      case 'saludo_ok': { try { localStorage.setItem('envivo_saludo', window.EnVivoTema.temporadaId()); } catch (e) { /* sin almacenamiento */ } snd.play('tap'); render(); break; }
+      case 'tema': { const Tm = window.EnVivoTema; if (Tm) { Tm.set(Tm.pref() === 'normal' ? 'auto' : 'normal'); snd.play('tap'); render(); el.innerHTML = temaBtn().replace(/^<button[^>]*>|<\/button>$/g, ''); } break; }
       case 'set-idioma': closeModal(); elegirIdioma(el.dataset.k); snd.play('tap'); break;
       case 'comprar': comprar(el.dataset.k, el.dataset.metodo); break;
       case 'as-restaurar': restaurarApple(); break;
@@ -58636,6 +59396,76 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     return { extra, antena, letrero };
   }
 
+  /* --- Navidad en el hub: nieve, luces, corona, arbolito, gorro y copos (clases "hqn-" de art.js; sin tema no se dibuja nada) --- */
+  const NAV_SIGNO = [[152, 50, 158, 24], [150, 50, 162, 25], [146, 48, 170, 28], [144, 44, 174, 34]];   // letrero por etapa
+  const NAV_TECHO = [{ y: 84, luz: 93 }, { y: 82, luz: 92 }, { y: 82, luz: 91 }, { y: 82, luz: 91 }];
+  const NAV_ANT = [[66, 40], [66, 44], [66, 24], [62, 16]];
+  function navHub(e, noche, k) {
+    const r1 = (n) => Math.round(n * 10) / 10;
+    const COL = ['#ff3b3b', '#2ecc71', '#ffd34d', '#4da3ff'];
+    let n = 0;
+    const bomb = (x, y) => {
+      const c = COL[n % 4], d = ((n * 0.37) % 1.8).toFixed(2); n++;
+      return `<g class="hqn-luz" style="animation-delay:-${d}s">${noche ? `<circle cx="${r1(x)}" cy="${r1(y)}" r="3.4" fill="${c}" opacity=".3"/>` : ''}<circle cx="${r1(x)}" cy="${r1(y)}" r="1.8" fill="${c}" stroke="#14171d" stroke-width=".4"/></g>`;
+    };
+    const [lx, ly, lw, lh] = NAV_SIGNO[e], T = NAV_TECHO[e];
+    // cable del techo con caída suave
+    let d = '', b = '';
+    const paso = 22;
+    for (let x = 8; x < 352; x += paso) {
+      const x1 = Math.min(352, x + paso);
+      d += `M${x} ${T.luz}Q${r1((x + x1) / 2)} ${T.luz + 5} ${x1} ${T.luz}`;
+      b += bomb(x, T.luz) + bomb((x + x1) / 2, T.luz + 2.6);
+    }
+    const cable = `<path d="${d}" stroke="#14171d" stroke-width=".8" fill="none" opacity=".85"/>${b}`;
+    // contorno del letrero
+    const per = 2 * (lw + lh + 8), nb = Math.round(per / 16), w2 = lw + 4, h2 = lh + 4;
+    let sl = `<rect x="${lx - 2}" y="${ly - 2}" width="${w2}" height="${h2}" fill="none" stroke="#14171d" stroke-width=".7" opacity=".8"/>`;
+    for (let i = 0; i < nb; i++) {
+      let t = i / nb * per, x, y;
+      if (t < w2) { x = lx - 2 + t; y = ly - 2; } else if ((t -= w2) < h2) { x = lx + lw + 2; y = ly - 2 + t; } else if ((t -= h2) < w2) { x = lx + lw + 2 - t; y = ly + lh + 2; } else { t -= w2; x = lx - 2; y = ly + lh + 2 - t; }
+      sl += bomb(x, y);
+    }
+    // nieve: techo, extremos y encima del letrero
+    const nieve = `<rect x="2" y="${T.y - 6}" width="356" height="7" rx="3.5" fill="#f4f8ff"/>`
+      + Array.from({ length: 11 }, (_, i) => `<circle cx="${r1(14 + i * 33 + (i % 2) * 7)}" cy="${T.y - 6}" r="${3 + (i % 3) * 0.8}" fill="#f4f8ff"/>`).join('')
+      + Array.from({ length: 9 }, (_, i) => `<circle cx="${r1(22 + i * 40)}" cy="${T.y + 1.6}" r="1.9" fill="#f4f8ff"/>`).join('')
+      + `<rect x="${lx - 3}" y="${ly - 6.6}" width="${lw + 6}" height="4.6" rx="2.3" fill="#f4f8ff"/><circle cx="${lx + lw * 0.32}" cy="${ly - 6.6}" r="2.2" fill="#f4f8ff"/><circle cx="${lx + lw * 0.74}" cy="${ly - 6.4}" r="1.8" fill="#f4f8ff"/>`
+      + (e === 1 ? '<rect x="245" y="52" width="32" height="5" rx="2.5" fill="#f4f8ff"/>' : '');
+    // corona con moño en la esquina del letrero (no tapa el texto)
+    const cx = lx + 1, cy = ly + 3;
+    const corona = `<g transform="translate(${cx} ${cy})"><circle r="6.6" fill="none" stroke="#1f7a46" stroke-width="3.6"/><circle r="6.6" fill="none" stroke="#2fa05f" stroke-width="1.4" stroke-dasharray="2.2 2.6"/>`
+      + [[-4.6, -4.6], [4.8, -3.6], [-6.6, 2.4], [5.2, 4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#ff3b3b"/>`).join('')
+      + '<path d="M0 6.4l-4 5.6 2.4.4 1.6 2 1.6-2 2.4-.4z" fill="#d42a30"/><path d="M-3.6 5.4q3.6 2.8 7.2 0l.6 2.2q-4.2 3-8.4 0z" fill="#ff5a5a"/><circle cy="6.8" r="1.4" fill="#ffd34d"/></g>';
+    const [ax, ay] = NAV_ANT[e];
+    const gorro = `<g transform="translate(${ax} ${ay + 1}) rotate(10)"><path d="M-4.4 0Q-4.2-7.4 2.2-9.4Q4.4-6.2 4.6 0z" fill="#d42a30"/><rect x="-5.2" y="-.8" width="10.4" height="2.8" rx="1.4" fill="#fff"/><circle cx="2.6" cy="-9.8" r="1.9" fill="#fff"/></g>`;
+    const techo = `<g class="hq-nav hqn-fachada">${nieve}${cable}${sl}${corona}${gorro}</g>`;
+    // cielo: tinte frío (y estrellas titilando de noche)
+    const cielo = `<g class="hq-nav hqn-cielo"><rect width="360" height="${SUELO}" fill="${noche ? '#0a1a44' : '#2c5a96'}" opacity="${noche ? 0.3 : 0.2}"/>`
+      + (noche ? [[30, 40], [86, 14], [196, 30], [236, 8], [300, 18], [340, 34]].map(([x, y], i) => `<path class="hqn-ast" style="animation-delay:${(i * 0.5).toFixed(1)}s" transform="translate(${x} ${y})" d="M0-2.6l.7 1.9 1.9.7-1.9.7L0 2.6l-.7-1.9-1.9-.7 1.9-.7z" fill="#fff"/>`).join('') : '') + '</g>';
+    // suelo nevado: orilla de la vereda, junto a la calle y sobre el buzón
+    const suelo = `<g class="hq-nav hqn-suelo"><path d="M0 ${SUELO - 1}Q14 ${SUELO - 5} 30 ${SUELO - 2}T66 ${SUELO - 2.4} 108 ${SUELO - 1.6} 152 ${SUELO - 3} 200 ${SUELO - 2} 250 ${SUELO - 3} 300 ${SUELO - 1.8} 360 ${SUELO - 2.6}V${SUELO + 3}H0z" fill="#f4f8ff"/>`
+      + `<path d="M0 ${SUELO + 28}Q20 ${SUELO + 25} 44 ${SUELO + 28}T96 ${SUELO + 28} 150 ${SUELO + 27} 206 ${SUELO + 28.4} 262 ${SUELO + 27} 318 ${SUELO + 28} 360 ${SUELO + 27}V${SUELO + 31}H0z" fill="#f4f8ff" opacity=".9"/>`
+      + `<path d="M0 ${VB_H}V${VB_H - 5}Q30 ${VB_H - 9} 70 ${VB_H - 5}T150 ${VB_H - 5} 240 ${VB_H - 6} 360 ${VB_H - 5}V${VB_H}z" fill="#f4f8ff" opacity=".85"/>`
+      + `<path d="M118 ${SUELO - 2}q10-5 20 0z" fill="#f4f8ff"/></g>`;
+    // arbolito decorado sobre la vereda, entre la flota y el buzón
+    const bolas = [[-5, -9, '#ff3b3b'], [6, -12, '#ffd34d'], [-2, -21, '#4da3ff'], [4, -26, '#ff3b3b'], [-6, -17, '#ffd34d'], [1, -33, '#2ecc71'], [8, -6, '#4da3ff']];
+    const arbol = `<g class="hq-nav hqn-arbol" transform="translate(16 ${SUELO + 26}) scale(.72)"><ellipse cy="1" rx="13" ry="2.2" fill="#000" opacity=".3"/><rect x="-2" y="-6" width="4" height="7" fill="#6b4a2a"/>`
+      + '<path d="M0-48L-9-30h4L-13-17h5L-16-5h32L8-17h5L5-30h4z" fill="#1f7a46"/><path d="M0-48L-5-30h5zM0-33L-8-17h8zM0-20L-12-5h12z" fill="#2fa05f"/>'
+      + '<path d="M-9-30q4-3 9-2.4t9 2.4l-2 .6q-3.5-1.4-7-1.2t-7 1.2zM-13-17q6-3.4 13-2.8t13 2.8l-2.2.8q-5-2-10.8-1.8T-10.8-16zM-16-5q8-3.4 16-3t16 3l-3 .9q-6.5-2-13-1.8T-13-4z" fill="#f4f8ff"/>'
+      + bolas.map(([x, y, c], i) => `<circle class="hqn-luz" style="animation-delay:-${(i * 0.4).toFixed(1)}s" cx="${x}" cy="${y}" r="1.7" fill="${c}"/>`).join('')
+      + '<path class="hqn-ast" d="M0-56l1.8 3.8 4.2.6-3 3 .7 4.2L0-48.4l-3.7 2.2.7-4.2-3-3 4.2-.6z" fill="#ffd34d"/>'
+      + '<g transform="translate(9 0)"><rect x="0" y="-5" width="7" height="6" fill="#d42a30"/><path d="M3.5-5v6M0-2h7" stroke="#ffd34d" stroke-width="1"/></g></g>';
+    // copos: 22, en tres franjas de altura para cubrir todo el alto de la escena
+    const franjas = [-6, 112, 224];
+    const copos = Array.from({ length: 22 }, (_, i) => {
+      const x = (i * 37 + 11) % 360, r = 0.9 + (i % 3) * 0.45, dur = 9 + (i * 7) % 6, dl = -((i * 1.7) % dur), dx = ((i % 2) ? 1 : -1) * (6 + (i % 4) * 3);
+      return `<circle class="hqn-nv" cx="${x}" cy="${franjas[i % 3] + 8}" r="${r}" fill="#fff" opacity="${(0.65 + (i % 3) * 0.15).toFixed(2)}" style="--dx:${dx}px;animation-duration:${dur}s;animation-delay:${dl.toFixed(1)}s"/>`;
+    }).join('');
+    const css = k.ensureNavCss && k.ensureNavCss() ? '' : `<style>${k.NAV_CSS || ''}</style>`;
+    return { cielo, techo, suelo, arbol, copos: `<g class="hq-nav hqn-copos" pointer-events="none">${css}${copos}</g>` };
+  }
+
   /* --- la escena completa --- */
   function escena(s, info) {
     const k = K();
@@ -58706,15 +59536,16 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       const poste = `<path d="M354 ${SUELO + 26}V${SUELO - 40}h-8" stroke="#3a4150" stroke-width="2" fill="none"/>${noche ? `<g class="hqv-poste"><circle cx="346" cy="${SUELO - 38}" r="2.5" fill="#ffd27a"/><path d="M344 ${SUELO - 36}h4l14 60h-32z" fill="${U('poolW')}"/></g>` : `<circle cx="346" cy="${SUELO - 38}" r="2.5" fill="#8b95a8"/>`}`;
       const ledDef = e === 3 ? `<linearGradient id="${id}led" x1="0" x2="1"><stop offset="0" stop-color="#ff3b3b"/><stop offset=".5" stop-color="#b04dff"/><stop offset="1" stop-color="#4da3ff"/></linearGradient>` : '';
       const label = info.local || '';
+      const nav = k.temaNavidad && k.temaNavidad() ? navHub(e, noche, k) : null;
       return `<svg class="hq hub-svg" viewBox="0 0 ${VB_W} ${VB_H}" role="img" aria-label="${esc(label)}" data-etapa="${e}" data-noche="${noche ? 1 : 0}">
         ${inline}<defs>${ledDef}</defs>
         <rect width="${VB_W}" height="${SUELO}" fill="${noche ? U('night') : U('day')}"/>
-        ${cielo}<g transform="translate(0 24)">${vida.cielo}</g>${ciudad}
+        ${cielo}<g transform="translate(0 24)">${vida.cielo}</g>${ciudad}${nav ? nav.cielo : ''}
         ${T.extra}${T.antena}${T.letrero}
         <g transform="translate(0 8)">${cosm.cielo}</g>
-        ${fach}${cuartos}${vapor}
-        ${calle}${buzon}<g transform="translate(0 222)">${cosm.piso}</g>
-        <g transform="translate(0 215)">${vida.gente}</g>${poste}<g transform="translate(0 245)">${vida.trafico}</g>
+        ${fach}${cuartos}${vapor}${nav ? nav.techo : ''}
+        ${calle}${buzon}${nav ? nav.suelo : ''}<g transform="translate(0 222)">${cosm.piso}</g>
+        <g transform="translate(0 215)">${vida.gente}</g>${nav ? nav.arbol : ''}${poste}<g transform="translate(0 245)">${vida.trafico}</g>${nav ? nav.copos : ''}
         <rect x="6" y="5" width="${Math.min(240, Math.round(label.length * 6.4 + 18))}" height="19" rx="9.5" fill="#0d0f14cc" stroke="#2a3242"/>
         <text x="15" y="18.4" font-size="11" font-family="${k.FONT_B}" font-weight="600" fill="#e9edf5">${esc(label)}</text>
       </svg>`;
