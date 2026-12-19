@@ -3469,7 +3469,67 @@
     "error.apple_pendiente": "That App Store purchase is still pending.",
     "error.apple_ya_comprado": "You already have that item (it can only be bought once), so it wasn’t delivered again. You can ask Apple for a refund at reportaproblem.apple.com.",
     "error.apple_cuenta_distinta": "That App Store purchase was made with another game account. Sign in with that account to receive it.",
+    "error.productor_edicion": "That Producer of the Year edition doesn't exist or has no result for you.",
+    "error.productor_en_curso": "That Producer of the Year edition is still running.",
 
+    // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
+    "pda.tag": "Producer of the Year",
+    "pda.lema": "Every 4 weeks, for 7 days, the production companies on your server compete for points. The podium wins a title, an HQ trophy and prizes.",
+    "pda.crear_cuenta": "Create your free account to take part",
+    "pda.sin_servidor": "Pick a server to see the table and take part.",
+    "pda.edicion_n": "Edition {n}",
+    "pda.proxima_n": "Next edition: {n}",
+    "pda.termina_en": "Ends in {t}",
+    "pda.proxima": "Next edition in {n} days",
+    "pda.proxima_manana": "The next edition starts tomorrow",
+    "pda.proxima_hoy": "The next edition starts today",
+    "pda.t_dh": "{d} d {h} h",
+    "pda.t_hm": "{h} h {m} min",
+    "pda.t_m": "{m} min",
+    "pda.tus_puntos": "Your points",
+    "pda.tu_puesto": "Your place",
+    "pda.hoy": "Today (max {max})",
+    "pda.en_podio": "You are on the podium!",
+    "pda.para_podio": "You need {n} more points to reach the podium.",
+    "pda.sin_puntos": "You have no points yet. Play an online event to start.",
+    "pda.top": "Best on your server: {servidor}",
+    "pda.vacio": "Nobody has points yet. Be the first!",
+    "pda.pts": "{n} pts",
+    "pda.ver": "See points and prizes",
+    "pda.ultima": "Winners of edition {n}",
+    "pda.resultado": "You finished in place {n} with {puntos} points.",
+    "pda.resultado_podio": "You won a podium spot! Place {n} with {puntos} points.",
+    "pda.premio_buzon": "Your prize is in the mailbox.",
+    "pda.entendido": "Got it",
+    "pda.tu_titulo": "Your title: {titulo}",
+    "pda.titulo.1": "Producer of the Year",
+    "pda.titulo.2": "Second Producer of the Year",
+    "pda.titulo.3": "Third Producer of the Year",
+    "pda.tus_dias": "Your points per day",
+    "pda.como": "How to earn points",
+    "pda.como_txt": "Only what the server can verify counts. Up to {tope} points per day: nobody wins just by playing nonstop.",
+    "pda.f.liga": "Weekly League attempt",
+    "pda.f.festival": "Mega Festival turn",
+    "pda.f.copa": "Cup attempt",
+    "pda.f.duelo": "Duel played",
+    "pda.f.duelo_gana": "Duel won (as challenger)",
+    "pda.f.desafio": "Daily Challenge",
+    "pda.f.obra_ayuda": "Help on your association’s build",
+    "pda.f.asoc_donar": "Donation to your association’s research",
+    "pda.f.gran_prod": "Contribution to the Grand Production",
+    "pda.f.dia_activo": "Playing that day",
+    "pda.fila": "+{pts} · up to {max} per day",
+    "pda.fila_dia": "+{pts} per day played",
+    "pda.premios": "Prizes",
+    "pda.premios_txt": "For each server’s podium (from {min} points). They arrive in the mailbox.",
+    "pda.puesto_n": "Place {n}",
+    "pda.premio_podio": "{creditos} credits and ${dinero}",
+    "pda.premio_part": "${dinero} and {baterias} batteries",
+    "pda.participacion": "Participation (from {min} points)",
+    "pda.deco.pda_oro": "Gold trophy for your HQ",
+    "pda.deco.pda_plata": "Silver trophy for your HQ",
+    "pda.deco.pda_bronce": "Bronze trophy for your HQ",
+    "pda.nota": "Points come automatically from what the server validates (online attempts, duels won and the Grand Production). Your title shows next to your name in chat and in visits.",
     logica: {},
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -5354,6 +5414,54 @@
     "inc.tmp_calor.r0": "{nombre} cooled it down in time: the signal came back in seconds",
     "inc.tmp_calor.r1": "{nombre} was too slow: two drops on air",
     "inc.tmp_calor.r2": "The signal dropped three times and the chat filled with complaints",
+    "temp.esports.nombre": "E-sports",
+    "temp.esports.premio": "Gaming chair with a neon controller at HQ",
+    "temp.esports.trofeo": "Golden Controller Trophy",
+    "ev.tmp_final_esports": "Big video game tournament final at the arena",
+    "ev.tmp_maraton_streamer": "Live streamer marathon",
+    "ev.tmp_copa_colegios": "Inter-school esports cup",
+    "inc.tmp_lag_torneo.t": "The arena internet slows down and the match looks choppy",
+    "inc.tmp_lag_torneo.o0": "Have the broadcast technician switch to the backup line",
+    "inc.tmp_lag_torneo.o1": "Wait for it to improve on its own",
+    "inc.tmp_lag_torneo.r0": "{nombre} switched to the backup line: the match ran smooth again",
+    "inc.tmp_lag_torneo.r1": "{nombre} was slow to switch: the picture froze for a good while",
+    "inc.tmp_lag_torneo.r2": "The match stalled during the final play and the chat exploded",
+    "temp.fiestas_agosto.nombre": "August festivities",
+    "temp.fiestas_agosto.premio": "Flag garland on the front of the building",
+    "temp.fiestas_agosto.trofeo": "City in Celebration Trophy",
+    "ev.tmp_desfile_civico": "Grand civic parade through the city streets",
+    "ev.tmp_concierto_fundacion": "City founding anniversary concert",
+    "ev.tmp_concurso_bandas": "School band contest",
+    "inc.tmp_banda_tarde.t": "The lead band arrives late and the parade has no music",
+    "inc.tmp_banda_tarde.o0": "Have the producer reshuffle the order of the groups",
+    "inc.tmp_banda_tarde.o1": "Wait for them to arrive",
+    "inc.tmp_banda_tarde.r0": "{nombre} moved another group up: nobody noticed the gap",
+    "inc.tmp_banda_tarde.r1": "{nombre} got tangled in the schedule: a long silence went on air",
+    "inc.tmp_banda_tarde.r2": "Minutes went by without music and people started to leave",
+    "temp.bodas.nombre": "Weddings and graduations",
+    "temp.bodas.premio": "Flower arch at the entrance",
+    "temp.bodas.trofeo": "Silver Ring Trophy",
+    "ev.tmp_boda_grande": "Big wedding at a country estate",
+    "ev.tmp_graduacion_instituto": "Graduation ceremony at a higher institute",
+    "ev.tmp_quinceanera": "Quinceañera party",
+    "inc.tmp_brindis_micro.t": "The toast microphone squeals and everyone covers their ears",
+    "inc.tmp_brindis_micro.o0": "Have the sound engineer lower the gain and move the microphone",
+    "inc.tmp_brindis_micro.o1": "Let the speech go on",
+    "inc.tmp_brindis_micro.r0": "{nombre} fixed it in seconds: the toast came out clean",
+    "inc.tmp_brindis_micro.r1": "{nombre} moved the wrong thing: the squeal went on for a while",
+    "inc.tmp_brindis_micro.r2": "The squeal was heard across the whole broadcast and guests complained",
+    "temp.festival_octubre.nombre": "October music festival",
+    "temp.festival_octubre.premio": "Electric guitar at HQ",
+    "temp.festival_octubre.trofeo": "Crystal Guitar Trophy",
+    "ev.tmp_festival_multi": "Rock and pop festival with several stages",
+    "ev.tmp_sesion_acustica": "Acoustic session in a theater",
+    "ev.tmp_aniversario_radio": "Radio station anniversary concert",
+    "inc.tmp_cambio_tarima.t": "The stage change drags on and the crowd waits without music",
+    "inc.tmp_cambio_tarima.o0": "Have the floor coordinator hurry the stage crew",
+    "inc.tmp_cambio_tarima.o1": "Fill the time with camera shots of the crowd",
+    "inc.tmp_cambio_tarima.r0": "{nombre} organized the crew: the next band came out on time",
+    "inc.tmp_cambio_tarima.r1": "{nombre} got tangled in the cables: the change took even longer",
+    "inc.tmp_cambio_tarima.r2": "The crowd got bored and the broadcast lost its rhythm",
     "inc.tmp_coro.t": "The choir's wireless mics pick up another signal and a buzz comes through",
     "inc.tmp_coro.o0": "Have the sound engineer change frequency",
     "inc.tmp_coro.o1": "Keep going with the buzz",
@@ -7717,6 +7825,8 @@
     "error.adviento_perdido": "Esse presente já passou: só dá para recuperar o de ontem.",
     "error.adviento_hecho": "Você já abriu o presente desse dia.",
     "error.meta_invalida": "A meta do evento não é válida.",
+    "error.productor_edicion": "Essa edição do Produtor do Ano não existe ou não tem resultado para você.",
+    "error.productor_en_curso": "Essa edição do Produtor do Ano ainda está em andamento.",
     "tema.saludo": "Boas festas!",
     "tema.saludo_sub": "Sua produtora se vestiu de Natal.",
     "tema.boton": "Decoração de Natal",
@@ -7726,6 +7836,64 @@
     "tema.sv_saludo_sub": "Sua produtora se encheu de corações.",
     "tema.sv_boton": "Decoração de Dia dos Namorados",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
+    // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
+    "pda.tag": "Produtor do Ano",
+    "pda.lema": "A cada 4 semanas, durante 7 dias, as produtoras do seu servidor competem por pontos. O pódio ganha título, troféu para a sede e prêmios.",
+    "pda.crear_cuenta": "Crie sua conta grátis para participar",
+    "pda.sin_servidor": "Escolha um servidor para ver a tabela e participar.",
+    "pda.edicion_n": "Edição {n}",
+    "pda.proxima_n": "Próxima edição: {n}",
+    "pda.termina_en": "Termina em {t}",
+    "pda.proxima": "Próxima edição em {n} dias",
+    "pda.proxima_manana": "A próxima edição começa amanhã",
+    "pda.proxima_hoy": "A próxima edição começa hoje",
+    "pda.t_dh": "{d} d {h} h",
+    "pda.t_hm": "{h} h {m} min",
+    "pda.t_m": "{m} min",
+    "pda.tus_puntos": "Seus pontos",
+    "pda.tu_puesto": "Sua posição",
+    "pda.hoy": "Hoje (máx. {max})",
+    "pda.en_podio": "Você está no pódio!",
+    "pda.para_podio": "Faltam {n} pontos para entrar no pódio.",
+    "pda.sin_puntos": "Você ainda não tem pontos. Jogue um evento online para começar.",
+    "pda.top": "Melhores do seu servidor: {servidor}",
+    "pda.vacio": "Ninguém tem pontos ainda. Seja o primeiro!",
+    "pda.pts": "{n} pts",
+    "pda.ver": "Ver pontos e prêmios",
+    "pda.ultima": "Vencedores da edição {n}",
+    "pda.resultado": "Você ficou na posição {n} com {puntos} pontos.",
+    "pda.resultado_podio": "Você ganhou um lugar no pódio! Posição {n} com {puntos} pontos.",
+    "pda.premio_buzon": "Seu prêmio está na caixa de correio.",
+    "pda.entendido": "Entendi",
+    "pda.tu_titulo": "Seu título: {titulo}",
+    "pda.titulo.1": "Produtor do Ano",
+    "pda.titulo.2": "Segundo produtor do Ano",
+    "pda.titulo.3": "Terceiro produtor do Ano",
+    "pda.tus_dias": "Seus pontos por dia",
+    "pda.como": "Como ganhar pontos",
+    "pda.como_txt": "Só conta o que o servidor verifica. Até {tope} pontos por dia: ninguém ganha só jogando sem parar.",
+    "pda.f.liga": "Tentativa da Liga Semanal",
+    "pda.f.festival": "Turno do Mega Festival",
+    "pda.f.copa": "Tentativa da Copa",
+    "pda.f.duelo": "Duelo jogado",
+    "pda.f.duelo_gana": "Duelo ganho (como desafiante)",
+    "pda.f.desafio": "Desafio do Dia",
+    "pda.f.obra_ayuda": "Ajuda em uma obra da sua associação",
+    "pda.f.asoc_donar": "Doação à pesquisa da sua associação",
+    "pda.f.gran_prod": "Contribuição à Grande Produção",
+    "pda.f.dia_activo": "Jogar no dia",
+    "pda.fila": "+{pts} · até {max} por dia",
+    "pda.fila_dia": "+{pts} por dia jogado",
+    "pda.premios": "Prêmios",
+    "pda.premios_txt": "Para o pódio de cada servidor (a partir de {min} pontos). Chegam pela caixa de correio.",
+    "pda.puesto_n": "Posição {n}",
+    "pda.premio_podio": "{creditos} créditos e ${dinero}",
+    "pda.premio_part": "${dinero} e {baterias} baterias",
+    "pda.participacion": "Participação (a partir de {min} pontos)",
+    "pda.deco.pda_oro": "Troféu dourado para a sua sede",
+    "pda.deco.pda_plata": "Troféu prateado para a sua sede",
+    "pda.deco.pda_bronce": "Troféu de bronze para a sua sede",
+    "pda.nota": "Os pontos vêm sozinhos do que o servidor valida (tentativas online, duelos ganhos e a Grande Produção). Seu título aparece ao lado do seu nome no chat e nas visitas.",
     logica: {},
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -9611,6 +9779,54 @@
     "inc.tmp_calor.r0": "{nombre} esfriou a tempo: o sinal voltou em segundos",
     "inc.tmp_calor.r1": "{nombre} demorou: duas quedas no ar",
     "inc.tmp_calor.r2": "O sinal caiu três vezes e o chat se encheu de reclamações",
+    "temp.esports.nombre": "E-sports",
+    "temp.esports.premio": "Cadeira gamer com controle de neon na sede",
+    "temp.esports.trofeo": "Troféu Controle de Ouro",
+    "ev.tmp_final_esports": "Grande final de um torneio de videogames na arena",
+    "ev.tmp_maraton_streamer": "Maratona ao vivo de um streamer",
+    "ev.tmp_copa_colegios": "Copa de esports entre escolas",
+    "inc.tmp_lag_torneo.t": "A internet da arena fica lenta e a partida aparece travando",
+    "inc.tmp_lag_torneo.o0": "Que o técnico de transmissão troque para a linha reserva",
+    "inc.tmp_lag_torneo.o1": "Esperar melhorar sozinho",
+    "inc.tmp_lag_torneo.r0": "{nombre} passou para a linha reserva: a partida voltou fluida",
+    "inc.tmp_lag_torneo.r1": "{nombre} demorou a trocar: a imagem congelou por um bom tempo",
+    "inc.tmp_lag_torneo.r2": "A partida travou na jogada final e o chat explodiu",
+    "temp.fiestas_agosto.nombre": "Festas de agosto",
+    "temp.fiestas_agosto.premio": "Guirlanda de bandeiras na fachada",
+    "temp.fiestas_agosto.trofeo": "Troféu Cidade em Festa",
+    "ev.tmp_desfile_civico": "Grande desfile cívico pelas ruas da cidade",
+    "ev.tmp_concierto_fundacion": "Show pela fundação da cidade",
+    "ev.tmp_concurso_bandas": "Concurso de bandas de colégio",
+    "inc.tmp_banda_tarde.t": "A banda principal chega atrasada e o desfile fica sem música",
+    "inc.tmp_banda_tarde.o0": "Que o produtor reorganize a ordem dos grupos",
+    "inc.tmp_banda_tarde.o1": "Esperar eles chegarem",
+    "inc.tmp_banda_tarde.r0": "{nombre} adiantou outro grupo: ninguém notou o buraco",
+    "inc.tmp_banda_tarde.r1": "{nombre} se enrolou com os horários: houve um silêncio longo no ar",
+    "inc.tmp_banda_tarde.r2": "Passaram minutos sem música e o pessoal começou a ir embora",
+    "temp.bodas.nombre": "Casamentos e formaturas",
+    "temp.bodas.premio": "Arco de flores na entrada",
+    "temp.bodas.trofeo": "Troféu Aliança de Prata",
+    "ev.tmp_boda_grande": "Casamento grande em uma fazenda",
+    "ev.tmp_graduacion_instituto": "Cerimônia de formatura de instituto superior",
+    "ev.tmp_quinceanera": "Festa de quinze anos",
+    "inc.tmp_brindis_micro.t": "O microfone do brinde apita e todo mundo tapa os ouvidos",
+    "inc.tmp_brindis_micro.o0": "Que o sonoplasta baixe o ganho e mude o microfone de lugar",
+    "inc.tmp_brindis_micro.o1": "Deixar o discurso continuar",
+    "inc.tmp_brindis_micro.r0": "{nombre} resolveu em segundos: o brinde saiu limpo",
+    "inc.tmp_brindis_micro.r1": "{nombre} mexeu no que não devia: o apito continuou um tempo",
+    "inc.tmp_brindis_micro.r2": "O apito se ouviu em toda a transmissão e os convidados reclamaram",
+    "temp.festival_octubre.nombre": "Festival de música de outubro",
+    "temp.festival_octubre.premio": "Guitarra elétrica na sede",
+    "temp.festival_octubre.trofeo": "Troféu Guitarra de Cristal",
+    "ev.tmp_festival_multi": "Festival de rock e pop com vários palcos",
+    "ev.tmp_sesion_acustica": "Sessão acústica em um teatro",
+    "ev.tmp_aniversario_radio": "Show pelo aniversário de uma rádio",
+    "inc.tmp_cambio_tarima.t": "A troca de palco demora e o público espera sem música",
+    "inc.tmp_cambio_tarima.o0": "Que o coordenador de piso apresse a equipe do palco",
+    "inc.tmp_cambio_tarima.o1": "Preencher o tempo com câmeras no público",
+    "inc.tmp_cambio_tarima.r0": "{nombre} organizou o pessoal: o próximo grupo entrou a tempo",
+    "inc.tmp_cambio_tarima.r1": "{nombre} se enrolou com os cabos: a troca demorou ainda mais",
+    "inc.tmp_cambio_tarima.r2": "O público se entediou e a transmissão perdeu o ritmo",
     "inc.tmp_coro.t": "Os microfones sem fio do coro pegam outro sinal e surge um zumbido",
     "inc.tmp_coro.o0": "Pedir que o técnico de som mude de frequência",
     "inc.tmp_coro.o1": "Seguir com o zumbido",
@@ -11974,6 +12190,8 @@
     "error.adviento_perdido": "Ce cadeau est passé : seul celui d'hier peut être rattrapé.",
     "error.adviento_hecho": "Vous avez déjà ouvert le cadeau de ce jour.",
     "error.meta_invalida": "L'objectif de l'événement n'est pas valide.",
+    "error.productor_edicion": "Cette édition du Producteur de l’Année n’existe pas ou n’a pas de résultat pour vous.",
+    "error.productor_en_curso": "Cette édition du Producteur de l’Année est encore en cours.",
     "tema.saludo": "Joyeuses fêtes !",
     "tema.saludo_sub": "Votre société de production s'est mise aux couleurs de Noël.",
     "tema.boton": "Décorations de Noël",
@@ -11983,6 +12201,64 @@
     "tema.sv_saludo_sub": "Votre société de production est pleine de cœurs.",
     "tema.sv_boton": "Décoration de Saint-Valentin",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
+    // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
+    "pda.tag": "Producteur de l’Année",
+    "pda.lema": "Toutes les 4 semaines, pendant 7 jours, les productions de votre serveur se disputent des points. Le podium gagne un titre, un trophée pour son siège et des récompenses.",
+    "pda.crear_cuenta": "Créez votre compte gratuit pour participer",
+    "pda.sin_servidor": "Choisissez un serveur pour voir le classement et participer.",
+    "pda.edicion_n": "Édition {n}",
+    "pda.proxima_n": "Prochaine édition : {n}",
+    "pda.termina_en": "Se termine dans {t}",
+    "pda.proxima": "Prochaine édition dans {n} jours",
+    "pda.proxima_manana": "La prochaine édition commence demain",
+    "pda.proxima_hoy": "La prochaine édition commence aujourd’hui",
+    "pda.t_dh": "{d} j {h} h",
+    "pda.t_hm": "{h} h {m} min",
+    "pda.t_m": "{m} min",
+    "pda.tus_puntos": "Vos points",
+    "pda.tu_puesto": "Votre place",
+    "pda.hoy": "Aujourd’hui (max. {max})",
+    "pda.en_podio": "Vous êtes sur le podium !",
+    "pda.para_podio": "Il vous manque {n} points pour atteindre le podium.",
+    "pda.sin_puntos": "Vous n’avez pas encore de points. Jouez un événement en ligne pour commencer.",
+    "pda.top": "Les meilleurs de votre serveur : {servidor}",
+    "pda.vacio": "Personne n’a encore de points. Soyez le premier !",
+    "pda.pts": "{n} pts",
+    "pda.ver": "Voir les points et les récompenses",
+    "pda.ultima": "Gagnants de l’édition {n}",
+    "pda.resultado": "Vous avez terminé à la place {n} avec {puntos} points.",
+    "pda.resultado_podio": "Vous avez gagné une place sur le podium ! Place {n} avec {puntos} points.",
+    "pda.premio_buzon": "Votre récompense est dans la boîte aux lettres.",
+    "pda.entendido": "Compris",
+    "pda.tu_titulo": "Votre titre : {titulo}",
+    "pda.titulo.1": "Producteur de l’Année",
+    "pda.titulo.2": "Deuxième producteur de l’Année",
+    "pda.titulo.3": "Troisième producteur de l’Année",
+    "pda.tus_dias": "Vos points par jour",
+    "pda.como": "Comment gagner des points",
+    "pda.como_txt": "Seul compte ce que le serveur vérifie. Jusqu’à {tope} points par jour : personne ne gagne en jouant sans arrêt.",
+    "pda.f.liga": "Tentative de la Ligue Hebdomadaire",
+    "pda.f.festival": "Tour du Méga Festival",
+    "pda.f.copa": "Tentative de la Coupe",
+    "pda.f.duelo": "Duel joué",
+    "pda.f.duelo_gana": "Duel gagné (en tant que challenger)",
+    "pda.f.desafio": "Défi du Jour",
+    "pda.f.obra_ayuda": "Aide sur un chantier de votre association",
+    "pda.f.asoc_donar": "Don à la recherche de votre association",
+    "pda.f.gran_prod": "Contribution à la Grande Production",
+    "pda.f.dia_activo": "Jouer dans la journée",
+    "pda.fila": "+{pts} · jusqu’à {max} par jour",
+    "pda.fila_dia": "+{pts} par jour joué",
+    "pda.premios": "Récompenses",
+    "pda.premios_txt": "Pour le podium de chaque serveur (à partir de {min} points). Elles arrivent par la boîte aux lettres.",
+    "pda.puesto_n": "Place {n}",
+    "pda.premio_podio": "{creditos} crédits et {dinero} $",
+    "pda.premio_part": "{dinero} $ et {baterias} batteries",
+    "pda.participacion": "Participation (à partir de {min} points)",
+    "pda.deco.pda_oro": "Trophée doré pour votre siège",
+    "pda.deco.pda_plata": "Trophée argenté pour votre siège",
+    "pda.deco.pda_bronce": "Trophée de bronze pour votre siège",
+    "pda.nota": "Les points viennent automatiquement de ce que le serveur valide (tentatives en ligne, duels gagnés et la Grande Production). Votre titre s’affiche à côté de votre nom dans le chat et dans les visites.",
     logica: {},
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -13868,6 +14144,54 @@
     "inc.tmp_calor.r0": "{nombre} l'a refroidi à temps : le signal est revenu en quelques secondes",
     "inc.tmp_calor.r1": "{nombre} a tardé : deux coupures à l'antenne",
     "inc.tmp_calor.r2": "Le signal a coupé trois fois et le chat s'est rempli de plaintes",
+    "temp.esports.nombre": "E-sport",
+    "temp.esports.premio": "Chaise gaming avec manette néon au siège",
+    "temp.esports.trofeo": "Trophée Manette d'Or",
+    "ev.tmp_final_esports": "Grande finale d'un tournoi de jeux vidéo dans l'arène",
+    "ev.tmp_maraton_streamer": "Marathon d'un streamer en direct",
+    "ev.tmp_copa_colegios": "Coupe d'esports entre lycées",
+    "inc.tmp_lag_torneo.t": "Internet de l'arène ralentit et la partie saccade",
+    "inc.tmp_lag_torneo.o0": "Demande au technicien de diffusion de passer sur la ligne de secours",
+    "inc.tmp_lag_torneo.o1": "Attends que ça s'améliore tout seul",
+    "inc.tmp_lag_torneo.r0": "{nombre} est passé sur la ligne de secours : la partie est redevenue fluide",
+    "inc.tmp_lag_torneo.r1": "{nombre} a tardé à changer : l'image s'est figée un bon moment",
+    "inc.tmp_lag_torneo.r2": "La partie a calé sur l'action finale et le chat a explosé",
+    "temp.fiestas_agosto.nombre": "Fêtes d'août",
+    "temp.fiestas_agosto.premio": "Guirlande de drapeaux sur la façade",
+    "temp.fiestas_agosto.trofeo": "Trophée Ville en Fête",
+    "ev.tmp_desfile_civico": "Grand défilé civique dans les rues de la ville",
+    "ev.tmp_concierto_fundacion": "Concert pour la fondation de la ville",
+    "ev.tmp_concurso_bandas": "Concours de fanfares de lycée",
+    "inc.tmp_banda_tarde.t": "La fanfare principale arrive en retard et le défilé n'a plus de musique",
+    "inc.tmp_banda_tarde.o0": "Demande au producteur de réorganiser l'ordre des groupes",
+    "inc.tmp_banda_tarde.o1": "Attends qu'ils arrivent",
+    "inc.tmp_banda_tarde.r0": "{nombre} a avancé un autre groupe : personne n'a vu le trou",
+    "inc.tmp_banda_tarde.r1": "{nombre} s'est emmêlé dans les horaires : un long silence est passé à l'antenne",
+    "inc.tmp_banda_tarde.r2": "Des minutes ont passé sans musique et les gens ont commencé à partir",
+    "temp.bodas.nombre": "Mariages et remises de diplômes",
+    "temp.bodas.premio": "Arche de fleurs à l'entrée",
+    "temp.bodas.trofeo": "Trophée Alliance d'Argent",
+    "ev.tmp_boda_grande": "Grand mariage dans un domaine",
+    "ev.tmp_graduacion_instituto": "Cérémonie de remise de diplômes d'un institut supérieur",
+    "ev.tmp_quinceanera": "Fête des quinze ans",
+    "inc.tmp_brindis_micro.t": "Le micro du toast siffle et tout le monde se bouche les oreilles",
+    "inc.tmp_brindis_micro.o0": "Demande à l'ingénieur du son de baisser le gain et de déplacer le micro",
+    "inc.tmp_brindis_micro.o1": "Laisse le discours continuer",
+    "inc.tmp_brindis_micro.r0": "{nombre} l'a réglé en quelques secondes : le toast était propre",
+    "inc.tmp_brindis_micro.r1": "{nombre} a touché au mauvais réglage : le sifflement a continué un moment",
+    "inc.tmp_brindis_micro.r2": "Le sifflement s'est entendu sur toute la diffusion et les invités se sont plaints",
+    "temp.festival_octubre.nombre": "Festival de musique d'octobre",
+    "temp.festival_octubre.premio": "Guitare électrique au siège",
+    "temp.festival_octubre.trofeo": "Trophée Guitare de Cristal",
+    "ev.tmp_festival_multi": "Festival de rock et de pop avec plusieurs scènes",
+    "ev.tmp_sesion_acustica": "Session acoustique dans un théâtre",
+    "ev.tmp_aniversario_radio": "Concert pour l'anniversaire d'une radio",
+    "inc.tmp_cambio_tarima.t": "Le changement de scène traîne et le public attend sans musique",
+    "inc.tmp_cambio_tarima.o0": "Demande au coordinateur de plateau de presser l'équipe de scène",
+    "inc.tmp_cambio_tarima.o1": "Remplis le temps avec des plans du public",
+    "inc.tmp_cambio_tarima.r0": "{nombre} a organisé l'équipe : le groupe suivant est entré à l'heure",
+    "inc.tmp_cambio_tarima.r1": "{nombre} s'est emmêlé dans les câbles : le changement a duré encore plus",
+    "inc.tmp_cambio_tarima.r2": "Le public s'est ennuyé et la diffusion a perdu son rythme",
     "inc.tmp_coro.t": "Les micros sans fil du chœur captent un autre signal et un bourdonnement s'installe",
     "inc.tmp_coro.o0": "Demander à l'ingénieur du son de changer de fréquence",
     "inc.tmp_coro.o1": "Continuer avec le bourdonnement",
@@ -16232,6 +16556,8 @@
     "error.adviento_perdido": "Dieses Geschenk ist vorbei: Nur das von gestern lässt sich nachholen.",
     "error.adviento_hecho": "Du hast das Geschenk dieses Tages schon geöffnet.",
     "error.meta_invalida": "Das Eventziel ist ungültig.",
+    "error.productor_edicion": "Diese Ausgabe von Produzent des Jahres gibt es nicht oder sie hat kein Ergebnis für dich.",
+    "error.productor_en_curso": "Diese Ausgabe von Produzent des Jahres läuft noch.",
     "tema.saludo": "Frohe Feiertage!",
     "tema.saludo_sub": "Deine Produktionsfirma hat sich weihnachtlich herausgeputzt.",
     "tema.boton": "Weihnachtsdeko",
@@ -16241,6 +16567,64 @@
     "tema.sv_saludo_sub": "Deine Produktionsfirma ist voller Herzen.",
     "tema.sv_boton": "Valentinstags-Deko",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
+    // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
+    "pda.tag": "Produzent des Jahres",
+    "pda.lema": "Alle 4 Wochen treten die Produktionsfirmen deines Servers 7 Tage lang um Punkte an. Das Podium gewinnt einen Titel, eine Trophäe für den Sitz und Preise.",
+    "pda.crear_cuenta": "Erstelle dein kostenloses Konto, um mitzumachen",
+    "pda.sin_servidor": "Wähle einen Server, um die Tabelle zu sehen und mitzumachen.",
+    "pda.edicion_n": "Ausgabe {n}",
+    "pda.proxima_n": "Nächste Ausgabe: {n}",
+    "pda.termina_en": "Endet in {t}",
+    "pda.proxima": "Nächste Ausgabe in {n} Tagen",
+    "pda.proxima_manana": "Die nächste Ausgabe startet morgen",
+    "pda.proxima_hoy": "Die nächste Ausgabe startet heute",
+    "pda.t_dh": "{d} T {h} Std.",
+    "pda.t_hm": "{h} Std. {m} Min.",
+    "pda.t_m": "{m} Min.",
+    "pda.tus_puntos": "Deine Punkte",
+    "pda.tu_puesto": "Dein Platz",
+    "pda.hoy": "Heute (max. {max})",
+    "pda.en_podio": "Du bist auf dem Podium!",
+    "pda.para_podio": "Dir fehlen {n} Punkte bis zum Podium.",
+    "pda.sin_puntos": "Du hast noch keine Punkte. Spiele ein Online-Event, um zu starten.",
+    "pda.top": "Die Besten deines Servers: {servidor}",
+    "pda.vacio": "Noch niemand hat Punkte. Sei der Erste!",
+    "pda.pts": "{n} Pkt.",
+    "pda.ver": "Punkte und Preise ansehen",
+    "pda.ultima": "Gewinner der Ausgabe {n}",
+    "pda.resultado": "Du hast Platz {n} mit {puntos} Punkten belegt.",
+    "pda.resultado_podio": "Du hast einen Podiumsplatz gewonnen! Platz {n} mit {puntos} Punkten.",
+    "pda.premio_buzon": "Dein Preis liegt im Postfach.",
+    "pda.entendido": "Verstanden",
+    "pda.tu_titulo": "Dein Titel: {titulo}",
+    "pda.titulo.1": "Produzent des Jahres",
+    "pda.titulo.2": "Zweiter Produzent des Jahres",
+    "pda.titulo.3": "Dritter Produzent des Jahres",
+    "pda.tus_dias": "Deine Punkte pro Tag",
+    "pda.como": "So sammelst du Punkte",
+    "pda.como_txt": "Es zählt nur, was der Server prüfen kann. Bis zu {tope} Punkte pro Tag: Niemand gewinnt nur durch Dauerspielen.",
+    "pda.f.liga": "Versuch der Wochenliga",
+    "pda.f.festival": "Runde des Mega-Festivals",
+    "pda.f.copa": "Versuch im Pokal",
+    "pda.f.duelo": "Gespieltes Duell",
+    "pda.f.duelo_gana": "Gewonnenes Duell (als Herausforderer)",
+    "pda.f.desafio": "Tagesaufgabe",
+    "pda.f.obra_ayuda": "Hilfe bei einem Bau deines Verbands",
+    "pda.f.asoc_donar": "Spende an die Forschung deines Verbands",
+    "pda.f.gran_prod": "Beitrag zur Großproduktion",
+    "pda.f.dia_activo": "Am Tag spielen",
+    "pda.fila": "+{pts} · bis zu {max} pro Tag",
+    "pda.fila_dia": "+{pts} pro gespieltem Tag",
+    "pda.premios": "Preise",
+    "pda.premios_txt": "Für das Podium jedes Servers (ab {min} Punkten). Sie kommen per Postfach.",
+    "pda.puesto_n": "Platz {n}",
+    "pda.premio_podio": "{creditos} Credits und ${dinero}",
+    "pda.premio_part": "${dinero} und {baterias} Akkus",
+    "pda.participacion": "Teilnahme (ab {min} Punkten)",
+    "pda.deco.pda_oro": "Goldene Trophäe für deinen Sitz",
+    "pda.deco.pda_plata": "Silberne Trophäe für deinen Sitz",
+    "pda.deco.pda_bronce": "Bronzene Trophäe für deinen Sitz",
+    "pda.nota": "Die Punkte kommen automatisch aus dem, was der Server prüft (Online-Versuche, gewonnene Duelle und die Großproduktion). Dein Titel steht im Chat und bei Besuchen neben deinem Namen.",
     logica: {},
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -18126,6 +18510,54 @@
     "inc.tmp_calor.r0": "{nombre} hat ihn rechtzeitig gekühlt: das Signal war in Sekunden zurück",
     "inc.tmp_calor.r1": "{nombre} war zu langsam: zwei Aussetzer auf Sendung",
     "inc.tmp_calor.r2": "Das Signal fiel dreimal aus und der Chat füllte sich mit Beschwerden",
+    "temp.esports.nombre": "E-Sport",
+    "temp.esports.premio": "Gaming-Stuhl mit Neon-Controller in der Zentrale",
+    "temp.esports.trofeo": "Goldener-Controller-Trophäe",
+    "ev.tmp_final_esports": "Großes Finale eines Videospielturniers in der Arena",
+    "ev.tmp_maraton_streamer": "Marathon-Livestream eines Streamers",
+    "ev.tmp_copa_colegios": "Esports-Pokal zwischen Schulen",
+    "inc.tmp_lag_torneo.t": "Das Internet in der Arena wird langsam und das Spiel ruckelt",
+    "inc.tmp_lag_torneo.o0": "Der Sendetechniker soll auf die Ersatzleitung umschalten",
+    "inc.tmp_lag_torneo.o1": "Abwarten, bis es von selbst besser wird",
+    "inc.tmp_lag_torneo.r0": "{nombre} schaltete auf die Ersatzleitung um: das Spiel lief wieder flüssig",
+    "inc.tmp_lag_torneo.r1": "{nombre} brauchte zu lange: das Bild fror eine ganze Weile ein",
+    "inc.tmp_lag_torneo.r2": "Das Spiel hing im entscheidenden Zug und der Chat explodierte",
+    "temp.fiestas_agosto.nombre": "Augustfeste",
+    "temp.fiestas_agosto.premio": "Flaggengirlande an der Fassade",
+    "temp.fiestas_agosto.trofeo": "Trophäe Stadt im Festtagsfieber",
+    "ev.tmp_desfile_civico": "Großer Festumzug durch die Straßen der Stadt",
+    "ev.tmp_concierto_fundacion": "Konzert zum Gründungstag der Stadt",
+    "ev.tmp_concurso_bandas": "Wettbewerb der Schulbands",
+    "inc.tmp_banda_tarde.t": "Die Hauptband kommt zu spät und der Umzug hat keine Musik",
+    "inc.tmp_banda_tarde.o0": "Der Produzent soll die Reihenfolge der Gruppen umstellen",
+    "inc.tmp_banda_tarde.o1": "Warten, bis sie ankommen",
+    "inc.tmp_banda_tarde.r0": "{nombre} zog eine andere Gruppe vor: niemand bemerkte die Lücke",
+    "inc.tmp_banda_tarde.r1": "{nombre} verhedderte sich im Zeitplan: lange Stille auf Sendung",
+    "inc.tmp_banda_tarde.r2": "Minuten vergingen ohne Musik und die Leute begannen zu gehen",
+    "temp.bodas.nombre": "Hochzeiten und Abschlussfeiern",
+    "temp.bodas.premio": "Blumenbogen am Eingang",
+    "temp.bodas.trofeo": "Trophäe Silberner Ring",
+    "ev.tmp_boda_grande": "Große Hochzeit auf einem Landgut",
+    "ev.tmp_graduacion_instituto": "Abschlussfeier einer Fachhochschule",
+    "ev.tmp_quinceanera": "Quinceañera-Fest",
+    "inc.tmp_brindis_micro.t": "Das Mikrofon beim Toast pfeift und alle halten sich die Ohren zu",
+    "inc.tmp_brindis_micro.o0": "Der Tontechniker soll den Pegel senken und das Mikrofon versetzen",
+    "inc.tmp_brindis_micro.o1": "Die Rede weiterlaufen lassen",
+    "inc.tmp_brindis_micro.r0": "{nombre} behob es in Sekunden: der Toast klang sauber",
+    "inc.tmp_brindis_micro.r1": "{nombre} drehte am Falschen: das Pfeifen hielt eine Weile an",
+    "inc.tmp_brindis_micro.r2": "Das Pfeifen war in der ganzen Übertragung zu hören und die Gäste beschwerten sich",
+    "temp.festival_octubre.nombre": "Musikfestival im Oktober",
+    "temp.festival_octubre.premio": "E-Gitarre in der Zentrale",
+    "temp.festival_octubre.trofeo": "Trophäe Kristallgitarre",
+    "ev.tmp_festival_multi": "Rock- und Pop-Festival mit mehreren Bühnen",
+    "ev.tmp_sesion_acustica": "Akustik-Session in einem Theater",
+    "ev.tmp_aniversario_radio": "Konzert zum Jubiläum eines Radiosenders",
+    "inc.tmp_cambio_tarima.t": "Der Bühnenwechsel zieht sich und das Publikum wartet ohne Musik",
+    "inc.tmp_cambio_tarima.o0": "Der Bodenkoordinator soll die Bühnencrew antreiben",
+    "inc.tmp_cambio_tarima.o1": "Die Zeit mit Kameraeinstellungen aufs Publikum füllen",
+    "inc.tmp_cambio_tarima.r0": "{nombre} organisierte die Leute: die nächste Band kam pünktlich",
+    "inc.tmp_cambio_tarima.r1": "{nombre} verhedderte sich in den Kabeln: der Wechsel dauerte noch länger",
+    "inc.tmp_cambio_tarima.r2": "Das Publikum langweilte sich und die Übertragung verlor an Tempo",
     "inc.tmp_coro.t": "Die Funkmikros des Chors fangen ein anderes Signal ein und es brummt",
     "inc.tmp_coro.o0": "Den Tonmeister die Frequenz wechseln lassen",
     "inc.tmp_coro.o1": "Mit dem Brummen weitermachen",
@@ -20489,6 +20921,8 @@
     "error.adviento_perdido": "Quel regalo è passato: si recupera solo quello di ieri.",
     "error.adviento_hecho": "Hai già aperto il regalo di quel giorno.",
     "error.meta_invalida": "L'obiettivo dell'evento non è valido.",
+    "error.productor_edicion": "Questa edizione del Produttore dell’Anno non esiste o non ha un risultato per te.",
+    "error.productor_en_curso": "Questa edizione del Produttore dell’Anno è ancora in corso.",
     "tema.saludo": "Buone feste!",
     "tema.saludo_sub": "La tua produzione si è vestita a festa per il Natale.",
     "tema.boton": "Decorazioni natalizie",
@@ -20498,6 +20932,64 @@
     "tema.sv_saludo_sub": "La tua casa di produzione si è riempita di cuori.",
     "tema.sv_boton": "Decorazioni di San Valentino",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
+    // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
+    "pda.tag": "Produttore dell’Anno",
+    "pda.lema": "Ogni 4 settimane, per 7 giorni, le produzioni del tuo server si sfidano a punti. Il podio vince un titolo, un trofeo per la sede e dei premi.",
+    "pda.crear_cuenta": "Crea il tuo account gratuito per partecipare",
+    "pda.sin_servidor": "Scegli un server per vedere la classifica e partecipare.",
+    "pda.edicion_n": "Edizione {n}",
+    "pda.proxima_n": "Prossima edizione: {n}",
+    "pda.termina_en": "Finisce tra {t}",
+    "pda.proxima": "Prossima edizione tra {n} giorni",
+    "pda.proxima_manana": "La prossima edizione inizia domani",
+    "pda.proxima_hoy": "La prossima edizione inizia oggi",
+    "pda.t_dh": "{d} g {h} h",
+    "pda.t_hm": "{h} h {m} min",
+    "pda.t_m": "{m} min",
+    "pda.tus_puntos": "I tuoi punti",
+    "pda.tu_puesto": "Il tuo posto",
+    "pda.hoy": "Oggi (max {max})",
+    "pda.en_podio": "Sei sul podio!",
+    "pda.para_podio": "Ti mancano {n} punti per salire sul podio.",
+    "pda.sin_puntos": "Non hai ancora punti. Gioca un evento online per iniziare.",
+    "pda.top": "I migliori del tuo server: {servidor}",
+    "pda.vacio": "Nessuno ha ancora punti. Sii il primo!",
+    "pda.pts": "{n} pt",
+    "pda.ver": "Vedi punti e premi",
+    "pda.ultima": "Vincitori dell’edizione {n}",
+    "pda.resultado": "Hai chiuso al {n}° posto con {puntos} punti.",
+    "pda.resultado_podio": "Hai vinto un posto sul podio! {n}° posto con {puntos} punti.",
+    "pda.premio_buzon": "Il tuo premio è nella posta.",
+    "pda.entendido": "Capito",
+    "pda.tu_titulo": "Il tuo titolo: {titulo}",
+    "pda.titulo.1": "Produttore dell’Anno",
+    "pda.titulo.2": "Secondo produttore dell’Anno",
+    "pda.titulo.3": "Terzo produttore dell’Anno",
+    "pda.tus_dias": "I tuoi punti per giorno",
+    "pda.como": "Come ottenere punti",
+    "pda.como_txt": "Conta solo ciò che il server verifica. Fino a {tope} punti al giorno: nessuno vince solo giocando senza sosta.",
+    "pda.f.liga": "Tentativo della Lega Settimanale",
+    "pda.f.festival": "Turno del Mega Festival",
+    "pda.f.copa": "Tentativo della Coppa",
+    "pda.f.duelo": "Duello giocato",
+    "pda.f.duelo_gana": "Duello vinto (da sfidante)",
+    "pda.f.desafio": "Sfida del Giorno",
+    "pda.f.obra_ayuda": "Aiuto in un cantiere della tua associazione",
+    "pda.f.asoc_donar": "Donazione alla ricerca della tua associazione",
+    "pda.f.gran_prod": "Contributo alla Grande Produzione",
+    "pda.f.dia_activo": "Giocare nella giornata",
+    "pda.fila": "+{pts} · fino a {max} al giorno",
+    "pda.fila_dia": "+{pts} per giorno giocato",
+    "pda.premios": "Premi",
+    "pda.premios_txt": "Per il podio di ogni server (da {min} punti). Arrivano nella posta.",
+    "pda.puesto_n": "{n}° posto",
+    "pda.premio_podio": "{creditos} crediti e ${dinero}",
+    "pda.premio_part": "${dinero} e {baterias} batterie",
+    "pda.participacion": "Partecipazione (da {min} punti)",
+    "pda.deco.pda_oro": "Trofeo dorato per la tua sede",
+    "pda.deco.pda_plata": "Trofeo argentato per la tua sede",
+    "pda.deco.pda_bronce": "Trofeo di bronzo per la tua sede",
+    "pda.nota": "I punti arrivano da soli da ciò che il server convalida (tentativi online, duelli vinti e la Grande Produzione). Il tuo titolo appare accanto al tuo nome in chat e nelle visite.",
     logica: {},
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -22383,6 +22875,54 @@
     "inc.tmp_calor.r0": "{nombre} l'ha raffreddato in tempo: il segnale è tornato in pochi secondi",
     "inc.tmp_calor.r1": "{nombre} ci ha messo troppo: due cadute in onda",
     "inc.tmp_calor.r2": "Il segnale è caduto tre volte e la chat si è riempita di lamentele",
+    "temp.esports.nombre": "Esport",
+    "temp.esports.premio": "Sedia da gaming con controller al neon in sede",
+    "temp.esports.trofeo": "Trofeo Controller d'Oro",
+    "ev.tmp_final_esports": "Grande finale di un torneo di videogiochi nell'arena",
+    "ev.tmp_maraton_streamer": "Maratona di uno streamer in diretta",
+    "ev.tmp_copa_colegios": "Coppa di esports tra scuole",
+    "inc.tmp_lag_torneo.t": "Internet dell'arena rallenta e la partita va a scatti",
+    "inc.tmp_lag_torneo.o0": "Che il tecnico di trasmissione passi alla linea di riserva",
+    "inc.tmp_lag_torneo.o1": "Aspettare che migliori da solo",
+    "inc.tmp_lag_torneo.r0": "{nombre} è passato alla linea di riserva: la partita è tornata fluida",
+    "inc.tmp_lag_torneo.r1": "{nombre} ha tardato a cambiare: l'immagine si è bloccata a lungo",
+    "inc.tmp_lag_torneo.r2": "La partita si è bloccata nell'azione finale e la chat è esplosa",
+    "temp.fiestas_agosto.nombre": "Feste di agosto",
+    "temp.fiestas_agosto.premio": "Ghirlanda di bandiere sulla facciata",
+    "temp.fiestas_agosto.trofeo": "Trofeo Città in Festa",
+    "ev.tmp_desfile_civico": "Grande sfilata civica per le strade della città",
+    "ev.tmp_concierto_fundacion": "Concerto per la fondazione della città",
+    "ev.tmp_concurso_bandas": "Concorso di bande scolastiche",
+    "inc.tmp_banda_tarde.t": "La banda principale arriva tardi e la sfilata resta senza musica",
+    "inc.tmp_banda_tarde.o0": "Che il produttore riorganizzi l'ordine dei gruppi",
+    "inc.tmp_banda_tarde.o1": "Aspettare che arrivino",
+    "inc.tmp_banda_tarde.r0": "{nombre} ha anticipato un altro gruppo: nessuno ha notato il buco",
+    "inc.tmp_banda_tarde.r1": "{nombre} si è confuso con gli orari: un lungo silenzio in onda",
+    "inc.tmp_banda_tarde.r2": "Sono passati minuti senza musica e la gente ha iniziato ad andarsene",
+    "temp.bodas.nombre": "Matrimoni e lauree",
+    "temp.bodas.premio": "Arco di fiori all'ingresso",
+    "temp.bodas.trofeo": "Trofeo Anello d'Argento",
+    "ev.tmp_boda_grande": "Grande matrimonio in una tenuta",
+    "ev.tmp_graduacion_instituto": "Cerimonia di laurea di un istituto superiore",
+    "ev.tmp_quinceanera": "Festa dei quindici anni",
+    "inc.tmp_brindis_micro.t": "Il microfono del brindisi fischia e tutti si tappano le orecchie",
+    "inc.tmp_brindis_micro.o0": "Che il fonico abbassi il guadagno e sposti il microfono",
+    "inc.tmp_brindis_micro.o1": "Lasciare che il discorso continui",
+    "inc.tmp_brindis_micro.r0": "{nombre} l'ha risolto in pochi secondi: il brindisi è venuto pulito",
+    "inc.tmp_brindis_micro.r1": "{nombre} ha toccato la cosa sbagliata: il fischio è durato un po'",
+    "inc.tmp_brindis_micro.r2": "Il fischio si è sentito in tutta la trasmissione e gli invitati si sono lamentati",
+    "temp.festival_octubre.nombre": "Festival musicale di ottobre",
+    "temp.festival_octubre.premio": "Chitarra elettrica in sede",
+    "temp.festival_octubre.trofeo": "Trofeo Chitarra di Cristallo",
+    "ev.tmp_festival_multi": "Festival rock e pop con più palchi",
+    "ev.tmp_sesion_acustica": "Sessione acustica in un teatro",
+    "ev.tmp_aniversario_radio": "Concerto per l'anniversario di una radio",
+    "inc.tmp_cambio_tarima.t": "Il cambio di palco si trascina e il pubblico aspetta senza musica",
+    "inc.tmp_cambio_tarima.o0": "Che il coordinatore di studio metta fretta alla squadra del palco",
+    "inc.tmp_cambio_tarima.o1": "Riempire il tempo con inquadrature del pubblico",
+    "inc.tmp_cambio_tarima.r0": "{nombre} ha organizzato la squadra: il gruppo successivo è uscito in orario",
+    "inc.tmp_cambio_tarima.r1": "{nombre} si è impigliato nei cavi: il cambio è durato ancora di più",
+    "inc.tmp_cambio_tarima.r2": "Il pubblico si è annoiato e la trasmissione ha perso ritmo",
     "inc.tmp_coro.t": "I microfoni wireless del coro agganciano un altro segnale e si sente un ronzio",
     "inc.tmp_coro.o0": "Far cambiare frequenza al fonico",
     "inc.tmp_coro.o1": "Andare avanti con il ronzio",
@@ -24746,6 +25286,8 @@
     "error.adviento_perdido": "Этот подарок уже прошёл: можно вернуть только вчерашний.",
     "error.adviento_hecho": "Вы уже открыли подарок этого дня.",
     "error.meta_invalida": "Недопустимая цель события.",
+    "error.productor_edicion": "Такого выпуска «Продюсера года» нет, или у вас в нём нет результата.",
+    "error.productor_en_curso": "Этот выпуск «Продюсера года» ещё идёт.",
     "tema.saludo": "С праздниками!",
     "tema.saludo_sub": "Ваша студия нарядилась к Рождеству.",
     "tema.boton": "Рождественский декор",
@@ -24755,6 +25297,64 @@
     "tema.sv_saludo_sub": "Ваша студия полна сердечек.",
     "tema.sv_boton": "Украшения ко Дню святого Валентина",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
+    // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
+    "pda.tag": "Продюсер года",
+    "pda.lema": "Каждые 4 недели в течение 7 дней студии вашего сервера соревнуются за очки. Победители пьедестала получают титул, кубок для своей студии и призы.",
+    "pda.crear_cuenta": "Создайте бесплатную учётную запись, чтобы участвовать",
+    "pda.sin_servidor": "Выберите сервер, чтобы увидеть таблицу и участвовать.",
+    "pda.edicion_n": "Выпуск {n}",
+    "pda.proxima_n": "Следующий выпуск: {n}",
+    "pda.termina_en": "Заканчивается через {t}",
+    "pda.proxima": "Следующий выпуск через {n} дн.",
+    "pda.proxima_manana": "Следующий выпуск начнётся завтра",
+    "pda.proxima_hoy": "Следующий выпуск начнётся сегодня",
+    "pda.t_dh": "{d} д {h} ч",
+    "pda.t_hm": "{h} ч {m} мин",
+    "pda.t_m": "{m} мин",
+    "pda.tus_puntos": "Ваши очки",
+    "pda.tu_puesto": "Ваше место",
+    "pda.hoy": "Сегодня (макс. {max})",
+    "pda.en_podio": "Вы на пьедестале!",
+    "pda.para_podio": "Вам не хватает {n} очков, чтобы попасть на пьедестал.",
+    "pda.sin_puntos": "У вас пока нет очков. Сыграйте в онлайн-событие, чтобы начать.",
+    "pda.top": "Лучшие на вашем сервере: {servidor}",
+    "pda.vacio": "Пока ни у кого нет очков. Станьте первым!",
+    "pda.pts": "{n} очк.",
+    "pda.ver": "Очки и призы",
+    "pda.ultima": "Победители выпуска {n}",
+    "pda.resultado": "Вы заняли {n}-е место, набрав {puntos} очков.",
+    "pda.resultado_podio": "Вы попали на пьедестал! {n}-е место, {puntos} очков.",
+    "pda.premio_buzon": "Ваш приз лежит в почтовом ящике.",
+    "pda.entendido": "Понятно",
+    "pda.tu_titulo": "Ваш титул: {titulo}",
+    "pda.titulo.1": "Продюсер года",
+    "pda.titulo.2": "Второй продюсер года",
+    "pda.titulo.3": "Третий продюсер года",
+    "pda.tus_dias": "Ваши очки по дням",
+    "pda.como": "Как набрать очки",
+    "pda.como_txt": "Считается только то, что проверяет сервер. До {tope} очков в день: никто не побеждает, просто играя без остановки.",
+    "pda.f.liga": "Попытка Недельной лиги",
+    "pda.f.festival": "Ход Мега-фестиваля",
+    "pda.f.copa": "Попытка в Кубке",
+    "pda.f.duelo": "Сыгранная дуэль",
+    "pda.f.duelo_gana": "Выигранная дуэль (в роли вызывающего)",
+    "pda.f.desafio": "Задание дня",
+    "pda.f.obra_ayuda": "Помощь на стройке вашей ассоциации",
+    "pda.f.asoc_donar": "Взнос в исследования вашей ассоциации",
+    "pda.f.gran_prod": "Вклад в Большую постановку",
+    "pda.f.dia_activo": "Игра в течение дня",
+    "pda.fila": "+{pts} · до {max} в день",
+    "pda.fila_dia": "+{pts} за игровой день",
+    "pda.premios": "Призы",
+    "pda.premios_txt": "Для пьедестала каждого сервера (от {min} очков). Приходят в почтовый ящик.",
+    "pda.puesto_n": "{n}-е место",
+    "pda.premio_podio": "{creditos} кредитов и ${dinero}",
+    "pda.premio_part": "${dinero} и батарей: {baterias}",
+    "pda.participacion": "Участие (от {min} очков)",
+    "pda.deco.pda_oro": "Золотой кубок для вашей студии",
+    "pda.deco.pda_plata": "Серебряный кубок для вашей студии",
+    "pda.deco.pda_bronce": "Бронзовый кубок для вашей студии",
+    "pda.nota": "Очки начисляются сами по тому, что подтверждает сервер (онлайн-попытки, выигранные дуэли и Большая постановка). Ваш титул отображается рядом с именем в чате и в визитах.",
     logica: {},
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -26640,6 +27240,54 @@
     "inc.tmp_calor.r0": "{nombre} вовремя его охладил: сигнал вернулся за секунды",
     "inc.tmp_calor.r1": "{nombre} не успел: два обрыва в эфире",
     "inc.tmp_calor.r2": "Сигнал пропадал трижды, и чат заполнился жалобами",
+    "temp.esports.nombre": "Киберспорт",
+    "temp.esports.premio": "Игровое кресло с неоновым геймпадом в штабе",
+    "temp.esports.trofeo": "Трофей «Золотой геймпад»",
+    "ev.tmp_final_esports": "Большой финал турнира по видеоиграм на арене",
+    "ev.tmp_maraton_streamer": "Марафон стримера в прямом эфире",
+    "ev.tmp_copa_colegios": "Кубок по киберспорту между школами",
+    "inc.tmp_lag_torneo.t": "Интернет на арене тормозит, и матч идёт рывками",
+    "inc.tmp_lag_torneo.o0": "Пусть техник трансляции переключится на резервную линию",
+    "inc.tmp_lag_torneo.o1": "Подожди, пока само наладится",
+    "inc.tmp_lag_torneo.r0": "{nombre} переключился на резервную линию: матч снова пошёл плавно",
+    "inc.tmp_lag_torneo.r1": "{nombre} долго переключал: картинка надолго зависла",
+    "inc.tmp_lag_torneo.r2": "Матч завис в решающий момент, и чат взорвался",
+    "temp.fiestas_agosto.nombre": "Августовские праздники",
+    "temp.fiestas_agosto.premio": "Гирлянда из флагов на фасаде",
+    "temp.fiestas_agosto.trofeo": "Трофей «Город в праздник»",
+    "ev.tmp_desfile_civico": "Большой гражданский парад по улицам города",
+    "ev.tmp_concierto_fundacion": "Концерт ко дню основания города",
+    "ev.tmp_concurso_bandas": "Конкурс школьных оркестров",
+    "inc.tmp_banda_tarde.t": "Главный оркестр опаздывает, и на параде нет музыки",
+    "inc.tmp_banda_tarde.o0": "Пусть продюсер поменяет порядок групп",
+    "inc.tmp_banda_tarde.o1": "Подожди, пока они приедут",
+    "inc.tmp_banda_tarde.r0": "{nombre} поставил другую группу вперёд: никто не заметил пропуск",
+    "inc.tmp_banda_tarde.r1": "{nombre} запутался в расписании: в эфире повисла долгая тишина",
+    "inc.tmp_banda_tarde.r2": "Прошли минуты без музыки, и люди начали расходиться",
+    "temp.bodas.nombre": "Свадьбы и выпускные",
+    "temp.bodas.premio": "Арка из цветов у входа",
+    "temp.bodas.trofeo": "Трофей «Серебряное кольцо»",
+    "ev.tmp_boda_grande": "Большая свадьба в поместье",
+    "ev.tmp_graduacion_instituto": "Церемония выпуска в институте",
+    "ev.tmp_quinceanera": "Праздник пятнадцатилетия",
+    "inc.tmp_brindis_micro.t": "Микрофон на тосте свистит, и все затыкают уши",
+    "inc.tmp_brindis_micro.o0": "Пусть звукорежиссёр снизит усиление и передвинет микрофон",
+    "inc.tmp_brindis_micro.o1": "Пусть речь идёт дальше",
+    "inc.tmp_brindis_micro.r0": "{nombre} исправил за секунды: тост прозвучал чисто",
+    "inc.tmp_brindis_micro.r1": "{nombre} тронул не то: свист продолжался какое-то время",
+    "inc.tmp_brindis_micro.r2": "Свист был слышен во всём эфире, и гости жаловались",
+    "temp.festival_octubre.nombre": "Музыкальный фестиваль октября",
+    "temp.festival_octubre.premio": "Электрогитара в штабе",
+    "temp.festival_octubre.trofeo": "Трофей «Хрустальная гитара»",
+    "ev.tmp_festival_multi": "Рок- и поп-фестиваль на нескольких сценах",
+    "ev.tmp_sesion_acustica": "Акустическая сессия в театре",
+    "ev.tmp_aniversario_radio": "Концерт к годовщине радиостанции",
+    "inc.tmp_cambio_tarima.t": "Смена сцены затягивается, и публика ждёт без музыки",
+    "inc.tmp_cambio_tarima.o0": "Пусть координатор площадки поторопит бригаду сцены",
+    "inc.tmp_cambio_tarima.o1": "Заполнить время кадрами публики",
+    "inc.tmp_cambio_tarima.r0": "{nombre} организовал людей: следующая группа вышла вовремя",
+    "inc.tmp_cambio_tarima.r1": "{nombre} запутался в кабелях: смена затянулась ещё сильнее",
+    "inc.tmp_cambio_tarima.r2": "Публике стало скучно, и трансляция потеряла темп",
     "inc.tmp_coro.t": "Беспроводные микрофоны хора ловят чужой сигнал, и в звуке появляется гул",
     "inc.tmp_coro.o0": "Пусть звукорежиссёр сменит частоту",
     "inc.tmp_coro.o1": "Продолжать с гулом",
@@ -29004,6 +29652,8 @@
     "error.adviento_perdido": "O hediyenin günü geçti: yalnızca dünkü telafi edilebilir.",
     "error.adviento_hecho": "O günün hediyesini zaten açtın.",
     "error.meta_invalida": "Etkinlik hedefi geçerli değil.",
+    "error.productor_edicion": "Bu Yılın Yapımcısı sürümü yok veya senin için sonucu yok.",
+    "error.productor_en_curso": "Bu Yılın Yapımcısı sürümü hâlâ sürüyor.",
     "tema.saludo": "İyi bayramlar!",
     "tema.saludo_sub": "Yapım şirketin Noel'e büründü.",
     "tema.boton": "Noel süslemeleri",
@@ -29013,6 +29663,64 @@
     "tema.sv_saludo_sub": "Yapım şirketin kalplerle doldu.",
     "tema.sv_boton": "Sevgililer Günü süslemeleri",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
+    // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
+    "pda.tag": "Yılın Yapımcısı",
+    "pda.lema": "Her 4 haftada bir, 7 gün boyunca sunucundaki yapım şirketleri puan için yarışır. İlk üç unvan, merkez için kupa ve ödül kazanır.",
+    "pda.crear_cuenta": "Katılmak için ücretsiz hesabını oluştur",
+    "pda.sin_servidor": "Tabloyu görmek ve katılmak için bir sunucu seç.",
+    "pda.edicion_n": "{n}. sürüm",
+    "pda.proxima_n": "Sonraki sürüm: {n}",
+    "pda.termina_en": "{t} içinde biter",
+    "pda.proxima": "Sonraki sürüme {n} gün var",
+    "pda.proxima_manana": "Sonraki sürüm yarın başlıyor",
+    "pda.proxima_hoy": "Sonraki sürüm bugün başlıyor",
+    "pda.t_dh": "{d} g {h} sa",
+    "pda.t_hm": "{h} sa {m} dk",
+    "pda.t_m": "{m} dk",
+    "pda.tus_puntos": "Puanların",
+    "pda.tu_puesto": "Sıran",
+    "pda.hoy": "Bugün (en çok {max})",
+    "pda.en_podio": "Podyumdasın!",
+    "pda.para_podio": "Podyuma girmek için {n} puan eksiğin var.",
+    "pda.sin_puntos": "Henüz puanın yok. Başlamak için çevrimiçi bir etkinlik oyna.",
+    "pda.top": "Sunucunun en iyileri: {servidor}",
+    "pda.vacio": "Henüz kimsenin puanı yok. İlk sen ol!",
+    "pda.pts": "{n} puan",
+    "pda.ver": "Puanları ve ödülleri gör",
+    "pda.ultima": "{n}. sürümün kazananları",
+    "pda.resultado": "{puntos} puanla {n}. sırada bitirdin.",
+    "pda.resultado_podio": "Podyumda yer kazandın! {puntos} puanla {n}. sıra.",
+    "pda.premio_buzon": "Ödülün posta kutunda.",
+    "pda.entendido": "Anladım",
+    "pda.tu_titulo": "Unvanın: {titulo}",
+    "pda.titulo.1": "Yılın Yapımcısı",
+    "pda.titulo.2": "Yılın İkinci Yapımcısı",
+    "pda.titulo.3": "Yılın Üçüncü Yapımcısı",
+    "pda.tus_dias": "Günlük puanların",
+    "pda.como": "Puan nasıl kazanılır",
+    "pda.como_txt": "Sadece sunucunun doğruladığı şeyler sayılır. Günde en çok {tope} puan: kimse sadece durmadan oynayarak kazanmaz.",
+    "pda.f.liga": "Haftalık Lig denemesi",
+    "pda.f.festival": "Mega Festival turu",
+    "pda.f.copa": "Kupa denemesi",
+    "pda.f.duelo": "Oynanan düello",
+    "pda.f.duelo_gana": "Kazanılan düello (meydan okuyan olarak)",
+    "pda.f.desafio": "Günün Görevi",
+    "pda.f.obra_ayuda": "Derneğinin bir inşaatına yardım",
+    "pda.f.asoc_donar": "Derneğinin araştırmasına bağış",
+    "pda.f.gran_prod": "Büyük Yapıma katkı",
+    "pda.f.dia_activo": "O gün oynamak",
+    "pda.fila": "+{pts} · günde en çok {max}",
+    "pda.fila_dia": "Oynanan her gün için +{pts}",
+    "pda.premios": "Ödüller",
+    "pda.premios_txt": "Her sunucunun podyumu için ({min} puandan itibaren). Posta kutusuna gelir.",
+    "pda.puesto_n": "{n}. sıra",
+    "pda.premio_podio": "{creditos} kredi ve ${dinero}",
+    "pda.premio_part": "${dinero} ve {baterias} pil",
+    "pda.participacion": "Katılım ({min} puandan itibaren)",
+    "pda.deco.pda_oro": "Merkezin için altın kupa",
+    "pda.deco.pda_plata": "Merkezin için gümüş kupa",
+    "pda.deco.pda_bronce": "Merkezin için bronz kupa",
+    "pda.nota": "Puanlar, sunucunun doğruladığı şeylerden kendiliğinden gelir (çevrimiçi denemeler, kazanılan düellolar ve Büyük Yapım). Unvanın sohbette ve ziyaretlerde adının yanında görünür.",
     logica: {},
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -30899,6 +31607,54 @@
     "inc.tmp_calor.r0": "{nombre} zamanında soğuttu: sinyal saniyeler içinde geri geldi",
     "inc.tmp_calor.r1": "{nombre} geç kaldı: yayında iki kesinti",
     "inc.tmp_calor.r2": "Sinyal üç kez kesildi ve sohbet şikâyetlerle doldu",
+    "temp.esports.nombre": "E-spor",
+    "temp.esports.premio": "Merkezde neon kontrollü oyuncu koltuğu",
+    "temp.esports.trofeo": "Altın Kumanda Kupası",
+    "ev.tmp_final_esports": "Arenada büyük bir video oyunu turnuvası finali",
+    "ev.tmp_maraton_streamer": "Bir yayıncının canlı maratonu",
+    "ev.tmp_copa_colegios": "Okullar arası e-spor kupası",
+    "inc.tmp_lag_torneo.t": "Arenanın interneti yavaşlıyor ve maç takılarak akıyor",
+    "inc.tmp_lag_torneo.o0": "Yayın teknisyeni yedek hatta geçsin",
+    "inc.tmp_lag_torneo.o1": "Kendiliğinden düzelmesini bekle",
+    "inc.tmp_lag_torneo.r0": "{nombre} yedek hatta geçti: maç yeniden akıcı oldu",
+    "inc.tmp_lag_torneo.r1": "{nombre} geçişte gecikti: görüntü uzun süre dondu",
+    "inc.tmp_lag_torneo.r2": "Maç son hamlede takıldı ve sohbet patladı",
+    "temp.fiestas_agosto.nombre": "Ağustos şenlikleri",
+    "temp.fiestas_agosto.premio": "Cephede bayrak çelengi",
+    "temp.fiestas_agosto.trofeo": "Şenlik Şehri Kupası",
+    "ev.tmp_desfile_civico": "Şehrin sokaklarında büyük resmî geçit töreni",
+    "ev.tmp_concierto_fundacion": "Şehrin kuruluşu için konser",
+    "ev.tmp_concurso_bandas": "Okul bandoları yarışması",
+    "inc.tmp_banda_tarde.t": "Ana bando geç kalıyor ve geçit müziksiz kalıyor",
+    "inc.tmp_banda_tarde.o0": "Yapımcı grupların sırasını değiştirsin",
+    "inc.tmp_banda_tarde.o1": "Gelmelerini bekle",
+    "inc.tmp_banda_tarde.r0": "{nombre} başka bir grubu öne aldı: boşluğu kimse fark etmedi",
+    "inc.tmp_banda_tarde.r1": "{nombre} programda karıştı: yayında uzun bir sessizlik oldu",
+    "inc.tmp_banda_tarde.r2": "Dakikalar müziksiz geçti ve insanlar gitmeye başladı",
+    "temp.bodas.nombre": "Düğünler ve mezuniyetler",
+    "temp.bodas.premio": "Girişte çiçek kemer",
+    "temp.bodas.trofeo": "Gümüş Yüzük Kupası",
+    "ev.tmp_boda_grande": "Bir çiftlikte büyük düğün",
+    "ev.tmp_graduacion_instituto": "Yüksekokul mezuniyet töreni",
+    "ev.tmp_quinceanera": "On beşinci yaş partisi",
+    "inc.tmp_brindis_micro.t": "Kadeh kaldırma mikrofonu ıslık çalıyor ve herkes kulaklarını kapatıyor",
+    "inc.tmp_brindis_micro.o0": "Ses teknisyeni kazancı düşürüp mikrofonu kaydırsın",
+    "inc.tmp_brindis_micro.o1": "Konuşma devam etsin",
+    "inc.tmp_brindis_micro.r0": "{nombre} saniyeler içinde düzeltti: kadeh temiz geçti",
+    "inc.tmp_brindis_micro.r1": "{nombre} yanlış yere dokundu: ıslık bir süre sürdü",
+    "inc.tmp_brindis_micro.r2": "Islık yayının her yerinde duyuldu ve konuklar şikâyet etti",
+    "temp.festival_octubre.nombre": "Ekim müzik festivali",
+    "temp.festival_octubre.premio": "Merkezde elektro gitar",
+    "temp.festival_octubre.trofeo": "Kristal Gitar Kupası",
+    "ev.tmp_festival_multi": "Birden çok sahneli rock ve pop festivali",
+    "ev.tmp_sesion_acustica": "Bir tiyatroda akustik oturum",
+    "ev.tmp_aniversario_radio": "Bir radyonun yıldönümü konseri",
+    "inc.tmp_cambio_tarima.t": "Sahne değişimi uzuyor ve seyirci müziksiz bekliyor",
+    "inc.tmp_cambio_tarima.o0": "Saha koordinatörü sahne ekibini acele ettirsin",
+    "inc.tmp_cambio_tarima.o1": "Zamanı seyirci çekimleriyle doldur",
+    "inc.tmp_cambio_tarima.r0": "{nombre} ekibi düzene soktu: sıradaki grup zamanında çıktı",
+    "inc.tmp_cambio_tarima.r1": "{nombre} kablolara dolandı: değişim daha da uzadı",
+    "inc.tmp_cambio_tarima.r2": "Seyirci sıkıldı ve yayın temposunu kaybetti",
     "inc.tmp_coro.t": "Koronun kablosuz mikrofonları başka bir sinyale karışıyor ve uğultu geliyor",
     "inc.tmp_coro.o0": "Ses teknisyeni frekansı değiştirsin",
     "inc.tmp_coro.o1": "Uğultuyla devam et",
@@ -33263,6 +34019,8 @@
     "error.adviento_perdido": "Hadiah itu sudah lewat: hanya hadiah kemarin yang bisa diambil.",
     "error.adviento_hecho": "Kamu sudah membuka hadiah hari itu.",
     "error.meta_invalida": "Target acara tidak valid.",
+    "error.productor_edicion": "Edisi Produser Tahun Ini itu tidak ada atau tidak punya hasil untukmu.",
+    "error.productor_en_curso": "Edisi Produser Tahun Ini itu masih berjalan.",
     "tema.saludo": "Selamat hari raya!",
     "tema.saludo_sub": "Perusahaan produksimu berdandan Natal.",
     "tema.boton": "Dekorasi Natal",
@@ -33272,6 +34030,64 @@
     "tema.sv_saludo_sub": "Rumah produksimu penuh dengan hati.",
     "tema.sv_boton": "Dekorasi Hari Valentine",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
+    // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
+    "pda.tag": "Produser Tahun Ini",
+    "pda.lema": "Setiap 4 minggu, selama 7 hari, perusahaan produksi di servermu bersaing mengumpulkan poin. Tiga besar mendapat gelar, trofi untuk markas, dan hadiah.",
+    "pda.crear_cuenta": "Buat akun gratismu untuk ikut serta",
+    "pda.sin_servidor": "Pilih server untuk melihat tabel dan ikut serta.",
+    "pda.edicion_n": "Edisi {n}",
+    "pda.proxima_n": "Edisi berikutnya: {n}",
+    "pda.termina_en": "Berakhir dalam {t}",
+    "pda.proxima": "Edisi berikutnya dalam {n} hari",
+    "pda.proxima_manana": "Edisi berikutnya mulai besok",
+    "pda.proxima_hoy": "Edisi berikutnya mulai hari ini",
+    "pda.t_dh": "{d} h {h} j",
+    "pda.t_hm": "{h} j {m} mnt",
+    "pda.t_m": "{m} mnt",
+    "pda.tus_puntos": "Poinmu",
+    "pda.tu_puesto": "Peringkatmu",
+    "pda.hoy": "Hari ini (maks. {max})",
+    "pda.en_podio": "Kamu ada di tiga besar!",
+    "pda.para_podio": "Kurang {n} poin lagi untuk masuk tiga besar.",
+    "pda.sin_puntos": "Kamu belum punya poin. Mainkan event online untuk mulai.",
+    "pda.top": "Terbaik di servermu: {servidor}",
+    "pda.vacio": "Belum ada yang punya poin. Jadilah yang pertama!",
+    "pda.pts": "{n} poin",
+    "pda.ver": "Lihat poin dan hadiah",
+    "pda.ultima": "Pemenang edisi {n}",
+    "pda.resultado": "Kamu finis di peringkat {n} dengan {puntos} poin.",
+    "pda.resultado_podio": "Kamu masuk tiga besar! Peringkat {n} dengan {puntos} poin.",
+    "pda.premio_buzon": "Hadiahmu ada di kotak surat.",
+    "pda.entendido": "Mengerti",
+    "pda.tu_titulo": "Gelarmu: {titulo}",
+    "pda.titulo.1": "Produser Tahun Ini",
+    "pda.titulo.2": "Produser Tahun Ini Kedua",
+    "pda.titulo.3": "Produser Tahun Ini Ketiga",
+    "pda.tus_dias": "Poinmu per hari",
+    "pda.como": "Cara mendapat poin",
+    "pda.como_txt": "Hanya yang diverifikasi server yang dihitung. Hingga {tope} poin per hari: tidak ada yang menang hanya dengan main terus-menerus.",
+    "pda.f.liga": "Percobaan Liga Mingguan",
+    "pda.f.festival": "Giliran Mega Festival",
+    "pda.f.copa": "Percobaan Piala",
+    "pda.f.duelo": "Duel dimainkan",
+    "pda.f.duelo_gana": "Duel dimenangkan (sebagai penantang)",
+    "pda.f.desafio": "Tantangan Harian",
+    "pda.f.obra_ayuda": "Bantuan di proyek asosiasimu",
+    "pda.f.asoc_donar": "Donasi untuk riset asosiasimu",
+    "pda.f.gran_prod": "Kontribusi untuk Produksi Akbar",
+    "pda.f.dia_activo": "Bermain hari itu",
+    "pda.fila": "+{pts} · hingga {max} per hari",
+    "pda.fila_dia": "+{pts} per hari bermain",
+    "pda.premios": "Hadiah",
+    "pda.premios_txt": "Untuk tiga besar tiap server (mulai {min} poin). Dikirim lewat kotak surat.",
+    "pda.puesto_n": "Peringkat {n}",
+    "pda.premio_podio": "{creditos} kredit dan ${dinero}",
+    "pda.premio_part": "${dinero} dan {baterias} baterai",
+    "pda.participacion": "Partisipasi (mulai {min} poin)",
+    "pda.deco.pda_oro": "Trofi emas untuk markasmu",
+    "pda.deco.pda_plata": "Trofi perak untuk markasmu",
+    "pda.deco.pda_bronce": "Trofi perunggu untuk markasmu",
+    "pda.nota": "Poin datang otomatis dari apa yang divalidasi server (percobaan online, duel yang dimenangkan, dan Produksi Akbar). Gelarmu tampil di samping namamu di obrolan dan kunjungan.",
     logica: {},
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -35157,6 +35973,54 @@
     "inc.tmp_calor.r0": "{nombre} mendinginkannya tepat waktu: sinyal kembali dalam hitungan detik",
     "inc.tmp_calor.r1": "{nombre} terlambat: dua kali putus saat siaran",
     "inc.tmp_calor.r2": "Sinyal putus tiga kali dan obrolan penuh keluhan",
+    "temp.esports.nombre": "E-sports",
+    "temp.esports.premio": "Kursi gaming dengan kontroler neon di markas",
+    "temp.esports.trofeo": "Piala Kontroler Emas",
+    "ev.tmp_final_esports": "Final besar turnamen video game di arena",
+    "ev.tmp_maraton_streamer": "Maraton streamer secara langsung",
+    "ev.tmp_copa_colegios": "Piala esports antar sekolah",
+    "inc.tmp_lag_torneo.t": "Internet arena melambat dan pertandingan tersendat",
+    "inc.tmp_lag_torneo.o0": "Minta teknisi siaran pindah ke jalur cadangan",
+    "inc.tmp_lag_torneo.o1": "Tunggu sampai membaik sendiri",
+    "inc.tmp_lag_torneo.r0": "{nombre} pindah ke jalur cadangan: pertandingan kembali lancar",
+    "inc.tmp_lag_torneo.r1": "{nombre} lambat berpindah: gambar membeku cukup lama",
+    "inc.tmp_lag_torneo.r2": "Pertandingan macet di aksi terakhir dan obrolan meledak",
+    "temp.fiestas_agosto.nombre": "Pesta Agustus",
+    "temp.fiestas_agosto.premio": "Rangkaian bendera di fasad",
+    "temp.fiestas_agosto.trofeo": "Piala Kota Bersuka Cita",
+    "ev.tmp_desfile_civico": "Pawai sipil besar di jalanan kota",
+    "ev.tmp_concierto_fundacion": "Konser peringatan berdirinya kota",
+    "ev.tmp_concurso_bandas": "Lomba drumband sekolah",
+    "inc.tmp_banda_tarde.t": "Drumband utama datang terlambat dan pawai tanpa musik",
+    "inc.tmp_banda_tarde.o0": "Minta produser mengatur ulang urutan kelompok",
+    "inc.tmp_banda_tarde.o1": "Tunggu mereka datang",
+    "inc.tmp_banda_tarde.r0": "{nombre} memajukan kelompok lain: tidak ada yang sadar ada celah",
+    "inc.tmp_banda_tarde.r1": "{nombre} kacau dengan jadwal: hening panjang di udara",
+    "inc.tmp_banda_tarde.r2": "Berlalu beberapa menit tanpa musik dan orang mulai pergi",
+    "temp.bodas.nombre": "Pernikahan dan wisuda",
+    "temp.bodas.premio": "Gapura bunga di pintu masuk",
+    "temp.bodas.trofeo": "Piala Cincin Perak",
+    "ev.tmp_boda_grande": "Pernikahan besar di sebuah pekarangan",
+    "ev.tmp_graduacion_instituto": "Upacara wisuda institut",
+    "ev.tmp_quinceanera": "Pesta ulang tahun ke-15",
+    "inc.tmp_brindis_micro.t": "Mikrofon untuk bersulang berdengung dan semua orang menutup telinga",
+    "inc.tmp_brindis_micro.o0": "Minta teknisi suara menurunkan gain dan memindahkan mikrofon",
+    "inc.tmp_brindis_micro.o1": "Biarkan pidato terus berjalan",
+    "inc.tmp_brindis_micro.r0": "{nombre} memperbaikinya dalam hitungan detik: bersulangnya bersih",
+    "inc.tmp_brindis_micro.r1": "{nombre} salah memindahkan: dengung berlanjut sebentar",
+    "inc.tmp_brindis_micro.r2": "Dengung terdengar di seluruh siaran dan para tamu mengeluh",
+    "temp.festival_octubre.nombre": "Festival musik Oktober",
+    "temp.festival_octubre.premio": "Gitar listrik di markas",
+    "temp.festival_octubre.trofeo": "Piala Gitar Kristal",
+    "ev.tmp_festival_multi": "Festival rock dan pop dengan beberapa panggung",
+    "ev.tmp_sesion_acustica": "Sesi akustik di sebuah teater",
+    "ev.tmp_aniversario_radio": "Konser ulang tahun sebuah radio",
+    "inc.tmp_cambio_tarima.t": "Pergantian panggung berlarut-larut dan penonton menunggu tanpa musik",
+    "inc.tmp_cambio_tarima.o0": "Minta koordinator lantai mempercepat kru panggung",
+    "inc.tmp_cambio_tarima.o1": "Isi waktu dengan gambar penonton",
+    "inc.tmp_cambio_tarima.r0": "{nombre} mengatur kru: grup berikutnya naik tepat waktu",
+    "inc.tmp_cambio_tarima.r1": "{nombre} terjerat kabel: pergantian makin lama",
+    "inc.tmp_cambio_tarima.r2": "Penonton bosan dan siaran kehilangan irama",
     "inc.tmp_coro.t": "Mikrofon nirkabel paduan suara bentrok dengan sinyal lain dan terdengar dengung",
     "inc.tmp_coro.o0": "Minta penata suara ganti frekuensi",
     "inc.tmp_coro.o1": "Lanjut dengan dengungnya",
@@ -37520,6 +38384,8 @@
     "error.adviento_perdido": "这份礼物已经过期，只能补领昨天的。",
     "error.adviento_hecho": "那天的礼物你已经打开过了。",
     "error.meta_invalida": "活动目标无效。",
+    "error.productor_edicion": "该期年度制作人不存在，或你没有成绩。",
+    "error.productor_en_curso": "该期年度制作人仍在进行中。",
     "tema.saludo": "节日快乐！",
     "tema.saludo_sub": "你的制作公司换上了圣诞新装。",
     "tema.boton": "圣诞装饰",
@@ -37529,6 +38395,64 @@
     "tema.sv_saludo_sub": "你的制作公司充满了爱心。",
     "tema.sv_boton": "情人节装饰",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
+    // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
+    "pda.tag": "年度制作人",
+    "pda.lema": "每 4 周举办一次，为期 7 天，你所在服务器的制作公司比拼积分。前三名获得称号、总部奖杯和奖励。",
+    "pda.crear_cuenta": "创建免费账号即可参加",
+    "pda.sin_servidor": "选择一个服务器即可查看排行榜并参加。",
+    "pda.edicion_n": "第 {n} 期",
+    "pda.proxima_n": "下一期：第 {n} 期",
+    "pda.termina_en": "{t}后结束",
+    "pda.proxima": "{n} 天后开始下一期",
+    "pda.proxima_manana": "下一期明天开始",
+    "pda.proxima_hoy": "下一期今天开始",
+    "pda.t_dh": "{d} 天 {h} 小时",
+    "pda.t_hm": "{h} 小时 {m} 分",
+    "pda.t_m": "{m} 分钟",
+    "pda.tus_puntos": "你的积分",
+    "pda.tu_puesto": "你的名次",
+    "pda.hoy": "今天（最多 {max}）",
+    "pda.en_podio": "你在领奖台上！",
+    "pda.para_podio": "还差 {n} 分即可进入领奖台。",
+    "pda.sin_puntos": "你还没有积分。玩一场在线活动开始吧。",
+    "pda.top": "你所在服务器的最佳：{servidor}",
+    "pda.vacio": "还没有人有积分。做第一个吧！",
+    "pda.pts": "{n} 分",
+    "pda.ver": "查看积分和奖励",
+    "pda.ultima": "第 {n} 期获奖者",
+    "pda.resultado": "你以 {puntos} 分获得第 {n} 名。",
+    "pda.resultado_podio": "你登上了领奖台！第 {n} 名，{puntos} 分。",
+    "pda.premio_buzon": "你的奖励在邮箱里。",
+    "pda.entendido": "知道了",
+    "pda.tu_titulo": "你的称号：{titulo}",
+    "pda.titulo.1": "年度制作人",
+    "pda.titulo.2": "年度第二制作人",
+    "pda.titulo.3": "年度第三制作人",
+    "pda.tus_dias": "你每天的积分",
+    "pda.como": "如何获得积分",
+    "pda.como_txt": "只统计服务器能验证的内容。每天最多 {tope} 分：不会有人只靠不停地玩就获胜。",
+    "pda.f.liga": "每周联赛尝试",
+    "pda.f.festival": "超级音乐节回合",
+    "pda.f.copa": "杯赛尝试",
+    "pda.f.duelo": "已进行的对决",
+    "pda.f.duelo_gana": "赢下的对决（作为挑战者）",
+    "pda.f.desafio": "每日挑战",
+    "pda.f.obra_ayuda": "协助协会的工程",
+    "pda.f.asoc_donar": "向协会研究捐赠",
+    "pda.f.gran_prod": "为超级制作出力",
+    "pda.f.dia_activo": "当天有游玩",
+    "pda.fila": "+{pts} · 每天最多 {max} 次",
+    "pda.fila_dia": "每游玩一天 +{pts}",
+    "pda.premios": "奖励",
+    "pda.premios_txt": "给每个服务器的前三名（至少 {min} 分）。通过邮箱发放。",
+    "pda.puesto_n": "第 {n} 名",
+    "pda.premio_podio": "{creditos} 点数和 ${dinero}",
+    "pda.premio_part": "${dinero} 和 {baterias} 块电池",
+    "pda.participacion": "参与奖（至少 {min} 分）",
+    "pda.deco.pda_oro": "你的总部金奖杯",
+    "pda.deco.pda_plata": "你的总部银奖杯",
+    "pda.deco.pda_bronce": "你的总部铜奖杯",
+    "pda.nota": "积分由服务器验证的内容自动计算（在线尝试、赢下的对决和超级制作）。你的称号会在聊天和访问中显示在名字旁边。",
     logica: {},
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -39414,6 +40338,54 @@
     "inc.tmp_calor.r0": "{nombre}及时降温：信号几秒钟就恢复了",
     "inc.tmp_calor.r1": "{nombre}动作太慢：直播中断了两次",
     "inc.tmp_calor.r2": "信号断了三次，聊天区满是抱怨",
+    "temp.esports.nombre": "电竞",
+    "temp.esports.premio": "总部里的电竞椅和霓虹手柄",
+    "temp.esports.trofeo": "金手柄奖杯",
+    "ev.tmp_final_esports": "场馆中的大型电子游戏锦标赛决赛",
+    "ev.tmp_maraton_streamer": "主播的直播马拉松",
+    "ev.tmp_copa_colegios": "校际电竞杯",
+    "inc.tmp_lag_torneo.t": "场馆网络变慢，比赛画面一卡一卡",
+    "inc.tmp_lag_torneo.o0": "让传输技术员切换到备用线路",
+    "inc.tmp_lag_torneo.o1": "等它自己好起来",
+    "inc.tmp_lag_torneo.r0": "{nombre}切换到了备用线路：比赛画面重新流畅",
+    "inc.tmp_lag_torneo.r1": "{nombre}切换太慢：画面卡住了很久",
+    "inc.tmp_lag_torneo.r2": "决胜时刻比赛卡住，聊天区炸了",
+    "temp.fiestas_agosto.nombre": "八月庆典",
+    "temp.fiestas_agosto.premio": "外墙上的旗帜花环",
+    "temp.fiestas_agosto.trofeo": "欢庆之城奖杯",
+    "ev.tmp_desfile_civico": "穿过城市街道的大型市民游行",
+    "ev.tmp_concierto_fundacion": "城市建城纪念音乐会",
+    "ev.tmp_concurso_bandas": "中学乐队比赛",
+    "inc.tmp_banda_tarde.t": "主乐队迟到，游行没有音乐",
+    "inc.tmp_banda_tarde.o0": "让制片人调整各团体的顺序",
+    "inc.tmp_banda_tarde.o1": "等他们到来",
+    "inc.tmp_banda_tarde.r0": "{nombre}把另一个团体提前：没人发现空档",
+    "inc.tmp_banda_tarde.r1": "{nombre}被时间表搞乱：直播里出现了长时间沉默",
+    "inc.tmp_banda_tarde.r2": "几分钟没有音乐，人们开始离场",
+    "temp.bodas.nombre": "婚礼与毕业",
+    "temp.bodas.premio": "入口处的鲜花拱门",
+    "temp.bodas.trofeo": "银戒指奖杯",
+    "ev.tmp_boda_grande": "庄园里的大型婚礼",
+    "ev.tmp_graduacion_instituto": "高等学院毕业典礼",
+    "ev.tmp_quinceanera": "十五岁成人礼派对",
+    "inc.tmp_brindis_micro.t": "敬酒的麦克风啸叫，大家都捂住耳朵",
+    "inc.tmp_brindis_micro.o0": "让音响师调低增益并移动麦克风",
+    "inc.tmp_brindis_micro.o1": "让发言继续",
+    "inc.tmp_brindis_micro.r0": "{nombre}几秒钟就解决了：敬酒很清晰",
+    "inc.tmp_brindis_micro.r1": "{nombre}调错了地方：啸叫持续了一阵",
+    "inc.tmp_brindis_micro.r2": "啸叫传遍整场直播，宾客们纷纷抱怨",
+    "temp.festival_octubre.nombre": "十月音乐节",
+    "temp.festival_octubre.premio": "总部里的电吉他",
+    "temp.festival_octubre.trofeo": "水晶吉他奖杯",
+    "ev.tmp_festival_multi": "多舞台摇滚与流行音乐节",
+    "ev.tmp_sesion_acustica": "剧院里的原声音乐会",
+    "ev.tmp_aniversario_radio": "电台周年音乐会",
+    "inc.tmp_cambio_tarima.t": "换舞台拖了很久，观众在没有音乐中等待",
+    "inc.tmp_cambio_tarima.o0": "让现场协调员催促舞台团队",
+    "inc.tmp_cambio_tarima.o1": "用观众镜头填补时间",
+    "inc.tmp_cambio_tarima.r0": "{nombre}组织好了人手：下一个乐队准时上台",
+    "inc.tmp_cambio_tarima.r1": "{nombre}被线缆缠住：换场更久了",
+    "inc.tmp_cambio_tarima.r2": "观众感到无聊，直播失去了节奏",
     "inc.tmp_coro.t": "合唱团的无线麦克风串到别的信号，传出嗡嗡声",
     "inc.tmp_coro.o0": "让调音师换频率",
     "inc.tmp_coro.o1": "继续忍着嗡嗡声",
@@ -40584,6 +41556,8 @@
     "error.apple_pendiente": "Esa compra del App Store todavía está pendiente.",
     "error.apple_ya_comprado": "Ya tienes ese producto (se compra una sola vez), así que no te lo entregamos otra vez. Puedes pedir la devolución a Apple en reportaproblem.apple.com.",
     "error.apple_cuenta_distinta": "Esa compra del App Store se hizo con otra cuenta del juego. Entra con esa cuenta para recibirla.",
+    "error.productor_edicion": "Esa edición del Productor del Año no existe o no tiene resultado para ti.",
+    "error.productor_en_curso": "Esa edición del Productor del Año todavía está en curso.",
     // Integración: música, soporte, plan del evento (pe.*), Google Play y arreglos de QA
     "head.musica": "Música",
     "head.musica_on": "Activar música",
@@ -42176,6 +43150,64 @@
     'error.gp_tope': 'Ya aportaste todo lo que se puede en este frente.',
     'error.gp_espera': 'Tu próximo turno todavía no llega.',
     'error.gp_config': 'Revisa el horario de la Gran Producción.',
+    // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
+    "pda.tag": "Productor del Año",
+    "pda.lema": "Cada 4 semanas, durante 7 días, las productoras de tu servidor compiten por puntos. El podio gana título, trofeo para su sede y premios.",
+    "pda.crear_cuenta": "Crea tu cuenta gratis para participar",
+    "pda.sin_servidor": "Elige un servidor para ver la tabla y participar.",
+    "pda.edicion_n": "Edición {n}",
+    "pda.proxima_n": "Próxima edición: {n}",
+    "pda.termina_en": "Termina en {t}",
+    "pda.proxima": "Próxima edición en {n} días",
+    "pda.proxima_manana": "La próxima edición empieza mañana",
+    "pda.proxima_hoy": "La próxima edición empieza hoy",
+    "pda.t_dh": "{d} d {h} h",
+    "pda.t_hm": "{h} h {m} min",
+    "pda.t_m": "{m} min",
+    "pda.tus_puntos": "Tus puntos",
+    "pda.tu_puesto": "Tu puesto",
+    "pda.hoy": "Hoy (máx. {max})",
+    "pda.en_podio": "¡Estás en el podio!",
+    "pda.para_podio": "Te faltan {n} puntos para entrar al podio.",
+    "pda.sin_puntos": "Todavía no tienes puntos. Juega un evento en línea para empezar.",
+    "pda.top": "Mejores de tu servidor: {servidor}",
+    "pda.vacio": "Nadie tiene puntos todavía. ¡Sé el primero!",
+    "pda.pts": "{n} pts",
+    "pda.ver": "Ver puntos y premios",
+    "pda.ultima": "Ganadores de la edición {n}",
+    "pda.resultado": "Quedaste en el puesto {n} con {puntos} puntos.",
+    "pda.resultado_podio": "¡Ganaste un lugar en el podio! Puesto {n} con {puntos} puntos.",
+    "pda.premio_buzon": "Tu premio está en el buzón.",
+    "pda.entendido": "Entendido",
+    "pda.tu_titulo": "Tu título: {titulo}",
+    "pda.titulo.1": "Productor del Año",
+    "pda.titulo.2": "Segundo productor del Año",
+    "pda.titulo.3": "Tercer productor del Año",
+    "pda.tus_dias": "Tus puntos por día",
+    "pda.como": "Cómo ganar puntos",
+    "pda.como_txt": "Solo cuenta lo que el servidor verifica. Hasta {tope} puntos por día: nadie gana solo por jugar sin parar.",
+    "pda.f.liga": "Intento de la Liga Semanal",
+    "pda.f.festival": "Turno del Mega Festival",
+    "pda.f.copa": "Intento de la Copa",
+    "pda.f.duelo": "Duelo jugado",
+    "pda.f.duelo_gana": "Duelo ganado (como retador)",
+    "pda.f.desafio": "Desafío del Día",
+    "pda.f.obra_ayuda": "Ayuda en una obra de tu asociación",
+    "pda.f.asoc_donar": "Donación a la investigación de tu asociación",
+    "pda.f.gran_prod": "Aporte a la Gran Producción",
+    "pda.f.dia_activo": "Jugar en el día",
+    "pda.fila": "+{pts} · hasta {max} al día",
+    "pda.fila_dia": "+{pts} por día jugado",
+    "pda.premios": "Premios",
+    "pda.premios_txt": "Para el podio de cada servidor (desde {min} puntos). Llegan por el buzón.",
+    "pda.puesto_n": "Puesto {n}",
+    "pda.premio_podio": "{creditos} créditos y ${dinero}",
+    "pda.premio_part": "${dinero} y {baterias} baterías",
+    "pda.participacion": "Participación (desde {min} puntos)",
+    "pda.deco.pda_oro": "Trofeo dorado en tu sede",
+    "pda.deco.pda_plata": "Trofeo plateado en tu sede",
+    "pda.deco.pda_bronce": "Trofeo de bronce en tu sede",
+    "pda.nota": "Los puntos salen solos de lo que el servidor valida (intentos en línea, duelos ganados y la Gran Producción). Tu título sale junto a tu nombre en el chat y en las visitas.",
     // Textos de la lógica y del servidor: en español no hace falta traducirlos
     logica: {},
   };
@@ -43363,6 +44395,54 @@
     "inc.tmp_calor.r0": "{nombre} lo enfrió a tiempo: la señal volvió en segundos",
     "inc.tmp_calor.r1": "{nombre} tardó: dos cortes al aire",
     "inc.tmp_calor.r2": "La señal se cayó tres veces y el chat se llenó de quejas",
+    "temp.esports.nombre": "Esports",
+    "temp.esports.premio": "Silla gamer con control de neón en la sede",
+    "temp.esports.trofeo": "Trofeo Control de Oro",
+    "ev.tmp_final_esports": "Gran final de un torneo de videojuegos en la arena",
+    "ev.tmp_maraton_streamer": "Maratón de un streamer en vivo",
+    "ev.tmp_copa_colegios": "Copa de esports entre colegios",
+    "inc.tmp_lag_torneo.t": "El internet de la arena se pone lento y la partida se ve a saltos",
+    "inc.tmp_lag_torneo.o0": "Que el técnico de transmisión cambie a la línea de respaldo",
+    "inc.tmp_lag_torneo.o1": "Esperar a que mejore solo",
+    "inc.tmp_lag_torneo.r0": "{nombre} pasó a la línea de respaldo: la partida volvió fluida",
+    "inc.tmp_lag_torneo.r1": "{nombre} tardó en cambiar: la imagen se congeló un buen rato",
+    "inc.tmp_lag_torneo.r2": "La partida se trabó en plena jugada final y el chat explotó",
+    "temp.fiestas_agosto.nombre": "Fiestas de agosto",
+    "temp.fiestas_agosto.premio": "Guirnalda de banderas en la fachada",
+    "temp.fiestas_agosto.trofeo": "Trofeo Ciudad en Fiesta",
+    "ev.tmp_desfile_civico": "Gran desfile cívico por las calles de la ciudad",
+    "ev.tmp_concierto_fundacion": "Concierto por la fundación de la ciudad",
+    "ev.tmp_concurso_bandas": "Concurso de bandas de colegio",
+    "inc.tmp_banda_tarde.t": "La banda de honor llega tarde y el desfile se queda sin música",
+    "inc.tmp_banda_tarde.o0": "Que el productor reorganice el orden de los grupos",
+    "inc.tmp_banda_tarde.o1": "Esperar a que lleguen",
+    "inc.tmp_banda_tarde.r0": "{nombre} movió a otro grupo adelante: nadie notó el hueco",
+    "inc.tmp_banda_tarde.r1": "{nombre} se enredó con los horarios: hubo un silencio largo al aire",
+    "inc.tmp_banda_tarde.r2": "Pasaron minutos sin música y la gente empezó a irse",
+    "temp.bodas.nombre": "Bodas y graduaciones",
+    "temp.bodas.premio": "Arco de flores en la entrada",
+    "temp.bodas.trofeo": "Trofeo Anillo de Plata",
+    "ev.tmp_boda_grande": "Boda grande en una hacienda",
+    "ev.tmp_graduacion_instituto": "Ceremonia de graduación de instituto superior",
+    "ev.tmp_quinceanera": "Fiesta de quince años",
+    "inc.tmp_brindis_micro.t": "El micrófono del brindis chilla y todos se tapan los oídos",
+    "inc.tmp_brindis_micro.o0": "Que el sonidista baje la ganancia y mueva el micrófono",
+    "inc.tmp_brindis_micro.o1": "Dejar que siga el discurso",
+    "inc.tmp_brindis_micro.r0": "{nombre} lo arregló en segundos: el brindis salió limpio",
+    "inc.tmp_brindis_micro.r1": "{nombre} movió lo que no era: el chillido siguió un rato",
+    "inc.tmp_brindis_micro.r2": "El chillido se oyó en toda la transmisión y los invitados se quejaron",
+    "temp.festival_octubre.nombre": "Festival de música de octubre",
+    "temp.festival_octubre.premio": "Guitarra eléctrica en la sede",
+    "temp.festival_octubre.trofeo": "Trofeo Guitarra de Cristal",
+    "ev.tmp_festival_multi": "Festival de rock y pop con varios escenarios",
+    "ev.tmp_sesion_acustica": "Sesión acústica en un teatro",
+    "ev.tmp_aniversario_radio": "Concierto por el aniversario de una radio",
+    "inc.tmp_cambio_tarima.t": "El cambio de escenario se demora y el público espera sin música",
+    "inc.tmp_cambio_tarima.o0": "Que el coordinador de piso apure al equipo de tarima",
+    "inc.tmp_cambio_tarima.o1": "Llenar el tiempo con cámaras al público",
+    "inc.tmp_cambio_tarima.r0": "{nombre} organizó a la gente: el siguiente grupo salió a tiempo",
+    "inc.tmp_cambio_tarima.r1": "{nombre} se enredó con los cables: el cambio tardó aún más",
+    "inc.tmp_cambio_tarima.r2": "El público se aburrió y la transmisión perdió ritmo",
     "temp.req.dron": "dron",
     "temp.req.grua": "grúa",
     "temp.req.cams": "{n} cámaras o más",
@@ -48349,6 +49429,87 @@
         req: [{ t: 'cams', n: 3 }] },
     } });
 
+  /* ---------- Esports, fiestas de agosto, bodas y festival de octubre (llenan semanas sin temporada; pedido dic. 2026) ----------
+     Nombres de clientes inventados. Solo en la partida (no son eventos del servidor). */
+  [
+    { key: 'esports', icon: '🎮', desde: '04-10', hasta: '05-01', overlay: 'fuegos', pago: 1.5, cada: 2, max: 7,
+      meta: { n: 3 }, premios: { dinero: 3000, fama: 4, cosmetico: 'gamer' },
+      eventos: {
+        tmp_final_esports: { icon: '🎮', escena: 'concierto', posDe: 'concierto', cams: [3, 4], audio: true, stream: 1, outdoor: 0.1, diff: 4, pay: [2600, 5400],
+          clients: ['Arena Pixel Quito', 'Liga Andina de Videojuegos', 'Copa Nova Gamers'],
+          crew: 'director 1/1, productor 1/1, camarografo 3/4, cablero 1/2, sonidista 1/1, operador_repeticion 0/1, operador_graficos 1/1, shader 0/1, tecnico_transmision 1/1, coordinador_piso 0/1',
+          positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['foso', 'hombro'], ['jib', 'grua'], ['roboticas', 'robotica']],
+          req: [{ t: 'cams', n: 3 }, { t: 'grua' }] },
+        tmp_maraton_streamer: { icon: '📱', escena: 'irl', posDe: 'irl', cams: [1, 2], audio: true, stream: 1, outdoor: 0.6, diff: 2, pay: [500, 1300], entrevistas: true,
+          clients: ['Luna Pixel (streamer)', 'Maratón Solidaria Level Up', 'Canal Joystick Andino'],
+          crew: 'camarografo 1/2, productor 0/1, tecnico_transmision 1/1, runner 0/1',
+          positions: [['gimbal', 'movil'], ['accion', 'pov']],
+          req: [{ t: 'cams', n: 1 }] },
+        tmp_copa_colegios: { icon: '🏫', escena: 'graduacion', posDe: 'graduacion', cams: [2, 2], audio: true, stream: 1, outdoor: 0.1, diff: 2, pay: [450, 1100], entrevistas: true,
+          clients: ['Unidad Educativa Los Pinos', 'Colegio Técnico Cerro Azul', 'Copa Estudiantil de Esports'],
+          crew: 'director 1/1, camarografo 2/3, sonidista 0/1, operador_graficos 0/1, tecnico_transmision 1/1, coordinador_piso 0/1',
+          positions: [['frontal', 'fija'], ['lateral_diplomas', 'fija'], ['jib_publico', 'grua'], ['reaccion_familias', 'hombro']],
+          req: [{ t: 'cams', n: 2 }] },
+      } },
+    { key: 'fiestas_agosto', icon: '🎉', desde: '08-01', hasta: '08-15', overlay: 'confeti', pago: 1.5, cada: 2, max: 6,
+      meta: { n: 3 }, premios: { dinero: 3000, fama: 4, cosmetico: 'guirnalda' },
+      eventos: {
+        tmp_desfile_civico: { icon: '🥁', escena: 'concierto', posDe: 'lanzamiento_autos', cams: [3, 4], audio: true, stream: 1, outdoor: 1, diff: 4, pay: [2000, 4200],
+          clients: ['Municipio de Riobamba', 'Comité de Fiestas de Agosto', 'Radio Ciudad Viva FM'],
+          crew: 'director 1/1, productor 1/1, camarografo 3/4, cablero 1/2, sonidista 1/1, piloto_dron 0/1, tecnico_transmision 1/1, coordinador_piso 1/1',
+          positions: [['frontal', 'fija'], ['jib_revelacion', 'grua'], ['gimbal_auto', 'gimbal'], ['dron', 'aerea'], ['photocall', 'hombro']],
+          req: [{ t: 'cams', n: 3 }, { t: 'dron' }] },
+        tmp_concierto_fundacion: { icon: '🎤', escena: 'concierto', posDe: 'concierto', cams: [3, 4], audio: true, stream: 1, outdoor: 1, diff: 4, pay: [2400, 4800],
+          clients: ['Municipio de Ibarra', 'Plaza Mayor Fundación de la Ciudad', 'Productora Tarima Libre'],
+          crew: 'director 1/1, productor 1/1, camarografo 3/4, cablero 1/2, sonidista 1/1, operador_graficos 0/1, tecnico_transmision 1/1, coordinador_piso 1/1',
+          positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['foso', 'hombro'], ['jib', 'grua'], ['roboticas', 'robotica']],
+          req: [{ t: 'cams', n: 3 }, { t: 'grua' }] },
+        tmp_concurso_bandas: { icon: '🎺', escena: 'concierto', posDe: 'concierto', cams: [2, 3], audio: true, stream: 1, outdoor: 0.8, diff: 3, pay: [1200, 2800],
+          clients: ['Concurso de Bandas Estudiantiles', 'Colegio Nacional Simón Rodríguez', 'Radio Ciudad Viva FM'],
+          crew: 'director 1/1, productor 0/1, camarografo 2/3, cablero 0/1, sonidista 1/1, tecnico_transmision 1/1, coordinador_piso 1/1',
+          positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['foso', 'hombro'], ['jib', 'grua']],
+          req: [{ t: 'cams', n: 2 }] },
+      } },
+    { key: 'bodas', icon: '💒', desde: '09-01', hasta: '09-20', overlay: 'corazones', pago: 1.5, cada: 2, max: 7,
+      meta: { n: 3 }, premios: { dinero: 3000, fama: 4, cosmetico: 'arco_flores' },
+      eventos: {
+        tmp_boda_grande: { icon: '💍', escena: 'boda', posDe: 'boda', cams: [3, 4], audio: true, stream: 1, outdoor: 0.7, diff: 4, pay: [2200, 4400],
+          clients: ['Familia Valdivieso Mora', 'Hacienda Los Almendros', 'Boda de Camila y Mateo'],
+          crew: 'director 1/1, productor 1/1, camarografo 3/4, cablero 0/1, sonidista 1/1, piloto_dron 0/1, tecnico_transmision 1/1, runner 0/1',
+          positions: [['frontal_altar', 'fija'], ['contraplano_fondo', 'fija'], ['gimbal', 'gimbal'], ['dron', 'aerea']],
+          req: [{ t: 'cams', n: 3 }, { t: 'dron' }] },
+        tmp_graduacion_instituto: { icon: '🎓', escena: 'graduacion', posDe: 'graduacion', cams: [2, 3], audio: true, stream: 1, outdoor: 0.2, diff: 3, pay: [1100, 2600],
+          clients: ['Instituto Tecnológico Cerro Verde', 'Escuela Superior Horizonte', 'Centro de Estudios Los Laureles'],
+          crew: 'director 1/1, camarografo 2/3, cablero 0/1, sonidista 1/1, operador_graficos 0/1, tecnico_transmision 1/1, coordinador_piso 0/1',
+          positions: [['frontal', 'fija'], ['lateral_diplomas', 'fija'], ['jib_publico', 'grua'], ['reaccion_familias', 'hombro']],
+          req: [{ t: 'cams', n: 2 }, { t: 'grua' }] },
+        tmp_quinceanera: { icon: '👗', escena: 'lanzamiento', posDe: 'lanzamiento', cams: [2, 3], audio: true, stream: 1, outdoor: 0.2, diff: 3, pay: [1400, 3200],
+          clients: ['Familia Salazar Pinto', 'Salón de Eventos Perla Real', 'Quince de Valeria'],
+          crew: 'director 1/1, productor 0/1, camarografo 2/3, cablero 0/1, sonidista 1/1, tecnico_transmision 1/1, coordinador_piso 1/1',
+          positions: [['frontal', 'fija'], ['abierta', 'fija'], ['gimbal_invitados', 'gimbal'], ['cenital_revelacion', 'grua'], ['photocall', 'hombro']],
+          req: [{ t: 'cams', n: 2 }, { t: 'grua' }] },
+      } },
+    { key: 'festival_octubre', icon: '🎸', desde: '10-01', hasta: '10-20', overlay: 'estrellas', pago: 1.6, cada: 2, max: 7,
+      meta: { n: 3 }, premios: { dinero: 4000, fama: 5, cosmetico: 'guitarra' },
+      eventos: {
+        tmp_festival_multi: { icon: '🎪', escena: 'concierto', posDe: 'concierto', cams: [4, 5], audio: true, stream: 1, outdoor: 1, diff: 5, pay: [4200, 8000],
+          clients: ['Festival Cumbre Sonora', 'Productora Tres Escenarios', 'Radio Roca y Pop 101'],
+          crew: 'director 1/1, productor 1/1, camarografo 3/4, cablero 1/1, sonidista 1/1, operador_graficos 1/1, piloto_dron 0/1, tecnico_transmision 1/1, coordinador_piso 1/1',
+          positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['jib', 'grua'], ['dron', 'aerea'], ['foso', 'hombro'], ['roboticas', 'robotica'], ['steadicam', 'hombro']],
+          req: [{ t: 'cams', n: 4 }, { t: 'dron' }, { t: 'grua' }] },
+        tmp_sesion_acustica: { icon: '🪕', escena: 'concierto', posDe: 'concierto', cams: [2, 3], audio: true, stream: 1, outdoor: 0, diff: 3, pay: [1300, 3000],
+          clients: ['Teatro Sucre Chico', 'Ciclo Música de Cámara', 'Radio Cuerdas FM'],
+          crew: 'director 1/1, camarografo 2/3, cablero 0/1, sonidista 1/1, operador_ptz 0/1, tecnico_transmision 1/1, coordinador_piso 0/1',
+          positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['foso', 'hombro'], ['roboticas', 'robotica']],
+          req: [{ t: 'cams', n: 2 }] },
+        tmp_aniversario_radio: { icon: '📻', escena: 'concierto', posDe: 'concierto', cams: [3, 4], audio: true, stream: 1, outdoor: 0.5, diff: 4, pay: [2200, 4600],
+          clients: ['Radio Roca y Pop 101', 'Coliseo Cerro Alto', 'Asociación de Radios del Norte'],
+          crew: 'director 1/1, productor 1/1, camarografo 3/4, cablero 1/2, sonidista 1/1, operador_graficos 0/1, tecnico_transmision 1/1, coordinador_piso 1/1',
+          positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['foso', 'hombro'], ['jib', 'grua'], ['riel', 'riel']],
+          req: [{ t: 'cams', n: 3 }, { t: 'grua' }] },
+      } },
+  ].forEach((t) => TEMPORADAS.push(t));
+
   /* ---------- Fechas sin reloj (solo aritmética, así la lógica sigue determinista) ---------- */
   // Día absoluto (días desde 1970-01-01) de una fecha civil (algoritmo de H. Hinnant)
   function diaAbs(y, m, d) {
@@ -48550,25 +49711,30 @@
   imprevisto('tmp_luces', { when: deTemp('navidad'), rol: 'director', peso: 6, q: [2, -6, -12] });
   imprevisto('tmp_frio', { when: deTemp('navidad'), need: (s) => (s.stock.battery > 0 ? null : H.NEED('need.battery')), gasta: (s) => { s.stock.battery--; }, q: [-1, -5, -10] });
   imprevisto('tmp_cuenta', { when: deTemp('navidad', 'fin_anio'), rol: 'operador_graficos', peso: 5, q: [1, -5, -9] });
-  imprevisto('tmp_humo', { when: deTemp('fin_anio', 'carnaval', 'pase_nino'), need: (s, ev) => (ev.equip.some((e) => H.itemOf(e).subtipo === 'dron') ? null : H.NEED('temp.need.dron')), peso: 5, q: [3, -5, -11] });
-  imprevisto('tmp_multitud', { when: deTemp('pase_nino', 'fin_anio', 'reyes', 'san_valentin', 'pascua', 'carnaval', 'halloween'), rol: 'coordinador_piso', peso: 4, q: [0, -6, -9] });
+  imprevisto('tmp_humo', { when: deTemp('fin_anio', 'carnaval', 'pase_nino', 'fiestas_agosto'), need: (s, ev) => (ev.equip.some((e) => H.itemOf(e).subtipo === 'dron') ? null : H.NEED('temp.need.dron')), peso: 5, q: [3, -5, -11] });
+  imprevisto('tmp_multitud', { when: deTemp('pase_nino', 'fin_anio', 'reyes', 'san_valentin', 'pascua', 'carnaval', 'halloween', 'fiestas_agosto', 'festival_octubre'), rol: 'coordinador_piso', peso: 4, q: [0, -6, -9] });
   imprevisto('tmp_espuma', { when: deTemp('carnaval', 'halloween'), need: (s, ev) => (H.hasCat(ev, 'rain') ? null : H.NEED('need.rain')), peso: 4, q: [-1, -5, -9] });
   imprevisto('tmp_niebla', { when: deTemp('halloween'), rol: 'shader', peso: 6, q: [3, -5, -10] });
-  imprevisto('tmp_anillo', { when: deTemp('san_valentin', 'pascua'), rol: 'productor', peso: 4, q: [4, -4, -6] });
+  imprevisto('tmp_anillo', { when: deTemp('san_valentin', 'pascua', 'bodas'), rol: 'productor', peso: 4, q: [4, -4, -6] });
   // Navidad, Fin de año y Reyes: coro, Papá Noel, apagón por luces, humo sobre el dron y red saturada
   imprevisto('tmp_coro', { when: deTemp('navidad'), rol: 'sonidista', peso: 6, q: [3, -5, -9] });
   imprevisto('tmp_santa', { when: deTemp('navidad', 'pase_nino', 'reyes'), rol: 'productor', peso: 5, q: [3, -5, -8] });
   imprevisto('tmp_apagon', { when: deTemp('navidad', 'fin_anio'), peso: 5, q: [2, -6, -11],
     need: (s, ev) => (ev.equip.some((e) => ['generador_diesel', 'ups'].includes(H.itemOf(e).subtipo)) ? null : H.NEED('need.generador')) });
   imprevisto('tmp_humo_dron', { when: deTemp('fin_anio', 'reyes'), rol: 'piloto_dron', peso: 5, q: [4, -5, -10] });
-  imprevisto('tmp_red', { when: deTemp('fin_anio', 'reyes'), peso: 6, q: [3, -6, -10],
+  imprevisto('tmp_red', { when: deTemp('fin_anio', 'reyes', 'esports', 'festival_octubre'), peso: 6, q: [3, -6, -10],
     need: (s, ev) => (ev.equip.some((e) => /bonding/.test(H.itemOf(e).subtipo || '')) ? null : H.NEED('need.bonding')) });
   // eventos_servidor: imprevistos propios de las temporadas nuevas (VAR que se cae, aguacero, bengalas, pantalla gigante, mariachi)
   imprevisto('evs_var', { when: deTemp('copa_femenina', 'final_continental', 'gran_final_nacional'), rol: 'operador_repeticion', peso: 6, q: [3, -5, -10] });
   imprevisto('evs_lluvia', { when: deTemp('copa_femenina', 'final_continental', 'gran_final_nacional', 'semana_finales', 'verano'), need: (s, ev) => (H.hasCat(ev, 'rain') ? null : H.NEED('need.rain')), peso: 5, q: [1, -5, -10] });
   imprevisto('evs_bengalas', { when: deTemp('final_continental', 'gran_final_nacional', 'verano'), rol: 'shader', peso: 4, q: [2, -4, -8] });
   imprevisto('evs_pantalla', { when: deTemp('semana_finales'), rol: 'tecnico_transmision', peso: 5, q: [2, -5, -9] });
-  imprevisto('tmp_calor', { when: deTemp('verano'), rol: 'tecnico_transmision', peso: 5, q: [2, -5, -9] });
+  imprevisto('tmp_calor', { when: deTemp('verano', 'fiestas_agosto'), rol: 'tecnico_transmision', peso: 5, q: [2, -5, -9] });
+  // Esports, fiestas de agosto, bodas y festival de octubre: un imprevisto propio de cada una
+  imprevisto('tmp_lag_torneo', { when: deTemp('esports'), rol: 'tecnico_transmision', peso: 6, q: [3, -5, -10] });
+  imprevisto('tmp_banda_tarde', { when: deTemp('fiestas_agosto'), rol: 'productor', peso: 6, q: [2, -5, -9] });
+  imprevisto('tmp_brindis_micro', { when: deTemp('bodas'), rol: 'sonidista', peso: 6, q: [3, -5, -9] });
+  imprevisto('tmp_cambio_tarima', { when: deTemp('festival_octubre'), rol: 'coordinador_piso', peso: 6, q: [3, -5, -10] });
   imprevisto('evs_mariachi', { when: deTemp('dia_madre'), rol: 'sonidista', peso: 6, q: [3, -4, -8] });
   // Geometría de las cámaras de los eventos nuevos (logic.js geoEvento): estadio para el fútbol, escenario para los demás
   try {
@@ -52647,6 +53813,14 @@
     if (has('arbol')) out.piso += `<g class="hq-cosm hq-arbol" transform="translate(318 140)"><rect x="-2" y="-6" width="4" height="6" fill="#6b4a2a"/><path d="M0-44L-13-20h6L-15-6h30L7-20h6z" fill="#2f8f5b"/>${[[-6, -14, '#ff5a5a'], [5, -22, '#ffd27a'], [-3, -30, '#5ad1ff'], [8, -12, '#ff8fb1'], [-9, -9, '#ffd27a']].map(([x, y, col]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="${col}" class="blink"/>`).join('')}<path d="M0-49l1.6 3.4h3.6l-2.9 2.2 1.1 3.6L0-42l-3.4 2.2 1.1-3.6-2.9-2.2h3.6z" fill="#ffd27a" class="twinkle"/></g>`;
     // Verano y pretemporada (enero): sombrilla de playa a rayas con su silla
     if (has('sombrilla')) out.piso += `<g class="hq-cosm hq-sombrilla" transform="translate(300 140)"><path d="M0 0V-30" stroke="#8a8f99" stroke-width="1.4"/><path d="M-18-28Q0-44 18-28Z" fill="#ff8a1f"/><path d="M-6-28Q0-44 6-28Z" fill="#fff"/><path d="M-18-28Q-12-32-6-28M6-28Q12-32 18-28" stroke="#d96a10" stroke-width=".8" fill="none"/><path d="M8 0l4-8h8l-3 8" stroke="#5ad1ff" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g>`;
+    // Esports (abril): silla gamer con un control de neón al lado
+    if (has('gamer')) out.piso += `<g class="hq-cosm hq-gamer" transform="translate(86 140)"><path d="M-8 0h16M0 0v-6" stroke="#5b6476" stroke-width="1.6"/><rect x="-7" y="-26" width="14" height="14" rx="4" fill="#1b2230" stroke="#ff3b5c" stroke-width="1.4"/><rect x="-8" y="-12" width="16" height="6" rx="2" fill="#1b2230" stroke="#ff3b5c" stroke-width="1.2"/><path d="M-5-22h10" stroke="#ff3b5c" stroke-width="1"/><g transform="translate(20 -4)" class="twinkle"><rect x="-8" y="-4" width="16" height="8" rx="4" fill="#0e1420" stroke="#5ad1ff" stroke-width="1.3"/><path d="M-5 0h4M-3-2v4" stroke="#5ad1ff" stroke-width="1"/><circle cx="4" cy="-1" r="1" fill="#5ad1ff"/><circle cx="6" cy="1" r="1" fill="#5ad1ff"/></g></g>`;
+    // Fiestas de agosto: guirnalda de banderas amarillo-azul-rojo (solo colores, sin escudo)
+    if (has('guirnalda')) out.cielo += `<g class="hq-cosm hq-guirnalda"><path d="M30 6q150 26 300 0" stroke="#c5ccd6" fill="none" stroke-width=".8"/>${Array.from({ length: 14 }, (_, i) => { const x = 40 + i * 20, y = 6 + Math.sin((i + 0.5) / 14 * Math.PI) * 13; return `<path d="M${x} ${y.toFixed(1)}l9 0-4.5 11z" fill="${['#ffd23a', '#2f5bd9', '#e0343a'][i % 3]}"/>`; }).join('')}</g>`;
+    // Bodas y graduaciones (septiembre): arco de flores
+    if (has('arco_flores')) out.piso += `<g class="hq-cosm hq-arco-flores" transform="translate(196 140)"><path d="M-14 0V-20q14-18 28 0V0" stroke="#e9edf5" stroke-width="2" fill="none"/>${[[-14, -6], [-14, -14], [-10, -22], [-3, -27], [5, -27], [11, -21], [14, -13], [14, -5]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${['#ff8fb1', '#ffffff', '#f4d0ff'][i % 3]}"/>`).join('')}<path d="M-12-14q-3 2-2 5M12-12q3 2 2 5" stroke="#3b7a2a" stroke-width="1.2" fill="none"/></g>`;
+    // Festival de música de octubre: guitarra eléctrica apoyada
+    if (has('guitarra')) out.piso += `<g class="hq-cosm hq-guitarra" transform="translate(26 140) rotate(-14)"><path d="M0-6V-34" stroke="#6b4a2a" stroke-width="2.4"/><rect x="-2.2" y="-40" width="4.4" height="7" rx="1" fill="#2a2f3a"/><path d="M0-8c-8-2-11 4-8 8s-3 6 4 6 12-3 12-8-2-4-8-6z" fill="#c8342b"/><circle cx="-1" cy="-1" r="1.4" fill="#1b2230"/><path d="M-4-4h6" stroke="#ffd27a" stroke-width="1"/></g>`;
     if (has('calabazas')) out.piso += `<g class="hq-cosm hq-calabazas">${[[48, 137], [312, 137]].map(([x, y]) => `<g transform="translate(${x} ${y})"><ellipse rx="7" ry="5" fill="#ff8a1f"/><path d="M-1-5v-3" stroke="#3b7a2a" stroke-width="2"/><path d="M-4-1l2-2 2 2zM1-1l2-2 2 2z" fill="#ffd27a"/></g>`).join('')}</g>`;
     // Decoraciones de los eventos del servidor y temporadas nuevas (src/EventosServidor.php COSMETICOS, js/temporadas.js, bloque eventos_servidor)
     if (has('evs_estrella')) out.cielo += `<path class="hq-cosm hq-evs-estrella twinkle" transform="translate(${roofX - 26} ${roofY - 14}) scale(1.5)" d="M0-7l2 5h5l-4 3 2 5-5-3-5 3 2-5-4-3h5z" fill="#fff4c2" stroke="#ffd27a" stroke-width=".6"/>`;
@@ -52658,6 +53832,12 @@
     if (has('evs_bufandas')) out.cielo += `<g class="hq-cosm hq-evs-bufandas"><path d="M60 34q120 18 240 0" stroke="#c5ccd6" fill="none" stroke-width=".7"/>${Array.from({ length: 6 }, (_, i) => `<rect x="${78 + i * 38}" y="${36 + Math.sin((i + 0.5) / 6 * Math.PI) * 8}" width="7" height="16" fill="${i % 2 ? '#ffffff' : '#2f7bff'}"/><rect x="${78 + i * 38}" y="${42 + Math.sin((i + 0.5) / 6 * Math.PI) * 8}" width="7" height="4" fill="${i % 2 ? '#2f7bff' : '#ffffff'}"/>`).join('')}</g>`;
     if (has('evs_pantalla')) out.cielo += `<g class="hq-cosm hq-evs-pantalla" transform="translate(${roofX + 14} ${roofY - 26})"><rect width="34" height="20" rx="2" fill="#151a24" stroke="#c5ccd6" stroke-width="1"/><rect x="3" y="3" width="28" height="14" fill="#2f8f5b"/><path d="M17 3v14" stroke="#fff" stroke-width=".6"/><circle cx="17" cy="10" r="3" stroke="#fff" stroke-width=".6" fill="none"/><path d="M17 20v6" stroke="#c5ccd6" stroke-width="1.4"/></g>`;
     if (has('evs_balon')) out.piso += `<g class="hq-cosm hq-evs-balon" transform="translate(42 132)"><circle r="8" fill="#ffd27a" stroke="#b8862b" stroke-width="1"/><path d="M0-3l3 2-1 3h-4l-1-3z" fill="#b8862b"/><rect x="-6" y="8" width="12" height="3" fill="#6b4a2a"/></g>`;
+    // Trofeo del Productor del Año (src/ProductorAnio.php DECORACIONES): oro, plata o bronce según el puesto en el podio
+    ['pda_oro', 'pda_plata', 'pda_bronce'].forEach((k, i) => {
+      if (!has(k)) return;
+      const col = ['#ffd27a', '#c5ccd6', '#d9905a'][i];
+      out.piso += `<g class="hq-cosm hq-pda hq-${k}" transform="translate(${96 + i * 0} 128)"><path d="M-8-14h16v5q0 9-8 10-8-1-8-10z" fill="${col}"/><path d="M-8-12q-6 0-5 5t5 3M8-12q6 0 5 5t-5 3" stroke="${col}" stroke-width="1.4" fill="none"/><rect x="-2" y="1" width="4" height="5" fill="${col}"/><rect x="-7" y="6" width="14" height="4" fill="#6b4a2a"/><path d="M0-10l1.2 2.6 2.8.3-2.1 1.9.6 2.8L0-4l-2.5 1.6.6-2.8-2.1-1.9 2.8-.3z" fill="#fff4c2"/></g>`;
+    });
     if (has('evs_trofeo_fem')) out.piso += `<g class="hq-cosm hq-evs-trofeo" transform="translate(300 128)"><path d="M-7-12h14v4q0 8-7 9-7-1-7-9z" fill="#ffd27a"/><path d="M-7-10q-5 0-4 4t4 3M7-10q5 0 4 4t-4 3" stroke="#ffd27a" stroke-width="1.4" fill="none"/><rect x="-2" y="1" width="4" height="5" fill="#ffd27a"/><rect x="-6" y="6" width="12" height="4" fill="#6b4a2a"/></g>`;
     if (has('evs_rosas')) out.piso += `<g class="hq-cosm hq-evs-rosas">${Array.from({ length: 6 }, (_, i) => `<path d="M${226 + i * 9} 140v-6" stroke="#2f8f5b" stroke-width="1.2"/><circle cx="${226 + i * 9}" cy="${133}" r="2.8" fill="${i % 2 ? '#ff5a8a' : '#ff2d55'}"/>`).join('')}</g>`;
     if (has('evs_palmas')) out.piso += `<g class="hq-cosm hq-evs-palmas">${[136, 222].map((x) => `<path d="M${x} 140q-2-14 4-22M${x} 140q4-12 -4-20" stroke="#3b7a2a" stroke-width="2" fill="none" stroke-linecap="round"/>`).join('')}</g>`;
@@ -54735,7 +55915,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     try {
       const r = await fetch(ruta, {
         method,
-        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v62', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
+        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v63', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
           canalIOS()),   // app de iPhone (también con ?origen=ios): el servidor rechaza los pagos con dinero real
         credentials: 'same-origin',
         cache: 'no-store',
@@ -64802,7 +65982,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     const yo = E.jugador ? E.jugador.id : null;
     const ms = st.mensajes[st.canal];
     el.innerHTML = ms.length ? ms.map((m) => `<div class="chat-msg ${m.jugador_id === yo ? 'yo' : ''}" data-msg="${m.id}">
-        <div class="quien">${m.siglas ? '[' + esc(m.siglas) + '] ' : ''}${esc(m.alias || T('chat.productora'))}${m.vip ? ' ⭐' : ''}${window.Vip && m.vip_nivel ? ' ' + window.Vip.insignia(m.vip_nivel) : ''}<span>${hora(m.creado)}</span></div>
+        <div class="quien">${m.siglas ? '[' + esc(m.siglas) + '] ' : ''}${esc(m.alias || T('chat.productora'))}${m.vip ? ' ⭐' : ''}${window.Vip && m.vip_nivel ? ' ' + window.Vip.insignia(m.vip_nivel) : ''}${window.ProductorAnio && m.pda ? window.ProductorAnio.insignia(m.pda) : ''}<span>${hora(m.creado)}</span></div>
         <p>${esc(m.texto)}</p>${!m.mio && m.jugador_id && window.Visitas ? window.Visitas.boton(m.jugador_id) : ''}</div>`).join('')
       : `<p class="chat-vacio">${st.canal === 'servidor' ? T('chat.vacio_servidor') : T('chat.vacio_asoc')}</p>`;
     el.scrollTop = el.scrollHeight;
@@ -69639,6 +70819,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       if (t.tipo === 'copa') { const col = t.clave === 'campeon' ? '#ffd27a' : t.clave === 'subcampeon' ? '#c5ccd6' : '#d9905a'; return `<div class="vis-tr" data-trofeo="copa">${trofeoSvg(col)}<b>${esc(T('tr_' + t.clave))}</b>${esc(t.nombre || '')}</div>`; }
       if (t.tipo === 'duelo') return `<div class="vis-tr" data-trofeo="duelo">${trofeoSvg(t.puesto === 1 ? '#ffd27a' : t.puesto <= 3 ? '#c5ccd6' : '#7fb3ff')}<b>${esc(T('tr_duelo', { n: t.puesto }))}</b>${esc(t.temporada || '')}</div>`;
       if (t.tipo === 'temporada') return `<div class="vis-tr" data-trofeo="temporada">${trofeoSvg('#ff8fb1')}<b>${esc(temp(t.key))}</b>${t.anio ? esc(t.anio) : ''}</div>`;
+      if (t.tipo === 'productor') return root.ProductorAnio ? root.ProductorAnio.trofeoHtml(t) : '';
       if (t.tipo === 'historia') return `<div class="vis-tr" data-trofeo="historia">${trofeoSvg('#7dff9a')}<b>${esc(T('tr_historia'))}</b></div>`;
       return '';
     }).join('')}</div>`;
@@ -69678,7 +70859,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
         ${v.productora && v.alias && v.productora !== v.alias ? `<div class="small muted">${esc(v.alias)}</div>` : ''}
         <div class="vis-tags">${as ? `<span class="vis-tag as" style="color:${color};border-color:${color}">[${esc(as.siglas)}] ${esc(as.nombre)}</span>` : ''}
           <span class="vis-tag">${esc(T('fama', { n: v.fama_publica != null ? v.fama_publica : v.fama }))}</span><span class="vis-tag">${esc(T('dia', { n: num(v.dia || 1) }))}</span>
-          ${v.sede_nivel ? `<span class="vis-tag">${esc(T('sede', { n: v.sede_nivel }))}</span>` : ''}${root.Invitar ? root.Invitar.distintivosHtml(v) : ''}</div>
+          ${v.sede_nivel ? `<span class="vis-tag">${esc(T('sede', { n: v.sede_nivel }))}</span>` : ''}${root.Invitar ? root.Invitar.distintivosHtml(v) : ''}${root.ProductorAnio ? root.ProductorAnio.distintivosHtml(v) : ''}</div>
         ${v.sin_partida ? `<p class="small muted" style="margin:8px 0 0">${esc(T('sin_partida'))}</p>` : ''}
         ${d.propio ? `<p class="small muted" style="margin:8px 0 0">${esc(T('propia'))}</p>` : ''}</div></div>
       <div class="card vis-ap">
@@ -81247,6 +82428,271 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   root.EventosServidor = { get datos() { return st.datos; }, cargar: (ctx) => cargar(ctx || st.ctx), invalidar, cola: leerCola, enviarCola: (ctx) => enviarCola(ctx || st.ctx), anotarEvento };
   root.EnVivoInicio = root.EnVivoInicio || [];
   if (!root.EnVivoInicio.some((m) => m && m.id === ID)) root.EnVivoInicio.push({ id: ID, orden: 4, hub: 'misiones', tarjeta, banner, clic });
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* =========================================================
+   EN VIVO Tycoon — Productor del Año (server/src/ProductorAnio.php, server/INTEGRAR_PRODUCTOR.md)
+     GET  /api/productor           { activo, fase: 'activa'|'pronto'|'apagado', edicion: {numero, desde, hasta, quedan_seg}, proxima: {numero, desde,
+                                     empieza_en_seg}, proxima_en_dias, servidor, mis: {puntos, puesto, hoy, dias, participa, en_podio, para_podio},
+                                     top: [{puesto, nombre, puntos, tu}], participantes, como: [{fuente, pts, max}], tope_dia, dia_activo,
+                                     min_participar, min_podio, premios: {podio, participacion}, ultima: {numero, podio, mio}, titulo, cosmeticos }
+     POST /api/productor/visto     { edicion }   ya viste el resultado de esa edición
+   Qué hace:
+     - Tarjeta de Inicio (window.EnVivoInicio, id 'productor', orden 9, pizarra de Misiones): cuenta regresiva, tus puntos y tu puesto, la tabla de los
+       10 mejores de tu servidor, "Cómo ganar puntos" y los premios (ventana). Entre ediciones: "Próxima edición en N días", los ganadores
+       de la última y tu resultado. Sin cuenta: "Crea tu cuenta gratis para participar".
+     - Los puntos los calcula el servidor con lo que ya validó (intentos en línea, duelos ganados, Gran Producción): este archivo no manda puntos.
+     - El título (podio de la última edición) sale junto al nombre en el chat y en las visitas; el trofeo de sede llega como decoración
+       (s.temporada.cosmeticos, js/art.js lo dibuja).
+   Textos: claves pda.* en js/lang/es.js. API para pruebas: window.ProductorAnio = { datos, cargar, invalidar, insignia, distintivosHtml, trofeoHtml }.
+   ========================================================= */
+(function (root) {
+  'use strict';
+  const ID = 'productor';
+  const RUTA = '/api/productor';
+  const CADA_MS = 60000;
+
+  const st = { datos: null, cargando: false, cargadoEn: 0, errorEn: 0, ocupado: false, cuenta: undefined, noDisponible: false, ctx: null };
+
+  const T = (ctx, k, p) => { try { if (ctx && typeof ctx.T === 'function') return ctx.T(k, p); if (root.I18N) return root.I18N.T(k, p); } catch (e) { /* abajo */ } return k; };
+  const escH = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ApiDe = (ctx) => (ctx && ctx.Api) || root.Api || {};
+  const conServidor = (ctx) => ApiDe(ctx).disponible === true;
+  const logueado = (ctx) => { try { const A = ApiDe(ctx); return !!(A.logueado && A.logueado()); } catch (e) { return false; } };
+  const cuentaId = (ctx) => { try { const e = ApiDe(ctx).estado; return e && e.jugador ? e.jugador.id : null; } catch (e) { return null; } };
+  const num = (n) => { try { return Number(n || 0).toLocaleString((root.I18N && root.I18N.idioma) || 'es-EC'); } catch (e) { return String(n); } };
+  const MEDALLA = { 1: '🥇', 2: '🥈', 3: '🥉' };
+  const COLOR = { 1: '#ffd27a', 2: '#c5ccd6', 3: '#d9905a' };
+
+  async function pedir(ctx, metodo, ruta, cuerpo) {
+    if (ctx && typeof ctx.pedir === 'function') return ctx.pedir(metodo, ruta, cuerpo);
+    const r = await fetch(ruta, { method: metodo, credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Envivo': '1' },
+      body: metodo === 'GET' ? undefined : JSON.stringify(cuerpo || {}) });
+    let j = null;
+    try { j = await r.json(); } catch (e) { j = null; }
+    if (!r.ok || !j || j.ok === false) { const e = new Error((j && j.error) || 'Error'); e.status = r.status; e.codigo = j && j.codigo; throw e; }
+    return j;
+  }
+
+  async function cargar(ctx) {
+    if (st.cargando) return st.datos;
+    st.cargando = true;
+    try {
+      const r = await pedir(ctx, 'GET', RUTA);
+      st.datos = r && typeof r.fase === 'string' ? r : null;
+      st.cargadoEn = Date.now();
+      ponerCosmeticos(ctx);
+    } catch (e) {
+      if (e && e.status === 404) st.noDisponible = true;
+      st.errorEn = Date.now();
+    } finally { st.cargando = false; }
+    return st.datos;
+  }
+  function invalidar() { st.cargadoEn = 0; st.errorEn = 0; }
+  function repintar(ctx) { try { if (ctx && typeof ctx.render === 'function') ctx.render(); } catch (e) { /* nada */ } }
+
+  function alDia(ctx) {
+    st.ctx = ctx;
+    const c = logueado(ctx) ? cuentaId(ctx) : null;
+    if (c !== st.cuenta) { st.cuenta = c; st.cargadoEn = 0; }
+    if (!conServidor(ctx) || st.noDisponible || st.cargando) return;
+    const ahora = Date.now();
+    if (ahora - st.cargadoEn < CADA_MS || ahora - st.errorEn < CADA_MS) return;
+    const antes = JSON.stringify(st.datos);
+    cargar(ctx).then(() => { if (JSON.stringify(st.datos) !== antes) repintar(ctx); }).catch(() => {});
+  }
+
+  /* ---------- Trofeo de sede ganado → la partida (js/art.js lo dibuja) ---------- */
+  function ponerCosmeticos(ctx) {
+    try {
+      const d = st.datos, s = ctx && typeof ctx.S === 'function' ? ctx.S() : null;
+      if (!d || !s || !Array.isArray(d.cosmeticos) || !d.cosmeticos.length) return;
+      if (!s.temporada || typeof s.temporada !== 'object') return;
+      if (!Array.isArray(s.temporada.cosmeticos)) s.temporada.cosmeticos = [];
+      let cambio = false;
+      d.cosmeticos.forEach((k) => { if (typeof k === 'string' && !s.temporada.cosmeticos.includes(k)) { s.temporada.cosmeticos.push(k); cambio = true; } });
+      if (cambio && typeof ctx.save === 'function') ctx.save();
+    } catch (e) { /* nada */ }
+  }
+
+  /* ---------- Estilos ---------- */
+  function ponerCss() {
+    const doc = root.document;
+    if (!doc || doc.getElementById('pda-css')) return;
+    const s = doc.createElement('style');
+    s.id = 'pda-css';
+    s.textContent = `.pda-card{position:relative;overflow:hidden;border:1px solid #ffd27a66;background:linear-gradient(135deg,#241a05 0%,#0d0f14 62%,#1a1406 100%)}
+      .pda-card::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#ffd27a,#ff8a3d,#ffd27a)}
+      .pda-tag{display:inline-block;font-family:var(--f-head);font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#241a05;background:#ffd27a;border-radius:6px;padding:1px 7px}
+      .pda-t{margin:6px 0 2px;font-size:18px;line-height:1.2;overflow-wrap:anywhere}
+      .pda-cnt{font-weight:800;color:var(--amber,#ffd27a);white-space:nowrap}
+      .pda-mis{display:flex;gap:8px;margin:8px 0}
+      .pda-mis>div{flex:1 1 0;min-width:0;border:1px solid #ffffff1f;border-radius:10px;padding:6px 8px;background:#ffffff08;text-align:center}
+      .pda-mis b{display:block;font-size:20px;line-height:1.1;color:var(--amber,#ffd27a)}.pda-mis small{display:block;font-size:11px;color:var(--muted,#8b95a8)}
+      .pda-tabla{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 0}.pda-tabla td{padding:4px 2px;border-top:1px solid #ffffff14;overflow-wrap:anywhere}
+      .pda-tabla td:first-child{width:30px}.pda-tabla td:last-child{text-align:right;white-space:nowrap}.pda-tabla tr.tu td{color:var(--amber,#ffd27a);font-weight:700}
+      .pda-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pda-row .btn{margin:0;flex:1 1 140px}
+      .pda-fila{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #ffffff14;font-size:13px}.pda-fila span:last-child{text-align:right;color:var(--muted,#8b95a8)}
+      .pda-dias{display:flex;align-items:flex-end;gap:5px;height:64px;margin:6px 0 2px}.pda-dias>div{flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--muted,#8b95a8)}
+      .pda-dias i{display:block;width:100%;min-height:2px;border-radius:3px 3px 0 0;background:#ffd27a}.pda-dias .fut i{background:#ffffff22}
+      .pda-podio{padding:6px 0;border-top:1px solid #ffffff14}.pda-ins{display:inline-block;font-size:12px;margin-left:3px}
+      .vis-tag.pda-tag2{border-color:#ffd27a;color:#ffd27a;font-weight:700}`;
+    (doc.head || doc.documentElement).appendChild(s);
+  }
+
+  /* ---------- Textos de tiempo ---------- */
+  function duracion(ctx, seg) {
+    seg = Math.max(0, Math.floor(seg));
+    const d = Math.floor(seg / 86400), h = Math.floor((seg % 86400) / 3600), m = Math.floor((seg % 3600) / 60);
+    if (d > 0) return T(ctx, 'pda.t_dh', { d, h });
+    if (h > 0) return T(ctx, 'pda.t_hm', { h, m });
+    return T(ctx, 'pda.t_m', { m: Math.max(1, m) });
+  }
+  // Los segundos que dice el servidor valen desde que se pidió: se descuenta lo que pasó
+  function segRestantes(base) { return Math.max(0, base - Math.floor((Date.now() - st.cargadoEn) / 1000)); }
+  function proximaTxt(ctx, d) {
+    const n = d.proxima_en_dias;
+    return n <= 0 ? T(ctx, 'pda.proxima_hoy') : n === 1 ? T(ctx, 'pda.proxima_manana') : T(ctx, 'pda.proxima', { n });
+  }
+  function fecha(iso) {
+    try {
+      const L = root.I18N && root.I18N.idiomas && root.I18N.idiomas.find((x) => x.code === root.I18N.idioma);
+      return new Date(iso).toLocaleDateString((L && L.locale) || 'es-EC', { day: 'numeric', month: 'short', timeZone: 'America/Guayaquil' });
+    } catch (e) { return String(iso || '').slice(5, 10); }
+  }
+  const tituloDe = (ctx, puesto) => T(ctx, 'pda.titulo.' + puesto);
+
+  /* ---------- Tarjeta de Inicio ---------- */
+  function tablaHtml(ctx, filas, esc) {
+    return `<table class="pda-tabla" data-pda="tabla">${filas.map((f) => `<tr${f.tu ? ' class="tu"' : ''}><td>${MEDALLA[f.puesto] || f.puesto + '.'}</td><td>${esc(f.nombre)}</td><td>${esc(T(ctx, 'pda.pts', { n: num(f.puntos) }))}</td></tr>`).join('')}</table>`;
+  }
+  function ultimaHtml(ctx, d, esc) {
+    const u = d.ultima;
+    if (!u) return '';
+    let h = '';
+    if (u.podio && u.podio.length) h += `<div class="pda-podio" data-pda="ultima"><b class="small">${esc(T(ctx, 'pda.ultima', { n: u.numero }))}</b>${tablaHtml(ctx, u.podio, esc)}</div>`;
+    if (u.mio && !u.mio.visto) {
+      const podio = u.mio.premio !== 'participacion';
+      h += `<div class="pda-podio" data-pda="resultado"><p class="small" style="margin:0 0 6px">${esc(T(ctx, podio ? 'pda.resultado_podio' : 'pda.resultado', { n: u.mio.puesto, puntos: num(u.mio.puntos) }))} ${esc(T(ctx, 'pda.premio_buzon'))}</p>
+        <button class="btn sm" data-ext="${ID}" data-acc="visto" data-id="${esc(u.id)}" data-pda="visto"${st.ocupado ? ' disabled' : ''}>${esc(T(ctx, 'pda.entendido'))}</button></div>`;
+    }
+    return h;
+  }
+  function tarjeta(ctx) {
+    alDia(ctx);
+    const d = st.datos;
+    if (!d || !conServidor(ctx) || st.noDisponible || d.fase === 'apagado') return '';
+    ponerCss();
+    const esc = ctx.esc || escH;
+    const log = logueado(ctx);
+    const activa = d.fase === 'activa' && d.edicion;
+    const cuando = activa ? T(ctx, 'pda.termina_en', { t: duracion(ctx, segRestantes(d.edicion.quedan_seg)) }) : proximaTxt(ctx, d);
+    let cuerpo = '';
+    if (!log) {
+      cuerpo = `<p class="small muted" style="margin:2px 0 6px">${esc(T(ctx, 'pda.lema'))}</p>
+        <div class="pda-row"><button class="btn main" data-act="cuenta" data-modo="registro" data-pda="crear">${esc(T(ctx, 'pda.crear_cuenta'))}</button>
+        <button class="btn" data-ext="${ID}" data-acc="abrir" data-pda="abrir">${esc(T(ctx, 'pda.ver'))}</button></div>`;
+    } else if (!d.servidor) {
+      cuerpo = `<p class="small muted" style="margin:2px 0 6px">${esc(T(ctx, 'pda.sin_servidor'))}</p>
+        <div class="pda-row"><button class="btn" data-ext="${ID}" data-acc="abrir" data-pda="abrir">${esc(T(ctx, 'pda.ver'))}</button></div>`;
+    } else if (activa) {
+      const m = d.mis || { puntos: 0, puesto: null, hoy: 0 };
+      const est = m.puesto ? (m.en_podio ? T(ctx, 'pda.en_podio') : m.para_podio > 0 ? T(ctx, 'pda.para_podio', { n: num(m.para_podio) }) : '') : T(ctx, 'pda.sin_puntos');
+      cuerpo = `<div class="pda-mis"><div><b data-pda="puntos">${num(m.puntos)}</b><small>${esc(T(ctx, 'pda.tus_puntos'))}</small></div>
+          <div><b data-pda="puesto">${m.puesto ? '#' + m.puesto : '—'}</b><small>${esc(T(ctx, 'pda.tu_puesto'))}</small></div>
+          <div><b>${num(m.hoy)}</b><small>${esc(T(ctx, 'pda.hoy', { max: d.tope_dia }))}</small></div></div>
+        ${est ? `<p class="small" style="margin:0 0 4px;color:${m.en_podio ? 'var(--green,#7dff9a)' : 'var(--muted,#8b95a8)'}">${esc(est)}</p>` : ''}
+        <p class="small muted" style="margin:6px 0 0">${esc(T(ctx, 'pda.top', { servidor: d.servidor.nombre }))}</p>
+        ${d.top.length ? tablaHtml(ctx, d.top, esc) : `<p class="small muted" style="margin:4px 0">${esc(T(ctx, 'pda.vacio'))}</p>`}
+        <div class="pda-row"><button class="btn main" data-ext="${ID}" data-acc="abrir" data-pda="abrir">${esc(T(ctx, 'pda.ver'))}</button></div>`;
+    } else {
+      cuerpo = `${ultimaHtml(ctx, d, esc)}<p class="small muted" style="margin:6px 0 0">${esc(T(ctx, 'pda.lema'))}</p>
+        <div class="pda-row"><button class="btn" data-ext="${ID}" data-acc="abrir" data-pda="abrir">${esc(T(ctx, 'pda.ver'))}</button></div>`;
+    }
+    const titulo = log && d.titulo ? `<p class="small" style="margin:4px 0 0;color:var(--amber,#ffd27a)" data-pda="titulo">🏅 ${esc(T(ctx, 'pda.tu_titulo', { titulo: tituloDe(ctx, d.titulo.puesto) }))}</p>` : '';
+    const nro = activa ? d.edicion.numero : d.proxima.numero;
+    return `<div class="card pda-card" data-pda-card="productor">
+      <div class="row between"><span class="pda-tag">${esc(T(ctx, 'pda.tag'))}</span><span class="small pda-cnt" data-pda="cuenta">${esc(cuando)}</span></div>
+      <h2 class="pda-t">🏆 ${esc(T(ctx, activa ? 'pda.edicion_n' : 'pda.proxima_n', { n: nro }))}</h2>${titulo}${cuerpo}</div>`;
+  }
+
+  /* ---------- Ventana: cómo ganar puntos, premios y tus días ---------- */
+  function cabecera(ctx, titulo) {
+    const esc = ctx.esc || escH, I = ctx.I || (() => '✕');
+    return `<div class="row between"><h2>${titulo}</h2><button class="btn sm" data-act="close" aria-label="${esc(T(ctx, 'comun.cerrar'))}">${I('close', 'sm')}</button></div>`;
+  }
+  function ventana(ctx) {
+    const d = st.datos;
+    if (!d) return null;
+    const esc = ctx.esc || escH;
+    const activa = d.fase === 'activa' && d.edicion;
+    const e = activa ? d.edicion : d.proxima;
+    const como = d.como.map((c) => `<div class="pda-fila"><span>${esc(T(ctx, 'pda.f.' + c.fuente))}</span><span>${esc(T(ctx, 'pda.fila', { pts: c.pts, max: c.max }))}</span></div>`).join('')
+      + `<div class="pda-fila"><span>${esc(T(ctx, 'pda.f.dia_activo'))}</span><span>${esc(T(ctx, 'pda.fila_dia', { pts: d.dia_activo }))}</span></div>`;
+    const p = d.premios;
+    const premios = p.podio.map((x) => `<div class="pda-fila"><span>${MEDALLA[x.puesto]} ${esc(T(ctx, 'pda.puesto_n', { n: x.puesto }))}</span>
+        <span>${esc(T(ctx, 'pda.premio_podio', { creditos: x.creditos, dinero: num(x.dinero) }))}<br>${esc(T(ctx, 'pda.deco.' + x.deco))}</span></div>`).join('')
+      + `<div class="pda-fila"><span>${esc(T(ctx, 'pda.participacion', { min: d.min_participar }))}</span><span>${esc(T(ctx, 'pda.premio_part', { dinero: num(p.participacion.dinero), baterias: p.participacion.baterias }))}</span></div>`;
+    let mios = '';
+    if (activa && d.mis) {
+      const max = Math.max(10, ...d.mis.dias.map((x) => x.puntos));
+      mios = `<div class="sectitle">${esc(T(ctx, 'pda.tus_dias'))}</div><div class="pda-dias" data-pda="dias">${d.mis.dias.map((x) => `<div class="${x.futuro ? 'fut' : ''}"><i style="height:${Math.round(Math.max(3, x.puntos * 100 / max))}%"></i>${x.puntos || ''}</div>`).join('')}</div>`;
+    }
+    const tabla = activa && d.top.length ? `<div class="sectitle">${esc(T(ctx, 'pda.top', { servidor: d.servidor ? d.servidor.nombre : '' }))}</div>${tablaHtml(ctx, d.top, esc)}` : '';
+    return `${cabecera(ctx, '🏆 ' + esc(T(ctx, 'pda.tag')))}
+      <p class="small muted" style="margin:0 0 6px">${esc(T(ctx, 'pda.edicion_n', { n: e.numero }))} · ${esc(fecha(e.desde))} – ${esc(fecha(e.hasta))}${activa ? ' · ' + esc(T(ctx, 'pda.termina_en', { t: duracion(ctx, segRestantes(e.quedan_seg)) })) : ' · ' + esc(proximaTxt(ctx, d))}</p>
+      ${logueado(ctx) ? '' : `<p class="small">${esc(T(ctx, 'pda.crear_cuenta'))}</p>`}
+      ${tabla}${mios}
+      <div class="sectitle">${esc(T(ctx, 'pda.como'))}</div><p class="small muted" style="margin:2px 0">${esc(T(ctx, 'pda.como_txt', { tope: d.tope_dia }))}</p>${como}
+      <div class="sectitle">${esc(T(ctx, 'pda.premios'))}</div><p class="small muted" style="margin:2px 0">${esc(T(ctx, 'pda.premios_txt', { min: d.min_podio }))}</p>${premios}
+      <p class="small muted" style="margin:8px 0 0">${esc(T(ctx, 'pda.nota'))}</p>`;
+  }
+  function abrirVentana(ctx) { const h = ventana(ctx); if (h && typeof ctx.openModal === 'function') { ponerCss(); ctx.openModal(h); } }
+
+  /* ---------- Acciones ---------- */
+  async function visto(ctx, id) {
+    if (st.ocupado) return;
+    st.ocupado = true;
+    repintar(ctx);
+    try {
+      await pedir(ctx, 'POST', RUTA + '/visto', { edicion: id });
+      if (st.datos && st.datos.ultima && st.datos.ultima.mio) st.datos.ultima.mio.visto = true;
+    } catch (e) {
+      if (e && e.status === 404 && st.datos && st.datos.ultima && st.datos.ultima.mio) st.datos.ultima.mio.visto = true;
+    }
+    st.ocupado = false;
+    repintar(ctx);
+  }
+  function clic(ctx, acc, el) {
+    st.ctx = ctx;
+    const ds = (el && el.dataset) || {};
+    if (acc === 'abrir') { abrirVentana(ctx); return; }
+    if (acc === 'visto') visto(ctx, ds.id);
+  }
+
+  /* ---------- Título junto al nombre (chat y visitas) ---------- */
+  function insignia(puesto) {
+    const p = Number(puesto);
+    if (!(p >= 1 && p <= 3)) return '';
+    const tx = tituloDe(st.ctx, p);
+    return `<span class="pda-ins" data-pda-ins="${p}" title="${escH(tx)}" aria-label="${escH(tx)}">${MEDALLA[p]}</span>`;
+  }
+  function distintivosHtml(v) {
+    ponerCss();
+    return ((v && v.distintivos) || []).filter((x) => x && x.clave === 'productor_anio' && x.puesto >= 1 && x.puesto <= 3)
+      .map((x) => `<span class="vis-tag pda-tag2" data-pda-dist="${x.puesto}">${MEDALLA[x.puesto]} ${escH(tituloDe(st.ctx, x.puesto))}</span>`).join('');
+  }
+  function trofeoHtml(t) {
+    const c = COLOR[t.puesto] || COLOR[3];
+    const svg = `<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M12 6h16v8a8 8 0 01-16 0z" fill="${c}"/><path d="M12 9H7a5 5 0 005 7M28 9h5a5 5 0 01-5 7" fill="none" stroke="${c}" stroke-width="2"/><rect x="18" y="21" width="4" height="7" fill="${c}"/><rect x="13" y="28" width="14" height="5" rx="1" fill="${c}"/></svg>`;
+    return `<div class="vis-tr" data-trofeo="productor">${svg}<b>${escH(tituloDe(st.ctx, t.puesto))}</b>${escH(T(st.ctx, 'pda.edicion_n', { n: t.numero }))}</div>`;
+  }
+
+  root.ProductorAnio = { get datos() { return st.datos; }, cargar: (ctx) => cargar(ctx || st.ctx), invalidar, insignia, distintivosHtml, trofeoHtml };
+  root.EnVivoInicio = root.EnVivoInicio || [];
+  if (!root.EnVivoInicio.some((m) => m && m.id === ID)) root.EnVivoInicio.push({ id: ID, orden: 9, hub: 'misiones', tarjeta, clic, titulo: (ctx) => T(ctx, 'pda.tag') });
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
