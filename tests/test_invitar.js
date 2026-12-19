@@ -72,6 +72,7 @@ async function nuevoContexto(browser) {
       localStorage.setItem('__prueba_init', '1');
       localStorage.setItem('envivo_guia_v1', '"hecha"');
       localStorage.setItem('envivo_lang', 'es');
+      localStorage.setItem('envivo_promo_vip_visto', '1');   // la ventana de la promo VIP se prueba aparte, al final
     } catch (e) { /* nada */ }
   });
   return ctx;
@@ -124,11 +125,13 @@ const texto = (p, sel) => p.evaluate((s) => { const c = document.querySelector(s
   let txt = await texto(pA, '#tab-inicio [data-inv="tarjeta"]');
   ok(!!txt && txt.includes('Invita a tu equipo') && txt.includes('Invitar por WhatsApp') && txt.includes('Mis invitados (0)'), 'Tarjeta "Invita a tu equipo" con WhatsApp y "Mis invitados (0)" — ' + txt);
   ok(!!txt && /Próxima meta: 1 amigo activo/.test(txt), 'Muestra la próxima meta (1 amigo activo)');
+  ok(!!txt && /Si tu amigo juega 24 h: VIP 30 días para ti y 7 para él/.test(txt), 'Tarjeta: promo "Invita y gana VIP" (24 h → VIP 30 y 7 días)');
   ok(await sinDesborde(pA), 'Sin desplazamiento horizontal');
   await pA.screenshot({ path: path.join(CAP, 'invitar_tarjeta_390.png') });
   await pA.click('#tab-inicio [data-inv="tarjeta"] [data-acc="wa"]');
   const ult = await pA.evaluate(() => window.__invitarUltimo);
   ok(!!ult && /^https:\/\/wa\.me\/\?text=/.test(ult.url) && decodeURIComponent(ult.url).includes('/?ref=' + codigoA), 'WhatsApp con el enlace ?ref=' + codigoA);
+  ok(!!ult && /si juegas 24 horas ganas VIP 7 días GRATIS/.test(decodeURIComponent(ult.url)), 'El mensaje de WhatsApp anuncia el VIP de 7 días para el amigo');
   await pA.click('#tab-inicio [data-inv="abrir-lista"]');
   await pA.waitForSelector('#overlay.on .inv-modal [data-inv="enlace"]', { timeout: 8000 }).catch(() => {});
   txt = await texto(pA, '#overlay.on .inv-modal');
@@ -137,6 +140,7 @@ const texto = (p, sel) => p.evaluate((s) => { const c = document.querySelector(s
   ok(!!txt && /Llega al capítulo 2/.test(txt) && /Juega 3 días distintos/.test(txt) && /Entra a una asociación/.test(txt), 'Qué ganas tú: las 3 etapas');
   ok(!!txt && /10 amigos activos/.test(txt) && /Letrero dorado/.test(txt), 'Metas 1/3/5/10 con el letrero dorado');
   ok(!!txt && /Nunca damos premios por calificar/.test(txt), 'Regla: nada de premios por calificar');
+  ok(!!txt && /Invita y gana VIP/.test(txt) && /se acumula hasta 3 meses/.test(txt) && /hasta 10 horas por día/.test(txt), 'La ventana explica la promo VIP, el tope de 3 meses y las reglas');
   ok(await sinDesborde(pA), 'Ventana sin desplazamiento horizontal');
   await pA.screenshot({ path: path.join(CAP, 'invitar_lista_vacia_390.png') });
   await cerrarVentanas(pA);
@@ -172,6 +176,8 @@ const texto = (p, sel) => p.evaluate((s) => { const c = document.querySelector(s
   await pB.waitForSelector('#overlay.on .inv-modal [data-inv="creador"]', { timeout: 8000 }).catch(() => {});
   txt = await texto(pB, '#overlay.on .inv-modal');
   ok(!!txt && /Llegaste invitado por Ana/.test(txt) && /Apoyas a Canal de Prueba/.test(txt), 'El amigo ve quién lo invitó y el creador que apoya');
+  ok(!!txt && /Juega 24 horas en total y ganas VIP 7 días/.test(txt) && /Llevas 0 de 24 h/.test(txt), 'El amigo ve su avance de la promo VIP (0 de 24 h)');
+  await pB.screenshot({ path: path.join(CAP, 'invitar_amigo_vip_390.png') });
   await cerrarVentanas(pB);
 
   console.log('El amigo avanza: premios para quien invitó');
@@ -192,7 +198,27 @@ const texto = (p, sel) => p.evaluate((s) => { const c = document.querySelector(s
   txt = await texto(pA, '#overlay.on .inv-modal [data-inv="amigo"]');
   ok(!!txt && /Beto/.test(txt) && /✓ Llega al capítulo 2/.test(txt) && /✓ Juega 3 días distintos \(3\/3\)/.test(txt) && !/✓ Entra a una asociación/.test(txt), 'El amigo con sus etapas: capítulo 2 ✓, 3 días ✓, asociación todavía no — ' + txt);
   ok(await pA.evaluate(() => !!document.querySelector('#overlay.on [data-inv="meta-1"].ok')), 'La meta de 1 amigo activo sale lograda');
+  ok(!!txt && /VIP: 0\/24 h/.test(txt), 'El amigo muestra su avance de la promo VIP (0/24 h)');
   await pA.screenshot({ path: path.join(CAP, 'invitar_lista_amigo_390.png') });
+  await cerrarVentanas(pA);
+
+  console.log('Promo VIP: el amigo juega 24 horas (3 días)');
+  php(`foreach ([[0, 10], [1, 10], [2, 4]] as [$d, $h]) for ($s = 0; $s < ceil($h / 4); $s++) { $r = time() - $d * 86400 - 60 - $s;
+         Db::q("INSERT INTO eventos (instalacion, sesion, clave, jugador_id, nombre, datos, t, dia, recibido) VALUES (?, ?, ?, ?, 'sesion_fin', ?, ?, ?, ?)",
+           [str_repeat('b', 32), bin2hex(random_bytes(8)), bin2hex(random_bytes(6)), ${B}, json_encode(['duracion_s' => min(4, $h - $s * 4) * 3600]), $r, date('Y-m-d', $r), $r]); }`);
+  await pA.evaluate(() => { window.Invitar.invalidar(); });
+  await pA.click('nav button[data-tab="inicio"]');
+  await pA.waitForFunction(() => window.Invitar.datos && window.Invitar.datos.amigos[0] && window.Invitar.datos.amigos[0].vip && window.Invitar.datos.amigos[0].vip.logrado, null, { timeout: 10000 }).catch(() => {});
+  const vipA = Number(php(`echo (int) round((Db::valor('SELECT vip_hasta FROM jugadores WHERE id = ?', [${A}]) - time()) / 86400);`));
+  const vipB = Number(php(`echo (int) round((Db::valor('SELECT vip_hasta FROM jugadores WHERE id = ?', [${B}]) - time()) / 86400);`));
+  ok(vipA === 30 && vipB === 7, 'Con 24 h: Ana tiene VIP 30 días y Beto VIP 7 días (' + vipA + ' / ' + vipB + ')');
+  await abrirSala(pA);
+  await pA.click('#tab-inicio [data-inv="abrir-lista"]');
+  await pA.waitForSelector('#overlay.on .inv-modal [data-inv="amigo"]', { timeout: 8000 }).catch(() => {});
+  txt = await texto(pA, '#overlay.on .inv-modal [data-inv="amigo"]');
+  ok(!!txt && /✓ VIP ganado/.test(txt), 'El amigo sale con "✓ VIP ganado" — ' + txt);
+  ok(await sinDesborde(pA), 'Sin desplazamiento horizontal con la promo VIP');
+  await pA.screenshot({ path: path.join(CAP, 'invitar_vip_ganado_390.png') });
   await cerrarVentanas(pA);
 
   console.log('Pestaña Asociación del chat: botón "Invitar"');
@@ -250,6 +276,39 @@ const texto = (p, sel) => p.evaluate((s) => { const c = document.querySelector(s
   }
   ok(php(`echo Db::valor('SELECT canal FROM aliados_usos WHERE jugador_id = ${F}');`) === 'codigo', '"Canjear código" con PRODUCTOR-PRUEBA lo asocia al creador (canal codigo)');
   ok(await pF.evaluate(() => /Regalo de Canal de Prueba|Canal de Prueba/.test(document.body.innerText)), 'Se abre el mensaje del regalo en el buzón');
+
+  console.log('Ventana emergente de la promo VIP para los jugadores nuevos');
+  const verPromo = async (p, dia) => {
+    await cerrarVentanas(p);
+    await p.evaluate((d) => { localStorage.removeItem(window.Invitar.K_PROMO); window.__game.state.day = d; window.__game.state.storyDone = false; }, dia);
+    await p.click('nav button[data-tab="clientes"]').catch(() => {});
+    await p.click('nav button[data-tab="inicio"]');
+    await p.waitForSelector('#overlay.on [data-inv="promo-popup"]', { timeout: 4000 }).catch(() => {});
+    return texto(p, '#overlay.on [data-inv="promo-popup"]');
+  };
+  txt = await verPromo(pF, 1);
+  ok(txt === null, 'Día 1 (todavía aprendiendo): no sale la ventana');
+  txt = await verPromo(pF, 3);
+  ok(!!txt && /Invita y gana VIP/.test(txt) && /juega 24 horas/.test(txt) && /VIP 30 días y tu amigo VIP 7 días/.test(txt) && /hasta 3 meses/.test(txt) && /Invitar por WhatsApp/.test(txt),
+    'Jugador nuevo con cuenta (día 3): sale la ventana con la promo y "Invitar por WhatsApp" — ' + txt);
+  ok(await sinDesborde(pF), 'La ventana no desborda el celular');
+  await pF.screenshot({ path: path.join(CAP, 'invitar_promo_popup_390.png') });
+  await pF.click('#overlay.on [data-inv="pop-wa"]');
+  ok(await pF.evaluate(() => !!window.__invitarUltimo && /VIP/.test(decodeURIComponent(window.__invitarUltimo.url))), 'El botón de WhatsApp manda el enlace con la promo');
+  await cerrarVentanas(pF);
+  await pF.click('nav button[data-tab="clientes"]').catch(() => {});
+  await pF.click('nav button[data-tab="inicio"]');
+  await pF.waitForTimeout(2200);
+  ok(!(await pF.$('#overlay.on [data-inv="promo-popup"]')), 'Sale una sola vez (no vuelve después de cerrarla)');
+  const cN = await nuevoContexto(browser);
+  const pN = await abrir(cN, false);
+  txt = await verPromo(pN, 3);
+  ok(!!txt && /Invita y gana VIP/.test(txt) && /Crear cuenta gratis/.test(txt), 'Jugador nuevo SIN cuenta: la ventana ofrece "Crear cuenta gratis" — ' + txt);
+  await pN.screenshot({ path: path.join(CAP, 'invitar_promo_popup_sin_cuenta_390.png') });
+  await pN.click('#overlay.on [data-inv="pop-cuenta"]');
+  await pN.waitForSelector('#formCuenta', { timeout: 5000 }).catch(() => {});
+  ok(!!(await pN.$('#formCuenta')), '"Crear cuenta gratis" abre el registro');
+  await cerrarVentanas(pN);
 
   ok(errores.length === 0, 'Sin errores de JavaScript' + (errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''));
   const log = (() => { try { return fs.readFileSync(path.join(TMP, 'php.log'), 'utf8'); } catch (e) { return ''; } })();

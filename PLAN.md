@@ -486,4 +486,9 @@ Todo está en main y probado (servidor 106/0, 56 pruebas del juego).
   `/canjear.html` en la app: solo «Abrir el juego» y vuelve al juego. Servidor: `403 no_disponible_ios` en `/api/buzon/canjear` y `/api/aliados/codigo`;
   `/api/registro` desde el iPhone no usa el código de creador (`Invitaciones::alRegistrar(..., $conCodigos = false)`). Versión **`envivo-v56`**.
   Pruebas: `tests/test_iphone_codigos.js` (nueva), «3-iPhone» de `correr.sh` y `pruebas_invitar.php`.
+- 2026-12-19: **Promo «Invita y gana VIP»** (rama `claude/project-thread-1r3vc6`). Sobre «Invita a tu equipo»: el invitado que juega 24 h acumuladas
+  (analítica `sesion_fin`, tope 4 h por sesión y 10 h por día del servidor, plazo 60 días) da VIP 7 días al invitado y 30 a quien invitó (tope: Pase VIP
+  a 90 días por delante). `Invitaciones::evaluarVip` / `segundosJugados` / `alJugar` (lo llama `AnaliticaApi` al recibir `sesion_fin`), columnas nuevas
+  `segundos`, `horas24`, `vip_invitado`, `vip_invitador` en `invitaciones` (`invitar_creadores.sql`), ajuste `inv_vip_activa` (panel). Juego: ventana
+  emergente una vez para los nuevos (día 2–60), promo en la tarjeta y en «Mis invitados», avance por amigo. Versión **`envivo-v59`**.
 - Próximo: lo que Dimitry encuentre al probar en el celular. Después, la traducción final (`node tools/pendientes_traduccion.js`) y la publicación.

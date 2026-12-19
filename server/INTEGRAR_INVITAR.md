@@ -34,6 +34,15 @@ Ideas 5 y 8 de las propuestas del 13-nov-2026 (rama `invitar-creadores`). Todo e
 - Se evalúa al pedir `GET /api/invitar` (el invitador o el invitado), sin tareas programadas. Se apaga en el panel (ajuste `inv_activa`).
 - Lo que sabe el servidor del avance: `partidas.datos.chapter` (partida en la nube), días en `actividad` / `actividad_diaria` y `asociacion_miembros`.
 
+## Promo «Invita y gana VIP» (dic 2026)
+
+- Cuando el invitado (invitación `ok`) juega **24 horas acumuladas**: invitado +7 días de Pase VIP (`Monedero::sumarVip`) y quien invitó +30, con su `vip_hasta` como mucho a 90 días por delante (si no cabe nada: aviso «tope»). Una sola vez (`horas24`).
+- Tiempo jugado: `eventos` con `sesion_fin` de la cuenta o de sus aparatos (`analitica_instalaciones.jugador_id`); por sesión el `duracion_s` más largo (tope `Analitica::DURACION_MAX_S` = 4 h); por día (fecha en que llegó, `recibido`) tope 10 h. Plazo: 60 días desde la invitación. Se guarda en `invitaciones.segundos`.
+- Se revisa en `GET /api/invitar` (evaluar) y al recibir analítica con `sesion_fin` (`AnaliticaApi` → `Invitaciones::alJugar`).
+- Avisos al buzón: `inv_vip_invitado_*`, `inv_vip_invitador_*`, `inv_vip_tope_*` (10 idiomas, `TextosSistema`). Auditoría `invitacion_vip`.
+- `GET /api/invitar` agrega `promo_vip {horas, invitado, invitador, tope, plazo}` (null si está apagada), `amigos[].vip` y `mi_invitacion.vip` `{horas, meta, logrado, vence, dias}`.
+- Ajuste `inv_vip_activa` (botón en el Centro de Control). Juego: `js/invitar.js` (ventana emergente `banner()` una vez por aparato, `envivo_promo_vip_visto`).
+
 ## Productores Aliados
 
 - Códigos creados en el panel: código (`PRODUCTOR-JUAN`, se guarda también normalizado `PRODUCTORJUAN`), nombre, redes, nivel 1–5, cuenta del creador (N° o correo), % propio y créditos al mes (vacío = por defecto). No puede chocar con un código del buzón, la palabra de Black Friday ni parecer un código de jugador (`P` + hasta 6 letras/números).

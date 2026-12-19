@@ -50,6 +50,20 @@ final class Invitaciones
     ];
     public const DISTINTIVO_META = [10 => 'letrero_dorado'];
     public const DISTINTIVOS = ['letrero_dorado' => 'Letrero dorado de la sede', 'productor_aliado' => 'Productor Aliado'];
+    /**
+     * Promo "Invita y gana VIP" (dic 2026): cuando el invitado juega VIP_HORAS horas ACUMULADAS, el invitado recibe VIP_INVITADO
+     * días de Pase VIP y quien invitó VIP_INVITADOR días. El Pase VIP de quien invita se acumula con esta promo hasta VIP_TOPE_DIAS
+     * días por delante (si ya tiene más, recibe lo que cabe o nada). Tiempo jugado = sesion_fin de la analítica (cada sesión
+     * cuenta su duración visible más larga, como mucho Analitica::DURACION_MAX_S; cada día como mucho VIP_MAX_DIA_S), así
+     * nadie llega a 24 h dejando la pestaña abierta un día. Hay VIP_PLAZO_DIAS días desde la invitación para llegar.
+     * Solo invitaciones 'ok' (el antifraude de siempre). Se apaga en el panel con el ajuste `inv_vip_activa`.
+     */
+    public const VIP_HORAS = 24;
+    public const VIP_INVITADO = 7;
+    public const VIP_INVITADOR = 30;
+    public const VIP_TOPE_DIAS = 90;
+    public const VIP_MAX_DIA_S = 10 * 3600;
+    public const VIP_PLAZO_DIAS = 60;
 
     private static ?int $reloj = null;
     private static bool $listo = false;
@@ -61,11 +75,13 @@ final class Invitaciones
     {
         if (self::$listo) return;
         Db::pdo();
-        if (!Db::valor("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'invitaciones'")) Migraciones::aplicar('invitar_creadores.sql');
+        if (!Db::valor("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'invitaciones'")
+            || !in_array('horas24', Migraciones::columnas('invitaciones') ?? [], true)) Migraciones::aplicar('invitar_creadores.sql');
         self::$listo = true;
     }
 
     public static function activa(): bool { return Ajustes::get('inv_activa', '1') === '1'; }
+    public static function vipActiva(): bool { return self::activa() && Ajustes::get('inv_vip_activa', '1') === '1'; }
 
     // ------------------------------------------------------------------------------------------ código
     public static function codigoDe(int $jugador): string { return self::PREFIJO . base_convert((string) $jugador, 10, 36); }
@@ -222,6 +238,7 @@ final class Invitaciones
         foreach ($filas as $f) {
             $orden++;
             $inv = (int) $f['invitado_id'];
+            $enviados += self::evaluarVip($f);
             if ($f['capitulo2'] !== null && $f['dias3'] !== null && $f['asociacion'] !== null) continue;
             $c = self::cumple(self::progreso($inv));
             foreach (array_keys(self::ETAPAS) as $etapa) {
@@ -241,6 +258,90 @@ final class Invitaciones
             Db::q('UPDATE invitaciones SET activo = ? WHERE invitado_id = ? AND activo IS NULL AND capitulo2 IS NOT NULL AND dias3 IS NOT NULL', [self::ahora(), $inv]);
         }
         return $enviados + self::metas($invitador);
+    }
+
+    // ------------------------------------------------------------------------------------------ promo VIP por 24 horas
+    /**
+     * Segundos jugados que cuentan para la promo VIP desde $desde: sesion_fin de la analítica de la cuenta (o de sus aparatos),
+     * por sesión la duración más larga (el juego manda el acumulado), tope por sesión y por día (día en que llegó al servidor:
+     * con 10 h por día, nadie llega a 24 h en menos de 3 días aunque mande eventos falsos).
+     */
+    public static function segundosJugados(int $jugador, int $desde): int
+    {
+        if (!self::tabla('eventos')) return 0;
+        $sql = "SELECT sesion, MIN(recibido) AS r, MAX(CAST(json_extract(datos, '$.duracion_s') AS INTEGER)) AS s FROM eventos
+                WHERE nombre = 'sesion_fin' AND recibido >= ? AND json_valid(datos) AND (jugador_id = ?";
+        $p = [$desde, $jugador];
+        if (self::tabla('analitica_instalaciones')) { $sql .= ' OR instalacion IN (SELECT instalacion FROM analitica_instalaciones WHERE jugador_id = ?)'; $p[] = $jugador; }
+        $porDia = [];
+        foreach (Db::todas($sql . ') GROUP BY sesion', $p) as $f) {
+            $d = date('Y-m-d', (int) $f['r']);   // día en que LLEGÓ al servidor (la hora del celular se puede adelantar o atrasar)
+            $porDia[$d] = ($porDia[$d] ?? 0) + max(0, min((int) $f['s'], Analitica::DURACION_MAX_S));
+        }
+        $total = 0;
+        foreach ($porDia as $x) $total += min($x, self::VIP_MAX_DIA_S);
+        return $total;
+    }
+
+    /**
+     * Revisa la promo VIP de UNA invitación (fila de invitaciones): guarda el tiempo jugado y, al llegar a VIP_HORAS, da el Pase
+     * VIP a los dos (una sola vez: UPDATE ... WHERE horas24 IS NULL). Devuelve 1 si entregó.
+     */
+    public static function evaluarVip(array $f): int
+    {
+        if (!self::vipActiva() || ($f['estado'] ?? '') !== 'ok' || ($f['horas24'] ?? null) !== null) return 0;
+        $t = self::ahora();
+        $creado = (int) $f['creado'];
+        if ($t > $creado + self::VIP_PLAZO_DIAS * 86400) return 0;
+        $inv = (int) $f['invitado_id'];
+        $de = (int) $f['invitador_id'];
+        $seg = self::segundosJugados($inv, $creado - self::DIAS_VINCULAR * 86400);
+        if ($seg > (int) ($f['segundos'] ?? 0)) Db::q('UPDATE invitaciones SET segundos = ? WHERE invitado_id = ? AND segundos < ?', [$seg, $inv, $seg]);
+        if ($seg < self::VIP_HORAS * 3600) return 0;
+        return (int) Db::tx(function () use ($inv, $de, $t): int {
+            if (Db::q('UPDATE invitaciones SET horas24 = ? WHERE invitado_id = ? AND horas24 IS NULL', [$t, $inv])->rowCount() !== 1) return 0;
+            $a = Cuentas::porId($inv) ?? [];
+            $b = Cuentas::porId($de) ?? [];
+            $aliasInv = Social::nombrePublico($a['alias'] ?? null, $a['nombre'] ?? null);
+            $aliasDe = Social::nombrePublico($b['alias'] ?? null, $b['nombre'] ?? null);
+            // Invitado: 7 días (se suman a lo que tenga)
+            Monedero::sumarVip($inv, self::VIP_INVITADO);
+            // Quien invitó: 30 días, pero su Pase VIP queda como mucho a VIP_TOPE_DIAS días por delante
+            $hasta = max(time(), (int) (Db::valor('SELECT vip_hasta FROM jugadores WHERE id = ?', [$de]) ?? 0));
+            $nuevo = min($hasta + self::VIP_INVITADOR * 86400, time() + self::VIP_TOPE_DIAS * 86400);
+            $dias = $nuevo > $hasta ? (int) round(($nuevo - $hasta) / 86400) : 0;
+            if ($nuevo > $hasta) Db::q('UPDATE jugadores SET vip_hasta = ? WHERE id = ?', [$nuevo, $de]);
+            Db::q('UPDATE invitaciones SET vip_invitado = ?, vip_invitador = ? WHERE invitado_id = ?', [self::VIP_INVITADO, $dias, $inv]);
+            Buzon::enviarPlantilla($inv, 'inv_vip_invitado_t', 'inv_vip_invitado_c', ['alias' => $aliasDe, 'dias' => self::VIP_INVITADO], [],
+                ['tipo' => 'regalo', 'ref' => 'invitar:vip:invitado:' . $inv]);
+            Buzon::enviarPlantilla($de, $dias > 0 ? 'inv_vip_invitador_t' : 'inv_vip_tope_t', $dias > 0 ? 'inv_vip_invitador_c' : 'inv_vip_tope_c',
+                ['alias' => $aliasInv, 'dias' => $dias], [], ['tipo' => 'regalo', 'ref' => 'invitar:vip:invitador:' . $inv]);
+            Auditoria::anotar('juego', 'invitacion_vip', 'Invitado jugó ' . self::VIP_HORAS . ' h: +' . self::VIP_INVITADO . ' días VIP', $inv);
+            Auditoria::anotar('juego', 'invitacion_vip', 'Su invitado N° ' . $inv . ' jugó ' . self::VIP_HORAS . ' h: +' . $dias . ' días VIP' . ($dias < self::VIP_INVITADOR ? ' (tope de ' . self::VIP_TOPE_DIAS . ' días)' : ''), $de);
+            return 1;
+        });
+    }
+
+    /** Lo que ve el juego de la promo VIP para una fila de invitaciones. */
+    private static function vipJson(array $f): array
+    {
+        $seg = (int) ($f['segundos'] ?? 0);
+        return ['horas' => min(self::VIP_HORAS, intdiv($seg, 3600)), 'meta' => self::VIP_HORAS, 'logrado' => ($f['horas24'] ?? null) !== null,
+            'vence' => Db::iso((int) $f['creado'] + self::VIP_PLAZO_DIAS * 86400), 'dias' => $f['vip_invitador'] !== null ? (int) $f['vip_invitador'] : null];
+    }
+
+    /** Después de recibir analítica con sesion_fin (AnaliticaApi): si es un invitado con la promo pendiente, la revisa. Nunca lanza. */
+    public static function alJugar(?int $jugador): void
+    {
+        if (!$jugador) return;
+        try {
+            self::preparar();
+            if (!self::vipActiva()) return;
+            $f = Db::fila("SELECT * FROM invitaciones WHERE invitado_id = ? AND estado = 'ok' AND horas24 IS NULL", [$jugador]);
+            if ($f) self::evaluarVip($f);
+        } catch (\Throwable $e) {
+            error_log('EN VIVO invitaciones: alJugar ' . mb_substr($e->getMessage(), 0, 200));
+        }
     }
 
     private static function metas(int $invitador): int
@@ -308,7 +409,8 @@ final class Invitaciones
             $p = $f['estado'] === 'ok' ? self::progreso((int) $f['invitado_id']) : ['capitulo' => null, 'dias' => 0, 'asociacion' => false];
             $amigos[] = ['alias' => Social::nombrePublico($f['alias'], $f['nombre']), 'desde' => Db::iso((int) $f['creado']), 'cuenta' => $f['estado'] === 'ok',
                 'activo' => $f['activo'] !== null, 'capitulo' => $p['capitulo'] !== null ? $p['capitulo'] + 1 : null, 'dias' => min($p['dias'], 99),
-                'etapas' => ['capitulo2' => $f['capitulo2'] !== null, 'dias3' => $f['dias3'] !== null, 'asociacion' => $f['asociacion'] !== null]];
+                'etapas' => ['capitulo2' => $f['capitulo2'] !== null, 'dias3' => $f['dias3'] !== null, 'asociacion' => $f['asociacion'] !== null],
+                'vip' => $f['estado'] === 'ok' ? self::vipJson($f) : null];
         }
         $act = self::activos($jugador);
         $hechas = array_map('intval', array_column(Db::todas('SELECT meta FROM invitaciones_metas WHERE invitador_id = ?', [$jugador]), 'meta'));
@@ -319,7 +421,9 @@ final class Invitaciones
         $mi = null;
         if ($mia) {
             $a = Cuentas::porId((int) $mia['invitador_id']) ?? [];
-            $mi = ['invitador' => Social::nombrePublico($a['alias'] ?? null, $a['nombre'] ?? null), 'bienvenida' => (bool) (int) $mia['bienvenida'], 'desde' => Db::iso((int) $mia['creado'])];
+            $mia = Db::fila('SELECT * FROM invitaciones WHERE invitado_id = ?', [$jugador]) ?? $mia;   // con el tiempo recién contado
+            $mi = ['invitador' => Social::nombrePublico($a['alias'] ?? null, $a['nombre'] ?? null), 'bienvenida' => (bool) (int) $mia['bienvenida'], 'desde' => Db::iso((int) $mia['creado']),
+                'vip' => $mia['estado'] === 'ok' ? self::vipJson($mia) : null];
         }
         $as = Social::asociacionDe($jugador);
         $asoc = $as ? ['siglas' => $as['siglas'], 'nombre' => $as['nombre'], 'miembros' => (int) Db::valor('SELECT COUNT(*) FROM asociacion_miembros WHERE asociacion_id = ?', [$as['id']]), 'max' => self::MAX_ASOC] : null;
@@ -327,6 +431,7 @@ final class Invitaciones
         return ['ok' => true, 'activa' => self::activa(), 'codigo' => self::codigoDe($jugador), 'enlace' => rtrim(Http::urlBase(), '/') . '/?ref=' . self::codigoDe($jugador),
             'amigos' => $amigos, 'total' => count($amigos), 'activos' => $act, 'tope' => self::TOPE_AMIGOS, 'metas' => $metas, 'etapas' => $etapas,
             'bienvenida' => self::premiosJson(self::BIENVENIDA), 'mi_invitacion' => $mi,
+            'promo_vip' => self::vipActiva() ? ['horas' => self::VIP_HORAS, 'invitado' => self::VIP_INVITADO, 'invitador' => self::VIP_INVITADOR, 'tope' => self::VIP_TOPE_DIAS, 'plazo' => self::VIP_PLAZO_DIAS] : null,
             'puede_vincular' => !$mia && (int) ($yo['creado'] ?? 0) >= self::ahora() - self::DIAS_VINCULAR * 86400,
             'distintivos' => self::distintivos($jugador), 'asociacion' => $asoc] + Aliados::estadoJugador($jugador);
     }
@@ -342,6 +447,7 @@ final class Invitaciones
             'packs' => (int) Db::valor('SELECT COUNT(*) FROM invitaciones WHERE bienvenida = 1'),
             'metas' => (int) Db::valor('SELECT COUNT(*) FROM invitaciones_metas'),
             'letreros' => (int) Db::valor("SELECT COUNT(*) FROM distintivos WHERE clave = 'letrero_dorado'"),
+            'vip24' => (int) Db::valor('SELECT COUNT(*) FROM invitaciones WHERE horas24 IS NOT NULL'),
         ];
     }
 

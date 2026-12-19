@@ -113,3 +113,12 @@ CREATE TABLE IF NOT EXISTS aliados_postulaciones (
     creado INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS aliados_postulaciones_estado ON aliados_postulaciones (estado, creado);
+
+-- Promo "Invita y gana VIP" (dic 2026, Invitaciones::evaluarVip): cuando el invitado juega 24 horas acumuladas,
+-- el invitado recibe 7 días de Pase VIP y quien invitó 30 días (su Pase VIP llega como mucho a 90 días por delante).
+-- segundos = tiempo jugado contado (sesion_fin de la analítica, con topes); horas24 = cuándo llegó a 24 h;
+-- vip_invitado / vip_invitador = días de Pase VIP que se entregaron (vip_invitador puede ser menos de 30 por el tope).
+ALTER TABLE invitaciones ADD COLUMN segundos INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE invitaciones ADD COLUMN horas24 INTEGER;
+ALTER TABLE invitaciones ADD COLUMN vip_invitado INTEGER;
+ALTER TABLE invitaciones ADD COLUMN vip_invitador INTEGER;

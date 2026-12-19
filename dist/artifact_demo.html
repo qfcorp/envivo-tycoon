@@ -964,8 +964,9 @@
   html[data-tema="navidad"] nav button.on span{color:var(--oro)}
   html[data-tema="navidad"] .story-tag{color:var(--oro)}
 
-  /* Cabecera: el punto rojo "en vivo" se vuelve un gorro de Papá Noel */
-  html[data-tema="navidad"] .tally{width:22px;height:20px;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M3 17C4 8 9 2 17 3c-2 3-2 6 0 9l3 5z' fill='%23e63946'/%3E%3Cpath d='M3 17C4 8 9 2 17 3' fill='none' stroke='%23ff7b84' stroke-width='1.2' stroke-linecap='round'/%3E%3Crect x='1.5' y='15.5' width='20' height='5' rx='2.5' fill='%23f6f6ef'/%3E%3Ccircle cx='18.5' cy='3.5' r='3' fill='%23f6f6ef'/%3E%3C/svg%3E") center/contain no-repeat;margin-inline-end:2px;filter:drop-shadow(0 0 5px #e6394688)}
+  /* Cabecera: el punto rojo "en vivo" se vuelve un gorro de Papá Noel (margen negativo: ocupa lo mismo que el punto, así el título no baja a 2 líneas) */
+  html[data-tema="navidad"] .tally{position:relative;width:11px;height:11px;border-radius:0;box-shadow:none;background:none}
+  html[data-tema="navidad"] .tally::before{content:"";position:absolute;left:-6px;top:-7px;width:22px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M3 17C4 8 9 2 17 3c-2 3-2 6 0 9l3 5z' fill='%23e63946'/%3E%3Cpath d='M3 17C4 8 9 2 17 3' fill='none' stroke='%23ff7b84' stroke-width='1.2' stroke-linecap='round'/%3E%3Crect x='1.5' y='15.5' width='20' height='5' rx='2.5' fill='%23f6f6ef'/%3E%3Ccircle cx='18.5' cy='3.5' r='3' fill='%23f6f6ef'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 5px #e6394688)}
   /* Luces de Navidad en el borde de abajo de la barra: dos juegos que parpadean por turnos (opacidad: casi gratis) */
   html[data-tema="navidad"] header::before,html[data-tema="navidad"] header::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:12px;pointer-events:none;
     background-repeat:repeat-x;background-size:72px 12px}
@@ -41352,9 +41353,28 @@
     'inv.vacio': 'Todavía nadie entró con tu enlace. ¡Mándaselo a tus amigos!',
     'inv.reglas': 'Un amigo activo llegó al capítulo 2 y jugó 3 días. Solo cuentan amigos reales: un premio por aparato y premios por etapa para tus primeros {n} amigos. Nunca damos premios por calificar el juego.',
     'inv.dist.letrero_dorado': 'Letrero dorado',
+    'inv.vip_tag': '👑 Promo VIP',
+    'inv.pop_titulo': '¡Invita y gana VIP!',
+    'inv.pop_intro': 'Juega con tus amigos y los dos ganan el Pase VIP gratis.',
+    'inv.pop_paso1': 'Comparte tu enlace de invitación con un amigo.',
+    'inv.pop_paso2': 'Tu amigo crea su cuenta y juega {h} horas (en total, no seguidas).',
+    'inv.pop_paso3': 'Tú ganas VIP {d1} días y tu amigo VIP {d2} días.',
+    'inv.pop_tope': 'Tu VIP por invitar se acumula hasta 3 meses. Puedes invitar a todos los amigos que quieras.',
+    'inv.pop_sin_cuenta': 'Para invitar y ganar VIP necesitas tu cuenta gratis (también guarda tu partida).',
+    'inv.pop_crear': 'Crear cuenta gratis',
+    'inv.pop_luego': 'Ahora no',
+    'inv.vip_titulo': 'Invita y gana VIP',
+    'inv.vip_txt': 'Cuando tu amigo juegue {h} horas (acumuladas), tú ganas VIP {d1} días y él VIP {d2} días. Tu VIP por invitar se acumula hasta 3 meses.',
+    'inv.vip_corto': '👑 Si tu amigo juega {h} h: VIP {d1} días para ti y {d2} para él',
+    'inv.vip_chip': 'VIP: {n}/{h} h',
+    'inv.vip_chip_ok': 'VIP ganado',
+    'inv.vip_mio': '👑 Juega {h} horas en total y ganas VIP {d} días (y {nombre} también gana VIP). Llevas {n} de {h} h.',
+    'inv.vip_mio_ok': '👑 Ya ganaste tu VIP por jugar {h} horas. ¡Gracias por jugar!',
+    'inv.vip_regla': 'Promo VIP: cuentan hasta 10 horas por día y hay {p} días desde que tu amigo entra para llegar a las {h} horas.',
     'inv.dist.productor_aliado': 'Productor Aliado',
     'inv.letrero_ok': 'Letrero dorado desbloqueado: se ve en tu vitrina',
     'inv.wa_msg': '¡Únete a mi equipo en EN VIVO Tycoon! Produce transmisiones en vivo y te llevas un pack de bienvenida: {enlace}',
+    'inv.wa_msg_vip': '¡Únete a mi equipo en EN VIVO Tycoon! Produce transmisiones en vivo, te llevas un pack de bienvenida y si juegas {h} horas ganas VIP {d} días GRATIS: {enlace}',
     'inv.wa_asoc': '¡Únete a mi asociación [{siglas}] en EN VIVO Tycoon! Entra con mi enlace y te llevas un pack de bienvenida: {enlace}',
     'inv.asoc_faltan': { one: 'Tu asociación necesita {n} productora más', other: 'Tu asociación necesita {n} productoras más' },
     'inv.asoc_llena': 'Tu asociación está llena. ¡Invita amigos igual: ganas premios cuando avanzan!',
@@ -53779,7 +53799,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     try {
       const r = await fetch(ruta, {
         method,
-        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v57', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
+        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v59', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
           canalIOS()),   // app de iPhone (también con ?origen=ios): el servidor rechaza los pagos con dinero real
         credentials: 'same-origin',
         cache: 'no-store',
@@ -79586,7 +79606,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
    sin "¿Te pasaron un código de creador? / Canjear código" y sin mostrar códigos de creador o de Productor Aliado; el
    servidor ignora el código de creador al registrarse desde el iPhone. Invitar por enlace (WhatsApp / copiar) sí sigue.
    Textos: claves inv.* en js/lang/es.js (los demás idiomas usan el español hasta la traducción final).
-   API para pruebas: window.Invitar = { datos, cargar, invalidar, abrirLista, extraRegistro, distintivosHtml, letrero, enAsociacion }.
+   API para pruebas: window.Invitar = { datos, cargar, invalidar, abrirLista, extraRegistro, distintivosHtml, letrero, enAsociacion, mostrarPromo }.
    ========================================================= */
 (function (root) {
   'use strict';
@@ -79782,7 +79802,8 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     } catch (e) { /* nada */ }
   }
   function whatsapp(tipo) {
-    const texto = T(tipo === 'asoc' ? 'inv.wa_asoc' : 'inv.wa_msg', { enlace: enlace(), siglas: (st.datos && st.datos.asociacion && st.datos.asociacion.siglas) || '' });
+    const pv = st.datos && st.datos.promo_vip;
+    const texto = T(tipo === 'asoc' ? 'inv.wa_asoc' : (pv ? 'inv.wa_msg_vip' : 'inv.wa_msg'), { enlace: enlace(), siglas: (st.datos && st.datos.asociacion && st.datos.asociacion.siglas) || '', h: pv ? pv.horas : 24, d: pv ? pv.invitado : 7 });
     const wa = 'https://wa.me/?text=' + encodeURIComponent(texto);
     abrirFuera(wa, 'intent://send?text=' + encodeURIComponent(texto) + '#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=' + encodeURIComponent(wa) + ';end');
   }
@@ -79803,6 +79824,16 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   }
   const tieneLetrero = (l) => (l || []).some((x) => x && x.clave === 'letrero_dorado');
 
+  /* Promo "Invita y gana VIP": lo que lleva el jugador que llegó invitado (horas jugadas de 24). */
+  function vipMio(d) {
+    const v = d && d.mi_invitacion && d.mi_invitacion.vip;
+    if (!v || (!d.promo_vip && !v.logrado)) return '';
+    if (v.logrado) return `<p class="small inv-nota" data-inv="vip-mio">${esc(T('inv.vip_mio_ok', { h: v.meta }))}</p>`;
+    const pct = Math.round((Math.min(v.horas, v.meta) / Math.max(1, v.meta)) * 100);
+    return `<p class="small inv-nota" data-inv="vip-mio">${esc(T('inv.vip_mio', { h: v.meta, d: d.promo_vip.invitado, nombre: d.mi_invitacion.invitador, n: v.horas }))}</p>
+      <div class="inv-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${v.meta}" aria-valuenow="${v.horas}"><i style="width:${pct}%"></i></div>`;
+  }
+
   /* ---------- Tarjeta de Inicio ---------- */
   function tarjeta(ctx) {
     st.ctx = ctx || st.ctx;
@@ -79820,6 +79851,8 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       <h3>🤝 ${esc(T('inv.titulo'))}</h3>
       <p class="inv-sub">${esc(meta ? T('inv.proxima', { n: meta.n, premio: premios(meta.premios) + (meta.distintivo ? ' + ' + T('inv.dist.' + meta.distintivo) : '') }) : T('inv.todas'))}</p>
       ${meta ? `<div class="inv-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${meta.n}" aria-valuenow="${act}" aria-label="${esc(T('inv.activos', { n: act }))}"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>` : ''}
+      ${d.promo_vip ? `<p class="small inv-oro" data-inv="promo-vip">${esc(T('inv.vip_corto', { h: d.promo_vip.horas, d1: d.promo_vip.invitador, d2: d.promo_vip.invitado }))}</p>` : ''}
+      ${vipMio(d)}
       ${tieneLetrero(d.distintivos) ? `<p class="small inv-oro" data-inv="letrero">🏅 ${esc(T('inv.letrero_ok'))}</p>` : ''}
       ${d.aliado && !sinCodigos() ? `<p class="small inv-aliado" data-inv="aliado">🎬 ${esc(T('inv.aliado_corto', { codigo: d.aliado.codigo, n: d.aliado.jugadores }))}</p>` : ''}
       <div class="inv-fila"><button class="btn inv-wa" data-ext="${ID}" data-acc="wa">${esc(T('inv.invitar_wa'))}</button>
@@ -79832,7 +79865,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     const e = a.etapas || {};
     return `<div class="inv-amigo" data-inv="amigo"><div class="row between"><b>${esc(a.alias)}</b><span class="small muted">${esc(a.activo ? T('inv.amigo_activo') : '')}</span></div>
       ${a.cuenta ? `<div class="inv-chips">${chip(e.capitulo2, T('inv.etapa.capitulo2') + (a.capitulo ? ' (' + T('inv.cap_n', { n: a.capitulo }) + ')' : ''))}
-        ${chip(e.dias3, T('inv.etapa.dias3') + ' (' + Math.min(3, a.dias || 0) + '/3)')}${chip(e.asociacion, T('inv.etapa.asociacion'))}</div>`
+        ${chip(e.dias3, T('inv.etapa.dias3') + ' (' + Math.min(3, a.dias || 0) + '/3)')}${chip(e.asociacion, T('inv.etapa.asociacion'))}${a.vip && (a.vip.logrado || (st.datos && st.datos.promo_vip)) ? chip(a.vip.logrado, a.vip.logrado ? T('inv.vip_chip_ok') : T('inv.vip_chip', { n: a.vip.horas, h: a.vip.meta })) : ''}</div>`
         : `<div class="inv-chips"><span class="inv-chip no">${esc(T('inv.no_cuenta'))}</span></div>`}</div>`;
   }
   function listaHtml() {
@@ -79857,12 +79890,14 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       <div class="inv-enlace"><code data-inv="enlace">${esc(enlace())}</code><button class="btn sm" data-ext="${ID}" data-acc="copiar">${esc(T('inv.copiar'))}</button></div>
       <button class="btn inv-wa" data-ext="${ID}" data-acc="wa" style="margin:4px 0 0">${esc(T('inv.invitar_wa'))}</button>
       ${d.mi_invitacion ? `<p class="small inv-nota" style="margin:10px 0 0">${esc(T('inv.te_invito', { nombre: d.mi_invitacion.invitador }))}</p>` : ''}
+      ${vipMio(d)}
+      ${d.promo_vip ? `<div class="inv-vip" data-inv="promo-vip-lista"><h3>${esc(T('inv.vip_tag'))} · ${esc(T('inv.vip_titulo'))}</h3><p class="small">${esc(T('inv.vip_txt', { h: d.promo_vip.horas, d1: d.promo_vip.invitador, d2: d.promo_vip.invitado }))}</p></div>` : ''}
       <h3>${esc(T('inv.gana_amigo'))}</h3><ul class="inv-premios"><li>${esc(premios(d.bienvenida))}</li></ul>
       <h3>${esc(T('inv.gana_tu'))}</h3><ul class="inv-premios">${etapas}</ul>
       <h3>${esc(T('inv.metas', { n: d.activos || 0 }))}</h3>${metas}
       <h3>${esc(T('inv.tus_amigos', { n: d.total || 0 }))}</h3>${amigos || `<p class="small muted" data-inv="vacio">${esc(T('inv.vacio'))}</p>`}
       ${cre}
-      <p class="inv-regla">${esc(T('inv.reglas', { n: d.tope || 30 }))}</p></div>`;
+      <p class="inv-regla">${esc(T('inv.reglas', { n: d.tope || 30 }))}${d.promo_vip ? ' ' + esc(T('inv.vip_regla', { h: d.promo_vip.horas, p: d.promo_vip.plazo })) : ''}</p></div>`;
   }
   async function abrirLista(ctx) {
     st.ctx = ctx || st.ctx;
@@ -79883,6 +79918,64 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       try { if (ctx.closeModal) ctx.closeModal(); } catch (e) { /* nada */ }
       try { if (root.Buzon && root.Buzon.abrir) root.Buzon.abrir(ctx, 'canjear'); } catch (e) { /* nada */ }
     }
+  }
+
+  /* ---------- Ventana emergente de la promo "Invita y gana VIP" para los jugadores nuevos ----------
+     Sale UNA vez por aparato (localStorage K_PROMO) en Inicio, a quien empieza (partida de hasta DIA_NUEVO días y sin
+     terminar la historia), después del primer día (nunca encima de la guía ni de otra ventana). Con cuenta: explica la promo,
+     muestra su avance si llegó invitado y trae "Invitar por WhatsApp" / "Mis invitados"; sin cuenta: "Crear cuenta gratis".
+     Si la promo está apagada en el servidor (promo_vip null) no sale. */
+  const K_PROMO = 'envivo_promo_vip_visto';
+  const DIA_NUEVO = 60;
+  let promoTimer = null;
+  function esNuevo(S) { return !!S && !S.storyDone && Number(S.day || 1) >= 2 && Number(S.day || 1) <= DIA_NUEVO; }
+  function hayVentana() { try { const o = root.document.getElementById('overlay'); return !!(o && o.classList.contains('on')); } catch (e) { return true; } }
+  function guiaActiva() { try { return !!(root.Guia && root.Guia.activa && root.Guia.activa()); } catch (e) { return false; } }
+  function promoHtml() {
+    const d = st.datos;
+    const pv = (d && d.promo_vip) || { horas: 24, invitado: 7, invitador: 30, tope: 90 };
+    const con = logueado() && !!d;
+    const mio = con ? vipMio(d) : '';
+    return `<div class="inv-modal inv-promo" data-inv="promo-popup">
+      <div class="row between"><h2>👑 ${esc(T('inv.pop_titulo'))}</h2><button class="btn sm" data-act="close" aria-label="${esc(T('comun.cerrar'))}">✕</button></div>
+      <p>${esc(T('inv.pop_intro'))}</p>
+      <ul class="inv-premios inv-pop-pasos">
+        <li>${esc(T('inv.pop_paso1'))}</li>
+        <li>${esc(T('inv.pop_paso2', { h: pv.horas }))}</li>
+        <li><b>${esc(T('inv.pop_paso3', { d1: pv.invitador, d2: pv.invitado }))}</b></li>
+      </ul>
+      <p class="small muted">${esc(T('inv.pop_tope'))}</p>
+      ${mio}
+      ${con ? `<button class="btn main inv-wa" data-ext="${ID}" data-acc="wa" data-inv="pop-wa">${esc(T('inv.invitar_wa'))}</button>
+        <button class="btn" data-ext="${ID}" data-acc="lista" data-inv="pop-lista">${esc(T('inv.mis_invitados', { n: d.total || 0 }))}</button>`
+        : `<p class="small">${esc(T('inv.pop_sin_cuenta'))}</p><button class="btn main" data-act="cuenta" data-modo="registro" data-inv="pop-cuenta">${esc(T('inv.pop_crear'))}</button>`}
+      <button class="btn sm" data-act="close" style="margin-top:4px">${esc(T('inv.pop_luego'))}</button></div>`;
+  }
+  function mostrarPromo(ctx) {
+    st.ctx = ctx || st.ctx;
+    if (!st.ctx || typeof st.ctx.openModal !== 'function') return false;
+    css();
+    lsSet(K_PROMO, Date.now());
+    st.ctx.openModal(promoHtml());
+    return true;
+  }
+  function banner(ctx) {
+    st.ctx = ctx || st.ctx;
+    try {
+      if (promoTimer || lsGet(K_PROMO)) return '';
+      const S = ctx && (typeof ctx.S === 'function' ? ctx.S() : ctx.estado);
+      if (!esNuevo(S) || guiaActiva() || hayVentana()) return '';
+      if (logueado()) { alDia(); if (!st.datos || !st.datos.activa || !st.datos.promo_vip) return ''; }
+      promoTimer = setTimeout(() => {
+        promoTimer = null;
+        if (lsGet(K_PROMO) || hayVentana() || guiaActiva()) return;
+        const S2 = ctx && (typeof ctx.S === 'function' ? ctx.S() : ctx.estado);
+        if (!esNuevo(S2)) return;
+        if (logueado() && !(st.datos && st.datos.promo_vip)) return;
+        mostrarPromo(ctx);
+      }, 1500);
+    } catch (e) { /* nada */ }
+    return '';
   }
 
   /* ---------- Pestaña "Asociación" del chat ---------- */
@@ -79928,9 +80021,9 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   /* ---------- Arranque ---------- */
   engancharRegistro();
   if (root.document && root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', engancharRegistro);
-  root.Invitar = { get datos() { return st.datos; }, cargar, invalidar, abrirLista: (ctx) => abrirLista(ctx), extraRegistro, campoCreador, distintivosHtml, letrero, enAsociacion, instalacion };
+  root.Invitar = { get datos() { return st.datos; }, cargar, invalidar, abrirLista: (ctx) => abrirLista(ctx), extraRegistro, campoCreador, distintivosHtml, letrero, enAsociacion, instalacion, mostrarPromo: (ctx) => mostrarPromo(ctx), K_PROMO };
   root.EnVivoInicio = root.EnVivoInicio || [];
-  if (!root.EnVivoInicio.some((m) => m && m.id === ID)) root.EnVivoInicio.push({ id: ID, orden: 8, hub: 'sala', tarjeta, clic });   // en Inicio, en la Sala (junto a las visitas)
+  if (!root.EnVivoInicio.some((m) => m && m.id === ID)) root.EnVivoInicio.push({ id: ID, orden: 8, hub: 'sala', tarjeta, clic, banner });   // en Inicio, en la Sala (junto a las visitas)
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>

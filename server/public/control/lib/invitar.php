@@ -11,7 +11,7 @@ declare(strict_types=1);
 // Todo por POST con CSRF; cada cambio queda en la auditoría.
 defined('ENVIVO_CONTROL') || exit;
 
-use EnVivo\{Aliados, Fallo, Invitaciones};
+use EnVivo\{Ajustes, Aliados, Fallo, Invitaciones};
 
 const CC_INV_MOTIVOS = ['mismo_aparato' => 'mismo aparato que quien invitó', 'aparato_repetido' => 'aparato ya usado por otra cuenta', 'misma_conexion' => 'demasiadas desde la misma conexión'];
 
@@ -118,13 +118,22 @@ function cc_invitaciones_panel(): string
         . cc_tarjeta('Packs de bienvenida', cc_num($r['packs']), '', 'kpi-inv-packs') . cc_tarjeta('Metas entregadas', cc_num($r['metas']), cc_num($r['letreros']) . ' letreros dorados', 'kpi-inv-metas') . '</div>';
     $h .= cc_form('aliados_inv', ['activa' => $on ? '0' : '1'], 'en-linea', $on ? '¿Apagar las invitaciones? (nadie recibe premios nuevos mientras esté apagado)' : null)
         . '<button class="btn" type="submit">' . ($on ? 'Apagar invitaciones' : 'Encender invitaciones') . '</button></form>';
+    $vipOn = Ajustes::get('inv_vip_activa', '1') === '1';
+    $h .= '<h3>Promo «Invita y gana VIP» ' . cc_chip($vipOn && $on ? 'encendida' : 'apagada', $vipOn && $on ? 'ok' : 'mal') . '</h3>'
+        . '<p class="tenue">Cuando el amigo juega ' . Invitaciones::VIP_HORAS . ' horas acumuladas (como mucho ' . intdiv(Invitaciones::VIP_MAX_DIA_S, 3600) . ' h por día, dentro de '
+        . Invitaciones::VIP_PLAZO_DIAS . ' días desde la invitación), el amigo recibe ' . Invitaciones::VIP_INVITADO . ' días de Pase VIP y quien invitó ' . Invitaciones::VIP_INVITADOR
+        . ' días (su Pase VIP se acumula como mucho hasta ' . Invitaciones::VIP_TOPE_DIAS . ' días por delante). Llegaron a ' . Invitaciones::VIP_HORAS . ' h: <b>' . cc_num($r['vip24']) . '</b>.</p>'
+        . cc_form('aliados_inv_vip', ['activa' => $vipOn ? '0' : '1'], 'en-linea', $vipOn ? '¿Apagar la promo VIP? (nadie recibe VIP nuevo por invitar mientras esté apagada)' : null)
+        . '<button class="btn" type="submit">' . ($vipOn ? 'Apagar promo VIP' : 'Encender promo VIP') . '</button></form>';
     $top = array_map(fn($f) => ['<a href="' . e(cc_url(['t' => 'jugadores', 'id' => $f['invitador_id']])) . '">N° ' . (int) $f['invitador_id'] . '</a> ' . e((string) ($f['nombre'] ?? '')), e((string) ($f['email'] ?? '')),
         cc_num($f['total']), cc_num($f['activos']), cc_num($f['bloqueadas'])], Invitaciones::topInvitadores());
     $h .= '<h3>Quiénes más invitan</h3>' . cc_tabla(['Jugador', 'Correo', 'Invitados', 'Activos', 'No cuentan'], $top, 'Nadie ha invitado todavía.', 'tabla-inv-top');
     $rec = array_map(fn($f) => [e(cc_fecha($f['creado'])), 'N° ' . (int) $f['invitado_id'] . ' ' . e((string) ($f['invitado_nombre'] ?? '')), 'N° ' . (int) $f['invitador_id'] . ' ' . e((string) ($f['invitador_nombre'] ?? '')),
         $f['estado'] === 'ok' ? cc_chip('cuenta', 'ok') : cc_chip('no cuenta: ' . (CC_INV_MOTIVOS[$f['motivo']] ?? (string) $f['motivo']), 'mal'), (int) $f['bienvenida'] ? 'sí' : 'no',
-        ($f['capitulo2'] ? 'cap. 2 ✓ ' : '') . ($f['dias3'] ? '3 días ✓ ' : '') . ($f['asociacion'] ? 'asociación ✓' : ''), e((string) ($f['ip'] ?? '—'))], Invitaciones::recientes());
-    $h .= '<h3>Últimas invitaciones</h3>' . cc_tabla(['Fecha', 'Invitado', 'Invitó', 'Estado', 'Pack', 'Etapas', 'IP'], $rec, 'Todavía no hay invitaciones.', 'tabla-inv-recientes');
+        ($f['capitulo2'] ? 'cap. 2 ✓ ' : '') . ($f['dias3'] ? '3 días ✓ ' : '') . ($f['asociacion'] ? 'asociación ✓' : ''),
+        $f['horas24'] ? 'VIP ✓ (+' . (int) $f['vip_invitado'] . ' / +' . (int) $f['vip_invitador'] . ' días)' : intdiv((int) ($f['segundos'] ?? 0), 3600) . ' / ' . Invitaciones::VIP_HORAS . ' h',
+        e((string) ($f['ip'] ?? '—'))], Invitaciones::recientes());
+    $h .= '<h3>Últimas invitaciones</h3>' . cc_tabla(['Fecha', 'Invitado', 'Invitó', 'Estado', 'Pack', 'Etapas', 'Promo VIP', 'IP'], $rec, 'Todavía no hay invitaciones.', 'tabla-inv-recientes');
     return $h . '</section>';
 }
 
@@ -153,6 +162,9 @@ function cc_a_aliados(string $accion, string $q): string
         case 'aliados_inv':
             Invitaciones::encender(cc_post('activa') === '1', $q);
             return 'Invitaciones ' . (cc_post('activa') === '1' ? 'encendidas' : 'apagadas') . '.';
+        case 'aliados_inv_vip':
+            Ajustes::guardar(['inv_vip_activa' => cc_post('activa') === '1' ? '1' : '0'], $q, 'invitaciones_ajuste');
+            return 'Promo VIP ' . (cc_post('activa') === '1' ? 'encendida' : 'apagada') . '.';
     }
     throw new Fallo('Acción desconocida.', 400);
 }
