@@ -158,6 +158,7 @@ async function abrirCuarto(page) {
 async function guardado(page) { return page.evaluate(() => { const s = JSON.parse(localStorage.getItem('envivo_tycoon_save_v1')); return { sw: s.switcher, money: s.money, rep: s.rep }; }); }
 
 async function navegador() {
+require('./lib_sin_promo'); // sin la ventana de la promo de referidos (la prueba no trata de eso)
   const { chromium } = require('playwright');
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
   const errores = [];

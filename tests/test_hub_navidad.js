@@ -6,6 +6,7 @@
 'use strict';
 const path = require('path');
 const fs = require('fs');
+require('./lib_sin_promo'); // sin la ventana de la promo de referidos (la prueba no trata de eso)
 const { chromium } = require('playwright');
 const G = require('../js/logic.js');
 const D = require('../js/decoracion.js');

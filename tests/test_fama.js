@@ -22,6 +22,7 @@ const fs = require('fs');
 const os = require('os');
 const net = require('net');
 const { spawn } = require('child_process');
+require('./lib_sin_promo'); // sin la ventana de la promo de referidos (la prueba no trata de eso)
 const { chromium } = require('playwright');
 
 const RAIZ = path.resolve(__dirname, '..');

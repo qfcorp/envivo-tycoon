@@ -12,6 +12,7 @@
 const path = require('path');
 const fs = require('fs');
 const { execFileSync } = require('child_process');
+require('./lib_sin_promo'); // sin la ventana de la promo de referidos (la prueba no trata de eso)
 const { chromium } = require('playwright');
 
 const RAIZ = path.resolve(__dirname, '..');

@@ -12,6 +12,7 @@ const FECHA_FIJA = () => { window.__ENVIVO_FECHA = '2026-06-10'; };
 const path = require('path');
 const fs = require('fs');
 let chromium;
+require('./lib_sin_promo'); // sin la ventana de la promo de referidos (la prueba no trata de eso)
 try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); }
 
 const RAIZ = path.resolve(__dirname, '..');
