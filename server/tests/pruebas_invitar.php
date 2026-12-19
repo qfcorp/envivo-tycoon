@@ -159,6 +159,91 @@ check('Apagado: vincular -> 409 invitacion_apagada', [409, 'invitacion_apagada']
 Ajustes::set('inv_activa', '1');
 
 // =====================================================================
+titulo('A4b) Promo "Invita y gana VIP": 24 horas jugadas -> VIP 7 días al invitado y 30 al que invitó (tope 3 meses)');
+$nEv = 0;
+// Una sesión con sesion_fin (el juego manda el acumulado: vale el más largo). $haceDias = día en que llegó al servidor.
+$jugar = function (int $j, int $seg, int $haceDias = 0, ?string $instalacion = null, bool $conJugador = true) use (&$nEv): void {
+    $nEv++;
+    $r = time() - $haceDias * 86400 - 60;
+    $ses = str_pad(dechex($nEv), 16, '0', STR_PAD_LEFT);
+    foreach ([intdiv($seg, 2), $seg] as $k => $d) {
+        Db::q("INSERT INTO eventos (instalacion, sesion, clave, jugador_id, nombre, datos, t, dia, recibido) VALUES (?, ?, ?, ?, 'sesion_fin', ?, ?, ?, ?)",
+            [$instalacion ?? str_repeat('e', 32), $ses, str_pad(dechex($nEv * 10 + $k), 12, '0', STR_PAD_LEFT), $conJugador ? $j : null, json_encode(['duracion_s' => $d]), $r, date('Y-m-d', $r), $r]);
+    }
+};
+// Varias sesiones de hasta 4 h (cada sesión cuenta como mucho Analitica::DURACION_MAX_S)
+$horas = function (int $j, int $seg, int $haceDias = 0, ?string $instalacion = null, bool $conJugador = true) use ($jugar): void {
+    while ($seg > 0) { $x = min($seg, 4 * 3600); $jugar($j, $x, $haceDias, $instalacion, $conJugador); $seg -= $x; }
+};
+$vipDias = fn(int $j) => (int) round(max(0, (int) Db::valor('SELECT vip_hasta FROM jugadores WHERE id = ?', [$j]) - time()) / 86400);
+$fila = fn(int $j) => Db::fila('SELECT * FROM invitaciones WHERE invitado_id = ?', [$j]);
+$V = $nuevo('Vale Invita', time() - 30 * 86400);
+$amigoVip = function (int $n) use ($nuevo, $ip, $inst, $V): int {
+    $ip(300 + $n);
+    $f = $nuevo('Amigo VIP ' . $n);
+    $r = Invitaciones::vincular($f, Invitaciones::codigoDe($V), $inst(300 + $n));
+    if ($r['estado'] !== 'ok') throw new RuntimeException('invitación bloqueada');
+    return $f;
+};
+$W = $amigoVip(1);
+check('Sin jugar: 0 segundos y sin VIP', [0, 0, 0], [Invitaciones::evaluar($V), Invitaciones::segundosJugados($W, 0), $vipDias($W)]);
+$jugar($W, 4 * 3600); $jugar($W, 4 * 3600); $jugar($W, 4 * 3600);
+$jugar($W, 999999);
+check('Hoy: 3 sesiones de 4 h + una "pestaña olvidada" -> el día cuenta como mucho 10 h', 10 * 3600, Invitaciones::segundosJugados($W, 0));
+$jugar($W, 12 * 3600, 1);
+check('Una sola sesión de 12 h cuenta como 4 h', 14 * 3600, Invitaciones::segundosJugados($W, 0));
+$horas($W, 8 * 3600, 1);
+$horas($W, 3 * 3600, 2);
+Invitaciones::evaluar($V);
+check('23 h acumuladas (10 + 10 + 3, con topes) en 3 días: todavía NO hay VIP y se guarda el avance', [23 * 3600, null, 0, 0], [(int) $fila($W)['segundos'], $fila($W)['horas24'], $vipDias($W), $vipDias($V)]);
+$e = Invitaciones::estado($V);
+check('GET estado de quien invita: el amigo muestra 23/24 h y la promo', [23, 24, false, 7, 30, 90], [$e['amigos'][0]['vip']['horas'], $e['amigos'][0]['vip']['meta'], $e['amigos'][0]['vip']['logrado'], $e['promo_vip']['invitado'], $e['promo_vip']['invitador'], $e['promo_vip']['tope']]);
+$jugar($W, 3600, 2);
+Invitaciones::alJugar($W);
+check('Llega a 24 h (alJugar, lo llama la analítica): invitado +7 días, quien invitó +30', [7, 30, true, 7, 30], [$vipDias($W), $vipDias($V), $fila($W)['horas24'] !== null, (int) $fila($W)['vip_invitado'], (int) $fila($W)['vip_invitador']]);
+check('Avisos en el buzón de los dos (sin adjuntos: el VIP ya está activo)', ['👑 ¡Ganaste VIP 7 días!', '👑 Ganaste VIP 30 días por invitar', []],
+    [$buzon($W, 'invitar:vip:invitado:' . $W)['titulo'] ?? null, $buzon($V, 'invitar:vip:invitador:' . $W)['titulo'] ?? null, $adj($buzon($V, 'invitar:vip:invitador:' . $W))]);
+$jugar($W, 4 * 3600, 3);
+Invitaciones::evaluar($V); Invitaciones::alJugar($W);
+check('Una sola vez: seguir jugando no vuelve a dar VIP', [7, 30, 1], [$vipDias($W), $vipDias($V), (int) Db::valor("SELECT COUNT(*) FROM buzon WHERE jugador_id = ? AND ref LIKE 'invitar:vip:%'", [$V])]);
+$e = Invitaciones::estado($W);
+check('GET estado del invitado: su promo lograda', [true, 24], [$e['mi_invitacion']['vip']['logrado'], $e['mi_invitacion']['vip']['horas']]);
+// Acumulable hasta 3 meses para quien invita
+$completar = function (int $f) use ($horas): void { $horas($f, 10 * 3600, 0); $horas($f, 10 * 3600, 1); $horas($f, 4 * 3600, 2); Invitaciones::alJugar($f); };
+$W2 = $amigoVip(2); $completar($W2);
+check('2.º amigo: quien invita suma otros 30 (60 días)', 60, $vipDias($V));
+$W3 = $amigoVip(3); $completar($W3);
+check('3.er amigo: 90 días (el tope de 3 meses)', 90, $vipDias($V));
+$W4 = $amigoVip(4); $completar($W4);
+check('4.º amigo con el tope lleno: el invitado igual recibe 7, quien invita 0 y un aviso de tope', [7, 90, 0, '👑 Tu invitado jugó 24 horas'],
+    [$vipDias($W4), $vipDias($V), (int) $fila($W4)['vip_invitador'], $buzon($V, 'invitar:vip:invitador:' . $W4)['titulo'] ?? null]);
+Db::q('UPDATE jugadores SET vip_hasta = ? WHERE id = ?', [time() + 75 * 86400 + 600, $V]);
+$W5 = $amigoVip(5); $completar($W5);
+check('Con 75 días de VIP (por ejemplo comprado): solo suma lo que cabe hasta 90 (15)', [15, 90], [(int) $fila($W5)['vip_invitador'], $vipDias($V)]);
+// Tiempo jugado en su aparato antes de que la analítica supiera la cuenta (jugador_id vacío) también cuenta
+$W6 = $amigoVip(6);
+Db::q("INSERT INTO analitica_instalaciones (instalacion, primer_t, primer_dia, ultimo_dia, plataforma, jugador_id) VALUES (?, ?, ?, ?, 'web', ?)", [$inst(306), time(), date('Y-m-d'), date('Y-m-d'), $W6]);
+$horas($W6, 5 * 3600, 0, $inst(306), false);
+check('Sesiones del aparato de la cuenta (sin jugador_id) también cuentan', 5 * 3600, Invitaciones::segundosJugados($W6, 0));
+// Antifraude y plazo
+$ip(306);
+$Blq = $nuevo('Bloqueado VIP');
+Invitaciones::vincular($Blq, Invitaciones::codigoDe($V), $inst(306));
+$completar($Blq);
+check('Invitación que no cuenta (aparato repetido): nunca da VIP', [null, 0], [$fila($Blq)['horas24'], $vipDias($Blq)]);
+$W7 = $amigoVip(7);
+Db::q('UPDATE invitaciones SET creado = ? WHERE invitado_id = ?', [time() - 61 * 86400, $W7]);
+$completar($W7);
+check('Fuera de plazo (más de 60 días desde la invitación): sin VIP', [null, 0], [$fila($W7)['horas24'], $vipDias($W7)]);
+Ajustes::set('inv_vip_activa', '0');
+$W8 = $amigoVip(8); $completar($W8);
+check('Promo apagada en el panel (inv_vip_activa = 0): sin VIP y sin promo en el estado', [null, 0, null], [$fila($W8)['horas24'], $vipDias($W8), Invitaciones::estado($V)['promo_vip']]);
+Ajustes::set('inv_vip_activa', '1');
+Invitaciones::alJugar($W8);
+check('Al encenderla otra vez, el amigo que ya llegó a 24 h recibe su VIP', [7, true], [$vipDias($W8), $fila($W8)['horas24'] !== null]);
+check('Panel: cuántos llegaron a 24 h', 6, Invitaciones::resumenPanel()['vip24']);
+
+// =====================================================================
 titulo('A5) Productores Aliados: crear códigos');
 $Juan = $nuevo('Juan Creador', time() - 30 * 86400);
 Buzon::crearCodigo(['codigo' => 'REGALO2026', 'adjuntos' => [['tipo' => 'dinero', 'cantidad' => 100]]], 'prueba');
@@ -321,6 +406,17 @@ $r = $g->api('GET', '/invitar');
 check('El invitado ve quién lo invitó (con pack) y el creador que apoya', ['Anfitriona', true, 'PRODUCTOR-JUAN'], [explode(' ', (string) ($r['mi_invitacion']['invitador'] ?? ''))[0], $r['mi_invitacion']['bienvenida'] ?? null, $r['creador']['codigo'] ?? null]);
 $r = $h->api('GET', '/invitar');
 check('La anfitriona ve a su invitado (cuenta, sin etapas todavía)', [1, true, false], [$r['total'] ?? null, $r['amigos'][0]['cuenta'] ?? null, $r['amigos'][0]['etapas']['capitulo2'] ?? null]);
+// Promo VIP por HTTP: 20 h en los 2 días anteriores y la sesión de hoy llega por POST /api/eventos (la analítica del juego)
+foreach ([[1, 10], [2, 10]] as [$dd, $hh]) for ($k = 0; $k < 3; $k++) { $rr = time() - $dd * 86400 - 60 - $k;
+    Db::q("INSERT INTO eventos (instalacion, sesion, clave, jugador_id, nombre, datos, t, dia, recibido) VALUES (?, ?, ?, ?, 'sesion_fin', ?, ?, ?, ?)",
+        [str_repeat('c', 32), bin2hex(random_bytes(8)), bin2hex(random_bytes(6)), $G, json_encode(['duracion_s' => $k < 2 ? 4 * 3600 : 2 * 3600]), $rr, date('Y-m-d', $rr), $rr]); }
+$r = $g->api('GET', '/invitar');
+check('GET /api/invitar del invitado: lleva 20 de 24 h (sin VIP todavía)', [20, 24, false], [$r['mi_invitacion']['vip']['horas'] ?? null, $r['mi_invitacion']['vip']['meta'] ?? null, $r['mi_invitacion']['vip']['logrado'] ?? null]);
+$r = $g->api('POST', '/eventos', ['i' => str_repeat('c', 32), 's' => bin2hex(random_bytes(8)), 'p' => 'web', 'e' => [['n' => 'sesion_fin', 'k' => bin2hex(random_bytes(6)), 't' => time() * 1000, 'd' => ['duracion_s' => 4 * 3600]]]]);
+$vd = fn(int $j) => (int) round(max(0, (int) Db::valor('SELECT vip_hasta FROM jugadores WHERE id = ?', [$j]) - time()) / 86400);
+check('POST /api/eventos con sesion_fin llega a 24 h: VIP 7 días al invitado y 30 a la anfitriona', [200, 7, 30], [$g->http, $vd($G), $vd($H)]);
+$r = $h->api('GET', '/invitar');
+check('La anfitriona ve "VIP ganado" en su amigo y los días que ganó', [true, 30], [$r['amigos'][0]['vip']['logrado'] ?? null, $r['amigos'][0]['vip']['dias'] ?? null]);
 $v = new Cli($URL, 'vincula');
 $v->api('POST', '/registro', ['email' => 'vincula@prueba.example', 'nombre' => 'Vincula Luego', 'clave' => 'ClaveBuena1', 'acepta_terminos' => true, 'edad_16' => true]);
 $r = $v->api('POST', '/invitar/vincular', ['ref' => Invitaciones::codigoDe($H), 'instalacion' => str_repeat('f', 32)]);
@@ -377,6 +473,12 @@ $av = $cc->accion(['accion' => 'aliados_inv', 'activa' => '0']);
 Ajustes::set('prueba_releer', (string) microtime(true));
 check('Apagar invitaciones desde el panel', [true, false], [str_contains($av, 'apagadas'), Invitaciones::activa()]);
 $cc->accion(['accion' => 'aliados_inv', 'activa' => '1']);
+$cc->pedir('GET', '/control/?t=aliados');
+check('Panel: sección de la promo VIP con su número y la columna "Promo VIP"', [true, true], [$cc->tiene('Invita y gana VIP'), $cc->tiene('VIP ✓ (+7 / +30 días)')]);
+$av = $cc->accion(['accion' => 'aliados_inv_vip', 'activa' => '0']);
+Ajustes::set('prueba_releer2', (string) microtime(true));
+check('Apagar la promo VIP desde el panel', [true, false], [str_contains($av, 'Promo VIP apagada'), Invitaciones::vipActiva()]);
+$cc->accion(['accion' => 'aliados_inv_vip', 'activa' => '1']);
 $pid = (int) Db::valor("SELECT id FROM aliados_postulaciones WHERE estado = 'nueva' ORDER BY id LIMIT 1");
 check('Marcar postulación revisada', 'ok: Postulación marcada como revisada.', $cc->accion(['accion' => 'aliados_postulacion', 'id' => (string) $pid]));
 check('Auditoría del panel con quien control:', true, (bool) Db::valor("SELECT 1 FROM auditoria WHERE accion = 'aliado_pagado' AND quien LIKE 'control:%'"));

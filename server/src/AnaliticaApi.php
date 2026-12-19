@@ -31,7 +31,10 @@ final class AnaliticaApi
         if (Limite::contar('analitica:ip:' . Http::ip(), Analitica::LIMITE_IP) || ($inst !== '' && Limite::contar('analitica:i:' . $inst, Analitica::LIMITE_INSTALACION))) {
             Http::error(429, 'Demasiados eventos seguidos. Espera un momento.', [], 'limite_intentos');
         }
-        Http::json(200, Analitica::recibir($in, $jugador, (string) ($_SERVER['HTTP_CF_IPCOUNTRY'] ?? '')));
+        $r = Analitica::recibir($in, $jugador, (string) ($_SERVER['HTTP_CF_IPCOUNTRY'] ?? ''));
+        // Promo "Invita y gana VIP": el tiempo jugado llega en sesion_fin (nunca lanza)
+        if ($jugador && is_array($in['e'] ?? null) && in_array('sesion_fin', array_map(fn($e) => is_array($e) ? ($e['n'] ?? null) : null, $in['e']), true)) Invitaciones::alJugar($jugador);
+        Http::json(200, $r);
     }
 
     /** ¿El navegador dice que la petición viene de una página del juego? (para sendBeacon, que no lleva X-Envivo) */
