@@ -275,6 +275,7 @@ Plan: `docs/REALISMO.md`. Investigación: `docs/EQUIPOS_REALES.md`. Datos y text
   - **Tema de San Valentín** (7–14 feb) en `js/tema.js` + CSS `html[data-tema="sanvalentin"]`; saludo y botón con sus textos (`tema.sv_*`).
   - Pruebas que fallaban según la fecha: `tests/test_eventos_servidor.js` (en diciembre el adviento va primero en la franja) y `server/tests/pruebas_estrellas.php` (el contrato de la estrella vencía con la hora real).
 - 2026-12-19: **Mejoras 2027, parte 2** (versión `envivo-v62`, con la promo de referidos v59 y su arreglo v61 ya unidos): minijuego **Switcher en Vivo** (`js/switcher.js`, `tests/test_switcher.js`) y **Temporada 2** de la historia, capítulos 7–10 (`js/saga2.js`, gancho `alHistoria` en `logic.js`, `tests/test_temporada2.js`, bot en `tests/lib_bot.js`).
+- 2026-12-19: **Mejoras 2027, parte 3** (versión `envivo-v63`): temporadas Esports, Fiestas de agosto, Bodas y graduaciones y Festival de octubre (`js/temporadas.js`, `docs/TEMPORADAS.md`); **Productor del Año** entre jugadores (`server/src/ProductorAnio.php`, `ProductorApi.php`, `bin/productor.php`, `js/productor.js`, `server/INTEGRAR_PRODUCTOR.md`; pruebas `server/tests/pruebas_productor.php` y `tests/test_productor.js`).
 
 ## ⏭️ Pendiente (después del demo)
 - [ ] Dimitry: subir al VPS (`docs/DESPLIEGUE.md`), instalar respaldos y alertas (`docs/OPERACION.md`), proteger `/control/` con 2FA y lista de IPs

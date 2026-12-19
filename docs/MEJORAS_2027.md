@@ -58,8 +58,10 @@ Dimitry eligió hacer todo en este orden (19 dic 2026).
 - [x] 6 · Decoración de San Valentín (v58)
 - [x] 8 · Minijuego Switcher en Vivo (v62)
 - [x] 7 · Historia Temporada 2 (capítulos 7 a 10) (v62)
-- [ ] 5 · Resto del calendario (abril–mayo, julio–octubre) y 9 · Productor del Año
-- [ ] 1, 2, 3 · Traer jugadores (lo hace Dimitry, con ayuda)
+- [x] 5 · Resto del calendario (abril–mayo, julio–octubre) y 9 · Productor del Año (v63)
+- [x] 1 · Cartel con QR para las transmisiones e imagen para historias (en la carpeta mejoras del proyecto)
+- [x] 3 · Revisar la entrada en inglés: casi todo son robots de revisión de las tiendas, no gente que se va
+- [ ] 2 · Campaña pequeña de anuncios (necesita presupuesto de Dimitry)
 
 ## 4. Orden recomendado
 

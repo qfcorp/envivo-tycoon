@@ -7,7 +7,9 @@ Dimitry eligió hacer todo en orden. Listo:
 - Textos traducidos a los 10 idiomas.
 - **Minijuego Switcher en Vivo** (`js/switcher.js`): cortar cámaras en una jugada de fútbol; 3 rondas con premio al día (1–6 % del pago típico, +1 fama con 5★). En Inicio → Misiones, desde el capítulo 2. Prueba `tests/test_switcher.js`.
 - **Temporada 2** (`js/saga2.js`, capítulos 7–10 después de la final): Rumbo al exterior, MegaVisión vuelve (Valeria Escudero), La gran cadena, Productora del continente. Bot: 84 % la termina, mediana 146 días más. Números en `AJ` de `saga2.js`. Prueba `tests/test_temporada2.js`.
-- **Falta:** resto del calendario (abril–mayo, julio–octubre) · Productor del Año · imprevistos propios de la Final Continental.
+- **Parte 3 (v63):** temporadas nuevas Esports (10 abr–1 may), Fiestas de agosto (1–15 ago), Bodas y graduaciones (1–20 sep) y Festival de octubre (1–20 oct), con imprevistos y adornos propios. **Productor del Año** (`server/src/ProductorAnio.php`, `js/productor.js`): cada 4 semanas, lunes a domingo, primera edición 2027-01-04; puntos solo de lo que el servidor valida, tope 100 por día; premios por buzón (1.º 20 créditos + $15.000, 2.º 15 + $10.000, 3.º 10 + $7.500, todos $2.500). Cron nuevo cada 15 min (`bin/productor.php`).
+- **Traer jugadores:** cartel con QR para las transmisiones de QF (`cartel_transmision_1920x1080.png`, fondo transparente para vMix/OBS) e imagen de historia (1080x1920), en los archivos del proyecto (carpeta mejoras). La mayoría de instalaciones en inglés parecen robots de revisión de las tiendas (sin versión, se van en la primera pantalla el mismo día). Embudo real: 87 instalaciones → 78 ven la primera pantalla → 29 tocan Clientes → 15 terminan la guía.
+- **Falta:** imprevistos propios de la Final Continental · anuncios pagados (decisión y presupuesto de Dimitry) · código de creador "QF" para medir lo que traen las transmisiones.
 
 ## Revisión de mejoras (19 dic 2026) — propuesta
 - Plan completo: `docs/MEJORAS_2027.md` (datos reales del servidor + 13 mejoras ordenadas).

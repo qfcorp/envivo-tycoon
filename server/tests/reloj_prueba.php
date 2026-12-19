@@ -33,4 +33,5 @@ if (!function_exists('envReloj')) {
     if (class_exists(\EnVivo\BlackFriday::class)) \EnVivo\BlackFriday::fijarReloj($t);
     if (class_exists(\EnVivo\EventosServidor::class)) \EnVivo\EventosServidor::fijarReloj($t);
     if (class_exists(\EnVivo\RutaNovato::class)) \EnVivo\RutaNovato::fijarReloj($t);
+    if (class_exists(\EnVivo\ProductorAnio::class)) \EnVivo\ProductorAnio::fijarReloj($t);
 })();

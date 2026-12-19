@@ -80,7 +80,7 @@ final class Chat
         $vip = $m['vip_hasta'] !== null && (int) $m['vip_hasta'] > time();
         return ['id' => (int) $m['id'], 'jugador_id' => $m['jugador_id'] === null ? null : (int) $m['jugador_id'],
                 'alias' => $m['jugador_id'] === null ? 'EN VIVO' : Social::nombrePublico($m['alias'], $m['nombre']),
-                'siglas' => $m['siglas'], 'color' => $m['color'], 'cargo' => $m['cargo'], 'vip' => $vip, 'vip_nivel' => (int) ($m['vip_nivel'] ?? 0), 'texto' => self::textoEnIdioma($m), 'rapido' => $m['rapido'],
+                'siglas' => $m['siglas'], 'color' => $m['color'], 'cargo' => $m['cargo'], 'vip' => $vip, 'vip_nivel' => (int) ($m['vip_nivel'] ?? 0), 'pda' => $m['jugador_id'] !== null && class_exists(ProductorAnio::class) ? ProductorAnio::puestoVigente((int) $m['jugador_id']) : null, 'texto' => self::textoEnIdioma($m), 'rapido' => $m['rapido'],
                 'creado' => Db::iso((int) $m['creado']), 'mio' => $m['jugador_id'] !== null && (int) $m['jugador_id'] === $yo];
     }
 

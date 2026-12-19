@@ -206,6 +206,7 @@ cron_juego() {
 1 0 * * 1 ENVIVO_CONFIG=$conf php $app/server/bin/liga.php >> $LOG_DIR/envivo-liga.log 2>&1
 15 * * * * ENVIVO_CONFIG=$conf php $app/server/bin/liga.php >> $LOG_DIR/envivo-liga.log 2>&1
 */10 * * * * ENVIVO_CONFIG=$conf php $app/server/bin/copas.php >> $LOG_DIR/envivo-copas.log 2>&1
+*/15 * * * * ENVIVO_CONFIG=$conf php $app/server/bin/productor.php >> $LOG_DIR/envivo-tareas.log 2>&1
 20 0 * * * ENVIVO_CONFIG=$conf php $app/server/bin/salud_servidores.php >> $LOG_DIR/envivo-servidores.log 2>&1
 */5 * * * * ENVIVO_CONFIG=$conf php $app/server/bin/facturacion.php >> $LOG_DIR/envivo-facturacion.log 2>&1
 * * * * * ENVIVO_CONFIG=$conf php $app/server/bin/push_enviar.php >> $LOG_DIR/envivo-push.log 2>&1
@@ -230,7 +231,7 @@ instalar_cron_juego() {
     return 0
   fi
   if printf '%s\n' "$nuevo" | "$CRONTAB" -u "$CRON_USUARIO" -; then
-    echo "   cron de $CRON_USUARIO: puesto al dia ($(printf '%s\n' "$nuevo" | grep -cF "$app/server/bin/") tareas del juego: tareas, google, discord, festival, liga, copas, salud de servidores, facturacion, push, analitica)"
+    echo "   cron de $CRON_USUARIO: puesto al dia ($(printf '%s\n' "$nuevo" | grep -cF "$app/server/bin/") tareas del juego: tareas, google, discord, festival, liga, copas, productor, salud de servidores, facturacion, push, analitica)"
   else
     echo "   AVISO: no se pudo programar las tareas (revisa: sudo crontab -u $CRON_USUARIO -l)"; return 1
   fi

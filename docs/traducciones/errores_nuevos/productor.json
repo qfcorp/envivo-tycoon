@@ -1,0 +1,47 @@
+{
+  "_info": "Códigos nuevos del Productor del Año (server/src/ProductorAnio.php, ProductorApi.php) para unir a docs/traducciones/errores.json. Traducidos a los 10 idiomas.",
+  "_codigos": {
+    "productor_edicion": "existe · ProductorAnio.php · 404",
+    "productor_en_curso": "existe · ProductorAnio.php · 409 · solo Centro de Control"
+  },
+  "es": {
+    "productor_edicion": "Esa edición del Productor del Año no existe o no tiene resultado para ti.",
+    "productor_en_curso": "Esa edición del Productor del Año todavía está en curso."
+  },
+  "en": {
+    "productor_edicion": "That Producer of the Year edition doesn't exist or has no result for you.",
+    "productor_en_curso": "That Producer of the Year edition is still running."
+  },
+  "pt-BR": {
+    "productor_edicion": "Essa edição do Produtor do Ano não existe ou não tem resultado para você.",
+    "productor_en_curso": "Essa edição do Produtor do Ano ainda está em andamento."
+  },
+  "fr": {
+    "productor_edicion": "Cette édition du Producteur de l’Année n’existe pas ou n’a pas de résultat pour vous.",
+    "productor_en_curso": "Cette édition du Producteur de l’Année est encore en cours."
+  },
+  "de": {
+    "productor_edicion": "Diese Ausgabe von Produzent des Jahres gibt es nicht oder sie hat kein Ergebnis für dich.",
+    "productor_en_curso": "Diese Ausgabe von Produzent des Jahres läuft noch."
+  },
+  "it": {
+    "productor_edicion": "Questa edizione del Produttore dell’Anno non esiste o non ha un risultato per te.",
+    "productor_en_curso": "Questa edizione del Produttore dell’Anno è ancora in corso."
+  },
+  "ru": {
+    "productor_edicion": "Такого выпуска «Продюсера года» нет, или у вас в нём нет результата.",
+    "productor_en_curso": "Этот выпуск «Продюсера года» ещё идёт."
+  },
+  "tr": {
+    "productor_edicion": "Bu Yılın Yapımcısı sürümü yok veya senin için sonucu yok.",
+    "productor_en_curso": "Bu Yılın Yapımcısı sürümü hâlâ sürüyor."
+  },
+  "id": {
+    "productor_edicion": "Edisi Produser Tahun Ini itu tidak ada atau tidak punya hasil untukmu.",
+    "productor_en_curso": "Edisi Produser Tahun Ini itu masih berjalan."
+  },
+  "zh-CN": {
+    "productor_edicion": "该期年度制作人不存在，或你没有成绩。",
+    "productor_en_curso": "该期年度制作人仍在进行中。"
+  }
+}

@@ -82,3 +82,22 @@ Llena el hueco entre Reyes y Carnaval: noche de presentación del club en su est
 amistoso internacional de pretemporada. Imprevistos: calor que recalienta el encoder (`tmp_calor`), aguacero
 (`evs_lluvia`) y bengalas de la hinchada (`evs_bengalas`). Premio (3 eventos): $3.500, +4 de fama, Trofeo Sol de Verano
 y una sombrilla de playa en la sede (`sombrilla` en `Art.cosmeticosSede`). Solo en la partida (no es evento del servidor).
+
+## Esports, fiestas de agosto, bodas y festival de octubre (desde 2027)
+
+Cuatro temporadas locales para llenar semanas que estaban vacías (solo en la partida, no son eventos del servidor;
+clientes con nombres inventados). Se agregan en `js/temporadas.js` justo antes de "Fechas sin reloj".
+
+| Clave | Fechas | Eventos | Imprevisto propio | Premio (3 eventos) | Decoración de la sede |
+|---|---|---|---|---|---|
+| `esports` | 10 abr – 1 may | final de torneo en la arena, maratón de streamer (`irl`), copa de colegios (fácil) | `tmp_lag_torneo` | $3.000, +4 fama, Trofeo Control de Oro | `gamer` (silla y control de neón) |
+| `fiestas_agosto` | 1 – 15 ago | desfile cívico, concierto de fundación, concurso de bandas | `tmp_banda_tarde` | $3.000, +4 fama, Trofeo Ciudad en Fiesta | `guirnalda` (banderas amarillo-azul-rojo) |
+| `bodas` | 1 – 20 sep | boda grande, graduación de instituto, quince años | `tmp_brindis_micro` | $3.000, +4 fama, Trofeo Anillo de Plata | `arco_flores` |
+| `festival_octubre` | 1 – 20 oct | festival multiescenario (dificultad 5: dron + grúa), sesión acústica, aniversario de radio | `tmp_cambio_tarima` | $4.000, +5 fama, Trofeo Guitarra de Cristal | `guitarra` |
+
+- Los imprevistos ya existentes que también salen aquí: `tmp_calor` y `tmp_humo` (fiestas), `tmp_multitud` (fiestas y festival),
+  `tmp_anillo` (bodas), `tmp_red` (esports y festival).
+- Esports se cruza con Semana Santa cuando la Pascua cae tarde (2028: Pascua el 16 de abril); el motor permite temporadas
+  solapadas y salen las dos tarjetas.
+- No cubren el 10 de junio ni el 10 de noviembre: muchas pruebas usan esas fechas como "día sin temporada".
+- Pruebas: `tests/test_temporadas.js` (bloque "Esports, fiestas de agosto, bodas y festival de octubre").
