@@ -1,3 +1,9 @@
+## Revisión de mejoras (19 dic 2026) — PROPUESTA, esperando que Dimitry elija
+- Plan completo: `docs/MEJORAS_2027.md` (datos reales del servidor + 13 mejoras ordenadas).
+- Hallazgo principal: hay mucho contenido pero pocos jugadores (86 instalaciones, 6 cuentas, 1–4 jugadores al día). En español el juego engancha; en otros idiomas casi nadie vuelve.
+- Arreglo encontrado: la investigación "Taller compartido" de la asociación no tiene efecto (falta conectar `AyudaAsoc.multReparar` en `js/logic.js`).
+- Huecos sin evento especial: 7–30 ene, abril–mediados de mayo y 26 jul–23 oct.
+
 
 ## Navidad 2026 (5 dic 2026) — HECHO
 - Línea gráfica navideña automática (1 dic – 6 ene), sede con nieve y luces, saludo de fiestas, interruptor para apagarla.
