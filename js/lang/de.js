@@ -2324,6 +2324,9 @@
     "tema.boton": "Weihnachtsdeko",
     "tema.auto": "Automatisch",
     "tema.apagada": "Aus",
+    "tema.sv_saludo": "Alles Liebe zum Valentinstag!",
+    "tema.sv_saludo_sub": "Deine Produktionsfirma ist voller Herzen.",
+    "tema.sv_boton": "Valentinstags-Deko",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };

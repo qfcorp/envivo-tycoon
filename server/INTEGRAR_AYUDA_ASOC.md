@@ -99,8 +99,8 @@ Errores nuevos (`docs/traducciones/errores_nuevos/ayuda_asoc.json`): `miembro_nu
 ## Pendiente opcional (no hecho: toca `js/logic.js`)
 
 El bono de pago (+2 % por nivel) ya entra solo como extensión (`Game.registrarExtension({ id: 'ayuda_asoc', multPago })`).
-Para el **−5 % de reparación** `logic.js` no tiene gancho (y `repairCost(e)` no recibe el estado). Línea propuesta en
-`repairCost`, al final del cálculo: `* (root.AyudaAsoc && root.AyudaAsoc.multReparar ? root.AyudaAsoc.multReparar() : 1)`
+Para el **−5 % de reparación**: lo aplica `js/premium.js` (`costoReparar`), que multiplica por `AyudaAsoc.multReparar()` antes del descuento VIP.
+
 (solo en la partida local; los intentos en línea no usan extensiones). La insignia (`AyudaAsoc::insignias($j)`) se puede mostrar
 en el chat junto al nombre (Chat.php → `insignias`); hoy solo se ve en el panel.
 

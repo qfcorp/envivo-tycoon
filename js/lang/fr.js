@@ -2323,6 +2323,9 @@
     "tema.boton": "Décorations de Noël",
     "tema.auto": "Automatique",
     "tema.apagada": "Désactivées",
+    "tema.sv_saludo": "Joyeuse Saint-Valentin !",
+    "tema.sv_saludo_sub": "Votre société de production est pleine de cœurs.",
+    "tema.sv_boton": "Décoration de Saint-Valentin",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };

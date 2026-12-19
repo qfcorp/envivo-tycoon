@@ -2324,6 +2324,9 @@
     "tema.boton": "Dekorasi Natal",
     "tema.auto": "Otomatis",
     "tema.apagada": "Mati",
+    "tema.sv_saludo": "Selamat Hari Valentine!",
+    "tema.sv_saludo_sub": "Rumah produksimu penuh dengan hati.",
+    "tema.sv_boton": "Dekorasi Hari Valentine",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };

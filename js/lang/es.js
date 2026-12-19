@@ -114,6 +114,9 @@
     'tema.boton': 'Decoración navideña',
     'tema.auto': 'Automática',
     'tema.apagada': 'Apagada',
+    'tema.sv_saludo': '¡Feliz San Valentín!',
+    'tema.sv_saludo_sub': 'Tu productora se llenó de corazones.',
+    'tema.sv_boton': 'Decoración de San Valentín',
     'historia.nuevo_cap': 'Nuevo capítulo',
     'historia.entendido': 'Entendido',
 

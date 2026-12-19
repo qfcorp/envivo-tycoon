@@ -362,6 +362,8 @@ foreach (array_merge($cap['planA'], $cap['planB']) as $e) if (($e['jugador_id'] 
 $chk('C5: rejugar el cruce: la estrella juega igual y NO gasta otra vez', [1, 2], [count($est2), Estrellas::restantes($P, 'varela')]);
 // D1 / D2 / D3: duelos
 $reloj(null); Copas::$motor = null; Copas::$validador = null;
+// Los duelos usan la hora real: el contrato de Varela (firmado con el reloj en oct. 2026) se alarga para que siga vigente hoy
+Db::q('UPDATE estrellas_contratos SET vence = ? WHERE jugador_id = ? AND clave = ?', [time() + 30 * 86400, $P, 'varela']);
 $pers = ['personal' => [['rol' => 'camarografo', 'habilidad' => 3, 'dueno' => true], ['rol' => 'director', 'habilidad' => 3], ['rol' => 'sonidista', 'habilidad' => 2], ['rol' => 'tecnico_transmision', 'habilidad' => 2]], 'inventario' => []];
 Duelos::guardarEquipo($P, $pers); Duelos::guardarEquipo($R, $pers);
 $rv = Duelos::resumen($P)['rivales'];

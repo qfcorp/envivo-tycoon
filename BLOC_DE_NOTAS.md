@@ -1,4 +1,13 @@
-## Revisión de mejoras (19 dic 2026) — PROPUESTA, esperando que Dimitry elija
+## Mejoras 2027 — parte 1 HECHA (19 dic 2026, envivo-v58)
+Dimitry eligió hacer todo en orden. Parte 1 lista:
+- **Taller compartido** de la asociación ya baja el costo de reparar (`js/premium.js` `costoReparar`, se suma al descuento VIP).
+- **Verano y pretemporada** (7–31 ene): 3 eventos nuevos, imprevisto del calor, premio sombrilla en la sede (`docs/TEMPORADAS.md`).
+- **Decoración de San Valentín** (7–14 feb): `js/tema.js` + CSS `data-tema="sanvalentin"` en `index.html`.
+- Pruebas que fallaban por la fecha arregladas: `test_eventos_servidor` (adviento de diciembre) y `pruebas_estrellas` (contrato vencido).
+- Textos traducidos a los 10 idiomas.
+- **Falta:** minijuego Switcher en Vivo · Historia Temporada 2 (cap. 7–10) · resto del calendario (abril–mayo, julio–octubre) · Productor del Año.
+
+## Revisión de mejoras (19 dic 2026) — propuesta
 - Plan completo: `docs/MEJORAS_2027.md` (datos reales del servidor + 13 mejoras ordenadas).
 - Hallazgo principal: hay mucho contenido pero pocos jugadores (86 instalaciones, 6 cuentas, 1–4 jugadores al día). En español el juego engancha; en otros idiomas casi nadie vuelve.
 - Arreglo encontrado: la investigación "Taller compartido" de la asociación no tiene efecto (falta conectar `AyudaAsoc.multReparar` en `js/logic.js`).

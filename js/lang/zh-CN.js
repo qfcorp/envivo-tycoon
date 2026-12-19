@@ -2323,6 +2323,9 @@
     "tema.boton": "圣诞装饰",
     "tema.auto": "自动",
     "tema.apagada": "关闭",
+    "tema.sv_saludo": "情人节快乐！",
+    "tema.sv_saludo_sub": "你的制作公司充满了爱心。",
+    "tema.sv_boton": "情人节装饰",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };

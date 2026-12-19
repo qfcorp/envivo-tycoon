@@ -259,6 +259,11 @@ Plan: `docs/REALISMO.md`. Investigación: `docs/EQUIPOS_REALES.md`. Datos y text
   - **Eventos nuevos** (`js/temporadas.js`): Navidad → Concierto navideño, Novena navideña (fácil, para novatos), Misa de Gallo, Desfile navideño. Fin de año → Transmisión de Año Nuevo (cuenta regresiva) y Gala de Fin de Año. **Temporada nueva Día de Reyes** (2 al 6 de enero) con la Cabalgata de Reyes, trofeo y adorno de pesebre. 5 imprevistos nuevos: coro con micrófonos que se interfieren, Papá Noel que llega tarde, apagón por las luces (pide generador o UPS), humo de los fuegos que ciega al dron y red celular saturada a medianoche (pide mochila de bonding). Navidad y Fin de año suben a 10 ofertas por temporada.
   - Traducido a los 10 idiomas (45 textos nuevos). Pruebas nuevas: `tests/test_tema_navidad.js`, `tests/test_sede_navidad.js`, `tests/test_hub_navidad.js`; `tests/test_temporadas.js` ampliada.
   - El servidor no cambió (los eventos del servidor y el adviento de Navidad siguen igual).
+- 2026-12-19: **Mejoras 2027, parte 1** (versión `envivo-v58`; plan completo en `docs/MEJORAS_2027.md`, con datos reales del servidor).
+  - Arreglo: la investigación de asociación **"Taller compartido"** no tenía efecto; ahora `js/premium.js` (`costoReparar`) multiplica por `AyudaAsoc.multReparar()` antes del descuento VIP. Prueba en `tests/test_premium.js`.
+  - Temporada nueva **Verano y pretemporada** (7–31 ene): presentación del club, festival en la playa y amistoso de pretemporada; imprevisto `tmp_calor`; premio con sombrilla en la sede.
+  - **Tema de San Valentín** (7–14 feb) en `js/tema.js` + CSS `html[data-tema="sanvalentin"]`; saludo y botón con sus textos (`tema.sv_*`).
+  - Pruebas que fallaban según la fecha: `tests/test_eventos_servidor.js` (en diciembre el adviento va primero en la franja) y `server/tests/pruebas_estrellas.php` (el contrato de la estrella vencía con la hora real).
 
 ## ⏭️ Pendiente (después del demo)
 - [ ] Dimitry: subir al VPS (`docs/DESPLIEGUE.md`), instalar respaldos y alertas (`docs/OPERACION.md`), proteger `/control/` con 2FA y lista de IPs

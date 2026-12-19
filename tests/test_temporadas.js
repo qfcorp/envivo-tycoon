@@ -35,7 +35,7 @@ ok(ids('2026-10-23') === '', 'el 23 de octubre no hay temporada');
 ok(ids('2026-10-24') === 'halloween' && ids('2026-10-31') === 'halloween' && ids('2026-11-01') === '', 'Halloween 24–31 oct');
 ok(ids('2026-12-01') === 'navidad' && ids('2026-12-20') === 'navidad,pase_nino' && ids('2026-12-25') === 'navidad,pase_nino', 'Navidad y Pase del Niño');
 ok(ids('2026-12-26') === 'fin_anio,pase_nino' && ids('2026-12-31') === 'fin_anio' && ids('2027-01-01') === 'fin_anio' && ids('2027-01-02') === 'reyes', 'Fin de año cruza el año (26 dic – 1 ene)');
-ok(ids('2027-01-04') === 'reyes' && ids('2027-01-06') === 'reyes' && ids('2027-01-07') === '' && ids('2027-01-01') === 'fin_anio', 'Día de Reyes 2–6 ene (sin cruzarse con Fin de año)');
+ok(ids('2027-01-04') === 'reyes' && ids('2027-01-06') === 'reyes' && ids('2027-01-07') === 'verano' && ids('2027-01-01') === 'fin_anio', 'Día de Reyes 2–6 ene (sin cruzarse con Fin de año ni con Verano)');
 ok(TP.activas('2027-01-01')[0].id === 'fin_anio-2026', 'el 1 de enero es la temporada de fin de año que empezó en 2026');
 ok(ids('2027-02-07') === 'carnaval,san_valentin' && ids('2027-02-14') === 'san_valentin' && ids('2027-02-15') === '', 'San Valentín 7–14 feb');
 const pr = TP.proxima('2026-10-23');
@@ -97,7 +97,7 @@ console.log('2b) Eventos e imprevistos nuevos: Navidad, Fin de año y Reyes');
     }
     NUEVOS[k].forEach((t) => ok(vistos.has(t), `se ofrece ${t} (${FECHA[k]})`));
   });
-  ok(!jugarDias(5, '2027-01-07', 10).vistos.length, '7 de enero: sin ofertas de Reyes');
+  { const j = jugarDias(5, '2027-01-07', 10); ok(!j.s.contracts.some((c) => c.temporada === 'reyes'), '7 de enero: sin ofertas de Reyes'); }
   // Reyes: se arma con el equipo sugerido y se completa; el premio llega con 1 evento
   {
     const s = G.newGame(8); s.money = 60000; TP.setFecha('2027-01-04', s);
@@ -142,6 +142,58 @@ console.log('2b) Eventos e imprevistos nuevos: Navidad, Fin de año y Reyes');
       while (G.currentIncident(s) && n++ < 12) { if (/^tmp_(coro|santa|apagon|humo_dron|red)$/.test(s.currentEvent.incidents[s.currentEvent.step].key)) malos++; G.resolveIncident(s, 0); }
     }
     ok(malos === 0, 'sin temporada no salen los imprevistos de Navidad/Fin de año');
+  }
+  // Verano y pretemporada (7–31 ene): llena el hueco entre Reyes y Carnaval
+  {
+    ok(ids('2027-01-07') === 'verano' && ids('2027-01-20') === 'verano' && ids('2027-01-31') === 'verano' && ids('2027-02-01') === '' && ids('2027-01-06') === 'reyes', 'Verano y pretemporada: 7 al 31 de enero');
+    const TV = ['tmp_presentacion_club', 'tmp_festival_playa', 'tmp_amistoso_verano'];
+    TV.forEach((t) => ok(G.EVENT_TYPES[t] && G.EVENT_TYPES[t].temporada === 'verano', `${t} está registrado en verano`));
+    ok(G.tx('temp.verano.nombre') === 'Verano y pretemporada' && TV.every((t) => !/^ev\./.test(G.tx('ev.' + t))), 'Verano: textos en español');
+    const vistos = new Set(); let calor = 0, fuera = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const s = G.newGame(seed); TP.setFecha('2027-01-15', s);
+      for (let d = 0; d < 14; d++) { s.contracts.forEach((c) => { if (c.temporada === 'verano') vistos.add(c.type); }); G.nextDay(s); }
+    }
+    TV.forEach((t) => ok(vistos.has(t), `se ofrece ${t} (15 ene)`));
+    TV.forEach((tipo) => {
+      for (let seed = 1; seed <= 30; seed++) {
+        const s = G.newGame(seed); s.money = 80000; s.rep = 60; TP.setFecha('2027-01-15', s);
+        const c = G.addContract(s, tipo, 1, { noRival: true, especial: { temporada: 'verano', temporadaId: 'verano-2027' } });
+        if (!ok(!!c, 'se crea ' + tipo) ) break;
+        const lo = G.suggestLoadout(s, c.id);
+        if (!G.startEvent(s, c.id, lo.staffIds, lo.equipIds).ok) { ok(false, tipo + ' no arranca'); break; }
+        let inc, n = 0;
+        while ((inc = G.currentIncident(s)) && n++ < 12) {
+          if (s.currentEvent.incidents[s.currentEvent.step].key === 'tmp_calor') calor++;
+          const ch = inc.choices.findIndex((x) => x.ok); G.resolveIncident(s, ch >= 0 ? ch : inc.choices.length - 1);
+        }
+        const fin = G.finishEvent(s);
+        if (!ok(fin && fin.result, `${tipo} termina (semilla ${seed})`)) break;
+      }
+    });
+    ok(calor > 0, 'el imprevisto del calor aparece en verano (' + calor + ')');
+    for (let seed = 1; seed <= 40; seed++) {
+      const s = G.newGame(seed); s.money = 50000; s.rep = 40;
+      const c = G.addContract(s, 'concierto'); if (!c) continue;
+      const lo = G.suggestLoadout(s, c.id); if (!G.startEvent(s, c.id, lo.staffIds, lo.equipIds).ok) continue;
+      let n = 0;
+      while (G.currentIncident(s) && n++ < 12) { if (s.currentEvent.incidents[s.currentEvent.step].key === 'tmp_calor') fuera++; G.resolveIncident(s, 0); }
+    }
+    ok(fuera === 0, 'sin temporada no sale el imprevisto del calor');
+    // El premio: 3 eventos especiales dan dinero, trofeo y la sombrilla para la sede
+    const s = G.newGame(12); s.money = 90000; s.rep = 60; TP.setFecha('2027-01-10', s);
+    let premio = 0, guard = 0, jugados = 0;
+    while (jugados < 4 && guard++ < 60) {
+      const c = s.contracts.find((x) => x.temporada === 'verano');
+      const r = c && jugarEspecial(s, c.type);
+      if (!r) { G.nextDay(s); continue; }
+      jugados++;
+      if (r.extras.some((x) => x.premio)) premio++;
+    }
+    premio = premio === 1;
+    ok(premio && s.temporada.trofeos.some((t) => t.key === 'verano') && s.temporada.cosmeticos.includes('sombrilla'), 'Verano: 3 eventos dan el premio, el trofeo y la sombrilla');
+    const art = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'art.js'), 'utf8');
+    ok(art.includes("has('sombrilla')"), 'js/art.js dibuja la sombrilla en la sede');
   }
   // Determinismo: misma semilla y fecha en enero
   const a = jugarDias(31, '2027-01-02', 8).s, b = jugarDias(31, '2027-01-02', 8).s;

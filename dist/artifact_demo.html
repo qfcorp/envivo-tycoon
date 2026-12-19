@@ -4,18 +4,21 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <!-- app de iPhone (TukanIOS): sin tienda de dinero real; el primero de los diferidos, antes de conectar con el servidor -->
 <script>
-/* EN VIVO Tycoon — Tema de temporada (línea gráfica navideña).
+/* EN VIVO Tycoon — Tema de temporada (línea gráfica navideña y de San Valentín).
    Se carga SÍNCRONO en el (justo después de js/pwa.js) para que el atributo data-tema ya esté puesto antes de la
    primera pintura (si no, la pantalla parpadearía del tema normal al navideño). No hay scripts en línea (CSP).
-   - Activo del 1 de diciembre al 6 de enero (fecha del celular; igual que js/ui.js acepta window.__ENVIVO_FECHA y ?fecha=AAAA-MM-DD).
-   - ?tema=navidad lo fuerza, ?tema=normal lo apaga (sin guardar nada: es para demos y pruebas).
+   - Navidad: del 1 de diciembre al 6 de enero. San Valentín ('sanvalentin'): del 7 al 14 de febrero.
+     (fecha del celular; igual que js/ui.js acepta window.__ENVIVO_FECHA y ?fecha=AAAA-MM-DD).
+   - ?tema=navidad o ?tema=sanvalentin lo fuerza, ?tema=normal lo apaga (sin guardar nada: es para demos y pruebas).
    - Preferencia del jugador en localStorage 'envivo_tema': 'auto' (por defecto) o 'normal' (sin decoración).
-   - window.EnVivoTema = { activo() → 'navidad'|null, enTemporada() → boolean, pref() → 'auto'|'normal', set(pref) }.
-   Todo el diseño vive en index.html, bajo html[data-tema="navidad"]: fuera de temporada no cambia nada. */
+   - window.EnVivoTema = { activo() → 'navidad'|'sanvalentin'|null, enTemporada() → boolean, cual() → tema de la fecha o null,
+     pref() → 'auto'|'normal', set(pref), temporadaId() }.
+   Todo el diseño vive en index.html, bajo html[data-tema="..."]: fuera de temporada no cambia nada. */
 (function (root) {
   'use strict';
   const KEY = 'envivo_tema';
-  const COLOR_NORMAL = '#0d0f14', COLOR_NAVIDAD = '#0b1a1c';
+  const COLOR_NORMAL = '#0d0f14';
+  const COLORES = { navidad: '#0b1a1c', sanvalentin: '#1c0b14' };
   const q = (n) => { try { const m = new RegExp('[?&]' + n + '=([^&#]*)').exec(root.location.search); return m ? decodeURIComponent(m[1]) : null; } catch (e) { return null; } };
 
   function fechaHoy() {
@@ -27,16 +30,22 @@
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
-  // Del 1 de diciembre al 6 de enero (Reyes) incluidos: compara mes-día como texto
-  function enTemporada() { const md = fechaHoy().slice(5); return md >= '12-01' || md <= '01-06'; }
+  // Tema que toca por la fecha (compara mes-día como texto): Navidad 1 dic – 6 ene (Reyes); San Valentín 7 – 14 feb
+  function cual() {
+    const md = fechaHoy().slice(5);
+    if (md >= '12-01' || md <= '01-06') return 'navidad';
+    if (md >= '02-07' && md <= '02-14') return 'sanvalentin';
+    return null;
+  }
+  function enTemporada() { return cual() !== null; }
 
   function pref() { try { return root.localStorage.getItem(KEY) === 'normal' ? 'normal' : 'auto'; } catch (e) { return 'auto'; } }
 
   function activo() {
     const url = q('tema');
-    if (url === 'navidad') return 'navidad';
+    if (url === 'navidad' || url === 'sanvalentin') return url;
     if (url === 'normal') return null;
-    return pref() !== 'normal' && enTemporada() ? 'navidad' : null;
+    return pref() !== 'normal' ? cual() : null;
   }
 
   function aplicar() {
@@ -45,7 +54,7 @@
     if (t) el.setAttribute('data-tema', t); else el.removeAttribute('data-tema');
     try {
       const m = root.document.querySelector('meta[name="theme-color"]');
-      if (m) m.setAttribute('content', t ? COLOR_NAVIDAD : COLOR_NORMAL);
+      if (m) m.setAttribute('content', t ? COLORES[t] || COLOR_NORMAL : COLOR_NORMAL);
     } catch (e) { /* sin meta */ }
     return t;
   }
@@ -55,9 +64,13 @@
     return aplicar();
   }
 
-  // Clave de la temporada actual ('navidad-2026' vale del 1 dic 2026 al 6 ene 2027): para avisos que se cierran una vez
-  function temporadaId() { const f = fechaHoy(); const y = Number(f.slice(0, 4)); return 'navidad-' + (f.slice(5) <= '01-06' ? y - 1 : y); }
-  root.EnVivoTema = { activo, enTemporada, pref, set, temporadaId };
+  // Clave de la temporada actual ('navidad-2026' vale del 1 dic 2026 al 6 ene 2027; 'sanvalentin-2027'): para avisos que se cierran una vez
+  function temporadaId() {
+    const f = fechaHoy(); const y = Number(f.slice(0, 4));
+    const t = activo() || cual() || 'navidad';
+    return t === 'navidad' ? 'navidad-' + (f.slice(5) <= '01-06' ? y - 1 : y) : t + '-' + y;
+  }
+  root.EnVivoTema = { activo, enTemporada, cual, pref, set, temporadaId };
   aplicar();
 })(window);
 
@@ -964,8 +977,9 @@
   html[data-tema="navidad"] nav button.on span{color:var(--oro)}
   html[data-tema="navidad"] .story-tag{color:var(--oro)}
 
-  /* Cabecera: el punto rojo "en vivo" se vuelve un gorro de Papá Noel */
-  html[data-tema="navidad"] .tally{width:22px;height:20px;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M3 17C4 8 9 2 17 3c-2 3-2 6 0 9l3 5z' fill='%23e63946'/%3E%3Cpath d='M3 17C4 8 9 2 17 3' fill='none' stroke='%23ff7b84' stroke-width='1.2' stroke-linecap='round'/%3E%3Crect x='1.5' y='15.5' width='20' height='5' rx='2.5' fill='%23f6f6ef'/%3E%3Ccircle cx='18.5' cy='3.5' r='3' fill='%23f6f6ef'/%3E%3C/svg%3E") center/contain no-repeat;margin-inline-end:2px;filter:drop-shadow(0 0 5px #e6394688)}
+  /* Cabecera: el punto rojo "en vivo" se vuelve un gorro de Papá Noel (margen negativo: ocupa lo mismo que el punto, así el título no baja a 2 líneas) */
+  html[data-tema="navidad"] .tally{position:relative;width:11px;height:11px;border-radius:0;box-shadow:none;background:none}
+  html[data-tema="navidad"] .tally::before{content:"";position:absolute;left:-6px;top:-7px;width:22px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M3 17C4 8 9 2 17 3c-2 3-2 6 0 9l3 5z' fill='%23e63946'/%3E%3Cpath d='M3 17C4 8 9 2 17 3' fill='none' stroke='%23ff7b84' stroke-width='1.2' stroke-linecap='round'/%3E%3Crect x='1.5' y='15.5' width='20' height='5' rx='2.5' fill='%23f6f6ef'/%3E%3Ccircle cx='18.5' cy='3.5' r='3' fill='%23f6f6ef'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 5px #e6394688)}
   /* Luces de Navidad en el borde de abajo de la barra: dos juegos que parpadean por turnos (opacidad: casi gratis) */
   html[data-tema="navidad"] header::before,html[data-tema="navidad"] header::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:12px;pointer-events:none;
     background-repeat:repeat-x;background-size:72px 12px}
@@ -1009,6 +1023,54 @@
   @media (prefers-reduced-motion:reduce){
     html[data-tema="navidad"] body::after,html[data-tema="navidad"] header::before,html[data-tema="navidad"] header::after,html[data-tema="navidad"] .tally{animation:none}
     html[data-tema="navidad"] header::after{opacity:.7}
+  }
+
+  /* =====================================================================================================
+     Tema de temporada: SAN VALENTÍN. Solo con <html data-tema="sanvalentin"> (js/tema.js del 7 al 14 de febrero,
+     o ?tema=sanvalentin). Misma idea que Navidad: paleta, corazones que suben, luces rosadas y saludo. Sin imágenes externas.
+     ===================================================================================================== */
+  html[data-tema="sanvalentin"]{
+    --bg:#170a12; --panel:#251220; --panel2:#30182a; --line:#4d2a42;
+    --text:#fbf1f5; --muted:#c9a7b8;
+    --red:#ff4d6d; --amber:#ffb3c6; --green:#3fb274; --blue:#8ab6ff;
+    --rosa:#ff8fab; --oro:#ffc2d1;
+    background:radial-gradient(120% 55% at 50% 0,#3a1430 0,transparent 70%),radial-gradient(90% 40% at 50% 100%,#2b0f1f 0,transparent 70%),var(--bg);
+    background-attachment:fixed;
+  }
+  html[data-tema="sanvalentin"] body{background:transparent}
+  html[data-tema="sanvalentin"] header{background:linear-gradient(var(--bg) 82%,#170a1200);padding-bottom:16px;border-bottom:0;box-shadow:0 5px 0 -3px #8a2c55}
+  html[data-tema="sanvalentin"] nav{background:#1c0c17f2;border-top-color:#5a2c4a;position:fixed}
+  html[data-tema="sanvalentin"] .card{background:linear-gradient(160deg,#321528,var(--panel) 60%);border-color:#4d2a42}
+  html[data-tema="sanvalentin"] .chip{background:linear-gradient(160deg,#35172b,var(--panel));border-color:#5a2f4c}
+  html[data-tema="sanvalentin"] .btn.main{background:linear-gradient(180deg,#ff5c86,#d6265a);border-color:#ffc2d1aa;box-shadow:inset 0 1px 0 #ffffff50,0 0 0 1px #0004}
+  html[data-tema="sanvalentin"] .tab-on,html[data-tema="sanvalentin"] nav button.on{color:#fff}
+  html[data-tema="sanvalentin"] nav button.on span{color:var(--rosa)}
+  html[data-tema="sanvalentin"] .story-tag{color:var(--rosa)}
+  /* El punto rojo "en vivo" se vuelve un corazón que late */
+  html[data-tema="sanvalentin"] .tally{position:relative;width:11px;height:11px;border-radius:0;box-shadow:none;background:none}
+  html[data-tema="sanvalentin"] .tally::before{content:"";position:absolute;left:-4px;top:-4px;width:19px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21C5 15 1 11 1 6.5 1 3.4 3.4 1 6.5 1 8.8 1 10.8 2.3 12 4.2 13.2 2.3 15.2 1 17.5 1 20.6 1 23 3.4 23 6.5 23 11 19 15 12 21z' fill='%23ff4d6d'/%3E%3Cpath d='M5 6c0-1.5 1-2.5 2.5-2.5' stroke='%23ffd1dc' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 5px #ff4d6d99);animation:sv-late 1.2s ease-in-out infinite}
+  @keyframes sv-late{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+  /* Luces rosadas y blancas en el borde de abajo de la barra */
+  html[data-tema="sanvalentin"] header::before,html[data-tema="sanvalentin"] header::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:12px;pointer-events:none;background-repeat:repeat-x;background-size:72px 12px}
+  html[data-tema="sanvalentin"] header::before{background-image:radial-gradient(circle at 9px 7px,#ff4d6d 0 3.4px,#ff4d6d55 3.5px 5.5px,transparent 6px),radial-gradient(circle at 45px 7px,#ffc2d1 0 3.4px,#ffc2d155 3.5px 5.5px,transparent 6px);animation:navi-luz 1.8s steps(1) infinite}
+  html[data-tema="sanvalentin"] header::after{background-image:radial-gradient(circle at 27px 7px,#fff 0 3px,#ffffff55 3.1px 5px,transparent 5.5px),radial-gradient(circle at 63px 7px,#ff8fab 0 3.4px,#ff8fab55 3.5px 5.5px,transparent 6px);animation:navi-luz 1.8s steps(1) infinite -.9s}
+  /* Ventanas: cinta a rayas rosadas arriba y corazones en el rótulo */
+  html[data-tema="sanvalentin"] .modal{background:linear-gradient(170deg,#3a1832,var(--panel) 55%);border-color:#5a2f4c;border-top:0;position:relative}
+  html[data-tema="sanvalentin"] .modal::before{content:"";display:block;height:6px;margin:-18px -16px 12px;background:repeating-linear-gradient(135deg,#ff4d6d 0 9px,#ffe3ea 9px 18px)}
+  html[data-tema="sanvalentin"] .story-tag::before{content:"\1F498\00a0"}
+  html[data-tema="sanvalentin"] .story-tag::after{content:"\00a0\2665\FE0E"}
+  html[data-tema="sanvalentin"] nav button[data-tab="tienda"]::after{content:"\1F49D";position:absolute;top:1px;inset-inline-start:calc(50% + 7px);font-size:11px;line-height:1;pointer-events:none}
+  /* Saludo (Inicio y primera ventana) */
+  html[data-tema="sanvalentin"] .navi-saludo{display:flex;align-items:center;gap:10px;margin:8px 0 12px;padding:10px 12px;border-radius:var(--radius);
+    background:linear-gradient(100deg,#9b1d4a,#5a1d5f);border:1px solid #ffc2d188;color:#fff;font-family:var(--f-head);font-weight:800;font-size:18px;letter-spacing:.5px}
+  html[data-tema="sanvalentin"] .navi-saludo small{display:block;font-family:var(--f-body);font-weight:400;font-size:12.5px;letter-spacing:0;color:#ffd6e0}
+  /* Corazones que suben despacio: dos capas fijas, solo con transform (mosaico de 600px) */
+  html[data-tema="sanvalentin"] body::after{content:"";position:fixed;z-index:7;pointer-events:none;left:-40px;right:-40px;top:0;bottom:-600px;opacity:.55;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cg fill='%23ff4d6d'%3E%3Cpath transform='translate(30 40) scale(.5)' d='M12 21C5 15 1 11 1 6.5 1 3.4 3.4 1 6.5 1 8.8 1 10.8 2.3 12 4.2 13.2 2.3 15.2 1 17.5 1 20.6 1 23 3.4 23 6.5 23 11 19 15 12 21z'/%3E%3Cpath transform='translate(190 170) scale(.7)' d='M12 21C5 15 1 11 1 6.5 1 3.4 3.4 1 6.5 1 8.8 1 10.8 2.3 12 4.2 13.2 2.3 15.2 1 17.5 1 20.6 1 23 3.4 23 6.5 23 11 19 15 12 21z'/%3E%3C/g%3E%3Cpath fill='%23ffc2d1' transform='translate(120 250) scale(.4)' d='M12 21C5 15 1 11 1 6.5 1 3.4 3.4 1 6.5 1 8.8 1 10.8 2.3 12 4.2 13.2 2.3 15.2 1 17.5 1 20.6 1 23 3.4 23 6.5 23 11 19 15 12 21z'/%3E%3C/svg%3E");
+    background-size:300px 300px;animation:sv-sube 22s linear infinite;will-change:transform}
+  @keyframes sv-sube{to{transform:translate3d(-30px,-600px,0)}}
+  @media (prefers-reduced-motion:reduce){
+    html[data-tema="sanvalentin"] body::after,html[data-tema="sanvalentin"] header::before,html[data-tema="sanvalentin"] header::after,html[data-tema="sanvalentin"] .tally::before{animation:none}
   }
 </style>
 <header class="gut">
@@ -2979,6 +3041,9 @@
     "tema.boton": "Christmas decorations",
     "tema.auto": "Automatic",
     "tema.apagada": "Off",
+    "tema.sv_saludo": "Happy Valentine's Day!",
+    "tema.sv_saludo_sub": "Your production company is full of hearts.",
+    "tema.sv_boton": "Valentine's decorations",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     "clip.titulo": "Your play of the day on video",
     "clip.boton": "Share video",
@@ -5231,6 +5296,18 @@
     "ev.tmp_cuenta_regresiva": "New Year's countdown broadcast at Plaza Grande",
     "ev.tmp_gala_fin_anio": "Year-End Gala at the TV studio",
     "ev.tmp_reyes": "Three Kings cavalcade through the city",
+    "temp.verano.nombre": "Summer and preseason",
+    "temp.verano.premio": "Beach umbrella at the entrance",
+    "temp.verano.trofeo": "Summer Sun Trophy",
+    "ev.tmp_presentacion_club": "Club presentation night at its stadium",
+    "ev.tmp_festival_playa": "Summer beach festival",
+    "ev.tmp_amistoso_verano": "International preseason friendly",
+    "inc.tmp_calor.t": "The midday sun overheats the encoder and the signal drops",
+    "inc.tmp_calor.o0": "Have the broadcast technician move it to the shade with a fan",
+    "inc.tmp_calor.o1": "Keep going and pray",
+    "inc.tmp_calor.r0": "{nombre} cooled it down in time: the signal came back in seconds",
+    "inc.tmp_calor.r1": "{nombre} was too slow: two drops on air",
+    "inc.tmp_calor.r2": "The signal dropped three times and the chat filled with complaints",
     "inc.tmp_coro.t": "The choir's wireless mics pick up another signal and a buzz comes through",
     "inc.tmp_coro.o0": "Have the sound engineer change frequency",
     "inc.tmp_coro.o1": "Keep going with the buzz",
@@ -7594,6 +7671,9 @@
     "tema.boton": "Decoração de Natal",
     "tema.auto": "Automática",
     "tema.apagada": "Desligada",
+    "tema.sv_saludo": "Feliz Dia dos Namorados!",
+    "tema.sv_saludo_sub": "Sua produtora se encheu de corações.",
+    "tema.sv_boton": "Decoração de Dia dos Namorados",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };
@@ -9433,6 +9513,18 @@
     "ev.tmp_cuenta_regresiva": "Transmissão de Ano Novo na Plaza Grande",
     "ev.tmp_gala_fin_anio": "Gala de Fim de Ano no estúdio de TV",
     "ev.tmp_reyes": "Cavalgada dos Reis Magos pela cidade",
+    "temp.verano.nombre": "Verão e pré-temporada",
+    "temp.verano.premio": "Guarda-sol de praia na entrada",
+    "temp.verano.trofeo": "Troféu Sol de Verão",
+    "ev.tmp_presentacion_club": "Noite de apresentação do clube no seu estádio",
+    "ev.tmp_festival_playa": "Festival de verão na praia",
+    "ev.tmp_amistoso_verano": "Amistoso internacional de pré-temporada",
+    "inc.tmp_calor.t": "O sol do meio-dia superaquece o encoder e o sinal cai",
+    "inc.tmp_calor.o0": "O técnico de transmissão o coloca na sombra com um ventilador",
+    "inc.tmp_calor.o1": "Seguir e rezar",
+    "inc.tmp_calor.r0": "{nombre} esfriou a tempo: o sinal voltou em segundos",
+    "inc.tmp_calor.r1": "{nombre} demorou: duas quedas no ar",
+    "inc.tmp_calor.r2": "O sinal caiu três vezes e o chat se encheu de reclamações",
     "inc.tmp_coro.t": "Os microfones sem fio do coro pegam outro sinal e surge um zumbido",
     "inc.tmp_coro.o0": "Pedir que o técnico de som mude de frequência",
     "inc.tmp_coro.o1": "Seguir com o zumbido",
@@ -11796,6 +11888,9 @@
     "tema.boton": "Décorations de Noël",
     "tema.auto": "Automatique",
     "tema.apagada": "Désactivées",
+    "tema.sv_saludo": "Joyeuse Saint-Valentin !",
+    "tema.sv_saludo_sub": "Votre société de production est pleine de cœurs.",
+    "tema.sv_boton": "Décoration de Saint-Valentin",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };
@@ -13635,6 +13730,18 @@
     "ev.tmp_cuenta_regresiva": "Direct du Nouvel An sur la Plaza Grande",
     "ev.tmp_gala_fin_anio": "Gala de fin d'année au studio de télé",
     "ev.tmp_reyes": "Cavalcade des Rois mages à travers la ville",
+    "temp.verano.nombre": "Été et présaison",
+    "temp.verano.premio": "Parasol de plage à l'entrée",
+    "temp.verano.trofeo": "Trophée Soleil d'été",
+    "ev.tmp_presentacion_club": "Soirée de présentation du club dans son stade",
+    "ev.tmp_festival_playa": "Festival d'été sur la plage",
+    "ev.tmp_amistoso_verano": "Match amical international de présaison",
+    "inc.tmp_calor.t": "Le soleil de midi fait surchauffer l'encodeur et le signal coupe",
+    "inc.tmp_calor.o0": "Le technicien de diffusion le met à l'ombre avec un ventilateur",
+    "inc.tmp_calor.o1": "Continuer et prier",
+    "inc.tmp_calor.r0": "{nombre} l'a refroidi à temps : le signal est revenu en quelques secondes",
+    "inc.tmp_calor.r1": "{nombre} a tardé : deux coupures à l'antenne",
+    "inc.tmp_calor.r2": "Le signal a coupé trois fois et le chat s'est rempli de plaintes",
     "inc.tmp_coro.t": "Les micros sans fil du chœur captent un autre signal et un bourdonnement s'installe",
     "inc.tmp_coro.o0": "Demander à l'ingénieur du son de changer de fréquence",
     "inc.tmp_coro.o1": "Continuer avec le bourdonnement",
@@ -15999,6 +16106,9 @@
     "tema.boton": "Weihnachtsdeko",
     "tema.auto": "Automatisch",
     "tema.apagada": "Aus",
+    "tema.sv_saludo": "Alles Liebe zum Valentinstag!",
+    "tema.sv_saludo_sub": "Deine Produktionsfirma ist voller Herzen.",
+    "tema.sv_boton": "Valentinstags-Deko",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };
@@ -17838,6 +17948,18 @@
     "ev.tmp_cuenta_regresiva": "Neujahrsübertragung auf der Plaza Grande",
     "ev.tmp_gala_fin_anio": "Silvestergala im TV-Studio",
     "ev.tmp_reyes": "Dreikönigs-Kavalkade durch die Stadt",
+    "temp.verano.nombre": "Sommer und Saisonvorbereitung",
+    "temp.verano.premio": "Sonnenschirm am Eingang",
+    "temp.verano.trofeo": "Sommersonne-Trophäe",
+    "ev.tmp_presentacion_club": "Präsentationsabend des Vereins im eigenen Stadion",
+    "ev.tmp_festival_playa": "Sommerfestival am Strand",
+    "ev.tmp_amistoso_verano": "Internationales Testspiel der Saisonvorbereitung",
+    "inc.tmp_calor.t": "Die Mittagssonne überhitzt den Encoder und das Signal bricht ab",
+    "inc.tmp_calor.o0": "Der Übertragungstechniker stellt ihn mit einem Ventilator in den Schatten",
+    "inc.tmp_calor.o1": "Weitermachen und beten",
+    "inc.tmp_calor.r0": "{nombre} hat ihn rechtzeitig gekühlt: das Signal war in Sekunden zurück",
+    "inc.tmp_calor.r1": "{nombre} war zu langsam: zwei Aussetzer auf Sendung",
+    "inc.tmp_calor.r2": "Das Signal fiel dreimal aus und der Chat füllte sich mit Beschwerden",
     "inc.tmp_coro.t": "Die Funkmikros des Chors fangen ein anderes Signal ein und es brummt",
     "inc.tmp_coro.o0": "Den Tonmeister die Frequenz wechseln lassen",
     "inc.tmp_coro.o1": "Mit dem Brummen weitermachen",
@@ -20201,6 +20323,9 @@
     "tema.boton": "Decorazioni natalizie",
     "tema.auto": "Automatica",
     "tema.apagada": "Spente",
+    "tema.sv_saludo": "Buon San Valentino!",
+    "tema.sv_saludo_sub": "La tua casa di produzione si è riempita di cuori.",
+    "tema.sv_boton": "Decorazioni di San Valentino",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };
@@ -22040,6 +22165,18 @@
     "ev.tmp_cuenta_regresiva": "Diretta di Capodanno in Plaza Grande",
     "ev.tmp_gala_fin_anio": "Gran Galà di fine anno nello studio TV",
     "ev.tmp_reyes": "Cavalcata dei Re Magi per la città",
+    "temp.verano.nombre": "Estate e precampionato",
+    "temp.verano.premio": "Ombrellone da spiaggia all'ingresso",
+    "temp.verano.trofeo": "Trofeo Sole d'Estate",
+    "ev.tmp_presentacion_club": "Serata di presentazione del club nel suo stadio",
+    "ev.tmp_festival_playa": "Festival estivo in spiaggia",
+    "ev.tmp_amistoso_verano": "Amichevole internazionale di precampionato",
+    "inc.tmp_calor.t": "Il sole di mezzogiorno surriscalda l'encoder e il segnale cade",
+    "inc.tmp_calor.o0": "Il tecnico di trasmissione lo mette all'ombra con un ventilatore",
+    "inc.tmp_calor.o1": "Andare avanti e pregare",
+    "inc.tmp_calor.r0": "{nombre} l'ha raffreddato in tempo: il segnale è tornato in pochi secondi",
+    "inc.tmp_calor.r1": "{nombre} ci ha messo troppo: due cadute in onda",
+    "inc.tmp_calor.r2": "Il segnale è caduto tre volte e la chat si è riempita di lamentele",
     "inc.tmp_coro.t": "I microfoni wireless del coro agganciano un altro segnale e si sente un ronzio",
     "inc.tmp_coro.o0": "Far cambiare frequenza al fonico",
     "inc.tmp_coro.o1": "Andare avanti con il ronzio",
@@ -24403,6 +24540,9 @@
     "tema.boton": "Рождественский декор",
     "tema.auto": "Авто",
     "tema.apagada": "Выкл.",
+    "tema.sv_saludo": "С Днём святого Валентина!",
+    "tema.sv_saludo_sub": "Ваша студия полна сердечек.",
+    "tema.sv_boton": "Украшения ко Дню святого Валентина",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };
@@ -26242,6 +26382,18 @@
     "ev.tmp_cuenta_regresiva": "Новогодняя трансляция на Пласа-Гранде",
     "ev.tmp_gala_fin_anio": "Новогодний гала-вечер в телестудии",
     "ev.tmp_reyes": "Кавалькада Трёх Королей по городу",
+    "temp.verano.nombre": "Лето и предсезонка",
+    "temp.verano.premio": "Пляжный зонт у входа",
+    "temp.verano.trofeo": "Трофей «Летнее солнце»",
+    "ev.tmp_presentacion_club": "Вечер презентации клуба на его стадионе",
+    "ev.tmp_festival_playa": "Летний фестиваль на пляже",
+    "ev.tmp_amistoso_verano": "Международный товарищеский матч предсезонки",
+    "inc.tmp_calor.t": "Полуденное солнце перегревает энкодер, и сигнал пропадает",
+    "inc.tmp_calor.o0": "Техник трансляции ставит его в тень с вентилятором",
+    "inc.tmp_calor.o1": "Продолжать и надеяться",
+    "inc.tmp_calor.r0": "{nombre} вовремя его охладил: сигнал вернулся за секунды",
+    "inc.tmp_calor.r1": "{nombre} не успел: два обрыва в эфире",
+    "inc.tmp_calor.r2": "Сигнал пропадал трижды, и чат заполнился жалобами",
     "inc.tmp_coro.t": "Беспроводные микрофоны хора ловят чужой сигнал, и в звуке появляется гул",
     "inc.tmp_coro.o0": "Пусть звукорежиссёр сменит частоту",
     "inc.tmp_coro.o1": "Продолжать с гулом",
@@ -28606,6 +28758,9 @@
     "tema.boton": "Noel süslemeleri",
     "tema.auto": "Otomatik",
     "tema.apagada": "Kapalı",
+    "tema.sv_saludo": "Sevgililer Günün kutlu olsun!",
+    "tema.sv_saludo_sub": "Yapım şirketin kalplerle doldu.",
+    "tema.sv_boton": "Sevgililer Günü süslemeleri",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };
@@ -30446,6 +30601,18 @@
     "ev.tmp_cuenta_regresiva": "Plaza Grande'de Yılbaşı yayını",
     "ev.tmp_gala_fin_anio": "TV stüdyosunda Yılsonu Galası",
     "ev.tmp_reyes": "Şehirde Üç Kral atlı geçidi",
+    "temp.verano.nombre": "Yaz ve sezon öncesi",
+    "temp.verano.premio": "Girişte plaj şemsiyesi",
+    "temp.verano.trofeo": "Yaz Güneşi Kupası",
+    "ev.tmp_presentacion_club": "Kulübün kendi stadında tanıtım gecesi",
+    "ev.tmp_festival_playa": "Plajda yaz festivali",
+    "ev.tmp_amistoso_verano": "Sezon öncesi uluslararası hazırlık maçı",
+    "inc.tmp_calor.t": "Öğle güneşi encoder'ı aşırı ısıtıyor ve sinyal kesiliyor",
+    "inc.tmp_calor.o0": "Yayın teknisyeni onu vantilatörle gölgeye alsın",
+    "inc.tmp_calor.o1": "Devam et ve dua et",
+    "inc.tmp_calor.r0": "{nombre} zamanında soğuttu: sinyal saniyeler içinde geri geldi",
+    "inc.tmp_calor.r1": "{nombre} geç kaldı: yayında iki kesinti",
+    "inc.tmp_calor.r2": "Sinyal üç kez kesildi ve sohbet şikâyetlerle doldu",
     "inc.tmp_coro.t": "Koronun kablosuz mikrofonları başka bir sinyale karışıyor ve uğultu geliyor",
     "inc.tmp_coro.o0": "Ses teknisyeni frekansı değiştirsin",
     "inc.tmp_coro.o1": "Uğultuyla devam et",
@@ -32810,6 +32977,9 @@
     "tema.boton": "Dekorasi Natal",
     "tema.auto": "Otomatis",
     "tema.apagada": "Mati",
+    "tema.sv_saludo": "Selamat Hari Valentine!",
+    "tema.sv_saludo_sub": "Rumah produksimu penuh dengan hati.",
+    "tema.sv_boton": "Dekorasi Hari Valentine",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };
@@ -34649,6 +34819,18 @@
     "ev.tmp_cuenta_regresiva": "Siaran Tahun Baru di Plaza Grande",
     "ev.tmp_gala_fin_anio": "Gala Akhir Tahun di studio TV",
     "ev.tmp_reyes": "Kirab Tiga Raja keliling kota",
+    "temp.verano.nombre": "Musim panas dan pramusim",
+    "temp.verano.premio": "Payung pantai di pintu masuk",
+    "temp.verano.trofeo": "Trofi Matahari Musim Panas",
+    "ev.tmp_presentacion_club": "Malam peluncuran klub di stadionnya",
+    "ev.tmp_festival_playa": "Festival musim panas di pantai",
+    "ev.tmp_amistoso_verano": "Laga persahabatan internasional pramusim",
+    "inc.tmp_calor.t": "Matahari siang membuat encoder terlalu panas dan sinyal putus",
+    "inc.tmp_calor.o0": "Minta teknisi siaran memindahkannya ke tempat teduh dengan kipas",
+    "inc.tmp_calor.o1": "Lanjut dan berdoa",
+    "inc.tmp_calor.r0": "{nombre} mendinginkannya tepat waktu: sinyal kembali dalam hitungan detik",
+    "inc.tmp_calor.r1": "{nombre} terlambat: dua kali putus saat siaran",
+    "inc.tmp_calor.r2": "Sinyal putus tiga kali dan obrolan penuh keluhan",
     "inc.tmp_coro.t": "Mikrofon nirkabel paduan suara bentrok dengan sinyal lain dan terdengar dengung",
     "inc.tmp_coro.o0": "Minta penata suara ganti frekuensi",
     "inc.tmp_coro.o1": "Lanjut dengan dengungnya",
@@ -37012,6 +37194,9 @@
     "tema.boton": "圣诞装饰",
     "tema.auto": "自动",
     "tema.apagada": "关闭",
+    "tema.sv_saludo": "情人节快乐！",
+    "tema.sv_saludo_sub": "你的制作公司充满了爱心。",
+    "tema.sv_boton": "情人节装饰",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };
@@ -38851,6 +39036,18 @@
     "ev.tmp_cuenta_regresiva": "大广场跨年直播",
     "ev.tmp_gala_fin_anio": "电视演播室年终盛典",
     "ev.tmp_reyes": "三王骑行巡游全城",
+    "temp.verano.nombre": "夏季与季前赛",
+    "temp.verano.premio": "门口的沙滩遮阳伞",
+    "temp.verano.trofeo": "夏日骄阳奖杯",
+    "ev.tmp_presentacion_club": "俱乐部主场亮相之夜",
+    "ev.tmp_festival_playa": "海滩夏日音乐节",
+    "ev.tmp_amistoso_verano": "季前国际友谊赛",
+    "inc.tmp_calor.t": "正午的太阳让编码器过热，信号中断",
+    "inc.tmp_calor.o0": "让传输技术员把它挪到阴凉处并用风扇降温",
+    "inc.tmp_calor.o1": "继续播出，祈祷没事",
+    "inc.tmp_calor.r0": "{nombre}及时降温：信号几秒钟就恢复了",
+    "inc.tmp_calor.r1": "{nombre}动作太慢：直播中断了两次",
+    "inc.tmp_calor.r2": "信号断了三次，聊天区满是抱怨",
     "inc.tmp_coro.t": "合唱团的无线麦克风串到别的信号，传出嗡嗡声",
     "inc.tmp_coro.o0": "让调音师换频率",
     "inc.tmp_coro.o1": "继续忍着嗡嗡声",
@@ -39315,6 +39512,9 @@
     'tema.boton': 'Decoración navideña',
     'tema.auto': 'Automática',
     'tema.apagada': 'Apagada',
+    'tema.sv_saludo': '¡Feliz San Valentín!',
+    'tema.sv_saludo_sub': 'Tu productora se llenó de corazones.',
+    'tema.sv_boton': 'Decoración de San Valentín',
     'historia.nuevo_cap': 'Nuevo capítulo',
     'historia.entendido': 'Entendido',
 
@@ -42726,6 +42926,18 @@
     "ev.tmp_cuenta_regresiva": "Transmisión de Año Nuevo en la Plaza Grande",
     "ev.tmp_gala_fin_anio": "Gala de Fin de Año en el estudio de TV",
     "ev.tmp_reyes": "Cabalgata de Reyes Magos por la ciudad",
+    "temp.verano.nombre": "Verano y pretemporada",
+    "temp.verano.premio": "Sombrilla de playa en la entrada",
+    "temp.verano.trofeo": "Trofeo Sol de Verano",
+    "ev.tmp_presentacion_club": "Noche de presentación del club en su estadio",
+    "ev.tmp_festival_playa": "Festival de verano en la playa",
+    "ev.tmp_amistoso_verano": "Amistoso internacional de pretemporada",
+    "inc.tmp_calor.t": "El sol del mediodía recalienta el encoder y la señal se corta",
+    "inc.tmp_calor.o0": "Que el técnico de transmisión lo ponga a la sombra con ventilador",
+    "inc.tmp_calor.o1": "Seguir y rezar",
+    "inc.tmp_calor.r0": "{nombre} lo enfrió a tiempo: la señal volvió en segundos",
+    "inc.tmp_calor.r1": "{nombre} tardó: dos cortes al aire",
+    "inc.tmp_calor.r2": "La señal se cayó tres veces y el chat se llenó de quejas",
     "temp.req.dron": "dron",
     "temp.req.grua": "grúa",
     "temp.req.cams": "{n} cámaras o más",
@@ -47687,6 +47899,29 @@
   ];
   NUEVAS.forEach((t) => TEMPORADAS.push(t));
 
+  /* ---------- Verano y pretemporada (7 al 31 de enero): llena el hueco entre Reyes y Carnaval (pedido dic. 2026) ----------
+     Presentación de los clubes en su estadio, festivales en la playa y amistosos de pretemporada. Solo en la partida. */
+  TEMPORADAS.push({ key: 'verano', icon: '🏖️', desde: '01-07', hasta: '01-31', overlay: 'confeti', pago: 1.5, cada: 2, max: 8,
+    meta: { n: 3 }, premios: { dinero: 3500, fama: 4, cosmetico: 'sombrilla' },
+    eventos: {
+      tmp_presentacion_club: { icon: '🎇', escena: 'final', posDe: 'final', cams: [4, 5], audio: true, stream: 1, outdoor: 1, diff: 4, pay: [2800, 5600], deporte: true, entrevistas: true,
+        clients: ['Club Atlético del Valle', 'Sporting Pichincha', 'Deportivo Cumbayá FC'],
+        crew: 'director 1/1, productor 1/1, camarografo 3/4, cablero 1/1, sonidista 1/1, operador_graficos 1/1, piloto_dron 0/1, tecnico_transmision 1/1, coordinador_piso 0/1',
+        crewReal: REAL_FINAL,
+        positions: [FUT.principal, FUT.cerrada, FUT.cancha, FUT.contra, FUT.dron, FUT.steadi, FUT.bi, FUT.bd],
+        req: [{ t: 'cams', n: 4 }, { t: 'dron' }] },
+      tmp_festival_playa: { icon: '🏖️', escena: 'concierto', posDe: 'concierto', cams: [3, 4], audio: true, stream: 1, outdoor: 1, diff: 4, pay: [2200, 4600],
+        clients: ['Municipio de Salinas', 'Festival Sol y Arena', 'Radio Playa Brava FM'],
+        crew: 'director 1/1, productor 1/1, camarografo 3/4, cablero 1/2, sonidista 1/1, piloto_dron 0/1, tecnico_transmision 1/1, coordinador_piso 1/1',
+        positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['foso', 'hombro'], ['jib', 'grua'], ['dron', 'aerea'], ['steadicam', 'hombro']],
+        req: [{ t: 'cams', n: 3 }, { t: 'dron' }] },
+      tmp_amistoso_verano: { icon: '⚽', escena: 'final', posDe: 'ligapro', cams: [3, 4], audio: true, stream: 1, outdoor: 1, diff: 3, pay: [1600, 3400], deporte: true, entrevistas: true,
+        clients: ['Copa de Verano del Pacífico', 'Deportivo Cumbayá FC', 'Canal Gol Internacional'],
+        crew: 'director 1/1, productor 0/1, camarografo 3/4, cablero 1/1, sonidista 1/1, operador_repeticion 0/1, operador_graficos 0/1, tecnico_transmision 1/1',
+        positions: [FUT.principal, FUT.cerrada, FUT.ai, FUT.ad, FUT.cancha, FUT.contra],
+        req: [{ t: 'cams', n: 3 }] },
+    } });
+
   /* ---------- Fechas sin reloj (solo aritmética, así la lógica sigue determinista) ---------- */
   // Día absoluto (días desde 1970-01-01) de una fecha civil (algoritmo de H. Hinnant)
   function diaAbs(y, m, d) {
@@ -47903,9 +48138,10 @@
     need: (s, ev) => (ev.equip.some((e) => /bonding/.test(H.itemOf(e).subtipo || '')) ? null : H.NEED('need.bonding')) });
   // eventos_servidor: imprevistos propios de las temporadas nuevas (VAR que se cae, aguacero, bengalas, pantalla gigante, mariachi)
   imprevisto('evs_var', { when: deTemp('copa_femenina', 'final_continental', 'gran_final_nacional'), rol: 'operador_repeticion', peso: 6, q: [3, -5, -10] });
-  imprevisto('evs_lluvia', { when: deTemp('copa_femenina', 'final_continental', 'gran_final_nacional', 'semana_finales'), need: (s, ev) => (H.hasCat(ev, 'rain') ? null : H.NEED('need.rain')), peso: 5, q: [1, -5, -10] });
-  imprevisto('evs_bengalas', { when: deTemp('final_continental', 'gran_final_nacional'), rol: 'shader', peso: 4, q: [2, -4, -8] });
+  imprevisto('evs_lluvia', { when: deTemp('copa_femenina', 'final_continental', 'gran_final_nacional', 'semana_finales', 'verano'), need: (s, ev) => (H.hasCat(ev, 'rain') ? null : H.NEED('need.rain')), peso: 5, q: [1, -5, -10] });
+  imprevisto('evs_bengalas', { when: deTemp('final_continental', 'gran_final_nacional', 'verano'), rol: 'shader', peso: 4, q: [2, -4, -8] });
   imprevisto('evs_pantalla', { when: deTemp('semana_finales'), rol: 'tecnico_transmision', peso: 5, q: [2, -5, -9] });
+  imprevisto('tmp_calor', { when: deTemp('verano'), rol: 'tecnico_transmision', peso: 5, q: [2, -5, -9] });
   imprevisto('evs_mariachi', { when: deTemp('dia_madre'), rol: 'sonidista', peso: 6, q: [3, -4, -8] });
   // Geometría de las cámaras de los eventos nuevos (logic.js geoEvento): estadio para el fútbol, escenario para los demás
   try {
@@ -51691,6 +51927,8 @@
     if (has('corazones')) out.cielo += `<g class="hq-cosm hq-corazones">${[[110, 30], [200, 26], [250, 36]].map(([x, y]) => `<path transform="translate(${x} ${y}) scale(.7)" d="M0 4C-6-2-10 2-8 6l8 8 8-8c2-4-2-8-8-2z" fill="#ff5a8a" class="twinkle"/>`).join('')}</g>`;
     if (has('banderines')) out.cielo += `<g class="hq-cosm hq-banderines"><path d="M40 20q140 30 280 0" stroke="#c5ccd6" fill="none"/>${Array.from({ length: 12 }, (_, i) => { const x = 50 + i * 23, y = 20 + Math.sin((i + 0.5) / 12 * Math.PI) * 14; return `<path d="M${x} ${y.toFixed(1)}l6 0-3 8z" fill="${['#ff5a5a', '#ffd27a', '#5ad1ff', '#7dff9a'][i % 4]}"/>`; }).join('')}</g>`;
     if (has('arbol')) out.piso += `<g class="hq-cosm hq-arbol" transform="translate(318 140)"><rect x="-2" y="-6" width="4" height="6" fill="#6b4a2a"/><path d="M0-44L-13-20h6L-15-6h30L7-20h6z" fill="#2f8f5b"/>${[[-6, -14, '#ff5a5a'], [5, -22, '#ffd27a'], [-3, -30, '#5ad1ff'], [8, -12, '#ff8fb1'], [-9, -9, '#ffd27a']].map(([x, y, col]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="${col}" class="blink"/>`).join('')}<path d="M0-49l1.6 3.4h3.6l-2.9 2.2 1.1 3.6L0-42l-3.4 2.2 1.1-3.6-2.9-2.2h3.6z" fill="#ffd27a" class="twinkle"/></g>`;
+    // Verano y pretemporada (enero): sombrilla de playa a rayas con su silla
+    if (has('sombrilla')) out.piso += `<g class="hq-cosm hq-sombrilla" transform="translate(300 140)"><path d="M0 0V-30" stroke="#8a8f99" stroke-width="1.4"/><path d="M-18-28Q0-44 18-28Z" fill="#ff8a1f"/><path d="M-6-28Q0-44 6-28Z" fill="#fff"/><path d="M-18-28Q-12-32-6-28M6-28Q12-32 18-28" stroke="#d96a10" stroke-width=".8" fill="none"/><path d="M8 0l4-8h8l-3 8" stroke="#5ad1ff" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g>`;
     if (has('calabazas')) out.piso += `<g class="hq-cosm hq-calabazas">${[[48, 137], [312, 137]].map(([x, y]) => `<g transform="translate(${x} ${y})"><ellipse rx="7" ry="5" fill="#ff8a1f"/><path d="M-1-5v-3" stroke="#3b7a2a" stroke-width="2"/><path d="M-4-1l2-2 2 2zM1-1l2-2 2 2z" fill="#ffd27a"/></g>`).join('')}</g>`;
     // Decoraciones de los eventos del servidor y temporadas nuevas (src/EventosServidor.php COSMETICOS, js/temporadas.js, bloque eventos_servidor)
     if (has('evs_estrella')) out.cielo += `<path class="hq-cosm hq-evs-estrella twinkle" transform="translate(${roofX - 26} ${roofY - 14}) scale(1.5)" d="M0-7l2 5h5l-4 3 2 5-5-3-5 3 2-5-4-3h5z" fill="#fff4c2" stroke="#ffd27a" stroke-width=".6"/>`;
@@ -53779,7 +54017,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     try {
       const r = await fetch(ruta, {
         method,
-        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v57', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
+        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v58', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
           canalIOS()),   // app de iPhone (también con ?origen=ios): el servidor rechaza los pagos con dinero real
         credentials: 'same-origin',
         cache: 'no-store',
@@ -53963,7 +54201,13 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   // aquí solo se aplica el descuento VIP. Así lo que se muestra (Bodega, flota) es lo mismo que se cobra.
   const repairCostLogica = G.repairCost;
   function costoReparar(e) {
-    const c = Math.max(0, repairCostLogica(e) || 0);
+    let c = Math.max(0, repairCostLogica(e) || 0);
+    // Investigación "Taller compartido" de la asociación: -5 % por nivel (AyudaAsoc.multReparar, entre 0,5 y 1)
+    try {
+      const A = root.AyudaAsoc;
+      const m = A && typeof A.multReparar === 'function' ? Number(A.multReparar()) : 1;
+      if (isFinite(m) && m > 0 && m < 1) c = Math.round(c * m);
+    } catch (err) { /* sin asociación: precio normal */ }
     const p = paseActual();
     return p ? Math.round(c * (100 - p.descuento) / 100) : c;
   }
@@ -54923,7 +55167,8 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   const saludoCerrado = () => { try { return localStorage.getItem('envivo_saludo') === window.EnVivoTema.temporadaId(); } catch (e) { return false; } };
   function saludoNavidad(cerrable) {
     if (!temaNavidad() || (cerrable && saludoCerrado())) return '';
-    return `<div class="navi-saludo"><span class="navi-ico">🎄</span><div>${T('tema.saludo')}<small>${T('tema.saludo_sub')}</small></div>${cerrable ? '<button class="navi-x" data-act="saludo_ok" aria-label="✕">✕</button>' : ''}</div>`;
+    const sv = window.EnVivoTema.activo() === 'sanvalentin'; // San Valentín (7–14 feb): mismo saludo con sus textos
+    return `<div class="navi-saludo"><span class="navi-ico">${sv ? '💘' : '🎄'}</span><div>${T(sv ? 'tema.sv_saludo' : 'tema.saludo')}<small>${T(sv ? 'tema.sv_saludo_sub' : 'tema.saludo_sub')}</small></div>${cerrable ? '<button class="navi-x" data-act="saludo_ok" aria-label="✕">✕</button>' : ''}</div>`;
   }
   function bannersInicio() {
     const ctx = ctxInicio();
@@ -55923,11 +56168,12 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   }
 
   // Botón para instalar como app (solo si el navegador lo permite)
-  // Decoración navideña (js/tema.js): solo se ofrece dentro de la temporada (1 dic - 6 ene)
+  // Decoración de temporada (js/tema.js): solo se ofrece dentro de la temporada (Navidad 1 dic - 6 ene, San Valentín 7 - 14 feb)
   function temaBtn() {
     const Tm = window.EnVivoTema;
     if (!Tm || !Tm.enTemporada || !Tm.enTemporada()) return '';
-    return `<button class="btn" data-act="tema">🎄 ${T('tema.boton')}: ${T(Tm.pref() === 'normal' ? 'tema.apagada' : 'tema.auto')}</button>`;
+    const sv = Tm.cual && Tm.cual() === 'sanvalentin';
+    return `<button class="btn" data-act="tema">${sv ? '💘' : '🎄'} ${T(sv ? 'tema.sv_boton' : 'tema.boton')}: ${T(Tm.pref() === 'normal' ? 'tema.apagada' : 'tema.auto')}</button>`;
   }
   function installCard() {
     const P = window.PWA;
@@ -61949,7 +62195,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
      "Asociación" del chat (Chat llama AyudaAsoc.barra) o con AyudaAsoc.abrir('ayudas' | 'investigacion' | 'tienda').
    - js/sede.js pone el botón "Pedir ayuda" en cada obra oficial con AyudaAsoc.botonPedir(obra).
    - Extensión de logic.js (Game.registrarExtension): multPago = +x % de la investigación "Contratos dorados".
-     AyudaAsoc.multReparar() da el factor del "Taller compartido" (ver INTEGRAR para la línea de logic.js).
+     AyudaAsoc.multReparar() da el factor del "Taller compartido"; lo aplica js/premium.js (costoReparar).
    - ctx (el del chat, ui.js ctxChat): { Api, A, toast, snd, dinero?(), gastarDinero?(m) }. Sin dinero()/gastarDinero()
      no se ofrece donar dinero del juego (solo materiales de la sede oficial).
    - Textos: español y 9 idiomas aquí mismo (TRAD). API: window.AyudaAsoc = { iniciar, abrir, cerrar, barra, botonPedir,

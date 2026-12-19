@@ -70,4 +70,15 @@ pone `<html data-tema="navidad">` y todo el CSS navideño vive bajo `html[data-t
 La sede navideña la dibujan `js/hub.js` (`navHub`, Inicio) y `js/art.js` (`navidadSede`, `Art.hq`); los dos usan
 `Art.temaNavidad()` (en Node se puede forzar con `Art.temaNavidad(true)`). Para demos: `?tema=navidad`, `?tema=normal`
 o `?fecha=AAAA-MM-DD`. El jugador lo apaga en Inicio → ⋯ Más (`localStorage envivo_tema = 'normal'`).
-Para otra fecha (por ejemplo San Valentín) se agrega su ventana en `js/tema.js` y su bloque de CSS con otro valor de `data-tema`.
+Para otra fecha se agrega su ventana en `cual()` de `js/tema.js` y su bloque de CSS con otro valor de `data-tema`.
+
+**San Valentín (desde feb. 2027):** del 7 al 14 de febrero `js/tema.js` pone `data-tema="sanvalentin"`: paleta rosada,
+corazón que late en vez del punto "en vivo", luces rosadas, corazones que suben y saludo "¡Feliz San Valentín!"
+(textos `tema.sv_*` en `js/lang/*.js`). La sede no cambia (solo Navidad tiene sede propia). Demo: `?tema=sanvalentin`.
+
+## Verano y pretemporada (7 al 31 de enero, desde 2027)
+
+Llena el hueco entre Reyes y Carnaval: noche de presentación del club en su estadio, festival de verano en la playa y
+amistoso internacional de pretemporada. Imprevistos: calor que recalienta el encoder (`tmp_calor`), aguacero
+(`evs_lluvia`) y bengalas de la hinchada (`evs_bengalas`). Premio (3 eventos): $3.500, +4 de fama, Trofeo Sol de Verano
+y una sombrilla de playa en la sede (`sombrilla` en `Art.cosmeticosSede`). Solo en la partida (no es evento del servidor).

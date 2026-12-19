@@ -2323,6 +2323,9 @@
     "tema.boton": "Decoração de Natal",
     "tema.auto": "Automática",
     "tema.apagada": "Desligada",
+    "tema.sv_saludo": "Feliz Dia dos Namorados!",
+    "tema.sv_saludo_sub": "Sua produtora se encheu de corações.",
+    "tema.sv_boton": "Decoração de Dia dos Namorados",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };

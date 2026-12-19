@@ -2324,6 +2324,9 @@
     "tema.boton": "Noel süslemeleri",
     "tema.auto": "Otomatik",
     "tema.apagada": "Kapalı",
+    "tema.sv_saludo": "Sevgililer Günün kutlu olsun!",
+    "tema.sv_saludo_sub": "Yapım şirketin kalplerle doldu.",
+    "tema.sv_boton": "Sevgililer Günü süslemeleri",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };

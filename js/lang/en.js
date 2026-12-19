@@ -1931,6 +1931,9 @@
     "tema.boton": "Christmas decorations",
     "tema.auto": "Automatic",
     "tema.apagada": "Off",
+    "tema.sv_saludo": "Happy Valentine's Day!",
+    "tema.sv_saludo_sub": "Your production company is full of hearts.",
+    "tema.sv_boton": "Valentine's decorations",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     "clip.titulo": "Your play of the day on video",
     "clip.boton": "Share video",

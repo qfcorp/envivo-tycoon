@@ -2323,6 +2323,9 @@
     "tema.boton": "Рождественский декор",
     "tema.auto": "Авто",
     "tema.apagada": "Выкл.",
+    "tema.sv_saludo": "С Днём святого Валентина!",
+    "tema.sv_saludo_sub": "Ваша студия полна сердечек.",
+    "tema.sv_boton": "Украшения ко Дню святого Валентина",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };

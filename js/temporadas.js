@@ -200,6 +200,29 @@
   ];
   NUEVAS.forEach((t) => TEMPORADAS.push(t));
 
+  /* ---------- Verano y pretemporada (7 al 31 de enero): llena el hueco entre Reyes y Carnaval (pedido dic. 2026) ----------
+     Presentación de los clubes en su estadio, festivales en la playa y amistosos de pretemporada. Solo en la partida. */
+  TEMPORADAS.push({ key: 'verano', icon: '🏖️', desde: '01-07', hasta: '01-31', overlay: 'confeti', pago: 1.5, cada: 2, max: 8,
+    meta: { n: 3 }, premios: { dinero: 3500, fama: 4, cosmetico: 'sombrilla' },
+    eventos: {
+      tmp_presentacion_club: { icon: '🎇', escena: 'final', posDe: 'final', cams: [4, 5], audio: true, stream: 1, outdoor: 1, diff: 4, pay: [2800, 5600], deporte: true, entrevistas: true,
+        clients: ['Club Atlético del Valle', 'Sporting Pichincha', 'Deportivo Cumbayá FC'],
+        crew: 'director 1/1, productor 1/1, camarografo 3/4, cablero 1/1, sonidista 1/1, operador_graficos 1/1, piloto_dron 0/1, tecnico_transmision 1/1, coordinador_piso 0/1',
+        crewReal: REAL_FINAL,
+        positions: [FUT.principal, FUT.cerrada, FUT.cancha, FUT.contra, FUT.dron, FUT.steadi, FUT.bi, FUT.bd],
+        req: [{ t: 'cams', n: 4 }, { t: 'dron' }] },
+      tmp_festival_playa: { icon: '🏖️', escena: 'concierto', posDe: 'concierto', cams: [3, 4], audio: true, stream: 1, outdoor: 1, diff: 4, pay: [2200, 4600],
+        clients: ['Municipio de Salinas', 'Festival Sol y Arena', 'Radio Playa Brava FM'],
+        crew: 'director 1/1, productor 1/1, camarografo 3/4, cablero 1/2, sonidista 1/1, piloto_dron 0/1, tecnico_transmision 1/1, coordinador_piso 1/1',
+        positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['foso', 'hombro'], ['jib', 'grua'], ['dron', 'aerea'], ['steadicam', 'hombro']],
+        req: [{ t: 'cams', n: 3 }, { t: 'dron' }] },
+      tmp_amistoso_verano: { icon: '⚽', escena: 'final', posDe: 'ligapro', cams: [3, 4], audio: true, stream: 1, outdoor: 1, diff: 3, pay: [1600, 3400], deporte: true, entrevistas: true,
+        clients: ['Copa de Verano del Pacífico', 'Deportivo Cumbayá FC', 'Canal Gol Internacional'],
+        crew: 'director 1/1, productor 0/1, camarografo 3/4, cablero 1/1, sonidista 1/1, operador_repeticion 0/1, operador_graficos 0/1, tecnico_transmision 1/1',
+        positions: [FUT.principal, FUT.cerrada, FUT.ai, FUT.ad, FUT.cancha, FUT.contra],
+        req: [{ t: 'cams', n: 3 }] },
+    } });
+
   /* ---------- Fechas sin reloj (solo aritmética, así la lógica sigue determinista) ---------- */
   // Día absoluto (días desde 1970-01-01) de una fecha civil (algoritmo de H. Hinnant)
   function diaAbs(y, m, d) {
@@ -416,9 +439,10 @@
     need: (s, ev) => (ev.equip.some((e) => /bonding/.test(H.itemOf(e).subtipo || '')) ? null : H.NEED('need.bonding')) });
   // eventos_servidor: imprevistos propios de las temporadas nuevas (VAR que se cae, aguacero, bengalas, pantalla gigante, mariachi)
   imprevisto('evs_var', { when: deTemp('copa_femenina', 'final_continental', 'gran_final_nacional'), rol: 'operador_repeticion', peso: 6, q: [3, -5, -10] });
-  imprevisto('evs_lluvia', { when: deTemp('copa_femenina', 'final_continental', 'gran_final_nacional', 'semana_finales'), need: (s, ev) => (H.hasCat(ev, 'rain') ? null : H.NEED('need.rain')), peso: 5, q: [1, -5, -10] });
-  imprevisto('evs_bengalas', { when: deTemp('final_continental', 'gran_final_nacional'), rol: 'shader', peso: 4, q: [2, -4, -8] });
+  imprevisto('evs_lluvia', { when: deTemp('copa_femenina', 'final_continental', 'gran_final_nacional', 'semana_finales', 'verano'), need: (s, ev) => (H.hasCat(ev, 'rain') ? null : H.NEED('need.rain')), peso: 5, q: [1, -5, -10] });
+  imprevisto('evs_bengalas', { when: deTemp('final_continental', 'gran_final_nacional', 'verano'), rol: 'shader', peso: 4, q: [2, -4, -8] });
   imprevisto('evs_pantalla', { when: deTemp('semana_finales'), rol: 'tecnico_transmision', peso: 5, q: [2, -5, -9] });
+  imprevisto('tmp_calor', { when: deTemp('verano'), rol: 'tecnico_transmision', peso: 5, q: [2, -5, -9] });
   imprevisto('evs_mariachi', { when: deTemp('dia_madre'), rol: 'sonidista', peso: 6, q: [3, -4, -8] });
   // Geometría de las cámaras de los eventos nuevos (logic.js geoEvento): estadio para el fútbol, escenario para los demás
   try {
