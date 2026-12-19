@@ -43,16 +43,16 @@ escrituras() { grep -c "^w usuario_juego" "$TMP/cron/llamadas.log" 2> /dev/null 
 
 echo "== 1. Tareas programadas del juego (instalar_cron_juego)"
 N=$(cron_juego "$APP" "$CONF" | grep -c "$APP/server/bin/")
-check "cron_juego: 13 tareas, todas con ENVIVO_CONFIG y el registro en LOG_DIR" "13 13 13" \
+check "cron_juego: 14 tareas, todas con ENVIVO_CONFIG y el registro en LOG_DIR" "14 14 14" \
   "$N $(cron_juego "$APP" "$CONF" | grep -c "ENVIVO_CONFIG=$CONF php") $(cron_juego "$APP" "$CONF" | grep -c "$TMP/log/envivo-")"
-for t in tareas.php google_anulados.php facturacion.php push_enviar.php analitica.php errores.php discord_sync.php festival.php liga.php copas.php salud_servidores.php; do
+for t in tareas.php google_anulados.php facturacion.php push_enviar.php analitica.php errores.php discord_sync.php festival.php liga.php copas.php productor.php salud_servidores.php; do
   cron_juego "$APP" "$CONF" | grep -qF "$APP/server/bin/$t" || echo "  falta $t"
 done
 check "cron_juego: incluye google_anulados cada 6 h (reembolsos de Google) y facturacion cada 5 min" "1 1" \
   "$(cron_juego "$APP" "$CONF" | grep -cF "25 */6 * * * ENVIVO_CONFIG=$CONF php $APP/server/bin/google_anulados.php") $(cron_juego "$APP" "$CONF" | grep -cF "*/5 * * * * ENVIVO_CONFIG=$CONF php $APP/server/bin/facturacion.php")"
 # a) sin cron
 SAL=$(instalar_cron_juego "$APP" "$CONF")
-check "cron vacio: lo escribe con las 13 tareas" "13 1" "$(grep -c "$APP/server/bin/" "$TMP/cron/usuario_juego") $(grep -c 'puesto al dia' <<< "$SAL")"
+check "cron vacio: lo escribe con las 14 tareas" "14 1" "$(grep -c "$APP/server/bin/" "$TMP/cron/usuario_juego") $(grep -c 'puesto al dia' <<< "$SAL")"
 check "…y crea los registros en LOG_DIR" "8" "$(find "$TMP/log" -name 'envivo-*.log' | wc -l)"
 # b) otra vez: no reescribe
 E=$(escrituras); SAL=$(instalar_cron_juego "$APP" "$CONF")
@@ -65,7 +65,7 @@ check "otra vez: 'ya estaba al dia' y no reescribe el cron" "1 $E" "$(grep -c 'y
   echo "*/15 * * * * php /var/www/tupass/bin/aviso.php"; } > "$TMP/cron/usuario_juego"
 SAL=$(instalar_cron_juego "$APP" "$CONF")
 C="$TMP/cron/usuario_juego"
-check "cron viejo: queda con las 13 tareas actuales (agrega google_anulados, facturacion, push...)" "13 1 1 1" \
+check "cron viejo: queda con las 14 tareas actuales (agrega google_anulados, facturacion, push...)" "14 1 1 1" \
   "$(grep -c "$APP/server/bin/" "$C") $(grep -c google_anulados "$C") $(grep -c facturacion.php "$C") $(grep -c push_enviar.php "$C")"
 check "…quita la tarea del juego que ya no existe y no duplica tareas.php" "0 1" "$(grep -c tarea_que_ya_no_existe "$C") $(grep -c 'bin/tareas.php' "$C")"
 check "…deja tal cual las lineas de los otros sistemas (ERP, TuPass, MAILTO)" "1 1 1" \

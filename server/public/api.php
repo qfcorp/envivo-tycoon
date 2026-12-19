@@ -80,6 +80,8 @@ try {
     if (class_exists(\EnVivo\BlackFridayApi::class) && \EnVivo\BlackFridayApi::esRuta($ruta)) \EnVivo\BlackFridayApi::responder($ruta, $metodo, Sesiones::jugadorId());
     // Eventos de todo el servidor y calendario de adviento (server/INTEGRAR_EVENTOS_SERVIDOR.md): /api/eventos_servidor*
     if (class_exists(\EnVivo\EventosServidorApi::class) && \EnVivo\EventosServidorApi::esRuta($ruta)) \EnVivo\EventosServidorApi::responder($ruta, $metodo, Sesiones::jugadorId());
+    // Productor del Año, cada 4 semanas (server/INTEGRAR_PRODUCTOR.md): /api/productor*
+    if (class_exists(\EnVivo\ProductorApi::class) && \EnVivo\ProductorApi::esRuta($ruta)) \EnVivo\ProductorApi::responder($ruta, $metodo, Sesiones::jugadorId());
     // Invita a tu equipo y Productores Aliados (server/INTEGRAR_INVITAR.md): /api/invitar*, /api/aliados/*
     if (class_exists(\EnVivo\InvitarApi::class) && \EnVivo\InvitarApi::esRuta($ruta)) \EnVivo\InvitarApi::responder($ruta, $metodo, Sesiones::jugadorId());
     // Tus primeros 7 días: ruta de novato y oferta de novato (src/RutaNovato.php, API.md): /api/novato*

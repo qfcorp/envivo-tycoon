@@ -448,7 +448,9 @@
     "apple_rechazado": "existe · src/Apple.php · 409",
     "apple_pendiente": "existe · src/Apple.php · 409",
     "apple_ya_comprado": "existe · src/Apple.php · 409 (de una sola vez y ya lo tenía: no se entrega otra vez)",
-    "apple_cuenta_distinta": "existe · src/Apple.php · 409 (appAccountToken de otra cuenta: la app no la termina; se entrega al entrar con esa cuenta)"
+    "apple_cuenta_distinta": "existe · src/Apple.php · 409 (appAccountToken de otra cuenta: la app no la termina; se entrega al entrar con esa cuenta)",
+    "productor_edicion": "existe · ProductorAnio.php · 404",
+    "productor_en_curso": "existe · ProductorAnio.php · 409 · solo Centro de Control"
   },
   "es": {
     "sin_asociacion": "No estás en ninguna asociación.",
@@ -897,7 +899,9 @@
     "apple_rechazado": "Esa compra del App Store fue rechazada.",
     "apple_pendiente": "Esa compra del App Store todavía está pendiente.",
     "apple_ya_comprado": "Ya tienes ese producto (se compra una sola vez), así que no te lo entregamos otra vez. Puedes pedir la devolución a Apple en reportaproblem.apple.com.",
-    "apple_cuenta_distinta": "Esa compra del App Store se hizo con otra cuenta del juego. Entra con esa cuenta para recibirla."
+    "apple_cuenta_distinta": "Esa compra del App Store se hizo con otra cuenta del juego. Entra con esa cuenta para recibirla.",
+    "productor_edicion": "Esa edición del Productor del Año no existe o no tiene resultado para ti.",
+    "productor_en_curso": "Esa edición del Productor del Año todavía está en curso."
   },
   "en": {
     "sin_asociacion": "You're not in any alliance.",
@@ -1346,7 +1350,9 @@
     "apple_rechazado": "That App Store purchase was declined.",
     "apple_pendiente": "That App Store purchase is still pending.",
     "apple_ya_comprado": "You already have that item (it can only be bought once), so it wasn’t delivered again. You can ask Apple for a refund at reportaproblem.apple.com.",
-    "apple_cuenta_distinta": "That App Store purchase was made with another game account. Sign in with that account to receive it."
+    "apple_cuenta_distinta": "That App Store purchase was made with another game account. Sign in with that account to receive it.",
+    "productor_edicion": "That Producer of the Year edition doesn't exist or has no result for you.",
+    "productor_en_curso": "That Producer of the Year edition is still running."
   },
   "pt-BR": {
     "sin_asociacion": "Você não está em nenhuma aliança.",
@@ -1784,7 +1790,9 @@
     "adviento_perdido": "Esse presente já passou: só dá para recuperar o de ontem.",
     "adviento_hecho": "Você já abriu o presente desse dia.",
     "meta_invalida": "A meta do evento não é válida.",
-    "no_disponible_ios": "Esta opção não está disponível neste app."
+    "no_disponible_ios": "Esta opção não está disponível neste app.",
+    "productor_edicion": "Essa edição do Produtor do Ano não existe ou não tem resultado para você.",
+    "productor_en_curso": "Essa edição do Produtor do Ano ainda está em andamento."
   },
   "fr": {
     "sin_asociacion": "Vous n'êtes dans aucune alliance.",
@@ -2222,7 +2230,9 @@
     "adviento_perdido": "Ce cadeau est passé : seul celui d'hier peut être rattrapé.",
     "adviento_hecho": "Vous avez déjà ouvert le cadeau de ce jour.",
     "meta_invalida": "L'objectif de l'événement n'est pas valide.",
-    "no_disponible_ios": "Cette option n’est pas disponible dans cette application."
+    "no_disponible_ios": "Cette option n’est pas disponible dans cette application.",
+    "productor_edicion": "Cette édition du Producteur de l’Année n’existe pas ou n’a pas de résultat pour vous.",
+    "productor_en_curso": "Cette édition du Producteur de l’Année est encore en cours."
   },
   "de": {
     "sin_asociacion": "Du bist in keiner Allianz.",
@@ -2660,7 +2670,9 @@
     "adviento_perdido": "Dieses Geschenk ist vorbei: Nur das von gestern lässt sich nachholen.",
     "adviento_hecho": "Du hast das Geschenk dieses Tages schon geöffnet.",
     "meta_invalida": "Das Eventziel ist ungültig.",
-    "no_disponible_ios": "Diese Option ist in dieser App nicht verfügbar."
+    "no_disponible_ios": "Diese Option ist in dieser App nicht verfügbar.",
+    "productor_edicion": "Diese Ausgabe von Produzent des Jahres gibt es nicht oder sie hat kein Ergebnis für dich.",
+    "productor_en_curso": "Diese Ausgabe von Produzent des Jahres läuft noch."
   },
   "it": {
     "sin_asociacion": "Non sei in nessuna alleanza.",
@@ -3098,7 +3110,9 @@
     "adviento_perdido": "Quel regalo è passato: si recupera solo quello di ieri.",
     "adviento_hecho": "Hai già aperto il regalo di quel giorno.",
     "meta_invalida": "L'obiettivo dell'evento non è valido.",
-    "no_disponible_ios": "Questa opzione non è disponibile in questa app."
+    "no_disponible_ios": "Questa opzione non è disponibile in questa app.",
+    "productor_edicion": "Questa edizione del Produttore dell’Anno non esiste o non ha un risultato per te.",
+    "productor_en_curso": "Questa edizione del Produttore dell’Anno è ancora in corso."
   },
   "ru": {
     "sin_asociacion": "Вы не состоите ни в одном альянсе.",
@@ -3536,7 +3550,9 @@
     "adviento_perdido": "Этот подарок уже прошёл: можно вернуть только вчерашний.",
     "adviento_hecho": "Вы уже открыли подарок этого дня.",
     "meta_invalida": "Недопустимая цель события.",
-    "no_disponible_ios": "Эта функция недоступна в этом приложении."
+    "no_disponible_ios": "Эта функция недоступна в этом приложении.",
+    "productor_edicion": "Такого выпуска «Продюсера года» нет, или у вас в нём нет результата.",
+    "productor_en_curso": "Этот выпуск «Продюсера года» ещё идёт."
   },
   "tr": {
     "sin_asociacion": "Hiçbir ittifakta değilsin.",
@@ -3974,7 +3990,9 @@
     "adviento_perdido": "O hediyenin günü geçti: yalnızca dünkü telafi edilebilir.",
     "adviento_hecho": "O günün hediyesini zaten açtın.",
     "meta_invalida": "Etkinlik hedefi geçerli değil.",
-    "no_disponible_ios": "Bu seçenek bu uygulamada kullanılamıyor."
+    "no_disponible_ios": "Bu seçenek bu uygulamada kullanılamıyor.",
+    "productor_edicion": "Bu Yılın Yapımcısı sürümü yok veya senin için sonucu yok.",
+    "productor_en_curso": "Bu Yılın Yapımcısı sürümü hâlâ sürüyor."
   },
   "id": {
     "sin_asociacion": "Kamu tidak tergabung dalam aliansi mana pun.",
@@ -4412,7 +4430,9 @@
     "adviento_perdido": "Hadiah itu sudah lewat: hanya hadiah kemarin yang bisa diambil.",
     "adviento_hecho": "Kamu sudah membuka hadiah hari itu.",
     "meta_invalida": "Target acara tidak valid.",
-    "no_disponible_ios": "Opsi ini tidak tersedia di aplikasi ini."
+    "no_disponible_ios": "Opsi ini tidak tersedia di aplikasi ini.",
+    "productor_edicion": "Edisi Produser Tahun Ini itu tidak ada atau tidak punya hasil untukmu.",
+    "productor_en_curso": "Edisi Produser Tahun Ini itu masih berjalan."
   },
   "zh-CN": {
     "sin_asociacion": "你还没有加入任何联盟。",
@@ -4850,6 +4870,8 @@
     "adviento_perdido": "这份礼物已经过期，只能补领昨天的。",
     "adviento_hecho": "那天的礼物你已经打开过了。",
     "meta_invalida": "活动目标无效。",
-    "no_disponible_ios": "此应用中无法使用此选项。"
+    "no_disponible_ios": "此应用中无法使用此选项。",
+    "productor_edicion": "该期年度制作人不存在，或你没有成绩。",
+    "productor_en_curso": "该期年度制作人仍在进行中。"
   }
 }
