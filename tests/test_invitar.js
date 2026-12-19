@@ -66,7 +66,8 @@ async function nuevoContexto(browser) {
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   await ctx.addInitScript(() => {
     window.__ENVIVO_FECHA = '2026-11-13';
-    window.__compartirNoNavegar = true;   // WhatsApp: no sale del juego (se anota en window.__invitarUltimo)
+    window.__compartirNoNavegar = true;
+    window.__ENVIVO_PROMO_VIP = true;      // la ventana de la promo VIP sale sola también en la prueba automática   // WhatsApp: no sale del juego (se anota en window.__invitarUltimo)
     try {
       if (localStorage.getItem('__prueba_init')) return;
       localStorage.setItem('__prueba_init', '1');
@@ -286,6 +287,10 @@ const texto = (p, sel) => p.evaluate((s) => { const c = document.querySelector(s
     await p.waitForSelector('#overlay.on [data-inv="promo-popup"]', { timeout: 4000 }).catch(() => {});
     return texto(p, '#overlay.on [data-inv="promo-popup"]');
   };
+  await pF.evaluate(() => { window.__diarioOrig = window.Diario.avisoPendiente; window.Diario.avisoPendiente = () => true; });
+  txt = await verPromo(pF, 3);
+  ok(txt === null, 'Mientras falta el aviso del premio diario, la promo espera (sale primero el premio)');
+  await pF.evaluate(() => { window.Diario.avisoPendiente = window.__diarioOrig; });
   txt = await verPromo(pF, 1);
   ok(txt === null, 'Día 1 (todavía aprendiendo): no sale la ventana');
   txt = await verPromo(pF, 3);

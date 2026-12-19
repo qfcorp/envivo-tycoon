@@ -335,13 +335,19 @@
      Sale UNA vez por aparato (localStorage K_PROMO) en Inicio, a quien empieza (partida de hasta DIA_NUEVO días y sin
      terminar la historia), después del primer día (nunca encima de la guía ni de otra ventana). Con cuenta: explica la promo,
      muestra su avance si llegó invitado y trae "Invitar por WhatsApp" / "Mis invitados"; sin cuenta: "Crear cuenta gratis".
+     Espera al aviso del premio diario (Diario.avisoPendiente): ese sale primero.
      Si la promo está apagada en el servidor (promo_vip null) no sale. */
   const K_PROMO = 'envivo_promo_vip_visto';
   const DIA_NUEVO = 60;
   let promoTimer = null;
+  // En pruebas automáticas (navigator.webdriver) no sale sola, para no tapar lo que prueban otras pruebas; tests/test_invitar.js
+  // la prende con window.__ENVIVO_PROMO_VIP = true (lo mismo que hace js/diario.js con su aviso)
+  function automatica() { try { return !!(root.navigator && root.navigator.webdriver && root.__ENVIVO_PROMO_VIP !== true); } catch (e) { return false; } }
   function esNuevo(S) { return !!S && !S.storyDone && Number(S.day || 1) >= 2 && Number(S.day || 1) <= DIA_NUEVO; }
   function hayVentana() { try { const o = root.document.getElementById('overlay'); return !!(o && o.classList.contains('on')); } catch (e) { return true; } }
   function guiaActiva() { try { return !!(root.Guia && root.Guia.activa && root.Guia.activa()); } catch (e) { return false; } }
+  // El aviso del premio diario (js/diario.js) sale primero: la promo espera a que se cierre
+  function diarioPendiente(ctx) { try { return !!(root.Diario && root.Diario.avisoPendiente && root.Diario.avisoPendiente(ctx)); } catch (e) { return false; } }
   function promoHtml() {
     const d = st.datos;
     const pv = (d && d.promo_vip) || { horas: 24, invitado: 7, invitador: 30, tope: 90 };
@@ -375,11 +381,11 @@
     try {
       if (promoTimer || lsGet(K_PROMO)) return '';
       const S = ctx && (typeof ctx.S === 'function' ? ctx.S() : ctx.estado);
-      if (!esNuevo(S) || guiaActiva() || hayVentana()) return '';
+      if (automatica() || !esNuevo(S) || guiaActiva() || hayVentana() || diarioPendiente(ctx)) return '';
       if (logueado()) { alDia(); if (!st.datos || !st.datos.activa || !st.datos.promo_vip) return ''; }
       promoTimer = setTimeout(() => {
         promoTimer = null;
-        if (lsGet(K_PROMO) || hayVentana() || guiaActiva()) return;
+        if (lsGet(K_PROMO) || hayVentana() || guiaActiva() || diarioPendiente(ctx)) return;
         const S2 = ctx && (typeof ctx.S === 'function' ? ctx.S() : ctx.estado);
         if (!esNuevo(S2)) return;
         if (logueado() && !(st.datos && st.datos.promo_vip)) return;

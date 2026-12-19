@@ -1,4 +1,4 @@
-## Promo «Invita y gana VIP» (19 dic 2026) — HECHO (falta subirlo al servidor)
+## Promo «Invita y gana VIP» (19 dic 2026) — HECHO y en el servidor (PR #7, arreglo PR #8)
 - **Qué es:** cada jugador ya tiene su enlace de invitación (código `p…`, en Inicio → Sala → «Invita a tu equipo»). Cuando el amigo invitado crea su cuenta y juega **24 horas acumuladas**, el amigo recibe **VIP 7 días** y quien lo invitó **VIP 30 días**. El VIP del que invita se acumula **hasta 3 meses** (90 días por delante; si ya tiene más, recibe lo que cabe o nada y le llega un aviso).
 - **Reglas anti-trampa:** cuenta el tiempo real de juego (analítica `sesion_fin`): cada sesión como mucho 4 h y cada día como mucho 10 h (día en que llega al servidor), así nadie llega a 24 h en menos de 3 días. Hay 60 días desde la invitación para llegar. Valen las mismas reglas de siempre: no el mismo aparato, no aparatos repetidos, máximo 2 invitados por conexión.
 - **Ventana emergente:** a todos los jugadores nuevos (partida de día 2 a 60, sin terminar la historia) les sale UNA vez una ventana que explica la promo. Con cuenta: «Invitar por WhatsApp» y «Mis invitados»; sin cuenta: «Crear cuenta gratis».
@@ -6,6 +6,7 @@
 - **Centro de Control** → «Invitar y aliados»: cuántos llegaron a 24 h, columna «Promo VIP» en las últimas invitaciones y botón **Apagar/Encender promo VIP**.
 - Avisos del buzón en los 10 idiomas. Versión del juego **`envivo-v59`**.
 - Pruebas: `server/tests/pruebas_invitar.php` (126 bien) y `tests/test_invitar.js` (navegador de celular, todo bien).
+- Arreglo (PR #8, `envivo-v61`): el aviso del premio diario sale primero y la ventana de la promo espera a que se cierre (`Diario.avisoPendiente`). En pruebas automáticas la ventana no sale sola (solo con `window.__ENVIVO_PROMO_VIP = true`), para no tapar otras pruebas.
 - Al 19 dic 2026 había 6 cuentas (3 nuevas en 30 días), 48 instalaciones en 30 días y 0 invitaciones.
 
 
