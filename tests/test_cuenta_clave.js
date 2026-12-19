@@ -91,7 +91,7 @@ async function abrirPagina(ctx, base) {
 }
 async function cerrarVentanas(page) {
   for (let i = 0; i < 5; i++) {
-    const b = await page.$('#overlay.on [data-act="close-story"], #overlay.on [data-act="close"], #overlay.on [data-act="partida"][data-k="local"]');
+    const b = await page.$('#overlay.on [data-act="close-story"], #overlay.on [data-act="saga2-ok"], #overlay.on [data-act="close"], #overlay.on [data-act="partida"][data-k="local"]');
     if (!b) return;
     await b.click(); await page.waitForTimeout(250);
   }

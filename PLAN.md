@@ -66,6 +66,16 @@ Reglas nuevas:
 - LigaPro solo aparece desde el capítulo 5 y la final desde el 6 (en modo libre, siempre).
 - Contratos disputados (desde el capítulo 4): 20% de las ofertas de dificultad 2+. Pagan 30% más y son 1 punto más difíciles. Cada uno muestra la calidad que promete MegaVisión (entre 45 y 95, sube con el capítulo y la dificultad). Ganas el duelo solo si tu calidad final la supera (+3 fama extra); si no, lo pierdes (-4 fama extra). Ya no hay empates.
 - Lo que pide cada capítulo (lanzamientos, partidos, duelos) cuenta desde que empieza ese capítulo.
+
+### Temporada 2 · capítulos 7 a 10 (`js/saga2.js`, pruebas: `tests/test_temporada2.js`)
+Empieza cuando termina la historia de 6 capítulos. Es una capa aparte (`s.saga2 = { cap, hecho, prog, pend... }`, extensión de la lógica, gancho nuevo `alHistoria`): **no cambia `storyDone` ni `CHAPTERS`** (el pago, los contratos, la rival y los internacionales dependen de `storyDone`). Una partida vieja que ya terminó la historia la empieza al cargar, con una ventana de bienvenida. No se aplica a los intentos en línea.
+| Cap. | Personaje | Objetivo | Premio | Cómo llegan las ofertas |
+|---|---|---|---|---|
+| 7 · Rumbo al exterior | Lucía Mena | 6 contratos internacionales con 3⭐+ | $8.000, +3 fama, trofeo "Pasaporte de oro" | un internacional cada 14 días (los de siempre llegan cada 18 a 30) |
+| 8 · MegaVisión vuelve | Valeria Escudero (nueva dueña, retrato nuevo) | 8 duelos ganados + 75 de fama | $10.000, +2 fama | siempre hay 1 contrato disputado (cada 6 días) y MegaVisión llega con +4 de calidad |
+| 9 · La gran cadena | Don Aurelio | 5 eventos de dificultad 5 con 4⭐+, con 3 cámaras de calidad 4+ y 4 personas Senior o mejor | $14.000, +2 fama, decoración "pantalla" de la sede | una "Final" de Cadena Meridiana cada 14 días (oferta de la historia) |
+| 10 · Productora del continente | Don Ramiro | "Final Continental" (tipo `saga2_continental`, como la final pero con 6 a 7 cámaras y una exigencia de -8 puntos de calidad) con 5⭐ | $25.000, +5 fama, trofeo "Copa del continente", decoración "bufandas" | una oferta cada 14 días, con 70 de fama |
+Ritmo con el bot (100 partidas, 95 llegan al final de la historia): 84% termina la Temporada 2, mediana 146 días más (cap. 7: 54 · 8: 44 · 9: 18 · 10: 15). Las quiebras no suben por la temporada (4 de 95 sin ella, 3 con ella, en los mismos 146 días). Los números están en `AJ` de `js/saga2.js`.
 - Mensajes cortos de los personajes en el registro (Lucía Mena, Germán Vélez, Don Aurelio, Don Ramiro).
 
 ### Dificultad (23 oct 2026) · el juego gratis tiene que exigir, pero se puede terminar sin pagar
@@ -259,6 +269,12 @@ Plan: `docs/REALISMO.md`. Investigación: `docs/EQUIPOS_REALES.md`. Datos y text
   - **Eventos nuevos** (`js/temporadas.js`): Navidad → Concierto navideño, Novena navideña (fácil, para novatos), Misa de Gallo, Desfile navideño. Fin de año → Transmisión de Año Nuevo (cuenta regresiva) y Gala de Fin de Año. **Temporada nueva Día de Reyes** (2 al 6 de enero) con la Cabalgata de Reyes, trofeo y adorno de pesebre. 5 imprevistos nuevos: coro con micrófonos que se interfieren, Papá Noel que llega tarde, apagón por las luces (pide generador o UPS), humo de los fuegos que ciega al dron y red celular saturada a medianoche (pide mochila de bonding). Navidad y Fin de año suben a 10 ofertas por temporada.
   - Traducido a los 10 idiomas (45 textos nuevos). Pruebas nuevas: `tests/test_tema_navidad.js`, `tests/test_sede_navidad.js`, `tests/test_hub_navidad.js`; `tests/test_temporadas.js` ampliada.
   - El servidor no cambió (los eventos del servidor y el adviento de Navidad siguen igual).
+- 2026-12-19: **Mejoras 2027, parte 1** (versión `envivo-v58`; plan completo en `docs/MEJORAS_2027.md`, con datos reales del servidor).
+  - Arreglo: la investigación de asociación **"Taller compartido"** no tenía efecto; ahora `js/premium.js` (`costoReparar`) multiplica por `AyudaAsoc.multReparar()` antes del descuento VIP. Prueba en `tests/test_premium.js`.
+  - Temporada nueva **Verano y pretemporada** (7–31 ene): presentación del club, festival en la playa y amistoso de pretemporada; imprevisto `tmp_calor`; premio con sombrilla en la sede.
+  - **Tema de San Valentín** (7–14 feb) en `js/tema.js` + CSS `html[data-tema="sanvalentin"]`; saludo y botón con sus textos (`tema.sv_*`).
+  - Pruebas que fallaban según la fecha: `tests/test_eventos_servidor.js` (en diciembre el adviento va primero en la franja) y `server/tests/pruebas_estrellas.php` (el contrato de la estrella vencía con la hora real).
+- 2026-12-19: **Mejoras 2027, parte 2** (versión `envivo-v62`, con la promo de referidos v59 y su arreglo v61 ya unidos): minijuego **Switcher en Vivo** (`js/switcher.js`, `tests/test_switcher.js`) y **Temporada 2** de la historia, capítulos 7–10 (`js/saga2.js`, gancho `alHistoria` en `logic.js`, `tests/test_temporada2.js`, bot en `tests/lib_bot.js`).
 
 ## ⏭️ Pendiente (después del demo)
 - [ ] Dimitry: subir al VPS (`docs/DESPLIEGUE.md`), instalar respaldos y alertas (`docs/OPERACION.md`), proteger `/control/` con 2FA y lista de IPs

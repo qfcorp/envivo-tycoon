@@ -8,7 +8,7 @@
      "Asociación" del chat (Chat llama AyudaAsoc.barra) o con AyudaAsoc.abrir('ayudas' | 'investigacion' | 'tienda').
    - js/sede.js pone el botón "Pedir ayuda" en cada obra oficial con AyudaAsoc.botonPedir(obra).
    - Extensión de logic.js (Game.registrarExtension): multPago = +x % de la investigación "Contratos dorados".
-     AyudaAsoc.multReparar() da el factor del "Taller compartido" (ver INTEGRAR para la línea de logic.js).
+     AyudaAsoc.multReparar() da el factor del "Taller compartido"; lo aplica js/premium.js (costoReparar).
    - ctx (el del chat, ui.js ctxChat): { Api, A, toast, snd, dinero?(), gastarDinero?(m) }. Sin dinero()/gastarDinero()
      no se ofrece donar dinero del juego (solo materiales de la sede oficial).
    - Textos: español y 9 idiomas aquí mismo (TRAD). API: window.AyudaAsoc = { iniciar, abrir, cerrar, barra, botonPedir,

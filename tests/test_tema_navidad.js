@@ -36,12 +36,14 @@ const { chromium } = require('playwright');
   const tema = (page) => page.evaluate(() => document.documentElement.getAttribute('data-tema'));
 
   // 1) Fechas
-  for (const [q, esperado] of [['fecha=2026-12-10', 'navidad'], ['fecha=2026-11-20', null], ['fecha=2027-01-06', 'navidad'], ['fecha=2027-01-07', null], ['fecha=2026-12-10&tema=normal', null], ['fecha=2026-11-20&tema=navidad', 'navidad']]) {
+  for (const [q, esperado] of [['fecha=2026-12-10', 'navidad'], ['fecha=2026-11-20', null], ['fecha=2027-01-06', 'navidad'], ['fecha=2027-01-07', null], ['fecha=2026-12-10&tema=normal', null], ['fecha=2026-11-20&tema=navidad', 'navidad'],
+    ['fecha=2027-02-07', 'sanvalentin'], ['fecha=2027-02-14', 'sanvalentin'], ['fecha=2027-02-15', null], ['fecha=2027-02-06', null], ['fecha=2026-11-20&tema=sanvalentin', 'sanvalentin']]) {
     const { ctx, page } = await abrir(q);
     ok((await tema(page)) === esperado, `?${q} → data-tema=${esperado}`);
     if (esperado) {
       ok(await page.evaluate(() => document.querySelector('meta[name="theme-color"]').content !== '#0d0f14'), 'theme-color cambia con el tema');
-      ok(await page.evaluate(() => /Felices fiestas/.test(document.getElementById('modal').textContent)), 'la primera ventana trae el saludo de fiestas');
+      const re = esperado === 'sanvalentin' ? 'Feliz San Valentín' : 'Felices fiestas';
+      ok(await page.evaluate((r) => new RegExp(r).test(document.getElementById('modal').textContent), re), `la primera ventana trae el saludo (${re})`);
     } else ok(await page.evaluate(() => getComputedStyle(document.body, '::after').content === 'none' || getComputedStyle(document.body, '::after').content === 'normal'), 'sin tema no hay nieve');
     await ctx.close();
   }

@@ -133,7 +133,9 @@
     tmp_concierto_navideno: 'concierto', tmp_novena: 'misa', tmp_misa_gallo: 'misa', tmp_desfile_navideno: 'concierto',
     tmp_cuenta_regresiva: 'concierto', tmp_gala_fin_anio: 'concierto', tmp_reyes: 'star',
     // temporadas nuevas (js/temporadas.js, bloque eventos_servidor)
-    evs_serenata_madre: 'concierto', evs_fan_fest: 'concierto', evs_copa_fem: 'ligapro', evs_final_cont: 'final', evs_gran_final: 'final' };
+    evs_serenata_madre: 'concierto', evs_fan_fest: 'concierto', evs_copa_fem: 'ligapro', evs_final_cont: 'final', evs_gran_final: 'final',
+    // Temporada 2 (js/saga2.js)
+    saga2_continental: 'final' };
   function icon(name, cls, size) {
     const body = P[name] || P[ALIAS[name]] || (/^creditos/.test(name) ? P.gem : P.box);
     const dim = size ? ` width="${size}" height="${size}"` : '';
@@ -180,8 +182,16 @@
       <path d="M40 54c3-4 7-3 10-2 3-1 7-2 10 2-4 1-7 0-10-1-3 1-6 2-10 1z" fill="#2b1e16"/>
       <path d="M34 72c5 3 10 4 16 4s11-1 16-4l-2-6c-4 3-9 4-14 4s-10-1-14-4z" fill="#d23a3a"/>
       <path d="M38 69l3 9M44 71l1.5 8M56 71l-1.5 8M62 69l-3 9" stroke="#2457a6" stroke-width="2.2"/>`) },
+    escudero: { bg: '#3b2a52', cloth: '#8c2f4a', svg: face('#d9a07c', `
+      <path d="M31 46c-4-20 4-31 19-31s23 11 19 31c-2-8-3-13-6-17-5 3-14 4-26 0-3 4-4 9-6 17z" fill="#5a2a1c"/>
+      <path d="M31 46c0 10 2 15 4 18-3-8-3-12-4-18zM69 46c0 10-2 15-4 18 3-8 3-12 4-18z" fill="#5a2a1c"/>
+      <circle cx="44" cy="44" r="1.8" fill="#1d1d1d"/><circle cx="56" cy="44" r="1.8" fill="#1d1d1d"/>
+      <path d="M40 39q4-2.4 8 0M52 39q4-2.4 8 0" stroke="#3b1d12" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M44.5 53q5.5 4.5 11 0" stroke="#b22a45" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="34" cy="51" r="2.2" fill="#e8c35a"/><circle cx="66" cy="51" r="2.2" fill="#e8c35a"/>
+      <path d="M40 68l10 9 10-9" fill="#f6efe6"/><path d="M36 76l8-8M64 76l-8-8" stroke="#5e1c33" stroke-width="2"/>`) },
   };
-  const PORTRAIT_NAMES = { ramiro: 'Don Ramiro', mega: 'Germán Vélez', marca: 'Lucía Mena', dirigente: 'Don Aurelio' };
+  const PORTRAIT_NAMES = { ramiro: 'Don Ramiro', mega: 'Germán Vélez', marca: 'Lucía Mena', dirigente: 'Don Aurelio', escudero: 'Valeria Escudero' };
   function portrait(key, size) {
     const p = PORTRAITS[key] || PORTRAITS.ramiro;
     const s = size || 64;
@@ -1384,6 +1394,8 @@
     if (has('corazones')) out.cielo += `<g class="hq-cosm hq-corazones">${[[110, 30], [200, 26], [250, 36]].map(([x, y]) => `<path transform="translate(${x} ${y}) scale(.7)" d="M0 4C-6-2-10 2-8 6l8 8 8-8c2-4-2-8-8-2z" fill="#ff5a8a" class="twinkle"/>`).join('')}</g>`;
     if (has('banderines')) out.cielo += `<g class="hq-cosm hq-banderines"><path d="M40 20q140 30 280 0" stroke="#c5ccd6" fill="none"/>${Array.from({ length: 12 }, (_, i) => { const x = 50 + i * 23, y = 20 + Math.sin((i + 0.5) / 12 * Math.PI) * 14; return `<path d="M${x} ${y.toFixed(1)}l6 0-3 8z" fill="${['#ff5a5a', '#ffd27a', '#5ad1ff', '#7dff9a'][i % 4]}"/>`; }).join('')}</g>`;
     if (has('arbol')) out.piso += `<g class="hq-cosm hq-arbol" transform="translate(318 140)"><rect x="-2" y="-6" width="4" height="6" fill="#6b4a2a"/><path d="M0-44L-13-20h6L-15-6h30L7-20h6z" fill="#2f8f5b"/>${[[-6, -14, '#ff5a5a'], [5, -22, '#ffd27a'], [-3, -30, '#5ad1ff'], [8, -12, '#ff8fb1'], [-9, -9, '#ffd27a']].map(([x, y, col]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="${col}" class="blink"/>`).join('')}<path d="M0-49l1.6 3.4h3.6l-2.9 2.2 1.1 3.6L0-42l-3.4 2.2 1.1-3.6-2.9-2.2h3.6z" fill="#ffd27a" class="twinkle"/></g>`;
+    // Verano y pretemporada (enero): sombrilla de playa a rayas con su silla
+    if (has('sombrilla')) out.piso += `<g class="hq-cosm hq-sombrilla" transform="translate(300 140)"><path d="M0 0V-30" stroke="#8a8f99" stroke-width="1.4"/><path d="M-18-28Q0-44 18-28Z" fill="#ff8a1f"/><path d="M-6-28Q0-44 6-28Z" fill="#fff"/><path d="M-18-28Q-12-32-6-28M6-28Q12-32 18-28" stroke="#d96a10" stroke-width=".8" fill="none"/><path d="M8 0l4-8h8l-3 8" stroke="#5ad1ff" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g>`;
     if (has('calabazas')) out.piso += `<g class="hq-cosm hq-calabazas">${[[48, 137], [312, 137]].map(([x, y]) => `<g transform="translate(${x} ${y})"><ellipse rx="7" ry="5" fill="#ff8a1f"/><path d="M-1-5v-3" stroke="#3b7a2a" stroke-width="2"/><path d="M-4-1l2-2 2 2zM1-1l2-2 2 2z" fill="#ffd27a"/></g>`).join('')}</g>`;
     // Decoraciones de los eventos del servidor y temporadas nuevas (src/EventosServidor.php COSMETICOS, js/temporadas.js, bloque eventos_servidor)
     if (has('evs_estrella')) out.cielo += `<path class="hq-cosm hq-evs-estrella twinkle" transform="translate(${roofX - 26} ${roofY - 14}) scale(1.5)" d="M0-7l2 5h5l-4 3 2 5-5-3-5 3 2-5-4-3h5z" fill="#fff4c2" stroke="#ffd27a" stroke-width=".6"/>`;

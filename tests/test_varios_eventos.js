@@ -17,6 +17,7 @@
 'use strict';
 const path = require('path');
 const fs = require('fs');
+require('./lib_sin_promo'); // sin la ventana de la promo de referidos (la prueba no trata de eso)
 const { chromium } = require('playwright');
 
 const RAIZ = path.resolve(__dirname, '..');
@@ -56,6 +57,7 @@ async function abrir(browser, save) {
       if (sessionStorage.getItem('__prueba_init')) return;
       sessionStorage.setItem('__prueba_init', '1');
       localStorage.clear();
+      localStorage.setItem('envivo_promo_vip_visto', '1');   // sin la ventana de la promo de referidos
       localStorage.setItem('envivo_guia_v1', '"hecha"');
       localStorage.setItem('envivo_aviso_cuenta', '9');
       localStorage.setItem('envivo_lang', 'es');

@@ -104,6 +104,11 @@
     "historia.vamos": "Los geht's!",
     "historia.nuevo_cap": "Neues Kapitel",
     "historia.entendido": "Verstanden",
+    "saga2.tag": "Staffel 2",
+    "saga2.bienvenida_titulo": "Die Geschichte geht weiter!",
+    "saga2.completa": "Staffel 2 geschafft!",
+    "saga2.libre": "Du bist die Produktionsfirma des Kontinents. Spiel im freien Modus weiter: mehr Events, bessere Technik und mehr Ruf.",
+    "saga2.oferta_tag": "Staffel 2 · Kapitel {n}",
 
     "pwa.instalar": "Als App auf diesem Handy installieren",
     "pwa.ios": "So installierst du das Spiel: Tippe in Safari auf {compartir} und dann auf {agregar}.",
@@ -2324,6 +2329,9 @@
     "tema.boton": "Weihnachtsdeko",
     "tema.auto": "Automatisch",
     "tema.apagada": "Aus",
+    "tema.sv_saludo": "Alles Liebe zum Valentinstag!",
+    "tema.sv_saludo_sub": "Deine Produktionsfirma ist voller Herzen.",
+    "tema.sv_boton": "Valentinstags-Deko",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };

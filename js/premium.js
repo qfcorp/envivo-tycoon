@@ -97,7 +97,13 @@
   // aquí solo se aplica el descuento VIP. Así lo que se muestra (Bodega, flota) es lo mismo que se cobra.
   const repairCostLogica = G.repairCost;
   function costoReparar(e) {
-    const c = Math.max(0, repairCostLogica(e) || 0);
+    let c = Math.max(0, repairCostLogica(e) || 0);
+    // Investigación "Taller compartido" de la asociación: -5 % por nivel (AyudaAsoc.multReparar, entre 0,5 y 1)
+    try {
+      const A = root.AyudaAsoc;
+      const m = A && typeof A.multReparar === 'function' ? Number(A.multReparar()) : 1;
+      if (isFinite(m) && m > 0 && m < 1) c = Math.round(c * m);
+    } catch (err) { /* sin asociación: precio normal */ }
     const p = paseActual();
     return p ? Math.round(c * (100 - p.descuento) / 100) : c;
   }

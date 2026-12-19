@@ -1,3 +1,22 @@
+## Mejoras 2027 — partes 1 y 2 HECHAS (19 dic 2026, envivo-v62)
+Dimitry eligió hacer todo en orden. Listo:
+- **Taller compartido** de la asociación ya baja el costo de reparar (`js/premium.js` `costoReparar`, se suma al descuento VIP).
+- **Verano y pretemporada** (7–31 ene): 3 eventos nuevos, imprevisto del calor, premio sombrilla en la sede (`docs/TEMPORADAS.md`).
+- **Decoración de San Valentín** (7–14 feb): `js/tema.js` + CSS `data-tema="sanvalentin"` en `index.html`.
+- Pruebas que fallaban por la fecha arregladas: `test_eventos_servidor` (adviento de diciembre) y `pruebas_estrellas` (contrato vencido).
+- Textos traducidos a los 10 idiomas.
+- **Minijuego Switcher en Vivo** (`js/switcher.js`): cortar cámaras en una jugada de fútbol; 3 rondas con premio al día (1–6 % del pago típico, +1 fama con 5★). En Inicio → Misiones, desde el capítulo 2. Prueba `tests/test_switcher.js`.
+- **Temporada 2** (`js/saga2.js`, capítulos 7–10 después de la final): Rumbo al exterior, MegaVisión vuelve (Valeria Escudero), La gran cadena, Productora del continente. Bot: 84 % la termina, mediana 146 días más. Números en `AJ` de `saga2.js`. Prueba `tests/test_temporada2.js`.
+- **Falta:** resto del calendario (abril–mayo, julio–octubre) · Productor del Año · imprevistos propios de la Final Continental.
+
+## Revisión de mejoras (19 dic 2026) — propuesta
+- Plan completo: `docs/MEJORAS_2027.md` (datos reales del servidor + 13 mejoras ordenadas).
+- Hallazgo principal: hay mucho contenido pero pocos jugadores (86 instalaciones, 6 cuentas, 1–4 jugadores al día). En español el juego engancha; en otros idiomas casi nadie vuelve.
+- Arreglo encontrado: la investigación "Taller compartido" de la asociación no tiene efecto (falta conectar `AyudaAsoc.multReparar` en `js/logic.js`).
+- Huecos sin evento especial: 7–30 ene, abril–mediados de mayo y 26 jul–23 oct.
+
+## Promo «Invita y gana VIP» (19 dic 2026) — HECHO (falta subirlo al servidor)
+
 ## Promo «Invita y gana VIP» (19 dic 2026) — HECHO y en el servidor (PR #7, arreglo PR #8)
 - **Qué es:** cada jugador ya tiene su enlace de invitación (código `p…`, en Inicio → Sala → «Invita a tu equipo»). Cuando el amigo invitado crea su cuenta y juega **24 horas acumuladas**, el amigo recibe **VIP 7 días** y quien lo invitó **VIP 30 días**. El VIP del que invita se acumula **hasta 3 meses** (90 días por delante; si ya tiene más, recibe lo que cabe o nada y le llega un aviso).
 - **Reglas anti-trampa:** cuenta el tiempo real de juego (analítica `sesion_fin`): cada sesión como mucho 4 h y cada día como mucho 10 h (día en que llega al servidor), así nadie llega a 24 h en menos de 3 días. Hay 60 días desde la invitación para llegar. Valen las mismas reglas de siempre: no el mismo aparato, no aparatos repetidos, máximo 2 invitados por conexión.

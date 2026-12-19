@@ -104,6 +104,11 @@
     "historia.vamos": "Hadi!",
     "historia.nuevo_cap": "Yeni bölüm",
     "historia.entendido": "Anladım",
+    "saga2.tag": "2. Sezon",
+    "saga2.bienvenida_titulo": "Hikâye devam ediyor!",
+    "saga2.completa": "2. Sezon tamamlandı!",
+    "saga2.libre": "Kıtanın yapım şirketisin. Serbest modda devam et: daha çok etkinlik, daha iyi ekipman ve daha çok ün.",
+    "saga2.oferta_tag": "2. Sezon · Bölüm {n}",
 
     "pwa.instalar": "Bu telefona uygulama olarak yükle",
     "pwa.ios": "Oyunu yüklemek için: Safari'de {compartir} simgesine, sonra {agregar} seçeneğine dokun.",
@@ -2324,6 +2329,9 @@
     "tema.boton": "Noel süslemeleri",
     "tema.auto": "Otomatik",
     "tema.apagada": "Kapalı",
+    "tema.sv_saludo": "Sevgililer Günün kutlu olsun!",
+    "tema.sv_saludo_sub": "Yapım şirketin kalplerle doldu.",
+    "tema.sv_boton": "Sevgililer Günü süslemeleri",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };

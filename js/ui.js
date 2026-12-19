@@ -175,7 +175,8 @@
   const saludoCerrado = () => { try { return localStorage.getItem('envivo_saludo') === window.EnVivoTema.temporadaId(); } catch (e) { return false; } };
   function saludoNavidad(cerrable) {
     if (!temaNavidad() || (cerrable && saludoCerrado())) return '';
-    return `<div class="navi-saludo"><span class="navi-ico">🎄</span><div>${T('tema.saludo')}<small>${T('tema.saludo_sub')}</small></div>${cerrable ? '<button class="navi-x" data-act="saludo_ok" aria-label="✕">✕</button>' : ''}</div>`;
+    const sv = window.EnVivoTema.activo() === 'sanvalentin'; // San Valentín (7–14 feb): mismo saludo con sus textos
+    return `<div class="navi-saludo"><span class="navi-ico">${sv ? '💘' : '🎄'}</span><div>${T(sv ? 'tema.sv_saludo' : 'tema.saludo')}<small>${T(sv ? 'tema.sv_saludo_sub' : 'tema.saludo_sub')}</small></div>${cerrable ? '<button class="navi-x" data-act="saludo_ok" aria-label="✕">✕</button>' : ''}</div>`;
   }
   function bannersInicio() {
     const ctx = ctxInicio();
@@ -1025,7 +1026,10 @@
         ${cb.nextPlace ? `<div class="small" style="color:var(--amber)">${T('inicio.siguiente_local', { n: cb.nextAt, tienes: cb.size, lugar: esc(TL(cb.nextPlace)), m: M(cb.nextRent) })}</div>` : ''}
       </div></div>` : '';
     let story;
-    if (S.storyDone) {
+    const saga = S.storyDone && window.Saga2 ? window.Saga2.tarjeta(ctxInicio()) : null;   // Temporada 2 (js/saga2.js)
+    if (saga) {
+      story = saga;
+    } else if (S.storyDone) {
       story = `<div class="card"><div class="story-tag">${T('historia.modo')}</div><h2>${T('historia.completada')}</h2>
         <p class="muted">${T('historia.libre')}</p></div>`;
     } else {
@@ -1096,6 +1100,9 @@
     const cams = S.equip.filter((e) => { const it = G.CATALOG[e.type]; return it && it.cat === 'cam' && !['dron4k', 'grua'].includes(e.type); });
     let etapa = 0;
     try { etapa = Math.max(0, Math.min(3, G.venue(S).nivel)); } catch (e) { etapa = 0; }
+    // Temporada 2: el capítulo actual va donde iba el de la historia
+    let sagaInfo = null, sagaCap = null;
+    try { if (S.storyDone && window.Saga2) { sagaInfo = window.Saga2.info(S); sagaCap = sagaInfo ? window.Saga2.resumen(ctx) : null; } } catch (e) { sagaInfo = null; sagaCap = null; }
     return {
       S, A, T, I, esc, M, ctx, toast, snd: () => snd.play('tap'),
       etapa, local: venueName(), nombre: (S.productora || '').trim(),
@@ -1103,9 +1110,9 @@
       ofertas: S.contracts.length, danos: equiposEnRiesgo().length, dnstrip: stripDanos(),
       logueado: !!(Api.logueado && Api.logueado()), tutorial: tutorialHecho(),
       equipos: S.equip.length, camTipo: cams.length ? cams[cams.length - 1].type : 'cam_basic', vehiculos, vehTipo, personas: S.staff.length, trofeos, misHechas,
-      personaje: charOf(S.storyDone ? 0 : S.chapter),
-      cap: S.storyDone ? { tag: T('historia.modo'), titulo: '', objetivo: T('historia.completada') }
-        : { tag: T('historia.tag'), titulo: TL(ch.title), objetivo: TL(ch.goal), progreso: TL(ch.progress(S)) },
+      personaje: sagaInfo ? sagaInfo.personaje : charOf(S.storyDone ? 0 : S.chapter),
+      cap: sagaCap || (S.storyDone ? { tag: T('historia.modo'), titulo: '', objetivo: T('historia.completada') }
+        : { tag: T('historia.tag'), titulo: TL(ch.title), objetivo: TL(ch.goal), progreso: TL(ch.progress(S)) }),
     };
   }
 
@@ -1175,11 +1182,12 @@
   }
 
   // Botón para instalar como app (solo si el navegador lo permite)
-  // Decoración navideña (js/tema.js): solo se ofrece dentro de la temporada (1 dic - 6 ene)
+  // Decoración de temporada (js/tema.js): solo se ofrece dentro de la temporada (Navidad 1 dic - 6 ene, San Valentín 7 - 14 feb)
   function temaBtn() {
     const Tm = window.EnVivoTema;
     if (!Tm || !Tm.enTemporada || !Tm.enTemporada()) return '';
-    return `<button class="btn" data-act="tema">🎄 ${T('tema.boton')}: ${T(Tm.pref() === 'normal' ? 'tema.apagada' : 'tema.auto')}</button>`;
+    const sv = Tm.cual && Tm.cual() === 'sanvalentin';
+    return `<button class="btn" data-act="tema">${sv ? '💘' : '🎄'} ${T(sv ? 'tema.sv_boton' : 'tema.boton')}: ${T(Tm.pref() === 'normal' ? 'tema.apagada' : 'tema.auto')}</button>`;
   }
   function installCard() {
     const P = window.PWA;
@@ -1273,8 +1281,9 @@
     const cards = lista.map((c) => {
       const e = est[c.id] || null;
       const tmp = c.temporada ? `<div class="story-tag temp-oferta" style="margin-bottom:6px">${esc((G.EVENT_TYPES[c.type] || {}).icon || '')} ${T('temp.oferta_tag', { temporada: esc(TL(G.tx('temp.' + c.temporada + '.nombre'))) })}</div>` : '';
+      const saga = c.saga2 ? `<div class="story-tag temp-oferta" style="margin-bottom:6px">${esc((G.EVENT_TYPES[c.type] || {}).icon || '')} ${T('saga2.oferta_tag', { n: c.saga2 })}</div>` : '';
       const todoDia = tHoy && esJornada(c) ? `<span class="tag amber todo-dia">${I('calendar', 'sm')}${T('clientes.todo_dia')}</span>` : '';
-      return `<div class="card ofc ${c.temporada ? 'temp-card' : ''} ${e && !e.puede ? 'of-no' : ''} ${c.id === rec ? 'of-recom' : ''}" data-of="${c.id}" ${c.temporada ? `data-temporada="${esc(c.temporada)}"` : ''}>${tmp}
+      return `<div class="card ofc ${c.temporada ? 'temp-card' : ''} ${e && !e.puede ? 'of-no' : ''} ${c.id === rec ? 'of-recom' : ''}" data-of="${c.id}" ${c.temporada ? `data-temporada="${esc(c.temporada)}"` : ''}>${tmp}${saga}
         <div class="row">${tile(c.type, TILE_COLOR[c.type])}
           <div class="grow"><h3>${esc(eventName(c.type))}</h3><div class="small muted">${esc(TL(c.client))}</div></div>
           <div class="pay">${M(c.pay)}</div></div>
@@ -3490,6 +3499,7 @@
     if (avisosPend().length || resDiaPend()) { showResumenDia(); return; }
     if (capPend().length) { showChapterDone(capPend()[0], true); return; }
     if (showChapterIntro()) return;
+    if (showSaga2()) return;
     if (S.gameOver) { showGameOver(); return; }
     avisoReparar();
   }
@@ -3683,6 +3693,21 @@
     VI = null;
     closeModal(); mus.go('menu'); render();
     vi.resolver(conResultado ? vi.salida : null);
+  }
+
+  /* Temporada 2 (js/saga2.js): bienvenida, inicio de capítulo y capítulo completado. Esperan en S.saga2.pend hasta que se ven. */
+  function showSaga2() {
+    const Z = window.Saga2;
+    if (!Z || !S || !S.storyDone) return false;
+    let p = null;
+    try { p = Z.pendiente(S); } catch (e) { p = null; }
+    if (!p) return false;
+    let html;
+    try { html = Z.modal(ctxInicio(), p); } catch (e) { console.error('[saga2]', e); Z.quitarPendiente(S); return false; }
+    if (p.t === 'fin') { AN('capitulo_completado', { capitulo: 6 + (p.cap || 0) }); snd.play('chapter'); mus.go('victoria'); }
+    openModal(html);
+    if (p.t === 'fin' && !reduceMotion()) confetti(24);
+    return true;
   }
 
   function showChapterIntro() {
@@ -4125,6 +4150,9 @@
         else { lsSet(RES_KEY, null); closeModal(); mus.go('menu'); render(); continuar(); }
         if (window.Compartir) window.Compartir.trasResultado(ctxInicio());   // calificar tras un 5⭐ (espera a que la pantalla esté libre)
         break;
+      case 'saga2-ok':
+        try { window.Saga2.quitarPendiente(S); } catch (e) { /* nada */ }
+        save(); closeModal(); mus.go('menu'); render(); continuar(); break;
       case 'close-story':
         if (capDeCola && Array.isArray(S.capCompletados) && S.capCompletados.length) { S.capCompletados.shift(); save(); }
         capDeCola = false;

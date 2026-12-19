@@ -104,6 +104,11 @@
     "historia.vamos": "出发！",
     "historia.nuevo_cap": "新章节",
     "historia.entendido": "明白了",
+    "saga2.tag": "第二季",
+    "saga2.bienvenida_titulo": "故事还在继续！",
+    "saga2.completa": "第二季通关！",
+    "saga2.libre": "你就是大陆的制作公司。继续自由模式：更多活动、更好的设备、更高的名气。",
+    "saga2.oferta_tag": "第二季 · 第 {n} 章",
 
     "pwa.instalar": "在这台手机上安装为应用",
     "pwa.ios": "安装游戏：在 Safari 中点按{compartir}，然后选择{agregar}。",
@@ -2323,6 +2328,9 @@
     "tema.boton": "圣诞装饰",
     "tema.auto": "自动",
     "tema.apagada": "关闭",
+    "tema.sv_saludo": "情人节快乐！",
+    "tema.sv_saludo_sub": "你的制作公司充满了爱心。",
+    "tema.sv_boton": "情人节装饰",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };

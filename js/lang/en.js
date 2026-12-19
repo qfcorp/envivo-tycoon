@@ -104,6 +104,11 @@
     "historia.vamos": "Let's go!",
     "historia.nuevo_cap": "New chapter",
     "historia.entendido": "Got it",
+    "saga2.tag": "Season 2",
+    "saga2.bienvenida_titulo": "The story continues!",
+    "saga2.completa": "Season 2 complete!",
+    "saga2.libre": "You are the producer of the continent. Keep going in free mode: more events, better gear and more fame.",
+    "saga2.oferta_tag": "Season 2 · Chapter {n}",
 
     "pwa.instalar": "Install as an app on this phone",
     "pwa.ios": "To install the game: tap {compartir} in Safari, then {agregar}.",
@@ -1931,6 +1936,9 @@
     "tema.boton": "Christmas decorations",
     "tema.auto": "Automatic",
     "tema.apagada": "Off",
+    "tema.sv_saludo": "Happy Valentine's Day!",
+    "tema.sv_saludo_sub": "Your production company is full of hearts.",
+    "tema.sv_boton": "Valentine's decorations",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     "clip.titulo": "Your play of the day on video",
     "clip.boton": "Share video",

@@ -59,6 +59,7 @@ function partida(o) {
   s.storyDone = true; s.chapter = o.chapter; s.chapterSeen = o.chapter;
   s.day = o.day; s.lastWorkDay = o.day; s.rep = o.rep; s.money = o.money; s.stats.events = o.events;
   s.avisos = []; s.capCompletados = [];
+  s.saga2 = { v: 1, cap: 0, hecho: false, inicio: o.day, capInicio: o.day, pend: [] }; // Temporada 2 ya vista: sin su ventana de bienvenida
   return G.serialize(s);
 }
 const PC = { day: 30, rep: 250, money: 80000, events: 40, chapter: 3 };

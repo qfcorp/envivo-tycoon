@@ -31,6 +31,16 @@ ok(P.costoReparar(dron) === Math.round(sinVip * 0.5), 'Pase VIP con VIP 10: repa
 P.setVip(false, 10);
 ok(P.costoReparar(dron) === sinVip, 'Sin el Pase VIP (aunque el nivel VIP sea 10): reparar cuesta lo normal');
 
+/* Investigación "Taller compartido" de la asociación: baja el costo de reparar (antes no tenía efecto) */
+globalThis.AyudaAsoc = { multReparar: () => 0.9 };
+ok(P.costoReparar(dron) === Math.round(sinVip * 0.9), 'Taller compartido nivel 2: reparar cuesta 10 % menos');
+P.setVip(true, 0);
+ok(P.costoReparar(dron) === Math.round(Math.round(sinVip * 0.9) * 0.7), 'Taller compartido + Pase VIP: los dos descuentos se suman');
+P.setVip(false, 0);
+globalThis.AyudaAsoc = { multReparar: () => { throw new Error('x'); } };
+ok(P.costoReparar(dron) === sinVip, 'Si la asociación falla, reparar cuesta lo normal');
+delete globalThis.AyudaAsoc;
+
 /* Lo comprado con diamantes funciona SIEMPRE (decisión de Dimitry, oct. 2026): el equipo VIP sin el Pase VIP */
 const c = s.contracts[0];
 P.setVip(false, 0);

@@ -104,6 +104,11 @@
     "historia.vamos": "Ayo!",
     "historia.nuevo_cap": "Bab baru",
     "historia.entendido": "Mengerti",
+    "saga2.tag": "Musim 2",
+    "saga2.bienvenida_titulo": "Ceritanya berlanjut!",
+    "saga2.completa": "Musim 2 tamat!",
+    "saga2.libre": "Kamu adalah rumah produksi benua. Lanjutkan di mode bebas: lebih banyak acara, peralatan lebih baik, dan lebih banyak ketenaran.",
+    "saga2.oferta_tag": "Musim 2 · Bab {n}",
 
     "pwa.instalar": "Pasang sebagai aplikasi di ponsel ini",
     "pwa.ios": "Untuk memasang game: ketuk {compartir} di Safari lalu {agregar}.",
@@ -2324,6 +2329,9 @@
     "tema.boton": "Dekorasi Natal",
     "tema.auto": "Otomatis",
     "tema.apagada": "Mati",
+    "tema.sv_saludo": "Selamat Hari Valentine!",
+    "tema.sv_saludo_sub": "Rumah produksimu penuh dengan hati.",
+    "tema.sv_boton": "Dekorasi Hari Valentine",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };

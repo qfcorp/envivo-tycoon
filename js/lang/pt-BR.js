@@ -104,6 +104,11 @@
     "historia.vamos": "Vamos lá!",
     "historia.nuevo_cap": "Novo capítulo",
     "historia.entendido": "Entendi",
+    "saga2.tag": "Temporada 2",
+    "saga2.bienvenida_titulo": "A história continua!",
+    "saga2.completa": "Temporada 2 completa!",
+    "saga2.libre": "Você é a produtora do continente. Siga no modo livre: mais eventos, equipamento melhor e mais fama.",
+    "saga2.oferta_tag": "Temporada 2 · Capítulo {n}",
 
     "pwa.instalar": "Instalar como app neste celular",
     "pwa.ios": "Para instalar o jogo: toque em {compartir} no Safari e depois em {agregar}.",
@@ -2323,6 +2328,9 @@
     "tema.boton": "Decoração de Natal",
     "tema.auto": "Automática",
     "tema.apagada": "Desligada",
+    "tema.sv_saludo": "Feliz Dia dos Namorados!",
+    "tema.sv_saludo_sub": "Sua produtora se encheu de corações.",
+    "tema.sv_boton": "Decoração de Dia dos Namorados",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };

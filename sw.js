@@ -9,7 +9,7 @@
    Al cambiar archivos del juego, sube el número de VERSION (y el de js/api.js, X-EnVivo-Version) para que se actualicen. */
 'use strict';
 
-const VERSION = 'envivo-v61';
+const VERSION = 'envivo-v62';
 const SHELL_CACHE = VERSION + '-shell';
 const FONT_CACHE = VERSION + '-fonts';
 
@@ -19,6 +19,7 @@ const SHELL = [
   './js/datos.js',
   './js/logic.js',
   './js/temporadas.js', // eventos especiales por fecha (Navidad, Fin de año, Halloween...)
+  './js/saga2.js', // Temporada 2 de la historia (capítulos 7 a 10)
   './js/sede.js',       // mejoras de la sede (extensión)
   './js/decoracion.js', // decoración del local (extensión)
   './js/logros.js',     // logros y libro de combos (extensión)
@@ -45,6 +46,7 @@ const SHELL = [
   './js/mercado.js',
   './js/chat.js',
   './js/ayuda_asoc.js', // ayudas de un toque, investigación y tienda de la asociación
+  './js/switcher.js',   // minijuego Switcher en vivo (dirige la jugada y gana premios)
   './js/gran_produccion.js', // Gran Producción de Asociación (evento de equipo semanal)
   './js/intento.js',    // eventos en línea (copia de server/validador/intento.js)
   './js/liga.js',       // Liga Semanal

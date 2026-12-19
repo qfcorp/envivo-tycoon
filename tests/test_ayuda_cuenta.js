@@ -14,6 +14,7 @@
 const FECHA_FIJA = () => { window.__ENVIVO_FECHA = '2026-06-10'; };
 const path = require('path');
 const fs = require('fs');
+require('./lib_sin_promo'); // sin la ventana de la promo de referidos (la prueba no trata de eso)
 const { chromium } = require('playwright');
 const { verEnInicio, abrirLugar } = require('./hub_ayuda');   // las tarjetas de Inicio viven en los lugares de la sede (js/hub.js)
 

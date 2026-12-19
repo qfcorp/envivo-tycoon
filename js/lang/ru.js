@@ -104,6 +104,11 @@
     "historia.vamos": "Вперёд!",
     "historia.nuevo_cap": "Новая глава",
     "historia.entendido": "Понятно",
+    "saga2.tag": "Сезон 2",
+    "saga2.bienvenida_titulo": "История продолжается!",
+    "saga2.completa": "Сезон 2 пройден!",
+    "saga2.libre": "Ты продюсер континента. Играй дальше в свободном режиме: больше событий, лучшая техника и больше славы.",
+    "saga2.oferta_tag": "Сезон 2 · Глава {n}",
 
     "pwa.instalar": "Установить как приложение",
     "pwa.ios": "Чтобы установить игру: нажми {compartir} в Safari, затем {agregar}.",
@@ -2323,6 +2328,9 @@
     "tema.boton": "Рождественский декор",
     "tema.auto": "Авто",
     "tema.apagada": "Выкл.",
+    "tema.sv_saludo": "С Днём святого Валентина!",
+    "tema.sv_saludo_sub": "Ваша студия полна сердечек.",
+    "tema.sv_boton": "Украшения ко Дню святого Валентина",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     logica: {},
   };

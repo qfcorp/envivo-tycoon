@@ -167,6 +167,14 @@ const tarjeta = (p, id) => p.evaluate((i) => { const h = document.getElementById
   const J = (await reg.json()).jugador.id;
   const p1 = await abrir(c1, true);
   await p1.waitForSelector('#tab-inicio [data-evs-card="banner"]', { timeout: 8000 }).catch(() => {});
+  // Del 1 al 24 de diciembre el calendario de Adviento va primero en la franja: se abre la casilla de hoy y queda la de fichas
+  for (let i = 0; i < 3 && (await p1.$('#tab-inicio [data-evs-card="banner"] [data-acc="adviento"]')); i++) {
+    await p1.click('#tab-inicio [data-evs-card="banner"] [data-acc="adviento"]');
+    await p1.waitForTimeout(800);
+    await cerrarVentanas(p1);
+    await p1.evaluate(() => { try { window.__game && window.__game.render && window.__game.render(); } catch (e) { /* nada */ } });
+    await p1.waitForTimeout(300);
+  }
   ok(/fichas del día te esperan/.test((await tarjeta(p1, 'banner')) || ''), 'Franja arriba de Inicio: "tus 5 fichas del día te esperan"');
   ok(await verEnInicio(p1, '[data-evs-card="navidad-2026"] [data-acc="diario"]', 8000), 'Botón "Fichas del día (+5)"');
   await p1.screenshot({ path: path.join(CAP, 'eventos_servidor_tarjeta_390.png') });
