@@ -56,8 +56,8 @@ Dimitry eligió hacer todo en este orden (19 dic 2026).
 - [x] 12 · Pruebas que fallaban según la fecha (v58)
 - [x] 5 · Evento de enero: "Verano y pretemporada" (v58)
 - [x] 6 · Decoración de San Valentín (v58)
-- [ ] 8 · Minijuego Switcher en Vivo
-- [ ] 7 · Historia Temporada 2 (capítulos 7 a 10)
+- [x] 8 · Minijuego Switcher en Vivo (v60)
+- [x] 7 · Historia Temporada 2 (capítulos 7 a 10) (v60)
 - [ ] 5 · Resto del calendario (abril–mayo, julio–octubre) y 9 · Productor del Año
 - [ ] 1, 2, 3 · Traer jugadores (lo hace Dimitry, con ayuda)
 

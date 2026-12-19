@@ -1,11 +1,13 @@
-## Mejoras 2027 — parte 1 HECHA (19 dic 2026, envivo-v58)
-Dimitry eligió hacer todo en orden. Parte 1 lista:
+## Mejoras 2027 — partes 1 y 2 HECHAS (19 dic 2026, envivo-v60)
+Dimitry eligió hacer todo en orden. Listo:
 - **Taller compartido** de la asociación ya baja el costo de reparar (`js/premium.js` `costoReparar`, se suma al descuento VIP).
 - **Verano y pretemporada** (7–31 ene): 3 eventos nuevos, imprevisto del calor, premio sombrilla en la sede (`docs/TEMPORADAS.md`).
 - **Decoración de San Valentín** (7–14 feb): `js/tema.js` + CSS `data-tema="sanvalentin"` en `index.html`.
 - Pruebas que fallaban por la fecha arregladas: `test_eventos_servidor` (adviento de diciembre) y `pruebas_estrellas` (contrato vencido).
 - Textos traducidos a los 10 idiomas.
-- **Falta:** minijuego Switcher en Vivo · Historia Temporada 2 (cap. 7–10) · resto del calendario (abril–mayo, julio–octubre) · Productor del Año.
+- **Minijuego Switcher en Vivo** (`js/switcher.js`): cortar cámaras en una jugada de fútbol; 3 rondas con premio al día (1–6 % del pago típico, +1 fama con 5★). En Inicio → Misiones, desde el capítulo 2. Prueba `tests/test_switcher.js`.
+- **Temporada 2** (`js/saga2.js`, capítulos 7–10 después de la final): Rumbo al exterior, MegaVisión vuelve (Valeria Escudero), La gran cadena, Productora del continente. Bot: 84 % la termina, mediana 146 días más. Números en `AJ` de `saga2.js`. Prueba `tests/test_temporada2.js`.
+- **Falta:** resto del calendario (abril–mayo, julio–octubre) · Productor del Año · imprevistos propios de la Final Continental.
 
 ## Revisión de mejoras (19 dic 2026) — propuesta
 - Plan completo: `docs/MEJORAS_2027.md` (datos reales del servidor + 13 mejoras ordenadas).
