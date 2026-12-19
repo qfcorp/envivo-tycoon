@@ -104,6 +104,11 @@
     "historia.vamos": "出发！",
     "historia.nuevo_cap": "新章节",
     "historia.entendido": "明白了",
+    "saga2.tag": "第二季",
+    "saga2.bienvenida_titulo": "故事还在继续！",
+    "saga2.completa": "第二季通关！",
+    "saga2.libre": "你就是大陆的制作公司。继续自由模式：更多活动、更好的设备、更高的名气。",
+    "saga2.oferta_tag": "第二季 · 第 {n} 章",
 
     "pwa.instalar": "在这台手机上安装为应用",
     "pwa.ios": "安装游戏：在 Safari 中点按{compartir}，然后选择{agregar}。",

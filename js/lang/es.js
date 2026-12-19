@@ -119,6 +119,11 @@
     'tema.sv_boton': 'Decoración de San Valentín',
     'historia.nuevo_cap': 'Nuevo capítulo',
     'historia.entendido': 'Entendido',
+    'saga2.tag': 'Temporada 2',
+    'saga2.bienvenida_titulo': '¡La historia continúa!',
+    'saga2.completa': '¡Temporada 2 completa!',
+    'saga2.libre': 'Eres la productora del continente. Sigue en modo libre: más eventos, mejor equipo y más fama.',
+    'saga2.oferta_tag': 'Temporada 2 · Capítulo {n}',
 
     // Instalar como app
     'pwa.instalar': 'Instalar como app en este celular',

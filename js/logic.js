@@ -255,7 +255,7 @@
 
   /* ---------- Extensiones (temporadas, sede...) ----------
      Un módulo se registra con registrarExtension({ id, migrar, alNuevoDia, alTerminarEvento, bonoCalidad, multPago,
-     multGastos, limites ({ turnos, staff, equip, xpEvento }), contratosExtra }). Todo es opcional. Los intentos en línea (estado armado por intento.js:
+     multGastos, limites ({ turnos, staff, equip, xpEvento }), contratosExtra, alHistoria (la historia de 6 capítulos acaba de terminar) }). Todo es opcional. Los intentos en línea (estado armado por intento.js:
      s.intento = true) NUNCA aplican extensiones: el servidor repite el intento sin ellas y tiene que dar lo mismo. */
   const extensiones = [];
   function registrarExtension(ext) {
@@ -3787,8 +3787,10 @@
     const done = { chapter: s.chapter, title: ch.title, text: ch.done, reward: ch.reward, day: s.day };
     if (!Array.isArray(s.capCompletados)) s.capCompletados = [];
     s.capCompletados.push(done);
-    if (s.chapter >= CHAPTERS.length - 1) s.storyDone = true;
-    else {
+    if (s.chapter >= CHAPTERS.length - 1) {
+      s.storyDone = true;
+      cadaExt(s, 'alHistoria', (h) => h(s)); // la Temporada 2 (js/saga2.js) empieza aquí
+    } else {
       s.chapter++;
       s.chapterStats = { good: {}, duels: 0 };
       const next = CHAPTERS[s.chapter];

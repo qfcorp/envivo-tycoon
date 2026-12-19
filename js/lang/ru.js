@@ -104,6 +104,11 @@
     "historia.vamos": "Вперёд!",
     "historia.nuevo_cap": "Новая глава",
     "historia.entendido": "Понятно",
+    "saga2.tag": "Сезон 2",
+    "saga2.bienvenida_titulo": "История продолжается!",
+    "saga2.completa": "Сезон 2 пройден!",
+    "saga2.libre": "Ты продюсер континента. Играй дальше в свободном режиме: больше событий, лучшая техника и больше славы.",
+    "saga2.oferta_tag": "Сезон 2 · Глава {n}",
 
     "pwa.instalar": "Установить как приложение",
     "pwa.ios": "Чтобы установить игру: нажми {compartir} в Safari, затем {agregar}.",

@@ -104,6 +104,11 @@
     "historia.vamos": "Andiamo!",
     "historia.nuevo_cap": "Nuovo capitolo",
     "historia.entendido": "Capito",
+    "saga2.tag": "Stagione 2",
+    "saga2.bienvenida_titulo": "La storia continua!",
+    "saga2.completa": "Stagione 2 completata!",
+    "saga2.libre": "Sei la produttrice del continente. Continua in modalità libera: più eventi, attrezzatura migliore e più fama.",
+    "saga2.oferta_tag": "Stagione 2 · Capitolo {n}",
 
     "pwa.instalar": "Installa come app su questo telefono",
     "pwa.ios": "Per installare il gioco: tocca {compartir} in Safari e poi {agregar}.",
