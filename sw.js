@@ -72,6 +72,7 @@ const SHELL = [
   './js/buzon.js',      // buzón y códigos de regalo
   './js/black_friday.js', // Black Friday: VIP 30 días gratis (franja de Inicio)
   './js/eventos_servidor.js', // eventos de todo el servidor y calendario de adviento
+  './js/productor.js', // Productor del Año (cada 4 semanas)
   './js/invitar.js',   // Invita a tu equipo y Productores Aliados (INTEGRAR_INVITAR.md)
   './js/regreso.js',    // regreso del jugador: «¡Volviste!» y 3 días de ventaja
   './js/novato.js',     // Tus primeros 7 días: ruta de novato (acceso en Inicio)

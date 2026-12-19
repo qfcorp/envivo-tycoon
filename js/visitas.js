@@ -392,6 +392,7 @@
       if (t.tipo === 'copa') { const col = t.clave === 'campeon' ? '#ffd27a' : t.clave === 'subcampeon' ? '#c5ccd6' : '#d9905a'; return `<div class="vis-tr" data-trofeo="copa">${trofeoSvg(col)}<b>${esc(T('tr_' + t.clave))}</b>${esc(t.nombre || '')}</div>`; }
       if (t.tipo === 'duelo') return `<div class="vis-tr" data-trofeo="duelo">${trofeoSvg(t.puesto === 1 ? '#ffd27a' : t.puesto <= 3 ? '#c5ccd6' : '#7fb3ff')}<b>${esc(T('tr_duelo', { n: t.puesto }))}</b>${esc(t.temporada || '')}</div>`;
       if (t.tipo === 'temporada') return `<div class="vis-tr" data-trofeo="temporada">${trofeoSvg('#ff8fb1')}<b>${esc(temp(t.key))}</b>${t.anio ? esc(t.anio) : ''}</div>`;
+      if (t.tipo === 'productor') return root.ProductorAnio ? root.ProductorAnio.trofeoHtml(t) : '';
       if (t.tipo === 'historia') return `<div class="vis-tr" data-trofeo="historia">${trofeoSvg('#7dff9a')}<b>${esc(T('tr_historia'))}</b></div>`;
       return '';
     }).join('')}</div>`;
@@ -431,7 +432,7 @@
         ${v.productora && v.alias && v.productora !== v.alias ? `<div class="small muted">${esc(v.alias)}</div>` : ''}
         <div class="vis-tags">${as ? `<span class="vis-tag as" style="color:${color};border-color:${color}">[${esc(as.siglas)}] ${esc(as.nombre)}</span>` : ''}
           <span class="vis-tag">${esc(T('fama', { n: v.fama_publica != null ? v.fama_publica : v.fama }))}</span><span class="vis-tag">${esc(T('dia', { n: num(v.dia || 1) }))}</span>
-          ${v.sede_nivel ? `<span class="vis-tag">${esc(T('sede', { n: v.sede_nivel }))}</span>` : ''}${root.Invitar ? root.Invitar.distintivosHtml(v) : ''}</div>
+          ${v.sede_nivel ? `<span class="vis-tag">${esc(T('sede', { n: v.sede_nivel }))}</span>` : ''}${root.Invitar ? root.Invitar.distintivosHtml(v) : ''}${root.ProductorAnio ? root.ProductorAnio.distintivosHtml(v) : ''}</div>
         ${v.sin_partida ? `<p class="small muted" style="margin:8px 0 0">${esc(T('sin_partida'))}</p>` : ''}
         ${d.propio ? `<p class="small muted" style="margin:8px 0 0">${esc(T('propia'))}</p>` : ''}</div></div>
       <div class="card vis-ap">

@@ -139,6 +139,10 @@ final class Visitas
         }
         $v['estrellas'] = $est;
         $v['distintivos'] = class_exists(Invitaciones::class) ? Invitaciones::distintivos($jugador) : [];   // Productor Aliado y letrero dorado (INTEGRAR_INVITAR.md)
+        if (class_exists(ProductorAnio::class)) {   // título del Productor del Año (podio de la última edición) y sus trofeos (INTEGRAR_PRODUCTOR.md)
+            $v['distintivos'] = array_merge($v['distintivos'], ProductorAnio::distintivos($jugador));
+            $v['trofeos'] = array_merge($v['trofeos'], ProductorAnio::trofeos($jugador));
+        }
         return $v;
     }
 

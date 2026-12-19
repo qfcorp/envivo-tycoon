@@ -68,6 +68,7 @@ final class Fusiones
         'copa_cruces' => ['servidor_a' => 'historial', 'servidor_b' => 'historial'],
         'evs_fichas' => ['servidor_id' => 'historial'],                      // eventos del servidor (EventosServidor.php): lo ya aportado queda en el origen
         'evs_metas' => ['servidor_id' => 'historial'],
+        'pda_resultados' => ['servidor_id' => 'historial'],                 // Productor del Año (ProductorAnio.php): el resultado cerrado queda en el servidor de origen
     ];
     /** Columnas que se consideran "de servidor" al buscar tablas nuevas que no estén en REGLAS. */
     private const COLUMNAS_SERVIDOR = ['servidor_id', 'servidor', 'servidor_a', 'servidor_b'];
