@@ -13,7 +13,7 @@
      (nunca durante la guía, un evento en vivo o un evento en línea). En pruebas automáticas no sale salvo
      window.__ENVIVO_DIARIO_AVISO = true. window.__ENVIVO_FECHA = 'AAAA-MM-DD' fija el día del invitado (pruebas).
    - Esta pantalla usa la fecha del celular solo aquí (nunca en las reglas de js/logic.js).
-   API: window.Diario = { tarjeta, clic, abrir, avisar, titulo, PREMIOS, TRAD, t, estadoLocal, estadoDe, reclamarLocal, olvidar }.
+   API: window.Diario = { tarjeta, clic, abrir, avisar, avisoPendiente, titulo, PREMIOS, TRAD, t, estadoLocal, estadoDe, reclamarLocal, olvidar }.
    ========================================================= */
 (function (root) {
   'use strict';
@@ -514,6 +514,18 @@
     ctx.openModal(ventana(ctx, d));
     return true;
   }
+  /** ¿El aviso del premio de hoy todavía va a salir? (otras ventanas automáticas, como la promo de js/invitar.js, esperan a que salga primero) */
+  function avisoPendiente(ctx) {
+    ctx = ctx || ctxUlt;
+    try {
+      if (avisoHecho || srv.noDisponible || !ctx) return false;
+      if (root.navigator && root.navigator.webdriver && root.__ENVIVO_DIARIO_AVISO !== true) return false;
+      const d = datos(ctx);
+      if (!d) return !!srv.cargando || !srv.errorEn;
+      const hoy = d.local ? hoyLocal() : d.hoy;
+      return !(d.reclamado_hoy || estadoLocal().aviso === hoy);
+    } catch (e) { return false; }
+  }
   // Revisa cada pocos segundos: el aviso del día y el cambio de día (si el juego queda abierto pasada la medianoche)
   let diaVisto = null;
   function vigilar() {
@@ -543,7 +555,7 @@
     Object.assign(srv, { datos: null, cargando: false, cargadoEn: 0, error: '', errorEn: 0, noDisponible: false, cuenta: null, reclamando: false });
   }
 
-  const Diario = { ID, KEY, DIAS, VIP_DOBLE, PREMIOS, TRAD, t, titulo: () => t('titulo'), tarjeta, clic, abrir, avisar, puedeAvisar,
+  const Diario = { ID, KEY, DIAS, VIP_DOBLE, PREMIOS, TRAD, t, titulo: () => t('titulo'), tarjeta, clic, abrir, avisar, puedeAvisar, avisoPendiente,
     estadoLocal, estadoDe, reclamarLocal, premioDe, hoyLocal, olvidar, get servidor() { return srv; } };
   root.Diario = Diario;
   root.EnVivoInicio = root.EnVivoInicio || [];
