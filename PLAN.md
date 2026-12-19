@@ -66,6 +66,16 @@ Reglas nuevas:
 - LigaPro solo aparece desde el capítulo 5 y la final desde el 6 (en modo libre, siempre).
 - Contratos disputados (desde el capítulo 4): 20% de las ofertas de dificultad 2+. Pagan 30% más y son 1 punto más difíciles. Cada uno muestra la calidad que promete MegaVisión (entre 45 y 95, sube con el capítulo y la dificultad). Ganas el duelo solo si tu calidad final la supera (+3 fama extra); si no, lo pierdes (-4 fama extra). Ya no hay empates.
 - Lo que pide cada capítulo (lanzamientos, partidos, duelos) cuenta desde que empieza ese capítulo.
+
+### Temporada 2 · capítulos 7 a 10 (`js/saga2.js`, pruebas: `tests/test_temporada2.js`)
+Empieza cuando termina la historia de 6 capítulos. Es una capa aparte (`s.saga2 = { cap, hecho, prog, pend... }`, extensión de la lógica, gancho nuevo `alHistoria`): **no cambia `storyDone` ni `CHAPTERS`** (el pago, los contratos, la rival y los internacionales dependen de `storyDone`). Una partida vieja que ya terminó la historia la empieza al cargar, con una ventana de bienvenida. No se aplica a los intentos en línea.
+| Cap. | Personaje | Objetivo | Premio | Cómo llegan las ofertas |
+|---|---|---|---|---|
+| 7 · Rumbo al exterior | Lucía Mena | 6 contratos internacionales con 3⭐+ | $8.000, +3 fama, trofeo "Pasaporte de oro" | un internacional cada 14 días (los de siempre llegan cada 18 a 30) |
+| 8 · MegaVisión vuelve | Valeria Escudero (nueva dueña, retrato nuevo) | 8 duelos ganados + 75 de fama | $10.000, +2 fama | siempre hay 1 contrato disputado (cada 6 días) y MegaVisión llega con +4 de calidad |
+| 9 · La gran cadena | Don Aurelio | 5 eventos de dificultad 5 con 4⭐+, con 3 cámaras de calidad 4+ y 4 personas Senior o mejor | $14.000, +2 fama, decoración "pantalla" de la sede | una "Final" de Cadena Meridiana cada 14 días (oferta de la historia) |
+| 10 · Productora del continente | Don Ramiro | "Final Continental" (tipo `saga2_continental`, como la final pero con 6 a 7 cámaras y una exigencia de -8 puntos de calidad) con 5⭐ | $25.000, +5 fama, trofeo "Copa del continente", decoración "bufandas" | una oferta cada 14 días, con 70 de fama |
+Ritmo con el bot (100 partidas, 95 llegan al final de la historia): 84% termina la Temporada 2, mediana 146 días más (cap. 7: 54 · 8: 44 · 9: 18 · 10: 15). Las quiebras no suben por la temporada (4 de 95 sin ella, 3 con ella, en los mismos 146 días). Los números están en `AJ` de `js/saga2.js`.
 - Mensajes cortos de los personajes en el registro (Lucía Mena, Germán Vélez, Don Aurelio, Don Ramiro).
 
 ### Dificultad (23 oct 2026) · el juego gratis tiene que exigir, pero se puede terminar sin pagar

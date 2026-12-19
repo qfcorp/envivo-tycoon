@@ -104,6 +104,11 @@
     "historia.vamos": "Ayo!",
     "historia.nuevo_cap": "Bab baru",
     "historia.entendido": "Mengerti",
+    "saga2.tag": "Musim 2",
+    "saga2.bienvenida_titulo": "Ceritanya berlanjut!",
+    "saga2.completa": "Musim 2 tamat!",
+    "saga2.libre": "Kamu adalah rumah produksi benua. Lanjutkan di mode bebas: lebih banyak acara, peralatan lebih baik, dan lebih banyak ketenaran.",
+    "saga2.oferta_tag": "Musim 2 · Bab {n}",
 
     "pwa.instalar": "Pasang sebagai aplikasi di ponsel ini",
     "pwa.ios": "Untuk memasang game: ketuk {compartir} di Safari lalu {agregar}.",

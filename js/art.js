@@ -133,7 +133,9 @@
     tmp_concierto_navideno: 'concierto', tmp_novena: 'misa', tmp_misa_gallo: 'misa', tmp_desfile_navideno: 'concierto',
     tmp_cuenta_regresiva: 'concierto', tmp_gala_fin_anio: 'concierto', tmp_reyes: 'star',
     // temporadas nuevas (js/temporadas.js, bloque eventos_servidor)
-    evs_serenata_madre: 'concierto', evs_fan_fest: 'concierto', evs_copa_fem: 'ligapro', evs_final_cont: 'final', evs_gran_final: 'final' };
+    evs_serenata_madre: 'concierto', evs_fan_fest: 'concierto', evs_copa_fem: 'ligapro', evs_final_cont: 'final', evs_gran_final: 'final',
+    // Temporada 2 (js/saga2.js)
+    saga2_continental: 'final' };
   function icon(name, cls, size) {
     const body = P[name] || P[ALIAS[name]] || (/^creditos/.test(name) ? P.gem : P.box);
     const dim = size ? ` width="${size}" height="${size}"` : '';
@@ -180,8 +182,16 @@
       <path d="M40 54c3-4 7-3 10-2 3-1 7-2 10 2-4 1-7 0-10-1-3 1-6 2-10 1z" fill="#2b1e16"/>
       <path d="M34 72c5 3 10 4 16 4s11-1 16-4l-2-6c-4 3-9 4-14 4s-10-1-14-4z" fill="#d23a3a"/>
       <path d="M38 69l3 9M44 71l1.5 8M56 71l-1.5 8M62 69l-3 9" stroke="#2457a6" stroke-width="2.2"/>`) },
+    escudero: { bg: '#3b2a52', cloth: '#8c2f4a', svg: face('#d9a07c', `
+      <path d="M31 46c-4-20 4-31 19-31s23 11 19 31c-2-8-3-13-6-17-5 3-14 4-26 0-3 4-4 9-6 17z" fill="#5a2a1c"/>
+      <path d="M31 46c0 10 2 15 4 18-3-8-3-12-4-18zM69 46c0 10-2 15-4 18 3-8 3-12 4-18z" fill="#5a2a1c"/>
+      <circle cx="44" cy="44" r="1.8" fill="#1d1d1d"/><circle cx="56" cy="44" r="1.8" fill="#1d1d1d"/>
+      <path d="M40 39q4-2.4 8 0M52 39q4-2.4 8 0" stroke="#3b1d12" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M44.5 53q5.5 4.5 11 0" stroke="#b22a45" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="34" cy="51" r="2.2" fill="#e8c35a"/><circle cx="66" cy="51" r="2.2" fill="#e8c35a"/>
+      <path d="M40 68l10 9 10-9" fill="#f6efe6"/><path d="M36 76l8-8M64 76l-8-8" stroke="#5e1c33" stroke-width="2"/>`) },
   };
-  const PORTRAIT_NAMES = { ramiro: 'Don Ramiro', mega: 'Germán Vélez', marca: 'Lucía Mena', dirigente: 'Don Aurelio' };
+  const PORTRAIT_NAMES = { ramiro: 'Don Ramiro', mega: 'Germán Vélez', marca: 'Lucía Mena', dirigente: 'Don Aurelio', escudero: 'Valeria Escudero' };
   function portrait(key, size) {
     const p = PORTRAITS[key] || PORTRAITS.ramiro;
     const s = size || 64;
