@@ -195,6 +195,80 @@ console.log('2b) Eventos e imprevistos nuevos: Navidad, Fin de año y Reyes');
     const art = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'art.js'), 'utf8');
     ok(art.includes("has('sombrilla')"), 'js/art.js dibuja la sombrilla en la sede');
   }
+  // Esports, fiestas de agosto, bodas y festival de octubre (semanas que no tenían temporada)
+  {
+    ok(ids('2027-04-09') === '' && ids('2027-04-10') === 'esports' && ids('2027-05-01') === 'esports' && ids('2027-05-02') === '', 'Esports 2027: 10 abr al 1 may');
+    ok(ids('2028-04-09') === 'pascua' && ids('2028-04-12') === 'esports,pascua' && ids('2028-04-16') === 'esports,pascua' && ids('2028-04-17') === 'esports' && ids('2028-05-01') === 'esports' && ids('2028-05-02') === '',
+      'Esports 2028: se cruza con Semana Santa (Pascua el 16 abr) y sigue sola hasta el 1 may');
+    ok(ids('2027-07-31') === '' && ids('2027-08-01') === 'fiestas_agosto' && ids('2027-08-15') === 'fiestas_agosto' && ids('2027-08-16') === '' && ids('2028-08-08') === 'fiestas_agosto', 'Fiestas de agosto: 1 al 15 de agosto');
+    ok(ids('2027-08-31') === '' && ids('2027-09-01') === 'bodas' && ids('2027-09-20') === 'bodas' && ids('2027-09-21') === '' && ids('2028-09-10') === 'bodas', 'Bodas y graduaciones: 1 al 20 de septiembre');
+    ok(ids('2027-09-30') === '' && ids('2027-10-01') === 'festival_octubre' && ids('2027-10-20') === 'festival_octubre' && ids('2027-10-21') === '' && ids('2027-10-23') === '' && ids('2027-10-24') === 'halloween' && ids('2028-10-10') === 'festival_octubre', 'Festival de octubre: 1 al 20 oct (Halloween sigue el 24)');
+    ok(ids('2026-06-10') === '' && ids('2026-11-10') === '', 'el 10 de junio y el 10 de noviembre siguen sin temporada (las otras pruebas los usan)');
+    const NS = {
+      esports: { tipos: ['tmp_final_esports', 'tmp_maraton_streamer', 'tmp_copa_colegios'], inc: 'tmp_lag_torneo', cosm: 'gamer', fecha: '2027-04-20', anio: 2027, trofeo: 'Trofeo Control de Oro' },
+      fiestas_agosto: { tipos: ['tmp_desfile_civico', 'tmp_concierto_fundacion', 'tmp_concurso_bandas'], inc: 'tmp_banda_tarde', cosm: 'guirnalda', fecha: '2027-08-08', anio: 2027, trofeo: 'Trofeo Ciudad en Fiesta' },
+      bodas: { tipos: ['tmp_boda_grande', 'tmp_graduacion_instituto', 'tmp_quinceanera'], inc: 'tmp_brindis_micro', cosm: 'arco_flores', fecha: '2027-09-10', anio: 2027, trofeo: 'Trofeo Anillo de Plata' },
+      festival_octubre: { tipos: ['tmp_festival_multi', 'tmp_sesion_acustica', 'tmp_aniversario_radio'], inc: 'tmp_cambio_tarima', cosm: 'guitarra', fecha: '2027-10-10', anio: 2027, trofeo: 'Trofeo Guitarra de Cristal' },
+    };
+    const art2 = fs.readFileSync(path.join(RAIZ, 'js', 'art.js'), 'utf8');
+    Object.keys(NS).forEach((key) => {
+      const N = NS[key], def = TP.porKey(key);
+      ok(def && Object.keys(def.eventos).join() === N.tipos.join() && TP.NUEVAS.indexOf(key) < 0, `${key}: está en el calendario con sus 3 eventos`);
+      N.tipos.forEach((t) => ok(G.EVENT_TYPES[t] && G.EVENT_TYPES[t].temporada === key && G.EVENT_TYPES[t].especial, `${t} está registrado en ${key}`));
+      ok(!/^(temp|ev|inc)\./.test(G.tx('temp.' + key + '.nombre')) && N.tipos.every((t) => !/^ev\./.test(G.tx('ev.' + t))) && !/^inc\./.test(G.tx('inc.' + N.inc + '.t')), `${key}: textos en español`);
+      ok(G.tx('temp.' + key + '.trofeo') === N.trofeo, `${key}: trofeo "${N.trofeo}"`);
+      // Se ofrecen todos los eventos
+      const vistos = new Set();
+      for (let seed = 1; seed <= 40; seed++) {
+        const s = G.newGame(seed); TP.setFecha(N.fecha, s);
+        for (let d = 0; d < 12; d++) { s.contracts.forEach((c) => { if (c.temporada === key) vistos.add(c.type); }); G.nextDay(s); }
+      }
+      N.tipos.forEach((t) => ok(vistos.has(t), `se ofrece ${t}`));
+      // Cada evento se juega de principio a fin con el equipo sugerido; el imprevisto propio sale solo en su temporada
+      let propio = 0, malo = 0;
+      N.tipos.forEach((tipo) => {
+        for (let seed = 1; seed <= 30; seed++) {
+          const s = G.newGame(seed); s.money = 90000; s.rep = 60; TP.setFecha(N.fecha, s);
+          const c = G.addContract(s, tipo, 1, { noRival: true, especial: { temporada: key, temporadaId: key + '-' + N.anio } });
+          if (!ok(!!c, 'se crea ' + tipo)) break;
+          const lo = G.suggestLoadout(s, c.id);
+          if (!G.startEvent(s, c.id, lo.staffIds, lo.equipIds).ok) { ok(false, tipo + ' no arranca'); break; }
+          let inc, n = 0;
+          while ((inc = G.currentIncident(s)) && n++ < 12) {
+            if (s.currentEvent.incidents[s.currentEvent.step].key === N.inc) propio++;
+            const ch = inc.choices.findIndex((x) => x.ok); G.resolveIncident(s, ch >= 0 ? ch : inc.choices.length - 1);
+          }
+          const fin = G.finishEvent(s);
+          if (!ok(fin && fin.result, `${tipo} termina (semilla ${seed})`)) break;
+        }
+      });
+      ok(propio > 0, `${key}: el imprevisto ${N.inc} aparece en su temporada (${propio})`);
+      for (let seed = 1; seed <= 40; seed++) {
+        const s = G.newGame(seed); s.money = 50000; s.rep = 40;
+        const c = G.addContract(s, 'concierto'); if (!c) continue;
+        const lo = G.suggestLoadout(s, c.id); if (!G.startEvent(s, c.id, lo.staffIds, lo.equipIds).ok) continue;
+        let n = 0;
+        while (G.currentIncident(s) && n++ < 12) { if (s.currentEvent.incidents[s.currentEvent.step].key === N.inc) malo++; G.resolveIncident(s, 0); }
+      }
+      ok(malo === 0, `sin temporada no sale ${N.inc}`);
+      // El premio se da una sola vez: dinero, trofeo y decoración de la sede
+      const s = G.newGame(12); s.money = 90000; s.rep = 60; TP.setFecha(N.fecha, s);
+      const dinero0 = s.money;
+      let premio = 0, guard = 0, jugados = 0;
+      while (jugados < def.meta.n + 2 && guard++ < 80) {
+        const c = s.contracts.find((x) => x.temporada === key);
+        const r = c && jugarEspecial(s, c.type);
+        if (!r) { G.nextDay(s); continue; }
+        jugados++;
+        if (r.extras.some((x) => x.premio)) premio++;
+      }
+      ok(premio === 1 && s.temporada.trofeos.filter((t) => t.key === key).length === 1 && s.temporada.cosmeticos.includes(N.cosm), `${key}: el premio, el trofeo y la decoración "${N.cosm}" se dan una sola vez`);
+      ok(art2.includes("has('" + N.cosm + "')"), `js/art.js dibuja "${N.cosm}" en la sede`);
+      require('../js/art.js');
+      const svg = String((globalThis.Art && globalThis.Art.hq({ day: 5, equip: [], staff: [], temporada: { cosmeticos: [N.cosm] } })) || '');
+      ok(/hq-cosm/.test(svg), `Art.hq dibuja la decoración "${N.cosm}"`);
+    });
+  }
   // Determinismo: misma semilla y fecha en enero
   const a = jugarDias(31, '2027-01-02', 8).s, b = jugarDias(31, '2027-01-02', 8).s;
   ok(G.serialize(a) === G.serialize(b), 'Reyes: misma semilla + misma fecha = misma partida');

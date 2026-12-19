@@ -223,6 +223,87 @@
         req: [{ t: 'cams', n: 3 }] },
     } });
 
+  /* ---------- Esports, fiestas de agosto, bodas y festival de octubre (llenan semanas sin temporada; pedido dic. 2026) ----------
+     Nombres de clientes inventados. Solo en la partida (no son eventos del servidor). */
+  [
+    { key: 'esports', icon: '🎮', desde: '04-10', hasta: '05-01', overlay: 'fuegos', pago: 1.5, cada: 2, max: 7,
+      meta: { n: 3 }, premios: { dinero: 3000, fama: 4, cosmetico: 'gamer' },
+      eventos: {
+        tmp_final_esports: { icon: '🎮', escena: 'concierto', posDe: 'concierto', cams: [3, 4], audio: true, stream: 1, outdoor: 0.1, diff: 4, pay: [2600, 5400],
+          clients: ['Arena Pixel Quito', 'Liga Andina de Videojuegos', 'Copa Nova Gamers'],
+          crew: 'director 1/1, productor 1/1, camarografo 3/4, cablero 1/2, sonidista 1/1, operador_repeticion 0/1, operador_graficos 1/1, shader 0/1, tecnico_transmision 1/1, coordinador_piso 0/1',
+          positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['foso', 'hombro'], ['jib', 'grua'], ['roboticas', 'robotica']],
+          req: [{ t: 'cams', n: 3 }, { t: 'grua' }] },
+        tmp_maraton_streamer: { icon: '📱', escena: 'irl', posDe: 'irl', cams: [1, 2], audio: true, stream: 1, outdoor: 0.6, diff: 2, pay: [500, 1300], entrevistas: true,
+          clients: ['Luna Pixel (streamer)', 'Maratón Solidaria Level Up', 'Canal Joystick Andino'],
+          crew: 'camarografo 1/2, productor 0/1, tecnico_transmision 1/1, runner 0/1',
+          positions: [['gimbal', 'movil'], ['accion', 'pov']],
+          req: [{ t: 'cams', n: 1 }] },
+        tmp_copa_colegios: { icon: '🏫', escena: 'graduacion', posDe: 'graduacion', cams: [2, 2], audio: true, stream: 1, outdoor: 0.1, diff: 2, pay: [450, 1100], entrevistas: true,
+          clients: ['Unidad Educativa Los Pinos', 'Colegio Técnico Cerro Azul', 'Copa Estudiantil de Esports'],
+          crew: 'director 1/1, camarografo 2/3, sonidista 0/1, operador_graficos 0/1, tecnico_transmision 1/1, coordinador_piso 0/1',
+          positions: [['frontal', 'fija'], ['lateral_diplomas', 'fija'], ['jib_publico', 'grua'], ['reaccion_familias', 'hombro']],
+          req: [{ t: 'cams', n: 2 }] },
+      } },
+    { key: 'fiestas_agosto', icon: '🎉', desde: '08-01', hasta: '08-15', overlay: 'confeti', pago: 1.5, cada: 2, max: 6,
+      meta: { n: 3 }, premios: { dinero: 3000, fama: 4, cosmetico: 'guirnalda' },
+      eventos: {
+        tmp_desfile_civico: { icon: '🥁', escena: 'concierto', posDe: 'lanzamiento_autos', cams: [3, 4], audio: true, stream: 1, outdoor: 1, diff: 4, pay: [2000, 4200],
+          clients: ['Municipio de Riobamba', 'Comité de Fiestas de Agosto', 'Radio Ciudad Viva FM'],
+          crew: 'director 1/1, productor 1/1, camarografo 3/4, cablero 1/2, sonidista 1/1, piloto_dron 0/1, tecnico_transmision 1/1, coordinador_piso 1/1',
+          positions: [['frontal', 'fija'], ['jib_revelacion', 'grua'], ['gimbal_auto', 'gimbal'], ['dron', 'aerea'], ['photocall', 'hombro']],
+          req: [{ t: 'cams', n: 3 }, { t: 'dron' }] },
+        tmp_concierto_fundacion: { icon: '🎤', escena: 'concierto', posDe: 'concierto', cams: [3, 4], audio: true, stream: 1, outdoor: 1, diff: 4, pay: [2400, 4800],
+          clients: ['Municipio de Ibarra', 'Plaza Mayor Fundación de la Ciudad', 'Productora Tarima Libre'],
+          crew: 'director 1/1, productor 1/1, camarografo 3/4, cablero 1/2, sonidista 1/1, operador_graficos 0/1, tecnico_transmision 1/1, coordinador_piso 1/1',
+          positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['foso', 'hombro'], ['jib', 'grua'], ['roboticas', 'robotica']],
+          req: [{ t: 'cams', n: 3 }, { t: 'grua' }] },
+        tmp_concurso_bandas: { icon: '🎺', escena: 'concierto', posDe: 'concierto', cams: [2, 3], audio: true, stream: 1, outdoor: 0.8, diff: 3, pay: [1200, 2800],
+          clients: ['Concurso de Bandas Estudiantiles', 'Colegio Nacional Simón Rodríguez', 'Radio Ciudad Viva FM'],
+          crew: 'director 1/1, productor 0/1, camarografo 2/3, cablero 0/1, sonidista 1/1, tecnico_transmision 1/1, coordinador_piso 1/1',
+          positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['foso', 'hombro'], ['jib', 'grua']],
+          req: [{ t: 'cams', n: 2 }] },
+      } },
+    { key: 'bodas', icon: '💒', desde: '09-01', hasta: '09-20', overlay: 'corazones', pago: 1.5, cada: 2, max: 7,
+      meta: { n: 3 }, premios: { dinero: 3000, fama: 4, cosmetico: 'arco_flores' },
+      eventos: {
+        tmp_boda_grande: { icon: '💍', escena: 'boda', posDe: 'boda', cams: [3, 4], audio: true, stream: 1, outdoor: 0.7, diff: 4, pay: [2200, 4400],
+          clients: ['Familia Valdivieso Mora', 'Hacienda Los Almendros', 'Boda de Camila y Mateo'],
+          crew: 'director 1/1, productor 1/1, camarografo 3/4, cablero 0/1, sonidista 1/1, piloto_dron 0/1, tecnico_transmision 1/1, runner 0/1',
+          positions: [['frontal_altar', 'fija'], ['contraplano_fondo', 'fija'], ['gimbal', 'gimbal'], ['dron', 'aerea']],
+          req: [{ t: 'cams', n: 3 }, { t: 'dron' }] },
+        tmp_graduacion_instituto: { icon: '🎓', escena: 'graduacion', posDe: 'graduacion', cams: [2, 3], audio: true, stream: 1, outdoor: 0.2, diff: 3, pay: [1100, 2600],
+          clients: ['Instituto Tecnológico Cerro Verde', 'Escuela Superior Horizonte', 'Centro de Estudios Los Laureles'],
+          crew: 'director 1/1, camarografo 2/3, cablero 0/1, sonidista 1/1, operador_graficos 0/1, tecnico_transmision 1/1, coordinador_piso 0/1',
+          positions: [['frontal', 'fija'], ['lateral_diplomas', 'fija'], ['jib_publico', 'grua'], ['reaccion_familias', 'hombro']],
+          req: [{ t: 'cams', n: 2 }, { t: 'grua' }] },
+        tmp_quinceanera: { icon: '👗', escena: 'lanzamiento', posDe: 'lanzamiento', cams: [2, 3], audio: true, stream: 1, outdoor: 0.2, diff: 3, pay: [1400, 3200],
+          clients: ['Familia Salazar Pinto', 'Salón de Eventos Perla Real', 'Quince de Valeria'],
+          crew: 'director 1/1, productor 0/1, camarografo 2/3, cablero 0/1, sonidista 1/1, tecnico_transmision 1/1, coordinador_piso 1/1',
+          positions: [['frontal', 'fija'], ['abierta', 'fija'], ['gimbal_invitados', 'gimbal'], ['cenital_revelacion', 'grua'], ['photocall', 'hombro']],
+          req: [{ t: 'cams', n: 2 }, { t: 'grua' }] },
+      } },
+    { key: 'festival_octubre', icon: '🎸', desde: '10-01', hasta: '10-20', overlay: 'estrellas', pago: 1.6, cada: 2, max: 7,
+      meta: { n: 3 }, premios: { dinero: 4000, fama: 5, cosmetico: 'guitarra' },
+      eventos: {
+        tmp_festival_multi: { icon: '🎪', escena: 'concierto', posDe: 'concierto', cams: [4, 5], audio: true, stream: 1, outdoor: 1, diff: 5, pay: [4200, 8000],
+          clients: ['Festival Cumbre Sonora', 'Productora Tres Escenarios', 'Radio Roca y Pop 101'],
+          crew: 'director 1/1, productor 1/1, camarografo 3/4, cablero 1/1, sonidista 1/1, operador_graficos 1/1, piloto_dron 0/1, tecnico_transmision 1/1, coordinador_piso 1/1',
+          positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['jib', 'grua'], ['dron', 'aerea'], ['foso', 'hombro'], ['roboticas', 'robotica'], ['steadicam', 'hombro']],
+          req: [{ t: 'cams', n: 4 }, { t: 'dron' }, { t: 'grua' }] },
+        tmp_sesion_acustica: { icon: '🪕', escena: 'concierto', posDe: 'concierto', cams: [2, 3], audio: true, stream: 1, outdoor: 0, diff: 3, pay: [1300, 3000],
+          clients: ['Teatro Sucre Chico', 'Ciclo Música de Cámara', 'Radio Cuerdas FM'],
+          crew: 'director 1/1, camarografo 2/3, cablero 0/1, sonidista 1/1, operador_ptz 0/1, tecnico_transmision 1/1, coordinador_piso 0/1',
+          positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['foso', 'hombro'], ['roboticas', 'robotica']],
+          req: [{ t: 'cams', n: 2 }] },
+        tmp_aniversario_radio: { icon: '📻', escena: 'concierto', posDe: 'concierto', cams: [3, 4], audio: true, stream: 1, outdoor: 0.5, diff: 4, pay: [2200, 4600],
+          clients: ['Radio Roca y Pop 101', 'Coliseo Cerro Alto', 'Asociación de Radios del Norte'],
+          crew: 'director 1/1, productor 1/1, camarografo 3/4, cablero 1/2, sonidista 1/1, operador_graficos 0/1, tecnico_transmision 1/1, coordinador_piso 1/1',
+          positions: [['foh', 'tribuna'], ['abierta', 'fija'], ['foso', 'hombro'], ['jib', 'grua'], ['riel', 'riel']],
+          req: [{ t: 'cams', n: 3 }, { t: 'grua' }] },
+      } },
+  ].forEach((t) => TEMPORADAS.push(t));
+
   /* ---------- Fechas sin reloj (solo aritmética, así la lógica sigue determinista) ---------- */
   // Día absoluto (días desde 1970-01-01) de una fecha civil (algoritmo de H. Hinnant)
   function diaAbs(y, m, d) {
@@ -424,25 +505,30 @@
   imprevisto('tmp_luces', { when: deTemp('navidad'), rol: 'director', peso: 6, q: [2, -6, -12] });
   imprevisto('tmp_frio', { when: deTemp('navidad'), need: (s) => (s.stock.battery > 0 ? null : H.NEED('need.battery')), gasta: (s) => { s.stock.battery--; }, q: [-1, -5, -10] });
   imprevisto('tmp_cuenta', { when: deTemp('navidad', 'fin_anio'), rol: 'operador_graficos', peso: 5, q: [1, -5, -9] });
-  imprevisto('tmp_humo', { when: deTemp('fin_anio', 'carnaval', 'pase_nino'), need: (s, ev) => (ev.equip.some((e) => H.itemOf(e).subtipo === 'dron') ? null : H.NEED('temp.need.dron')), peso: 5, q: [3, -5, -11] });
-  imprevisto('tmp_multitud', { when: deTemp('pase_nino', 'fin_anio', 'reyes', 'san_valentin', 'pascua', 'carnaval', 'halloween'), rol: 'coordinador_piso', peso: 4, q: [0, -6, -9] });
+  imprevisto('tmp_humo', { when: deTemp('fin_anio', 'carnaval', 'pase_nino', 'fiestas_agosto'), need: (s, ev) => (ev.equip.some((e) => H.itemOf(e).subtipo === 'dron') ? null : H.NEED('temp.need.dron')), peso: 5, q: [3, -5, -11] });
+  imprevisto('tmp_multitud', { when: deTemp('pase_nino', 'fin_anio', 'reyes', 'san_valentin', 'pascua', 'carnaval', 'halloween', 'fiestas_agosto', 'festival_octubre'), rol: 'coordinador_piso', peso: 4, q: [0, -6, -9] });
   imprevisto('tmp_espuma', { when: deTemp('carnaval', 'halloween'), need: (s, ev) => (H.hasCat(ev, 'rain') ? null : H.NEED('need.rain')), peso: 4, q: [-1, -5, -9] });
   imprevisto('tmp_niebla', { when: deTemp('halloween'), rol: 'shader', peso: 6, q: [3, -5, -10] });
-  imprevisto('tmp_anillo', { when: deTemp('san_valentin', 'pascua'), rol: 'productor', peso: 4, q: [4, -4, -6] });
+  imprevisto('tmp_anillo', { when: deTemp('san_valentin', 'pascua', 'bodas'), rol: 'productor', peso: 4, q: [4, -4, -6] });
   // Navidad, Fin de año y Reyes: coro, Papá Noel, apagón por luces, humo sobre el dron y red saturada
   imprevisto('tmp_coro', { when: deTemp('navidad'), rol: 'sonidista', peso: 6, q: [3, -5, -9] });
   imprevisto('tmp_santa', { when: deTemp('navidad', 'pase_nino', 'reyes'), rol: 'productor', peso: 5, q: [3, -5, -8] });
   imprevisto('tmp_apagon', { when: deTemp('navidad', 'fin_anio'), peso: 5, q: [2, -6, -11],
     need: (s, ev) => (ev.equip.some((e) => ['generador_diesel', 'ups'].includes(H.itemOf(e).subtipo)) ? null : H.NEED('need.generador')) });
   imprevisto('tmp_humo_dron', { when: deTemp('fin_anio', 'reyes'), rol: 'piloto_dron', peso: 5, q: [4, -5, -10] });
-  imprevisto('tmp_red', { when: deTemp('fin_anio', 'reyes'), peso: 6, q: [3, -6, -10],
+  imprevisto('tmp_red', { when: deTemp('fin_anio', 'reyes', 'esports', 'festival_octubre'), peso: 6, q: [3, -6, -10],
     need: (s, ev) => (ev.equip.some((e) => /bonding/.test(H.itemOf(e).subtipo || '')) ? null : H.NEED('need.bonding')) });
   // eventos_servidor: imprevistos propios de las temporadas nuevas (VAR que se cae, aguacero, bengalas, pantalla gigante, mariachi)
   imprevisto('evs_var', { when: deTemp('copa_femenina', 'final_continental', 'gran_final_nacional'), rol: 'operador_repeticion', peso: 6, q: [3, -5, -10] });
   imprevisto('evs_lluvia', { when: deTemp('copa_femenina', 'final_continental', 'gran_final_nacional', 'semana_finales', 'verano'), need: (s, ev) => (H.hasCat(ev, 'rain') ? null : H.NEED('need.rain')), peso: 5, q: [1, -5, -10] });
   imprevisto('evs_bengalas', { when: deTemp('final_continental', 'gran_final_nacional', 'verano'), rol: 'shader', peso: 4, q: [2, -4, -8] });
   imprevisto('evs_pantalla', { when: deTemp('semana_finales'), rol: 'tecnico_transmision', peso: 5, q: [2, -5, -9] });
-  imprevisto('tmp_calor', { when: deTemp('verano'), rol: 'tecnico_transmision', peso: 5, q: [2, -5, -9] });
+  imprevisto('tmp_calor', { when: deTemp('verano', 'fiestas_agosto'), rol: 'tecnico_transmision', peso: 5, q: [2, -5, -9] });
+  // Esports, fiestas de agosto, bodas y festival de octubre: un imprevisto propio de cada una
+  imprevisto('tmp_lag_torneo', { when: deTemp('esports'), rol: 'tecnico_transmision', peso: 6, q: [3, -5, -10] });
+  imprevisto('tmp_banda_tarde', { when: deTemp('fiestas_agosto'), rol: 'productor', peso: 6, q: [2, -5, -9] });
+  imprevisto('tmp_brindis_micro', { when: deTemp('bodas'), rol: 'sonidista', peso: 6, q: [3, -5, -9] });
+  imprevisto('tmp_cambio_tarima', { when: deTemp('festival_octubre'), rol: 'coordinador_piso', peso: 6, q: [3, -5, -10] });
   imprevisto('evs_mariachi', { when: deTemp('dia_madre'), rol: 'sonidista', peso: 6, q: [3, -4, -8] });
   // Geometría de las cámaras de los eventos nuevos (logic.js geoEvento): estadio para el fútbol, escenario para los demás
   try {
