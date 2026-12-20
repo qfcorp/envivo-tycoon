@@ -1,3 +1,11 @@
+## PayPal encendido en la tienda web (20 dic 2026)
+- Pedido de dimi: cobrar también por PayPal usando la cuenta que ya está activa en **Tukán Tienda**.
+- El código ya existía (`server/src/PayPal.php`, guía `docs/PAYPAL.md`); faltaban las llaves. Se usaron las llaves **Live** de Tukán Tienda (misma cuenta y misma app de PayPal) y se creó en esa app el aviso (webhook) `https://juego.tukanec.com/api/paypal/webhook` con los 6 eventos.
+- En el servidor del juego: `/etc/envivo/config.env` con `PAYPAL_AMBIENTE=produccion`, las 3 llaves y `PAYPAL_MINIMO=4.99` (respaldo `config.env.bak_paypal_*`). Conexión con PayPal comprobada (token OK).
+- Solo en la web (juego.tukanec.com), productos desde $4,99; nunca en las apps de Android/iPhone. Comisión 5,4 % + $0,30.
+- Pruebas: `server/tests/pruebas_paypal.php` 96/0.
+- **Falta:** una compra real de $4,99 con PayPal y su reembolso para ver la entrega y la reversión de punta a punta.
+
 ## Mejoras 2027 — partes 1 y 2 HECHAS (19 dic 2026, envivo-v62)
 Dimitry eligió hacer todo en orden. Listo:
 - **Taller compartido** de la asociación ya baja el costo de reparar (`js/premium.js` `costoReparar`, se suma al descuento VIP).
