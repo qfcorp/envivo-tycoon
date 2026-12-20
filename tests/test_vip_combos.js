@@ -10,7 +10,7 @@
      sin_pase   – la misma cámara SIN el Pase VIP activo (decisión de Dimitry, oct. 2026: lo comprado con diamantes funciona
                   siempre): "Elegir lo mejor" la marca, el plan la pone en la principal, no sale en "no se pueden usar" y
                   sale al aire con ella.
-     fama33     – el caso del dueño: Vizart Motor 3D AR Oro (Exclusivo, créditos) con fama 33 necesita la Zony HDK-3200, que con
+     fama33     – el caso del dueño: Arena Live Motor 3D AR Oro (Exclusivo, créditos) con fama 33 necesita la Zony HDK-3200, que con
                   dinero pide 45 de fama: la preparación dice el precio en 💎 (nunca solo "se desbloquea con 45 de fama") y
                   "Canjear todo el combo" la trae (y su fibra) por el servidor; el dron Exclusivo sin piloto ofrece "Contratar".
      piloto     – con fama 5 el piloto de dron todavía no aparece: el combo del dron ofrece contratar uno ya con 💎 (servidor).
@@ -213,14 +213,14 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       await ctx.close();
     }
 
-    /* ===== fama33: el caso del dueño (Vizart AR Exclusivo con fama 33) y el dron sin piloto ===== */
+    /* ===== fama33: el caso del dueño (Arena Live AR Exclusivo con fama 33) y el dron sin piloto ===== */
     {
       const roles = ROLES.concat(['operador_graficos']);
       const { ctx, page, srv } = await abrir({ vip: false, rep: 33, inventario: ['ex_graficos', 'dron4k'], equipos: BASICO, roles, eventos: ['final'] });
       await page.waitForFunction(() => window.__game.state.equip.filter((e) => e.srvId !== undefined).length === 2);
       await preparar(page, 'final');
       const txt = await page.evaluate(() => ((document.querySelector('#modal .bloq-otros') || {}).innerText || '').replace(/\s+/g, ' '));
-      bien(/Vizart/.test(txt) && /HDK-3200/.test(txt) && /💎/.test(txt), 'Fama 33: "Les falta algo para funcionar" dice la Zony HDK-3200 con su precio en 💎 → ' + txt.slice(0, 200));
+      bien(/Arena Live/.test(txt) && /HDK-3200/.test(txt) && /💎/.test(txt), 'Fama 33: "Les falta algo para funcionar" dice la Zony HDK-3200 con su precio en 💎 → ' + txt.slice(0, 200));
       bien(!/se desbloquea con 45 de fama\.(?!.*💎)/.test(txt), '…nunca solo "se desbloquea con 45 de fama" sin la opción con 💎');
       const cc = page.locator('#modal .bloq-otros [data-act="combo-canjear"]');
       bien(await cc.count() > 0 && /Canjear todo el combo/.test(await cc.first().innerText()), '…con el botón "Canjear todo el combo (N 💎)"');
@@ -236,7 +236,7 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       bien(srv.gastos.includes('juego:cam_zony_hdk_3200') && srv.creditos === c0 - srv.gastos.reduce((a, g) => a + precioGasto(g), 0),
         `Canjeó la cámara de sistema con créditos en el servidor (${srv.gastos.join(', ')}; ${c0 - srv.creditos} 💎)`);
       const t2 = await page.evaluate(() => ((document.querySelector('#modal .bloq-otros') || {}).innerText || '').replace(/\s+/g, ' '));
-      bien(!/Vizart/.test(t2), 'Vuelve a la preparación y el Vizart ya no tiene nada pendiente → ' + (t2 || '(nada)').slice(0, 120));
+      bien(!/Arena Live/.test(t2), 'Vuelve a la preparación y el Arena Live ya no tiene nada pendiente → ' + (t2 || '(nada)').slice(0, 120));
       const rep = await page.evaluate(() => window.__game.state.rep);
       bien(rep === 33, 'La fama no cambió (la cámara llegó por el combo con créditos, sin saltarse la fama de la tienda)');
       bien(await sinDesborde(page), 'fama33: sin desborde horizontal');

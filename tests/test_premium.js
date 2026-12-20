@@ -99,7 +99,7 @@ G.finishEvent(s);
   P.prepararPartidaNueva(z2, [{ id: 501, tipo: 'equipo', item: 'cam_zony_hdk_3200', cantidad: 1 }]);
   ok(z2.equip.length === m0 + 1, 'Partida nueva: lo canjeado con créditos para el combo vuelve (es tuyo)');
   const cb = G.comboDe('ex_graficos');
-  ok(cb.equipos.includes('cam_zony_hdk_3200') && cb.roles.includes('operador_graficos') && G.comboDe('dron4k').roles.includes('piloto_dron'), 'Game.comboDe: el Vizart AR incluye la cámara de sistema; el dron, el piloto');
+  ok(cb.equipos.includes('cam_zony_hdk_3200') && cb.roles.includes('operador_graficos') && G.comboDe('dron4k').roles.includes('piloto_dron'), 'Game.comboDe: el Arena Live AR incluye la cámara de sistema; el dron, el piloto');
   ok(G.creditosJuego('cam_zony_hdk_3200') === 460 && G.creditosJuego('ex_graficos') === 0, 'Precio justo en 💎 de una pieza (4 × raíz del precio): Zony HDK-3200 = 460; un exclusivo no tiene');
 }
 
