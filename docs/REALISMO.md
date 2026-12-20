@@ -82,7 +82,7 @@ Solo cambia lo que ve el jugador. La prueba `node tests/test_logic.js` revisa qu
 | Switchers hardware tipo ATEM | **Blackmagia ATOM** (ATOM Mini Pro, ATOM 2 M/E Constelación 4K...) |
 | Marcas de cámaras y lentes | **Zony**, **Kanon**, **Panasonika**, **JVK**, **Blackmagia**, **Fujinox**, **GoPra**, **DGI**, **Marchall**, **Fantomas** |
 | Soportes | **Manfrotti**, **Vinter**, **Steadikam**, **Proeme** |
-| Switchers grandes, repeticiones y gráficos | **Rosco** (Carbonita, XPresión), **Glass Valley** (Kayena), **EVX**, **TriKaster**, **KasparCG**, **Vizart** |
+| Switchers grandes, repeticiones y gráficos | **Rosco** (Carbonita, XPresión), **Glass Valley** (Kayena), **EVX**, **TriKaster**, **KasparCG**, **Arena Live** |
 | Audio, micrófonos e intercom | **Behringa**, **Mydas**, **Yamaka**, **Kalrek**, **Shur**, **Sennhauser**, **Roade**, **ClearKom**, **Hollyband** |
 | Transmisión | **LiveYou**, **Kilovista**, **Terradek**, **NetGir** |
 | Energía, maletas y vehículos | **APZ**, **Jonda**, **Kummins**, **Pelikano**, **Sprinto** |
