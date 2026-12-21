@@ -530,6 +530,12 @@
   imprevisto('tmp_brindis_micro', { when: deTemp('bodas'), rol: 'sonidista', peso: 6, q: [3, -5, -9] });
   imprevisto('tmp_cambio_tarima', { when: deTemp('festival_octubre'), rol: 'coordinador_piso', peso: 6, q: [3, -5, -10] });
   imprevisto('evs_mariachi', { when: deTemp('dia_madre'), rol: 'sonidista', peso: 6, q: [3, -4, -8] });
+  // Final Continental: la de la historia (Temporada 2, capítulo 10) y la de clubes de noviembre. Se ve en varios países a la vez.
+  const enContinental = (s, ev) => ev.contract.type === 'saga2_continental' || deTemp('final_continental')(s, ev);
+  imprevisto('cont_satelite', { when: enContinental, rol: 'tecnico_transmision', peso: 9, q: [5, -2, -8] });
+  imprevisto('cont_audios', { when: enContinental, rol: 'sonidista', peso: 9, q: [5, -2, -7] });
+  imprevisto('cont_penales', { when: enContinental, rol: 'productor', peso: 9, q: [6, -2, -7] });
+  imprevisto('cont_trofeo', { when: enContinental, rol: 'director', peso: 9, q: [6, -2, -7] });
   // Geometría de las cámaras de los eventos nuevos (logic.js geoEvento): estadio para el fútbol, escenario para los demás
   try {
     const DT = root.Datos || (typeof require === 'function' ? require('./datos.js') : null);

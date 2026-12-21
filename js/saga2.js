@@ -41,7 +41,7 @@
      Como la "Final de campeonato" de la historia, pero la transmite tu productora como anfitriona para todo el continente. */
   if (G.EVENT_TYPES && G.EVENT_TYPES.final && !G.EVENT_TYPES.saga2_continental) {
     G.registrarTipoEvento('saga2_continental', Object.assign({}, G.EVENT_TYPES.final, {
-      key: 'saga2_continental', icon: '🌎', cams: [6, 7], pay: [8500, 14000], peso: 0, minRep: 0, minChapter: undefined, soloInternacional: true, especial: true,
+      key: 'saga2_continental', icon: '🌎', escena: 'final', cams: [6, 7], pay: [8500, 14000], peso: 0, minRep: 0, minChapter: undefined, soloInternacional: true, especial: true,
       clients: ['Confederación Continental de Fútbol'] }));
     if (G.BALANCE && G.BALANCE.storySupport && G.BALANCE.storySupport.saga2_continental === undefined) G.BALANCE.storySupport.saga2_continental = AJ.continental.apoyo;
     try {

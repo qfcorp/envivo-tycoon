@@ -9,14 +9,21 @@ Dimitry eligió hacer todo en orden. Listo:
 - **Temporada 2** (`js/saga2.js`, capítulos 7–10 después de la final): Rumbo al exterior, MegaVisión vuelve (Valeria Escudero), La gran cadena, Productora del continente. Bot: 84 % la termina, mediana 146 días más. Números en `AJ` de `saga2.js`. Prueba `tests/test_temporada2.js`.
 - **Parte 3 (v63):** temporadas nuevas Esports (10 abr–1 may), Fiestas de agosto (1–15 ago), Bodas y graduaciones (1–20 sep) y Festival de octubre (1–20 oct), con imprevistos y adornos propios. **Productor del Año** (`server/src/ProductorAnio.php`, `js/productor.js`): cada 4 semanas, lunes a domingo, primera edición 2027-01-04; puntos solo de lo que el servidor valida, tope 100 por día; premios por buzón (1.º 20 créditos + $15.000, 2.º 15 + $10.000, 3.º 10 + $7.500, todos $2.500). Cron nuevo cada 15 min (`bin/productor.php`).
 - **Traer jugadores:** cartel con QR para las transmisiones de QF (`cartel_transmision_1920x1080.png`, fondo transparente para vMix/OBS) e imagen de historia (1080x1920), en los archivos del proyecto (carpeta mejoras). La mayoría de instalaciones en inglés parecen robots de revisión de las tiendas (sin versión, se van en la primera pantalla el mismo día). Embudo real: 87 instalaciones → 78 ven la primera pantalla → 29 tocan Clientes → 15 terminan la guía.
-- **Falta:** imprevistos propios de la Final Continental · anuncios pagados (decisión y presupuesto de Dimitry) · código de creador "QF" para medir lo que traen las transmisiones.
+- **Falta:** anuncios pagados (decisión y presupuesto de Dimitry).
+
+## Imprevistos propios de la Final Continental (21 dic 2026) — envivo-v66
+- Pedido de Dimitry («pon esa mejora»). 4 imprevistos nuevos en `js/temporadas.js`: el satélite pierde fuerza (`cont_satelite`, técnico de transmisión), relatos cruzados entre países (`cont_audios`, sonidista), la final se va a penales y los canales quieren cortar (`cont_penales`, productor) y los fotógrafos tapan la copa (`cont_trofeo`, director).
+- Salen en la Final Continental de la historia (Temporada 2, capítulo 10) y en la Final Continental de Clubes (13–22 nov, desde 2027). En los 10 idiomas.
+- Arreglo: la Final Continental de la historia se dibujaba como rueda de prensa; ahora sale el estadio (`escena: 'final'` en `js/saga2.js`).
+- Dificultad medida con el bot (120 partidas): el capítulo 10 tarda lo mismo que antes.
+- Prueba: `tests/test_temporada2.js` (salen seguido pero no siempre, se resuelven con las dos opciones, no salen en una final normal).
 
 ## Revisión del 21 dic 2026 (monitoreo semanal) — envivo-v65
 - **Números:** 89 instalaciones y 7 cuentas en total. Del 17 al 19 dic entraron 1, 6 y 3 jugadores; el 20 y el 21, ninguno (en el servidor solo se ven robots; el juego carga bien). 0 invitaciones, 0 casos de soporte abiertos, 1 error viejo sin importancia.
 - **Hallazgo:** los QR ya llevaban `?utm_source=qf_transmision`, pero el juego no guardaba ese dato: no se podía saber si las transmisiones traen gente.
 - **Hecho:** `js/analitica.js` manda `fuente` en `app_abierta` (utm_source, o `invitacion` si llega con `?ref=`) y el Centro de Control → Analítica muestra «De dónde llegan los jugadores» (`Analitica::fuentes`): instalaciones, primer evento, volvieron y cuentas por origen. Sirve para cualquier enlace: `juego.tukanec.com/?utm_source=tiktok`, `=facebook`, `=whatsapp`.
 - **Límite:** quien escanea y después instala la app de la tienda cuenta aparte. El banner animado lleva a las tiendas, así que sus visitas no se miden aquí.
-- **Sigue (en orden):** 1) usar el QR en cada transmisión y mirar esa tabla; 2) imprevistos propios de la Final Continental; 3) anuncios pagados (presupuesto de Dimitry).
+- **Instalada en el servidor el 21 dic 2026.** **Sigue:** 1) usar el QR en cada transmisión y mirar esa tabla; 2) anuncios pagados (presupuesto de Dimitry).
 
 ## Revisión de mejoras (19 dic 2026) — propuesta
 - Plan completo: `docs/MEJORAS_2027.md` (datos reales del servidor + 13 mejoras ordenadas).
