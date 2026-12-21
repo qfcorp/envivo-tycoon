@@ -441,7 +441,7 @@ final class CatalogoJuego
   array (
     'cat' => 'graphics',
     'fama' => 75,
-    'nombre' => 'Vizart Motor 3D + realidad aumentada',
+    'nombre' => 'Arena Live Motor 3D + realidad aumentada',
     'precio' => 23500,
     'creditos' => 620,
   ),
@@ -817,7 +817,7 @@ final class CatalogoJuego
   array (
     'cat' => 'graphics',
     'fama' => 85,
-    'nombre' => 'Vizart Motor 3D AR Oro Edición Exclusiva',
+    'nombre' => 'Arena Live Motor 3D AR Oro Edición Exclusiva',
     'precio' => 35000,
     'creditos' => 0,
   ),
@@ -1485,7 +1485,7 @@ final class CatalogoJuego
   ),
   'ex_graficos' => 
   array (
-    'nombre' => 'Vizart Motor 3D AR Oro Edición Exclusiva',
+    'nombre' => 'Arena Live Motor 3D AR Oro Edición Exclusiva',
     'detalle' => 'Gráficos 3D y realidad aumentada sobre la cancha, calidad 6. Acabado dorado: se gasta la mitad, repararlo cuesta la mitad y ocupa menos en el transporte.',
   ),
   'ex_monitor' => 

@@ -129,6 +129,14 @@ function cc_t_analitica(): string
     }
     $h .= '</section>';
 
+    // De dónde llegan: el QR de las transmisiones, los anuncios (?utm_source=) y las invitaciones (?ref=)
+    $nomF = ['' => 'Directo, tiendas o sin dato', 'invitacion' => 'Invitación de un amigo', 'qf_transmision' => 'QR de las transmisiones de QF', 'qf_historia' => 'Historias de redes de QF'];
+    $h .= '<section class="panel" id="panel-fuentes"><h2>De dónde llegan los jugadores (instalaciones de los últimos 30 días)</h2>'
+        . cc_tabla(['Origen', 'Instalaciones', 'Terminaron su primer evento', 'Volvieron otro día', 'Crearon cuenta'], array_map(fn($x) => [
+            e($nomF[$x['fuente']] ?? $x['fuente']), cc_num($x['instalaciones']), cc_num($x['primer_evento']), cc_num($x['volvieron']), cc_num($x['cuentas'])],
+            Analitica::fuentes($desde, $hoy, $f['plataforma'], $f['pais'])), 'Sin instalaciones nuevas en este período.', 'tabla-fuentes')
+        . '<p class="tenue">Para medir otro lugar, comparte el enlace con un nombre al final, por ejemplo juego.tukanec.com/?utm_source=tiktok. Si alguien escanea el QR y después instala la app, la app cuenta aparte.</p></section>';
+
     // "Tus primeros 7 días": avance por día de la ruta de novato (lib/novato.php)
     if (function_exists('cc_novato_panel')) $h .= cc_novato_panel($desde, $hoy);
 

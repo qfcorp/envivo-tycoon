@@ -101,3 +101,8 @@ clientes con nombres inventados). Se agregan en `js/temporadas.js` justo antes d
   solapadas y salen las dos tarjetas.
 - No cubren el 10 de junio ni el 10 de noviembre: muchas pruebas usan esas fechas como "día sin temporada".
 - Pruebas: `tests/test_temporadas.js` (bloque "Esports, fiestas de agosto, bodas y festival de octubre").
+
+## Imprevistos de la Final Continental (v66)
+
+`cont_satelite`, `cont_audios`, `cont_penales` y `cont_trofeo` salen en `saga2_continental` (Temporada 2, capítulo 10) y en la
+temporada `final_continental` (13 – 22 nov). Tienen peso 9 y castigos suaves: así salen seguido sin alargar el capítulo 10 (medido con el bot, 120 partidas): ver `enContinental` en `js/temporadas.js`.

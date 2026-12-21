@@ -482,12 +482,12 @@ $activar($CB);
 Db::q('UPDATE jugadores SET fama_publica = 33 WHERE id = ?', [$CB]);
 Monedero::mover($CB, 5000, 'ajuste', 'prueba:combo');
 $gasta = function (int $j, string $item): array { try { [$s, $e] = Monedero::gastar($j, $item); return [200, $s, $e]; } catch (\Throwable $e) { return [$e->getCode(), null, null]; } };
-check('Sin el Vizart AR en la bodega: la cámara de sistema con créditos -> 403 (solo para completar un combo)', 403, $gasta($CB, 'juego:cam_zony_hdk_3200')[0]);
+check('Sin el Arena Live AR en la bodega: la cámara de sistema con créditos -> 403 (solo para completar un combo)', 403, $gasta($CB, 'juego:cam_zony_hdk_3200')[0]);
 \EnVivo\Inventario::crear($CB, 'ex_graficos', 'canje', 'creditos:ex_graficos');
 \EnVivo\Inventario::crear($CB, 'dron4k', 'canje', 'creditos:dron4k');
 $precio = \EnVivo\CatalogoJuego::EQUIPOS['cam_zony_hdk_3200']['creditos'];
 [$c1, $s1, $e1] = $gasta($CB, 'juego:cam_zony_hdk_3200');
-check('Con el Vizart AR (fama 33; con dinero pide 45): la Zony HDK-3200 por ' . $precio . ' 💎 llega como entrega "equipo"', [200, 5000 - $precio, 'equipo', 'cam_zony_hdk_3200', 460],
+check('Con el Arena Live AR (fama 33; con dinero pide 45): la Zony HDK-3200 por ' . $precio . ' 💎 llega como entrega "equipo"', [200, 5000 - $precio, 'equipo', 'cam_zony_hdk_3200', 460],
     [$c1, $s1, $e1['tipo'] ?? null, $e1['item'] ?? null, $precio]);
 check('Su fibra también (pieza de la cadena)', 200, $gasta($CB, 'juego:fib_cable_smpte_100m')[0]);
 check('Una pieza que no es del combo (cam_basic) -> 403 · una que no existe -> 404', [403, 404], [$gasta($CB, 'juego:cam_basic')[0], $gasta($CB, 'juego:cam_nasa')[0]]);

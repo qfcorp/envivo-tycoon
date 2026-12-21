@@ -119,6 +119,18 @@ Analitica::recibir(['i' => $i1, 's' => $hex(16), 'e' => [['n' => 'app_abierta', 
 Analitica::recibir(['i' => $i1, 's' => $hex(16), 'e' => [['n' => 'app_abierta', 'k' => 'cccc0002', 't' => $ts('2026-10-15 10:00') * 1000]]], 77, 'PE');
 $fi = Db::fila('SELECT * FROM analitica_instalaciones WHERE instalacion = ?', [$i1]);
 check('Un evento más viejo que llega después corrige el primer día; el país y la cuenta se completan', ['2026-10-15', '2026-10-19', 'PE', 77], [$fi['primer_dia'], $fi['ultimo_dia'], $fi['pais'], (int) $fi['jugador_id']]);
+Db::q('DELETE FROM eventos'); Db::q('DELETE FROM analitica_instalaciones');
+// De dónde llegan (utm_source del QR): vale la primera vez que abrió; los filtros y el período se respetan
+$lote('f1', 'f1a', '2026-10-10 10:00', [['app_abierta', ['primera' => true, 'fuente' => 'qf_transmision']], ['evento_terminado', ['estrellas' => 4], '2026-10-10 10:05']]);
+$lote('f1', 'f1b', '2026-10-12 10:00', [['app_abierta', ['fuente' => 'tiktok']]], 5);
+$lote('f2', 'f2a', '2026-10-11 10:00', [['app_abierta', ['primera' => true, 'fuente' => 'qf_transmision']]], null, 'web', 'PE');
+$lote('f3', 'f3a', '2026-10-11 10:00', [['app_abierta', ['primera' => true]]], null, 'android');
+$lote('f3', 'f3b', '2026-10-11 15:00', [['app_abierta', ['fuente' => 'qf_transmision']]], null, 'android');
+$lote('f4', 'f4a', '2026-09-01 10:00', [['app_abierta', ['primera' => true, 'fuente' => 'viejo']]]);
+$fu = fn(string $f, int $i, int $p, int $v, int $c) => ['fuente' => $f, 'instalaciones' => $i, 'primer_evento' => $p, 'volvieron' => $v, 'cuentas' => $c];
+check('fuentes(): por origen, con la primera apertura', [$fu('qf_transmision', 2, 1, 1, 1), $fu('', 1, 0, 0, 0)], Analitica::fuentes('2026-10-01', '2026-10-20'));
+check('fuentes(): filtro de país', [$fu('qf_transmision', 1, 0, 0, 0)], Analitica::fuentes('2026-10-01', '2026-10-20', '*', 'PE'));
+check('fuentes(): filtro de plataforma', [$fu('', 1, 0, 0, 0)], Analitica::fuentes('2026-10-01', '2026-10-20', 'android'));
 // Se limpia para los datos sintéticos
 Db::q('DELETE FROM eventos'); Db::q('DELETE FROM analitica_instalaciones');
 
