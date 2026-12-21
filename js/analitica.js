@@ -77,6 +77,14 @@
     try { if (/[?&]origen=android\b/.test(root.location.search) || /^android-app:\/\//.test(root.document.referrer || '')) return 'android'; } catch (e) { /* web */ }
     return 'web';
   }
+  // De dónde llegó: ?utm_source= del QR o del anuncio (ej. qf_transmision), o 'invitacion' si abrió el enlace de un amigo (?ref=)
+  function fuente() {
+    try {
+      const q = new URLSearchParams(root.location.search || '');
+      const f = (q.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 40);
+      return f || (q.get('ref') ? 'invitacion' : '');
+    } catch (e) { return ''; }
+  }
   const idioma = () => { try { return (root.I18N && root.I18N.idioma) || (root.navigator && root.navigator.language) || ''; } catch (e) { return ''; } };
   // Versión del juego: el nombre del caché del service worker (sw.js: VERSION = 'envivo-vNN' → caché 'envivo-vNN-shell')
   try {
@@ -184,6 +192,8 @@
     ses = azar(16); acumulado = 0; visibleDesde = Date.now();
     const d = { origen: origen(), idioma: idioma() };
     if (version) d.version = version;
+    const f = reanudada ? '' : fuente();
+    if (f) d.fuente = f;
     if (reanudada) d.reanudada = true; else if (nuevaInstalacion) d.primera = true;
     evento('app_abierta', d);
   }

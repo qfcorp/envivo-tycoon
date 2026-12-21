@@ -98,6 +98,16 @@ async function jugarPrimerEvento(page) {
 (async () => {
   const browser = await chromium.launch();
 
+  /* ---------- 0. De dónde llega: ?utm_source= del QR, ?ref= de un amigo o nada ---------- */
+  for (const [q, espera, msg] of [['&utm_source=QF_transmision', 'qf_transmision', 'QR de las transmisiones'], ['&utm_source=%3Cb%3Ex%20y', 'bxy', 'utm_source con letras raras se limpia'],
+    ['&ref=p1z', 'invitacion', 'enlace de un amigo'], ['', undefined, 'sin origen no se manda nada']]) {
+    const { ctx, page, srv } = await abrir(browser, { url: URL0 + q, tag: 'fuente' });
+    await vaciar(page, srv);
+    const ab = eventos(srv).find((e) => e.n === 'app_abierta');
+    bien(ab && ab.d.primera === true && ab.d.fuente === espera, 'app_abierta.fuente: ' + msg, ab);
+    await ctx.close();
+  }
+
   /* ---------- 1. Abrir el juego y el primer evento con la guía ---------- */
   {
     const { ctx, page, srv } = await abrir(browser, { guia: true, tag: 'guia' });

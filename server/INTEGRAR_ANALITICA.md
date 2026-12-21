@@ -151,3 +151,6 @@ El cron rehace los últimos 35 días cada noche (las cohortes ganan su D30) y ho
 - `php server/tests/pruebas_analitica.php` (85 casos; también en `correr.sh` 3e).
 - `node tests/test_analitica.js` (34 casos; Playwright).
 - Las demás pruebas del juego no ven la analítica: con `navigator.webdriver` está apagada salvo `window.__ENVIVO_ANALITICA = true`.
+
+## De dónde llegan los jugadores (`fuente`)
+`app_abierta` lleva `fuente` cuando el juego se abre con `?utm_source=` (minúsculas, solo `a-z 0-9 _ . -`, 40 letras) o `invitacion` si llega con `?ref=`. `Analitica::fuentes($desde, $hasta, $plat, $pais)` agrupa las instalaciones nuevas por la fuente de su PRIMERA apertura; sale en Centro de Control → Analítica → «De dónde llegan los jugadores». No necesita migración.
