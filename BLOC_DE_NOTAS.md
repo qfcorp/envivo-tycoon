@@ -11,6 +11,13 @@ Dimitry eligió hacer todo en orden. Listo:
 - **Traer jugadores:** cartel con QR para las transmisiones de QF (`cartel_transmision_1920x1080.png`, fondo transparente para vMix/OBS) e imagen de historia (1080x1920), en los archivos del proyecto (carpeta mejoras). La mayoría de instalaciones en inglés parecen robots de revisión de las tiendas (sin versión, se van en la primera pantalla el mismo día). Embudo real: 87 instalaciones → 78 ven la primera pantalla → 29 tocan Clientes → 15 terminan la guía.
 - **Falta:** imprevistos propios de la Final Continental · anuncios pagados (decisión y presupuesto de Dimitry) · código de creador "QF" para medir lo que traen las transmisiones.
 
+## Revisión del 21 dic 2026 (monitoreo semanal) — envivo-v65
+- **Números:** 89 instalaciones y 7 cuentas en total. Del 17 al 19 dic entraron 1, 6 y 3 jugadores; el 20 y el 21, ninguno (en el servidor solo se ven robots; el juego carga bien). 0 invitaciones, 0 casos de soporte abiertos, 1 error viejo sin importancia.
+- **Hallazgo:** los QR ya llevaban `?utm_source=qf_transmision`, pero el juego no guardaba ese dato: no se podía saber si las transmisiones traen gente.
+- **Hecho:** `js/analitica.js` manda `fuente` en `app_abierta` (utm_source, o `invitacion` si llega con `?ref=`) y el Centro de Control → Analítica muestra «De dónde llegan los jugadores» (`Analitica::fuentes`): instalaciones, primer evento, volvieron y cuentas por origen. Sirve para cualquier enlace: `juego.tukanec.com/?utm_source=tiktok`, `=facebook`, `=whatsapp`.
+- **Límite:** quien escanea y después instala la app de la tienda cuenta aparte. El banner animado lleva a las tiendas, así que sus visitas no se miden aquí.
+- **Sigue (en orden):** 1) usar el QR en cada transmisión y mirar esa tabla; 2) imprevistos propios de la Final Continental; 3) anuncios pagados (presupuesto de Dimitry).
+
 ## Revisión de mejoras (19 dic 2026) — propuesta
 - Plan completo: `docs/MEJORAS_2027.md` (datos reales del servidor + 13 mejoras ordenadas).
 - Hallazgo principal: hay mucho contenido pero pocos jugadores (86 instalaciones, 6 cuentas, 1–4 jugadores al día). En español el juego engancha; en otros idiomas casi nadie vuelve.

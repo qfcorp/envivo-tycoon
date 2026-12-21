@@ -372,6 +372,27 @@ final class Analitica
         return $o;
     }
 
+    /**
+     * De dónde llegaron las instalaciones nuevas entre $desde y $hasta: el utm_source del enlace o QR con que abrieron el
+     * juego la PRIMERA vez ('invitacion' = enlace de un amigo; '' = entró directo, por una tienda o sin dato).
+     * Sale de los eventos, así que solo sirve para los últimos 90 días.
+     * @return list<array{fuente:string, instalaciones:int, primer_evento:int, volvieron:int, cuentas:int}>
+     */
+    public static function fuentes(string $desde, string $hasta, string $plat = '*', string $pais = '*'): array
+    {
+        $filas = Db::todas("SELECT COALESCE((SELECT json_extract(e.datos, '$.fuente') FROM eventos e
+                    WHERE e.instalacion = i.instalacion AND e.nombre = 'app_abierta' ORDER BY e.t, e.id LIMIT 1), '') AS fuente,
+                COUNT(*) AS instalaciones,
+                SUM(EXISTS (SELECT 1 FROM eventos e WHERE e.instalacion = i.instalacion AND e.nombre = 'evento_terminado')) AS primer_evento,
+                SUM(i.ultimo_dia > i.primer_dia) AS volvieron,
+                SUM(i.jugador_id IS NOT NULL) AS cuentas
+            FROM analitica_instalaciones i
+            WHERE i.primer_dia BETWEEN ? AND ? AND (? = '*' OR i.plataforma = ?) AND (? = '*' OR COALESCE(i.pais, '--') = ?)
+            GROUP BY 1 ORDER BY instalaciones DESC, fuente LIMIT 30", [$desde, $hasta, $plat, $plat, $pais, $pais]);
+        return array_map(fn($f) => ['fuente' => (string) $f['fuente'], 'instalaciones' => (int) $f['instalaciones'], 'primer_evento' => (int) $f['primer_evento'],
+            'volvieron' => (int) $f['volvieron'], 'cuentas' => (int) $f['cuentas']], $filas);
+    }
+
     /** Países y plataformas que aparecen en los resúmenes (para los filtros). */
     public static function segmentos(): array
     {
