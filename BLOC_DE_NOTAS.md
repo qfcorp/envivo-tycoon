@@ -1,3 +1,27 @@
+## Las compras de prueba ya no se suman (24 dic 2026) — solo servidor
+- Pedido de Dimitry: que el Centro de Control no sume las compras de prueba («exacto no se suman»). Solo hay una: Fondo de crecimiento $19,99 del 2 dic, Sandbox del App Store.
+- No cuentan en: Resumen (tarjetas, gráfico, más vendidos, canales, ARPPU, pagadores), Analítica, «Pagó» de cada jugador, totales de Compras, CSV del SRI, ventas con PayPal, comisiones de creadores ni estadísticas de códigos. Ya no se facturaban.
+- No se borran: siguen en la pestaña Compras con la etiqueta PRUEBA, y el Resumen dice cuántas hay sin sumar. El jugador conserva lo entregado.
+- Se reconocen por la marca que queda al aprobarlas (`Compras::esPrueba`): Google, App Store, PayPal, Plux y Tukán Pagos. Si Tukán Pagos no contesta en qué modo está, la compra cuenta como venta.
+- La Analítica de días pasados se corrige con `bin/analitica.php` (el cron de las 0:40 rehace 35 días).
+- Dimitry dio el sí para unir e instalar (tarjeta, 24 dic 2026).
+
+## Tu estudio: un juego paralelo con equipos propios (24 dic 2026) — envivo-v85
+- Pedido de Dimitry: que el estudio tenga equipos solo del estudio (luces, cámaras, grúas, pantalla verde, pantallas LED), que se crezca desde podcasts hasta que grandes cadenas hagan ahí su noticiero, mirando cómo trabajan los estudios de verdad.
+- **Hecho:** 9 líneas de equipos con 37 mejoras, 5 etapas, 14 grabaciones, el fondo que elige el jugador, 9 problemas de estudio con mini reto y un dibujo que crece con cada mejora. Se abre con la Oficina. 10 idiomas. Detalle y fuentes: `docs/RENTA_ESTUDIO.md`.
+- **Cambia la v76:** los equipos de los eventos ya no se rentan. Las partidas conservan lo ganado y las estrellas; la renta en curso paga lo acordado.
+- Prueba: `tests/test_renta_estudio.js`.
+- **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
+
+## Equipo caro de regalo al entrar 7 días (24 dic 2026) — envivo-v82
+- Pedido de Dimitry: un equipo bueno y normalmente caro a los 7 días de entrar, siempre.
+- Va dentro del **Premio diario** que ya existía (`js/diario.js`, `server/src/Diario.php`): el día 7, además del dinero y los materiales, da un equipo de $5.450 a $12.500. Se ve desde el día 1 («Día 7: … vale $7.650»).
+- Uno distinto cada semana: switcher Rozz Carbonita, mochila LiveYou LU900, cámara robótica Panasonika UV170, consola Yamaka KL5, intercom ClearKom, furgón de carga, consola Kalrek Brío y furgoneta Sprinto. Al acabar la lista vuelve a empezar (`EQUIPOS`, igual en los dos archivos).
+- Los días no tienen que ser seguidos: si faltas uno, sigues donde ibas. Vale con cuenta y sin cuenta.
+- El regalo llega aunque falte fama, no ocupa cupo de bodega, no paga seguro y no se vende.
+- Dificultad con el bot (60 partidas, el regalo el día 5 del juego): termina la historia 58 contra 59 sin regalo; mediana 78 días contra 80.
+- Pruebas: `tests/test_diario.js` y `server/tests/pruebas_diario.php`. En los 10 idiomas.
+- **Falta:** instalarla en el servidor (con el sí de Dimitry).
 ## «Llevar lente» y elegir cuál (24 dic 2026) — envivo-v80
 - Pedido de Dimitry: «si es que tengo me debería poner ahí llevar lente y elegir qué lente en caso que sean de varias medidas».
 - **Hecho:** en «Cámaras que no se pueden usar» sale «Llevar lente»; si tienes varios modelos que le sirven, se escoge cuál. «Lentes de tus cámaras» permite cambiar el que se puso solo. El lente box lleva también su adaptador y su soporte.
@@ -15,7 +39,7 @@
 - **Hecho:** 9 tipos de grabación, equipos elegidos solos (o dice qué falta y por qué), paquete básico o completo, equipos ocupados mientras graban, cobro al terminar. Se abre con el Estudio propio (23 entre personas y equipos). En los 10 idiomas. Detalle: `docs/RENTA_ESTUDIO.md`.
 - Medido con el bot: con un juego sencillo de equipos para el estudio, la caja sube 6 % al día 120 y la historia tarda lo mismo.
 - Prueba: `tests/test_renta_estudio.js`.
-- Dimitry aprobó instalarla el 24 dic 2026.
+- Instalada en el servidor el 24 dic 2026. Reemplazada por la v85 (arriba).
 
 ## Desafío del día: se entienden los números (24 dic 2026) — envivo-v75
 - Pedido de Dimitry: «qué son esos números, no se entiende». Son los puntos que cuesta llevar a cada persona o equipo.
@@ -110,7 +134,7 @@ Dimitry eligió hacer todo en orden. Listo:
 - Al 19 dic 2026 había 6 cuentas (3 nuevas en 30 días), 48 instalaciones en 30 días y 0 invitaciones.
 
 
-## Temática de Fin de Año (24 dic 2026) — envivo-v82
+## Temática de Fin de Año (24 dic 2026) — envivo-v86
 - **Qué es:** del **27 de diciembre al 6 de enero** el juego cambia solo de Navidad a Fin de Año: noche azul y dorada, fuegos artificiales, luces, confeti, el letrero «2027» y el año viejo en la vereda. Desde el 1 de enero el saludo dice «¡Feliz Año 2027!» y salen globos. El 7 de enero vuelve el diseño normal. Se repite cada año.
 - Navidad ahora termina el 26 de diciembre. Los eventos especiales de Fin de Año y Reyes no cambian.
 - El jugador la puede apagar en Inicio → ⋯. Está en los 10 idiomas.
