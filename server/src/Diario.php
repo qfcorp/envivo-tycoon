@@ -34,6 +34,16 @@ final class Diario
         7 => ['dinero' => 1000, 'consumibles' => ['cable' => 2, 'battery' => 2], 'materiales' => ['cables' => 5, 'placas' => 4, 'paneles' => 3, 'chips' => 2], 'creditos' => 20, 'grande' => true],
     ];
 
+    /**
+     * Día 7: además, un equipo caro de regalo, distinto cada semana (ciclo); al acabar la lista vuelve a empezar. Va como
+     * entrega 'equipo' (js/premium.js la marca como regalo por el origen 'diario:': no se vende). La misma lista está en js/diario.js.
+     */
+    public const EQUIPOS = [
+        'sw_rosco_carbonita_ultra', 'enc_liveyou_lu900', 'cam_panasonika_aw_uv170', 'au_yamaka_kl5',
+        'ic_clearkom_freehabla_3', 'veh_furgon_carga', 'au_kalrek_brio_37', 'veh_sprinto_ob_usada',
+    ];
+    public static function equipo(int $ciclo): string { return self::EQUIPOS[(max(1, $ciclo) - 1) % count(self::EQUIPOS)]; }
+
     /** Reloj inyectable (pruebas). */
     public static ?int $reloj = null;
     public static function ahora(): int { return self::$reloj ?? time(); }
@@ -77,7 +87,7 @@ final class Diario
     public static function conSede(): bool { return class_exists(SedeOficial::class); }
 
     /** Premio del día $paso (1..7) para este jugador (dinero doble con VIP 3+; sin materiales si no hay sede oficial). */
-    public static function premio(int $paso, int $vip = 0, ?bool $conSede = null): array
+    public static function premio(int $paso, int $vip = 0, ?bool $conSede = null, int $ciclo = 1): array
     {
         $p = self::PREMIOS[$paso] ?? self::PREMIOS[1];
         $doble = $vip >= self::VIP_DOBLE;
@@ -90,6 +100,7 @@ final class Diario
             'creditos' => (int) $p['creditos'],
             'grande' => !empty($p['grande']),
             'vip_doble' => $doble,
+            'equipo' => $paso === self::DIAS ? self::equipo($ciclo) : null,
         ];
     }
 
@@ -115,14 +126,15 @@ final class Diario
         $cicloLleno = $hecho && $paso === 0 && (int) $f['total'] > 0;
         $hechos = $cicloLleno ? self::DIAS : $paso;
         $dia = $hecho ? $hechos : $paso + 1;               // día que toca (o el de hoy ya reclamado)
+        $ciclo = (int) $f['ciclo'] - ($cicloLleno ? 1 : 0);
         $premios = [];
         for ($d = 1; $d <= self::DIAS; $d++) {
             $e = $d <= $hechos ? 'reclamado' : (!$hecho && $d === $dia ? 'hoy' : ($hecho && $d === $hechos + 1 ? 'siguiente' : 'bloqueado'));
-            $premios[] = self::premio($d, $vip) + ['estado' => $e];
+            $premios[] = self::premio($d, $vip, null, $ciclo) + ['estado' => $e];
         }
         $prox = self::proximo();
         return ['ok' => true, 'hoy' => $hoy, 'reclamado_hoy' => $hecho, 'dia' => $dia, 'dias' => self::DIAS,
-            'ciclo' => (int) $f['ciclo'] - ($cicloLleno ? 1 : 0), 'total' => (int) $f['total'], 'racha' => (int) $f['racha'],
+            'ciclo' => $ciclo, 'total' => (int) $f['total'], 'racha' => (int) $f['racha'],
             'ultimo_dia' => $f['ultimo_dia'], 'vip_nivel' => $vip, 'vip_doble' => $vip >= self::VIP_DOBLE, 'vip_doble_desde' => self::VIP_DOBLE,
             'premios' => $premios, 'proximo' => Db::iso($prox), 'quedan_seg' => max(0, $prox - self::ahora())];
     }
@@ -141,7 +153,7 @@ final class Diario
             Fallo::si($f['ultimo_dia'] !== null && (string) $f['ultimo_dia'] >= $hoy, 'Ya reclamaste el premio de hoy. Vuelve mañana.', 409, ['codigo' => 'ya_reclamado']);
             $paso = (int) $f['paso'] + 1;
             $ciclo = (int) $f['ciclo'];
-            $p = self::premio($paso, $vip, $conSede);
+            $p = self::premio($paso, $vip, $conSede, $ciclo);
             $ok = Db::q('INSERT OR IGNORE INTO diario_reclamos (jugador_id, dia, ciclo, paso, dinero, creditos, vip, creado) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
                 [$jugador, $hoy, $ciclo, $paso, $p['dinero'], $p['creditos'], $vip, $t])->rowCount();
             Fallo::si($ok !== 1, 'Ya reclamaste el premio de hoy. Vuelve mañana.', 409, ['codigo' => 'ya_reclamado']);
@@ -154,6 +166,7 @@ final class Diario
                 [$jugador, $nuevoPaso, $nuevoCiclo, (int) $f['total'] + 1, $racha, $hoy, $t, $t]);
             $origen = 'diario:' . $hoy;
             $entregas = [];
+            if ($p['equipo'] !== null) $entregas[] = Monedero::entregar($jugador, 'equipo', $p['equipo'], 1, $origen);
             if ($p['dinero'] > 0) $entregas[] = Monedero::entregar($jugador, 'dinero', '-', $p['dinero'], $origen);
             foreach ((array) $p['consumibles'] as $k => $n) if ($n > 0) $entregas[] = Monedero::entregar($jugador, 'consumible', (string) $k, (int) $n, $origen);
             foreach ((array) $p['materiales'] as $k => $n) if ($n > 0) $entregas[] = Monedero::entregar($jugador, 'materiales', (string) $k, (int) $n, $origen);
