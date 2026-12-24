@@ -3,7 +3,7 @@
 - **Hecho:** 9 líneas de equipos con 37 mejoras, 5 etapas, 14 grabaciones, el fondo que elige el jugador, 9 problemas de estudio con mini reto y un dibujo que crece con cada mejora. Se abre con la Oficina. 10 idiomas. Detalle y fuentes: `docs/RENTA_ESTUDIO.md`.
 - **Cambia la v76:** los equipos de los eventos ya no se rentan. Las partidas conservan lo ganado y las estrellas; la renta en curso paga lo acordado.
 - Prueba: `tests/test_renta_estudio.js`.
-- **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
+- Instalada en el servidor el 24 dic 2026 (con el sí de Dimitry).
 
 ## Equipo caro de regalo al entrar 7 días (24 dic 2026) — envivo-v82
 - Pedido de Dimitry: un equipo bueno y normalmente caro a los 7 días de entrar, siempre.
@@ -13,12 +13,12 @@
 - El regalo llega aunque falte fama, no ocupa cupo de bodega, no paga seguro y no se vende.
 - Dificultad con el bot (60 partidas, el regalo el día 5 del juego): termina la historia 58 contra 59 sin regalo; mediana 78 días contra 80.
 - Pruebas: `tests/test_diario.js` y `server/tests/pruebas_diario.php`. En los 10 idiomas.
-- **Falta:** instalarla en el servidor (con el sí de Dimitry).
+- Instalada en el servidor el 24 dic 2026, junto con la v85.
 ## «Llevar lente» y elegir cuál (24 dic 2026) — envivo-v80
 - Pedido de Dimitry: «si es que tengo me debería poner ahí llevar lente y elegir qué lente en caso que sean de varias medidas».
 - **Hecho:** en «Cámaras que no se pueden usar» sale «Llevar lente»; si tienes varios modelos que le sirven, se escoge cuál. «Lentes de tus cámaras» permite cambiar el que se puso solo. El lente box lleva también su adaptador y su soporte.
 - Prueba: `tests/test_lente_auto.js`.
-- **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
+- Instalada en el servidor el 24 dic 2026.
 
 ## El lente se pone solo o el juego dice cuál falta (24 dic 2026) — envivo-v77
 - Pedido de Dimitry: «si es que tengo me debería elegir automático o decirme qué falta».
