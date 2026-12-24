@@ -35,7 +35,7 @@
 - «Elegir lo mejor» ya no lleva aparte lo que la móvil trae igual o mejor.
 - Los intentos en línea (duelos, copas, liga) no cambian. En los 10 idiomas.
 - Prueba: `tests/test_moviles.js`. Los equipos de cada móvil se cambian en `MOVILES` de `js/datos.js`.
-- **Falta:** instalarla en el servidor.
+- **Instalada en el servidor** el 24 dic 2026 (PR #41).
 
 ## Empleados y equipos juntos, y qué necesita cada equipo (24 dic 2026) — envivo-v87
 - Pedido de Dimitry: «los empleados deberían estar juntos por la función que tienen», «las cámaras también, las mismas juntas, e indicar qué más necesitas para usar».
