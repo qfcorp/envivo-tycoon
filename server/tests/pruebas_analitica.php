@@ -194,6 +194,8 @@ $compra($J2, 9.99, 'pagado', "$C 19:00", 'google_play');
 $compra($J3, 2.00, 'pagado', "$C 23:40", 'google_play');
 $compra($J1, 50.00, 'rechazado', "$C 16:00");
 $compra($J2, 30.00, 'revertido', "$C 20:00", 'google_play');
+$compra($J1, 19.99, 'pagado', "$C 17:00", 'apple');   // Sandbox del App Store: no es venta
+Db::q('UPDATE compras SET pagado_por = ? WHERE id = ?', [\EnVivo\Apple::QUIEN_PRUEBA, Db::ultimoId()]);
 $compra($J4, 3.00, 'pagado', $d(1) . ' 21:00', 'google_play');
 
 Analitica::fijarReloj($ts('2026-10-20 00:40'));
@@ -206,7 +208,7 @@ $K = ['dau', 'wau', 'mau', 'nuevas', 'cuentas_nuevas', 'sesiones', 'sesiones_med
 check("Día $C (todos): DAU 5, 5 nuevas, 3 cuentas, 5 sesiones (3 medidas: 600 + 120 + 14400 s), 3 pagadores, 4 compras, 1 primer evento ≤ 10 min",
     ['dau' => 5, 'wau' => 5, 'mau' => 5, 'nuevas' => 5, 'cuentas_nuevas' => 3, 'sesiones' => 5, 'sesiones_medidas' => 3, 'duracion_total_s' => 15120, 'pagadores' => 3, 'compras' => 4, 'primer_evento_10m' => 1],
     $v($dia($C), $K));
-check("Día $C: ingresos 18,97 (sin la rechazada ni la revertida)", 18.97, (float) $dia($C)['ingresos']);
+check("Día $C: ingresos 18,97 (sin la rechazada, la revertida ni la de prueba)", 18.97, (float) $dia($C)['ingresos']);
 check("Día $C web|EC: DAU 4, 4 nuevas, 1 cuenta, 1 pagador con 2 compras (6,98)", [4, 4, 1, 1, 2, 6.98], [(int) $dia($C, 'web', 'EC')['dau'], (int) $dia($C, 'web', 'EC')['nuevas'], (int) $dia($C, 'web', 'EC')['cuentas_nuevas'], (int) $dia($C, 'web', 'EC')['pagadores'], (int) $dia($C, 'web', 'EC')['compras'], (float) $dia($C, 'web', 'EC')['ingresos']]);
 check("Día $C android (todos los países): DAU 1; J2 y J3 (por el canal) pagan 11,99; sesión con tope de 4 h", [1, 2, 11.99, 14400], [(int) $dia($C, 'android')['dau'], (int) $dia($C, 'android')['pagadores'], (float) $dia($C, 'android')['ingresos'], (int) $dia($C, 'android')['duracion_total_s']]);
 check("Día $C país desconocido (--): la cuenta y la compra de J3", [1, 1, 2.0, 0], [(int) $dia($C, '*', '--')['cuentas_nuevas'], (int) $dia($C, '*', '--')['pagadores'], (float) $dia($C, '*', '--')['ingresos'], (int) $dia($C, '*', '--')['dau']]);

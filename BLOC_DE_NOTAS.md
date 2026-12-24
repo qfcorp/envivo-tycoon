@@ -1,9 +1,24 @@
-## Empleados y equipos juntos, y qué necesita cada equipo (24 dic 2026) — envivo-v84
+## Empleados y equipos juntos, y qué necesita cada equipo (24 dic 2026) — envivo-v86
 - Pedido de Dimitry: «los empleados deberían estar juntos por la función que tienen», «las cámaras también, las mismas juntas, e indicar qué más necesitas para usar».
 - **Personal:** Dirección y producción, Cámaras, Sonido, Video y transmisión. Al armar un evento cada área dice cuántos llevas (2/5). Igual en «Mi equipo»; Contratar y Capacitar siguen el mismo orden.
 - **Equipos:** por categoría y los iguales seguidos, al armar un evento y en la Bodega (lo dañado va arriba).
 - **Qué necesita:** cada equipo dice sus piezas y quién lo maneja: ya va, lo tienes y falta marcarlo, el tuyo está en uso, o te falta. En la Bodega sale lo que falta comprar.
 - No cambia reglas ni costos. 10 idiomas. Prueba: `tests/test_personal_funcion.js`.
+- **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
+
+## Las compras de prueba ya no se suman (24 dic 2026) — solo servidor
+- Pedido de Dimitry: que el Centro de Control no sume las compras de prueba («exacto no se suman»). Solo hay una: Fondo de crecimiento $19,99 del 2 dic, Sandbox del App Store.
+- No cuentan en: Resumen (tarjetas, gráfico, más vendidos, canales, ARPPU, pagadores), Analítica, «Pagó» de cada jugador, totales de Compras, CSV del SRI, ventas con PayPal, comisiones de creadores ni estadísticas de códigos. Ya no se facturaban.
+- No se borran: siguen en la pestaña Compras con la etiqueta PRUEBA, y el Resumen dice cuántas hay sin sumar. El jugador conserva lo entregado.
+- Se reconocen por la marca que queda al aprobarlas (`Compras::esPrueba`): Google, App Store, PayPal, Plux y Tukán Pagos. Si Tukán Pagos no contesta en qué modo está, la compra cuenta como venta.
+- La Analítica de días pasados se corrige con `bin/analitica.php` (el cron de las 0:40 rehace 35 días).
+- Dimitry dio el sí para unir e instalar (tarjeta, 24 dic 2026).
+
+## Tu estudio: un juego paralelo con equipos propios (24 dic 2026) — envivo-v85
+- Pedido de Dimitry: que el estudio tenga equipos solo del estudio (luces, cámaras, grúas, pantalla verde, pantallas LED), que se crezca desde podcasts hasta que grandes cadenas hagan ahí su noticiero, mirando cómo trabajan los estudios de verdad.
+- **Hecho:** 9 líneas de equipos con 37 mejoras, 5 etapas, 14 grabaciones, el fondo que elige el jugador, 9 problemas de estudio con mini reto y un dibujo que crece con cada mejora. Se abre con la Oficina. 10 idiomas. Detalle y fuentes: `docs/RENTA_ESTUDIO.md`.
+- **Cambia la v76:** los equipos de los eventos ya no se rentan. Las partidas conservan lo ganado y las estrellas; la renta en curso paga lo acordado.
+- Prueba: `tests/test_renta_estudio.js`.
 - **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
 
 ## Equipo caro de regalo al entrar 7 días (24 dic 2026) — envivo-v82
@@ -32,7 +47,7 @@
 - **Hecho:** 9 tipos de grabación, equipos elegidos solos (o dice qué falta y por qué), paquete básico o completo, equipos ocupados mientras graban, cobro al terminar. Se abre con el Estudio propio (23 entre personas y equipos). En los 10 idiomas. Detalle: `docs/RENTA_ESTUDIO.md`.
 - Medido con el bot: con un juego sencillo de equipos para el estudio, la caja sube 6 % al día 120 y la historia tarda lo mismo.
 - Prueba: `tests/test_renta_estudio.js`.
-- Dimitry aprobó instalarla el 24 dic 2026.
+- Instalada en el servidor el 24 dic 2026. Reemplazada por la v85 (arriba).
 
 ## Desafío del día: se entienden los números (24 dic 2026) — envivo-v75
 - Pedido de Dimitry: «qué son esos números, no se entiende». Son los puntos que cuesta llevar a cada persona o equipo.
