@@ -9,7 +9,7 @@
    Al cambiar archivos del juego, sube el número de VERSION (y el de js/api.js, X-EnVivo-Version) para que se actualicen. */
 'use strict';
 
-const VERSION = 'envivo-v71';
+const VERSION = 'envivo-v74';
 const SHELL_CACHE = VERSION + '-shell';
 const FONT_CACHE = VERSION + '-fonts';
 
@@ -19,6 +19,7 @@ const SHELL = [
   './js/datos.js',
   './js/logic.js',
   './js/temporadas.js', // eventos especiales por fecha (Navidad, Fin de año, Halloween...)
+  './js/retos.js',     // mini retos: imprevistos que se resuelven jugando
   './js/saga2.js', // Temporada 2 de la historia (capítulos 7 a 10)
   './js/sede.js',       // mejoras de la sede (extensión)
   './js/decoracion.js', // decoración del local (extensión)

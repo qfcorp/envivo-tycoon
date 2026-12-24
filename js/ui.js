@@ -3384,6 +3384,7 @@
       ${incCtxHtml(inc)}
       <div class="incident">${esc(noEmoji(gtx(inc, inc.text)))}</div>
       ${rolInc}
+      ${retoBtnHtml(inc)}
       ${inc.choices.map((ch) => `<button class="btn choice" data-act="choose" data-i="${ch.i}" data-k="${esc(ch.k || '')}" ${ch.ok ? '' : 'disabled'}>
         ${esc(gtx(ch, ch.label))}${incOddsHtml(ch)}${ch.ok ? '' : `<small>${T('vivo.no_disponible', { why: esc(ch.whyK ? gtx({ k: ch.whyK, p: ch.whyP }, ch.why) : TL(ch.why)) })}</small>`}</button>`).join('')}
       ${(inc.ocultas || []).length ? `<p class="incocultas">${I('lock', 'sm')}${T('vivo.ocultas', { lista: esc([...new Set(inc.ocultas.map((o) => gtx({ k: o.whyK, p: o.whyP }, o.why)))].slice(0, 3).join(' · ')) })}</p>` : ''}
@@ -3418,6 +3419,30 @@
     return `<div class="efx">${t.join('')}</div>`;
   }
 
+  /* Mini retos (js/retos.js): el botón para resolver el imprevisto con las manos y su pantalla */
+  const conRetos = () => !!(window.Retos && G.resolverReto) && !VI;
+  function retoBtnHtml(inc) {
+    if (!inc.reto || !conRetos()) return '';
+    window.Retos.css();
+    const u = inc.reto.usado;
+    return `<button class="btn rt-abrir" data-act="reto-abrir" ${u ? 'disabled' : ''}><span class="ic" aria-hidden="true">🎮</span><span>${esc(G.tx('reto.hacer'))}<small>${esc(u ? G.tx('reto.usado') : G.tx('reto.hacer_sub', { n: window.Retos.segundos(inc.reto) }))}</small></span></button>
+      <p class="rt-o">${esc(G.tx('reto.o'))}</p>`;
+  }
+  function abrirReto() {
+    const inc = G.currentIncident(S);
+    if (!inc || !inc.reto || inc.reto.usado || !conRetos()) { showIncident(); return; }
+    openModal(`<div class="row between"><span class="live"><i></i>${T('vivo.en_vivo')}</span><span class="small muted">${T('vivo.imprevisto', { i: inc.n, total: inc.total })}</span></div>
+      <div class="incident">${esc(noEmoji(gtx(inc, inc.text)))}</div><div id="retoCaja"></div>
+      <button class="btn" id="retoVolver" data-act="next-inc">${esc(G.tx('reto.volver'))}</button>`);
+    window.Retos.montar($('retoCaja'), inc.reto, {
+      empieza: () => { if (!G.empezarReto(S)) return false; save(); const v = $('retoVolver'); if (v) v.remove(); snd.play('live'); return true; },
+      fin: (nota) => {
+        AN('m_reto_vivo', { reto: inc.reto.tipo, nota });
+        mostrarSalida(inc.key, G.resolverReto(S, nota));
+      },
+    });
+  }
+
   function choose(i) {
     const key = incKey();
     let r;
@@ -3425,6 +3450,10 @@
       r = window.EnVivoVivo.elegir(VI.v, i);
       if (r && r.ok) VI.incidentes.push({ clave: key, q: r.q });
     } else { const c0 = condsEvento(); r = G.resolveIncident(S, i); if (r && r.ok) danosImprevisto(c0, key); }
+    mostrarSalida(key, r);
+  }
+  // Lo que pasó con la decisión (o con el mini reto)
+  function mostrarSalida(key, r) {
     if (!r || !r.ok) { toast(TL((r && r.msg) || '')); snd.play('error'); return; }
     if (!VI) save();
     snd.play(r.q >= 0 ? 'good' : 'bad');
@@ -4200,6 +4229,7 @@
         break;
       }
       case 'choose': choose(Number(el.dataset.i)); break;
+      case 'reto-abrir': abrirReto(); break;
       case 'next-inc': showIncident(); break;
       case 'finish': finish(); break;
       case 'vi-salir': cerrarIntento(false); break;
