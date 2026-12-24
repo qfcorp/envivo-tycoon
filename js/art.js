@@ -1128,6 +1128,7 @@
     }
     if (p.vip) { p.acc = '#f0b829'; p.tag = p.tag || '8K'; }
     if (it.exclusivo) { p.acc = '#f0b829'; p.oro = true; }   // Edición Exclusiva: detalles dorados
+    if (it.soloCred) p.acc = '#7fe3ff';   // Edición Platino: detalles celestes
     return p;
   }
   const ITEM_LABEL = (type) => { const it = catalogItem(type); return it ? it.name : ''; };

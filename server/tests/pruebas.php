@@ -130,7 +130,11 @@ check('Exclusivos con créditos (id, créditos, vip, tipo)', [['generador', 250,
     // Edición Exclusiva (una por categoría)
     ['ex_lente_box', 900, false, 'equipo'], ['ex_soporte', 450, false, 'equipo'], ['ex_repeticion', 950, false, 'equipo'], ['ex_graficos', 850, false, 'equipo'], ['ex_monitor', 300, false, 'equipo'], ['ex_audio', 600, false, 'equipo'], ['ex_mics', 250, false, 'equipo'], ['ex_intercom', 500, false, 'equipo'], ['ex_encoder', 550, false, 'equipo'], ['ex_internet', 150, false, 'equipo'], ['ex_wireless', 300, false, 'equipo'], ['ex_cable', 200, false, 'equipo'], ['ex_lluvia', 100, false, 'equipo'], ['ex_maletas', 120, false, 'equipo'],
     ['refuerzo_camarografo_senior', 120, false, 'refuerzo'], ['refuerzo_tecnico_internacional', 240, false, 'refuerzo'], ['alquiler_lente_box', 120, false, 'refuerzo'], ['seguro_evento', 100, false, 'refuerzo'], ['equipo_descansado', 100, false, 'refuerzo']],
-    array_map(fn($p) => [$p['id'], $p['creditos'], $p['vip'], $p['tipo']], $est['tienda']['premium']));
+    // Los equipos nuevos de cada 15 días dependen de la fecha: se revisan aparte
+    array_map(fn($p) => [$p['id'], $p['creditos'], $p['vip'], $p['tipo']], array_values(array_filter($est['tienda']['premium'], fn($p) => !str_starts_with($p['id'], 'nv_')))));
+require_once dirname(__DIR__) . '/src/Catalogo.php';
+$nvHoy = array_keys(array_filter(\EnVivo\Catalogo::PREMIUM, fn($p) => !empty($p['sale']) && \EnVivo\Catalogo::enVenta($p)));
+check('Edición Platino: solo salen las que ya llegaron', $nvHoy, array_values(array_filter(array_column($est['tienda']['premium'], 'id'), fn($k) => str_starts_with($k, 'nv_'))));
 si('El producto oculto transferencia_cuenta NO sale en la tienda', !in_array('transferencia_cuenta', array_column($est['tienda']['productos'], 'id'), true));
 si('Cada exclusivo trae nombre y detalle', array_reduce($est['tienda']['premium'], fn($c, $p) => $c && $p['nombre'] !== '' && $p['detalle'] !== '', true));
 check('Ruta desconocida -> 404 con {ok:false,error}', [404, false, true], [$v->get('/api/no-existe'), json_decode($v->cuerpo, true)['ok'] ?? null, is_string(json_decode($v->cuerpo, true)['error'] ?? null)]);
@@ -604,6 +608,13 @@ $r = $xn->api('/api/mercado/publicar', ['inventario_id' => (int) $val("SELECT id
 check('…en el mercado: máximo 3 veces su costo (2.850)', [400, 'precio', 2850], [$xn->http, $r['codigo'] ?? null, $r['precio_max'] ?? null]);
 $r = $canjear($xn, 'ex_maletas');
 check('El más barato (maletas, 120 créditos) también se canjea', [200, 'ex_maletas'], [$xn->http, $r['item']['item'] ?? null]);
+
+$antes = $saldo($JXN);
+$nvLuego = array_values(array_filter(array_keys(\EnVivo\Catalogo::PREMIUM), fn($k) => !empty(\EnVivo\Catalogo::PREMIUM[$k]['sale']) && !\EnVivo\Catalogo::enVenta(\EnVivo\Catalogo::PREMIUM[$k])));
+if ($nvLuego) {
+    $r = $canjear($xn, $nvLuego[0]);
+    check('Un equipo que todavía no llega no se canjea ni cobra', [404, $antes], [$xn->http, $saldo($JXN)]);
+}
 
 titulo('Libro de créditos de TODOS los jugadores = su saldo');
 check('Jugadores con saldo (créditos - deuda) distinto a la suma de su libro', 0, (int) $val('SELECT COUNT(*) FROM jugadores j WHERE j.creditos - j.deuda <> (SELECT COALESCE(SUM(cambio), 0) FROM movimientos_creditos m WHERE m.jugador_id = j.id)'));

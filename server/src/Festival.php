@@ -109,6 +109,8 @@ final class Festival
     public const EQUIPOS_SERVIDOR = [
         'dron4k' => 'cam', 'grua' => 'cam', 'vip_cam8k' => 'cam', 'unidad_movil' => 'switcher', 'vip_switcher' => 'switcher',
         'generador' => 'power', 'vip_satelital' => 'internet',
+        // Edición Platino (docs/EQUIPOS_NUEVOS.md)
+        'nv_ptz_4k' => 'cam', 'nv_aranacam' => 'cam', 'nv_estabilizador' => 'support', 'nv_central_solar' => 'power', 'nv_dron_fpv' => 'cam', 'nv_unidad_4k' => 'switcher',
     ];
 
     // ------------------------------------------------------------------ ganchos (pruebas)
