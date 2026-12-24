@@ -213,6 +213,8 @@ function leerEstructura(archivo) {
   }
   est._dir = path.dirname(path.resolve(archivo));
   const sj = est.servidores_del_juego || { lista: [] };
+  // conectar.js manda aquí los servidores que de verdad existen en el juego: [{"numero":1,"ciudad":"Quito"}, ...]
+  if (process.env.SERVIDORES_JUEGO) sj.lista = JSON.parse(process.env.SERVIDORES_JUEGO);
   // Roles: los de los servidores del juego van después de "Jugador verificado"
   const roles = [];
   for (const r of est.roles) {
@@ -231,7 +233,8 @@ function leerEstructura(archivo) {
       tema: plantilla(sj.plantilla_tema, s), permisos: { [`servidor-${s.numero}`]: { permitir: ['VIEW_CHANNEL'] } } });
   }
   for (const c of categorias) for (const ch of c.canales) {
-    if (ch.etiquetas_servidores_despues_de !== undefined && sj.plantilla_etiqueta) {
+    // Discord permite 20 etiquetas por foro: con muchos servidores no caben y se dejan fuera
+    if (ch.etiquetas_servidores_despues_de !== undefined && sj.plantilla_etiqueta && ch.etiquetas.length + sj.lista.length <= 20) {
       const extra = sj.lista.map((s) => ({ nombre: plantilla(sj.plantilla_etiqueta, s), emoji: '🏙️' }));
       ch.etiquetas = [...ch.etiquetas.slice(0, ch.etiquetas_servidores_despues_de), ...extra, ...ch.etiquetas.slice(ch.etiquetas_servidores_despues_de)];
     }
@@ -272,7 +275,7 @@ function construirMensaje(est, def, ids) {
   const ruta = path.resolve(est._dir, def.archivo);
   let md = fs.readFileSync(ruta, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n').trim();
   const faltan = [];
-  const lista = est.servidores_del_juego.lista.map((s) => `• ${ids.canales[`servidor-${s.numero}`] ? `<#${ids.canales[`servidor-${s.numero}`]}>` : plantilla(est.servidores_del_juego.plantilla_canal, s)} — ${plantilla(est.servidores_del_juego.plantilla_rol, s)}`).join('\n');
+  const lista = est.servidores_del_juego.lista.map((s) => `• ${ids.canales[`servidor-${s.numero}`] ? `<#${ids.canales[`servidor-${s.numero}`]}> — ` : ''}${plantilla(est.servidores_del_juego.plantilla_rol, s)}`).join('\n');
   md = md.replace(/\{(#|@&)([\w.-]+)\}|\{(WEB|CORREO|SERVIDORES)\}/g, (m, tipo, clave, fija) => {
     if (fija === 'WEB') return est.juego.web;
     if (fija === 'CORREO') return correoSoporte(est, def.idioma);

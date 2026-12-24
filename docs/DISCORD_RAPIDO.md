@@ -51,8 +51,8 @@ revisa que **Gestionar roles** esté encendido (sin eso el bot no puede dar role
 
 ## Por qué empieza pequeño
 
-El diseño completo tiene 45 canales. Con pocos jugadores se verían vacíos, así que arranca con 23 (4 son solo para el equipo y 1 es del
-servidor del juego), en español e inglés. Cuando haya movimiento (unas 100 personas), esta línea abre los demás sin borrar nada:
+El diseño completo tiene 45 canales. Con pocos jugadores se verían vacíos, así que arranca con 22 (4 son solo para el equipo), en español e inglés.
+Crea también un rol por cada servidor que existe en el juego (hoy 12, de Quito a Latacunga). Cuando haya movimiento (unas 100 personas), esta línea abre los demás sin borrar nada:
 ```
 sudo bash /var/www/envivo/discord/instalar.sh --completo
 ```

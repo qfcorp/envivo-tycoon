@@ -18,7 +18,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -479,7 +479,13 @@ async function probarInstalador() {
   const dir = path.join(TMP, 'vps');
   fs.mkdirSync(dir);
   const conf = path.join(dir, 'config.env');
-  const original = '; comentario\nPLUX_CLAVE=no-tocar\nDISCORD_APP_ID=\nDISCORD_PUBLIC_KEY=\nDISCORD_BOT_TOKEN=\nDISCORD_GUILD_ID=\nDISCORD_WEBHOOK_ANUNCIOS=\nULTIMA=1\n';
+  // Los 12 servidores que hay en el juego, en una base de verdad
+  const CIUDADES = ['Quito', 'Guayaquil', 'Cuenca', 'Manta', 'Loja', 'Ambato', 'Ibarra', 'Riobamba', 'Machala', 'Esmeraldas', 'Portoviejo', 'Latacunga'];
+  const db = path.join(dir, 'envivo.sqlite');
+  const php = spawnSync('php', ['-r', '$p = new PDO("sqlite:" . $argv[1]); $p->exec("CREATE TABLE servidores (id INTEGER PRIMARY KEY, nombre TEXT)");'
+    + 'foreach (array_slice($argv, 2) as $i => $c) $p->prepare("INSERT INTO servidores (nombre) VALUES (?)")->execute(["Servidor " . ($i + 1) . " · $c"]);', '--', db, ...CIUDADES], { encoding: 'utf8' });
+  if (php.status !== 0) throw new Error(`Esta prueba necesita php con sqlite: ${php.stderr}`);
+  const original = `ENVIVO_DB=${db}\n; comentario\nPLUX_CLAVE=no-tocar\nDISCORD_APP_ID=\nDISCORD_PUBLIC_KEY=\nDISCORD_BOT_TOKEN=\nDISCORD_GUILD_ID=\nDISCORD_WEBHOOK_ANUNCIOS=\nULTIMA=1\n`;
   fs.writeFileSync(conf, original, { mode: 0o640 });
   const env = { PATH: process.env.PATH, ENVIVO_CONFIG: conf, DISCORD_API_BASE: `http://127.0.0.1:${server.address().port}/api/v10`, ESPERA_MS: '20', ESPERAS: '5',
     RECARGAR_PHP: `echo x >> ${dir}/recargas`, REGISTRAR_COMANDOS: 'echo "Listo: 6 comandos"' };
@@ -523,6 +529,8 @@ async function probarInstalador() {
     ok(st.app.interactions_endpoint_url === 'https://juego.tukanec.com/discord/interacciones', 'conectó los comandos con el juego después de guardar la llave');
     ok(String(st.guild.icon).startsWith('data:image/png;base64,'), 'puso el ícono del juego');
 
+    ok(CIUDADES.every((c, i) => st.roles.some((x) => x.name === `Servidor ${i + 1} · ${c}`)), 'un rol por cada uno de los 12 servidores del juego');
+    ok(st.onboarding.prompts[1].options.length === 13 && !st.channels.some((c) => c.name.includes('servidor-1')), 'se puede elegir servidor, sin abrir 12 canales vacíos');
     const canales = est.inicio.canales.length;
     ok(st.channels.filter((c) => c.type !== 4 && c.parent_id && /┃|🎙️/.test(c.name)).length === canales && !st.channels.some((c) => c.name.includes('mercado')), `versión pequeña: ${canales} canales`);
     ok(st.onboarding.enabled && st.onboarding.prompts[0].options.length === 2, 'Onboarding activo, solo con español e inglés');
@@ -538,7 +546,9 @@ async function probarInstalador() {
     r = await instalar('\n', ['--completo']);
     if (r.code !== 0) console.log(r.out);
     ok(r.code === 0 && st.webhooks.length === 3 && st.invites.length === 1 && !st.log.some((l) => l.metodo === 'DELETE'), 'termina bien, sin borrar ni repetir webhooks o invitación');
-    verificarEstructura(st, 'De la versión pequeña a la completa');
+    ok(CIUDADES.every((c, i) => st.channels.filter((x) => x.name === `🏙️┃servidor-${i + 1}-${c.toLowerCase()}`).length === 1) && st.channels.some((x) => x.name.includes('mercado')) && st.roles.some((x) => x.name === '🌐 Français'),
+      'abrió los canales de los 12 servidores, el mercado y los idiomas');
+    ok(new Set(st.channels.filter((c) => c.parent_id).map((c) => c.name + c.type)).size === st.channels.filter((c) => c.parent_id).length && new Set(st.roles.map((x) => x.name)).size === st.roles.length, 'sin canales ni roles repetidos');
     st.log.length = 0;
     r = await instalar('\n');
     ok(r.code === 0 && cambios() === 0, 'correrlo otra vez sin --completo no la vuelve a achicar');

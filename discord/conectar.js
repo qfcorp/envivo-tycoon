@@ -95,6 +95,15 @@ function guardarConf(valores) {
   fs.renameSync(nuevo, CONF);
 }
 
+/** Los servidores que existen en el juego ("Servidor 2 · Guayaquil"): cada uno necesita su rol para que /vincular lo dé. */
+function servidoresDelJuego() {
+  const db = valorConf('ENVIVO_DB') || '/var/lib/envivo/envivo.sqlite';
+  const r = spawnSync('php', ['-r', '$p = new PDO("sqlite:" . $argv[1], null, null, [PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READONLY]);'
+    + 'echo json_encode($p->query("SELECT nombre FROM servidores ORDER BY id")->fetchAll(PDO::FETCH_COLUMN), JSON_UNESCAPED_UNICODE);', '--', db], { encoding: 'utf8' });
+  if (r.status !== 0) throw new Error('no se pudo leer la lista de servidores del juego');
+  return JSON.parse(r.stdout).map((n) => n.match(/^Servidor (\d+) · (.+)$/)).filter(Boolean).map((m) => ({ numero: Number(m[1]), ciudad: m[2] }));
+}
+
 async function buscarServidor(app) {
   for (let i = 0; i <= ESPERAS; i++) {
     const lista = await pedir('GET', '/users/@me/guilds');
@@ -138,8 +147,9 @@ async function main() {
   log('\n2/5 Armando canales, roles, reglas y filtros (2 a 5 minutos)...');
   // Si ya se abrió completo una vez, se queda completo
   const completo = process.argv.includes('--completo') || (leerEstado().guild_id === guild.id && leerEstado().modo === 'completo');
+  const juego = await intentar('Servidores del juego', async () => servidoresDelJuego());
   const r = spawnSync(process.execPath, [path.join(DIR, 'configurar_servidor.js'), ...(completo ? [] : ['--inicio']), '--estado', ESTADO],
-    { stdio: 'inherit', env: { ...process.env, DISCORD_TOKEN: token, DISCORD_GUILD_ID: guild.id } });
+    { stdio: 'inherit', env: { ...process.env, DISCORD_TOKEN: token, DISCORD_GUILD_ID: guild.id, ...(juego?.length ? { SERVIDORES_JUEGO: JSON.stringify(juego) } : {}) } });
   if (r.status !== 0) throw new Alto('No se pudo armar el servidor (mira el mensaje de arriba). Arréglalo y vuelve a correr este comando: sigue donde quedó.');
   const { canales, avisos: pendientes = [] } = leerEstado();
   avisos.push(...pendientes);
