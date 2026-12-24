@@ -3,7 +3,7 @@
 - **Arreglo:** el servidor toma la fama de cada partida que se guarda (`Social::aplicarFama`, desde `Partidas::guardar`). No hay que actualizar el juego.
 - Sigue el máximo contra trampas de +15 por día, ahora contado por cada día que pasó. Las cuentas de antes recuperan su fama al guardar.
 - Prueba: `server/tests/pruebas_partida.php`.
-- **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
+- Dimitry dio el sí para unir e instalar (tarjeta, 24 dic 2026).
 
 ## La fama ya no tiene tope (24 dic 2026) — envivo-v94
 - Pedido de Dimitry: «la fama no debería tener tope, debería seguir subiendo».
