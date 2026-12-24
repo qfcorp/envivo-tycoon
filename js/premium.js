@@ -130,11 +130,11 @@
   };
   G.sell = function (s, id) {
     const e = s.equip.find((x) => x.id === id);
-    if (e && (esPremium(e.type) || exclusivoDelServidor(e))) return { ok: false, msg: tx('msg.exclusivo_no_vender') };
+    if (e && (esPremium(e.type) || exclusivoDelServidor(e) || e.regalo)) return { ok: false, msg: tx('msg.exclusivo_no_vender') };
     return sellOriginal(s, id);
   };
   const sellPriceOriginal = G.sellPrice;
-  G.sellPrice = (e) => (esPremium(e.type) || exclusivoDelServidor(e) ? 0 : sellPriceOriginal(e));
+  G.sellPrice = (e) => (esPremium(e.type) || exclusivoDelServidor(e) || e.regalo ? 0 : sellPriceOriginal(e));
   G.repairCost = costoReparar;
   G.repair = function (s, id) {
     const e = s.equip.find((x) => x.id === id);
@@ -196,10 +196,12 @@
       }
       case 'equipo': {
         // Pieza de la tienda canjeada con créditos para completar un combo (POST /api/gastar "juego:<clave>"): va a la bodega
-        // aunque con dinero del juego todavía pida más fama
+        // aunque con dinero del juego todavía pida más fama. La del día 7 del premio diario es un regalo: no se vende
         const it = G.CATALOG[en.item];
         if (!it) return null;
-        s.equip.push({ id: nuevoId(s), type: en.item, condition: 100 });
+        const e = { id: nuevoId(s), type: en.item, condition: 100 };
+        if (/^diario:/.test(String(en.origen || ''))) e.regalo = true;
+        s.equip.push(e);
         return `Llegó a tu bodega: ${it.name}.`;
       }
       case 'consumible': {
