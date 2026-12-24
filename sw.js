@@ -9,7 +9,7 @@
    Al cambiar archivos del juego, sube el número de VERSION (y el de js/api.js, X-EnVivo-Version) para que se actualicen. */
 'use strict';
 
-const VERSION = 'envivo-v87';
+const VERSION = 'envivo-v93';
 const SHELL_CACHE = VERSION + '-shell';
 const FONT_CACHE = VERSION + '-fonts';
 
@@ -40,7 +40,7 @@ const SHELL = [
   './js/cuenta.js',     // borrar la cuenta y aceptar términos (Google Play)
   './js/analitica.js',  // analítica propia (opcional)
   './js/pwa.js',
-  './js/tema.js',      // tema de temporada (Navidad)
+  './js/tema.js',      // tema de temporada (Navidad, Fin de Año, San Valentín)
   './js/errores.js',   // reporte de errores del juego (opcional)
   './js/api.js',
   './js/premium.js',

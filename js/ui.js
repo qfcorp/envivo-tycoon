@@ -169,14 +169,21 @@
     }).join('');
   }
   // Franjas grandes arriba de Inicio (ej. js/black_friday.js): un módulo con banner(ctx) → html; vacío = no se ve
-  // Tema navideño (js/tema.js): saludo de fiestas; sin tema activo no sale nada (el CSS también lo oculta)
+  // Ícono y textos de cada tema de temporada (js/tema.js)
+  const TEMA_UI = {
+    navidad: { ico: '🎄', saludo: 'tema.saludo', boton: 'tema.boton' },
+    finanio: { ico: '🎆', saludo: 'tema.fa_saludo', nuevo: 'tema.fa_nuevo', boton: 'tema.fa_boton' },
+    sanvalentin: { ico: '💘', saludo: 'tema.sv_saludo', boton: 'tema.sv_boton' },
+  };
+  // Tema de temporada (js/tema.js): saludo de fiestas; sin tema activo no sale nada (el CSS también lo oculta)
   const temaNavidad = () => { try { return !!(window.EnVivoTema && window.EnVivoTema.activo()); } catch (e) { return false; } };
   // En Inicio el saludo se puede cerrar (✕) y no vuelve hasta la próxima temporada; en la historia sale sin ✕
   const saludoCerrado = () => { try { return localStorage.getItem('envivo_saludo') === window.EnVivoTema.temporadaId(); } catch (e) { return false; } };
   function saludoNavidad(cerrable) {
     if (!temaNavidad() || (cerrable && saludoCerrado())) return '';
-    const sv = window.EnVivoTema.activo() === 'sanvalentin'; // San Valentín (7–14 feb): mismo saludo con sus textos
-    return `<div class="navi-saludo"><span class="navi-ico">${sv ? '💘' : '🎄'}</span><div>${T(sv ? 'tema.sv_saludo' : 'tema.saludo')}<small>${T(sv ? 'tema.sv_saludo_sub' : 'tema.saludo_sub')}</small></div>${cerrable ? '<button class="navi-x" data-act="saludo_ok" aria-label="✕">✕</button>' : ''}</div>`;
+    const Tm = window.EnVivoTema, t = TEMA_UI[Tm.activo()] || TEMA_UI.navidad;
+    const k = t.nuevo && Tm.yaEsAnioNuevo() ? t.nuevo : t.saludo; // Fin de Año: desde el 1 de enero, "¡Feliz Año!"
+    return `<div class="navi-saludo"><span class="navi-ico">${t.ico}</span><div>${T(k, { anio: String(Tm.anioNuevo()) })}<small>${T(k + '_sub')}</small></div>${cerrable ? '<button class="navi-x" data-act="saludo_ok" aria-label="✕">✕</button>' : ''}</div>`;
   }
   function bannersInicio() {
     const ctx = ctxInicio();
@@ -1182,12 +1189,12 @@
   }
 
   // Botón para instalar como app (solo si el navegador lo permite)
-  // Decoración de temporada (js/tema.js): solo se ofrece dentro de la temporada (Navidad 1 dic - 6 ene, San Valentín 7 - 14 feb)
+  // Decoración de temporada (js/tema.js): solo se ofrece dentro de la temporada (Navidad, Fin de Año, San Valentín)
   function temaBtn() {
     const Tm = window.EnVivoTema;
     if (!Tm || !Tm.enTemporada || !Tm.enTemporada()) return '';
-    const sv = Tm.cual && Tm.cual() === 'sanvalentin';
-    return `<button class="btn" data-act="tema">${sv ? '💘' : '🎄'} ${T(sv ? 'tema.sv_boton' : 'tema.boton')}: ${T(Tm.pref() === 'normal' ? 'tema.apagada' : 'tema.auto')}</button>`;
+    const t = TEMA_UI[Tm.cual()] || TEMA_UI.navidad;
+    return `<button class="btn" data-act="tema">${t.ico} ${T(t.boton)}: ${T(Tm.pref() === 'normal' ? 'tema.apagada' : 'tema.auto')}</button>`;
   }
   function installCard() {
     const P = window.PWA;
@@ -1457,8 +1464,18 @@
       return `<span class="nec-${x.estado}">${I(x.estado === 'va' ? 'check' : x.estado === 'tienes' ? 'box' : 'close', 'sm')}<span>${x.estado === 'va' ? `${que}<span class="sr"> (${T('prep.nec_va')})</span>` : T('prep.nec_' + x.estado, { que })}</span></span>`;
     }).join('');
   }
+  // Qué hace cada puesto (rol.<clave>.uso): frase corta en la tarjeta; el "?" abre la hoja con el detalle (itemInfo 'rol:<clave>')
+  const rolUso = (k) => TL((G.ROLES[normRole(k)] || {}).uso || '');
+  const rolBtn = (k) => `<button type="button" class="ay-q ay-it" data-ayuda-item="rol:${esc(normRole(k))}" aria-label="${esc(T('puesto.ver', { nombre: roleName(normRole(k)) }))}">?</button>`;
   function rolLine(p) {
-    return `<div class="rolrow"><span class="roleic">${I(roleIcon(p.role), 'sm')}</span><span class="rn">${esc(roleName(normRole(p.role)))}</span></div>`;
+    return `<div class="rolrow"><span class="roleic">${I(roleIcon(p.role), 'sm')}</span><span class="rn">${esc(roleName(normRole(p.role)))}</span>${rolBtn(p.role)}</div><div class="roluso">${esc(rolUso(p.role))}</div>`;
+  }
+  function rolInfo(k) {
+    const r = G.ROLES[normRole(k)];
+    if (!r) return null;
+    const nom = roleName(normRole(k)), bloque = (t, x, cls) => (x ? `<div class="ay-sub">${T(t)}</div><p class="${cls}">${esc(TL(x))}</p>` : '');
+    return { titulo: nom, top: `<div class="ay-it-top rolrow"><span class="roleic">${I(roleIcon(k), 'sm')}</span><h3>${esc(nom)}</h3></div>`,
+      html: bloque('puesto.que_hace', r.uso, 'ay-uso') + bloque('puesto.detalle', r.desc, 'ay-tec') + bloque('puesto.si_falta', r.siFalta, 'ay-tec') };
   }
   // Capacitación internacional en la tarjeta de cada persona (si la puede hacer)
   function cursoHtml(p) {
@@ -1518,6 +1535,7 @@
         <div class="card buscar">
           <label class="field" for="rolBuscar">${T('personal.buscar_puesto')}
             <select id="rolBuscar" data-act="rol-buscar"><option value="">${T('personal.cualquier_puesto')}</option>${opciones}</select></label>
+          <p class="small muted" id="rolBuscarUso" ${rolBuscar ? '' : 'hidden'}>${esc(rolBuscar ? rolUso(rolBuscar) : '')}</p>
           <button class="btn" data-act="search-staff" ${S.money < 30 ? 'disabled' : ''}>${I('megaphone')}${T('personal.vacante', { m: M(30) })}</button>
           ${G.intlPersonalDisponible && G.intlPersonalDisponible(S) ? (() => { const cb = BAL().intlPersonal ? BAL().intlPersonal.buscar : 400;
             return `<button class="btn" data-act="intl-buscar" data-k="" ${S.money < cb ? 'disabled' : ''}>${I('globe')}${T('intl.buscar', { m: M(cb) })}</button>
@@ -1555,6 +1573,7 @@
   const infoBtn = (type) => { const it = G.CATALOG[type] || (G.CONSUMABLES && G.CONSUMABLES[type]); return it
     ? `<button type="button" class="ay-q ay-it" data-ayuda-item="${esc(type)}" aria-label="${esc(T('equipo.ver', { nombre: TL(it.name || type) }))}">?</button>` : ''; };
   function itemInfo(type) {
+    if (String(type).startsWith('rol:')) return rolInfo(String(type).slice(4));
     const it = G.CATALOG[type] || (G.CONSUMABLES && G.CONSUMABLES[type]);
     if (!it) return null;
     const uso = TL(it.uso || '');
@@ -1584,6 +1603,27 @@
     return [{ key: 'todo', nombre: T('bodega.tienda'), icon: 'box', items: Object.keys(G.CATALOG).filter((k) => !G.CATALOG[k].premium)
       .map((k) => Object.assign({}, G.CATALOG[k], { key: k, locked: G.CATALOG[k].minRep > S.rep, owned: S.equip.filter((e) => e.type === k).length })) }];
   }
+  /* ---------- Equipos nuevos cada 15 días (docs/EQUIPOS_NUEVOS.md) ----------
+     Categoría "Nuevos" al inicio de la tienda (normales y Edición Platino juntos) y franja en Inicio hasta que se ven. */
+  const NOV_KEY = 'envivo_novedades_vistas';
+  const novedades = () => { try { return G.novedades(S); } catch (e) { return { fecha: null, items: [], proxima: null }; } };
+  const nuevoTag = (k) => (novedades().items.includes(k) ? `<span class="nv-tag">${T('novedades.nuevo')}</span>` : '');
+  function catNuevos(cats) {
+    const nv = novedades();
+    if (!nv.items.length) return null;
+    const items = cats.reduce((a, c) => a.concat(c.items), []).filter((it) => nv.items.includes(it.key));
+    const ex = exclusivosDe(null, []).filter((x) => nv.items.includes(x.key));
+    return { key: 'nuevos', nombre: T('novedades.chip'), icon: 'sparkle', items, ex, n: items.length + ex.length, proxima: nv.proxima };
+  }
+  const proximaTxt = (p) => (!p ? '' : p.dias <= 1 ? T('novedades.proxima_manana') : T('novedades.proxima', { fecha: esc(fechaCorta(p.fecha + 'T12:00:00')), n: p.dias }));
+  window.EnVivoInicio.push({ id: 'novedades', orden: -4, banner: () => {
+    const nv = novedades();
+    if (!nv.fecha || !S || S.day < 3 || lsGet(NOV_KEY) === nv.fecha) return '';
+    const n = catNuevos(categorias()).n;
+    if (!n) return '';
+    return `<div class="card nv-card" data-novedades="${esc(nv.fecha)}"><div class="nv-fila">${nv.items.map((k) => itemArt(k, 64, 'mini')).join('')}</div>
+      <h3>${T('novedades.banner', { n })}</h3><button class="btn main" data-act="ir-bodega" data-k="nuevos">${I('sparkle', 'sm')}${T('novedades.ver')}</button></div>`;
+  } });
   function shopCard(it, llena, maxEq) {
     const k = it.key;
     const r = rar(k);
@@ -1595,7 +1635,7 @@
       : it.alquiler ? T('bodega.reservar', { m: M(it.price) }) : M(it.price);
     return `<div class="card gear shopc rf r-${r.key} ${locked ? 'locked' : ''}" data-item="${esc(k)}">
       <div class="row between">${rtag(k)}${infoBtn(k)}</div>
-      <div class="art">${itemArt(k, 110)}${owned ? `<span class="owned">×${owned}</span>` : ''}${it.alquiler ? `<span class="rent rentov" title="${esc(T('bodega.alquiler_det'))}">${I('clock', 'sm')}${T('bodega.alquiler')}</span>` : ''}${locked ? `<span class="lockov">${I('lock', 'lg')}</span>` : ''}</div>
+      <div class="art">${itemArt(k, 110)}${nuevoTag(k)}${owned ? `<span class="owned">×${owned}</span>` : ''}${it.alquiler ? `<span class="rent rentov" title="${esc(T('bodega.alquiler_det'))}">${I('clock', 'sm')}${T('bodega.alquiler')}</span>` : ''}${locked ? `<span class="lockov">${I('lock', 'lg')}</span>` : ''}</div>
       <div class="nm">${esc(TL(it.name))}</div>${usoHtml(k)}
       <div class="qrow">${T('bodega.calidad')} ${qPips(it.q)}</div>
       ${rq.length ? `<div class="rq"><b>${T('bodega.necesita')}</b> ${rq.map(esc).join(' · ')}</div>` : ''}
@@ -1616,21 +1656,21 @@
     if (srv) srv.forEach((p) => {
       const en = (p && p.entrega) || {};
       const it = en.tipo === 'item' ? G.CATALOG[en.item] : null;
-      if (it && it.cat === cat && !out.some((x) => x.key === en.item)) out.push({ key: en.item, it, id: p.id, creditos: Number(p.creditos) || 0, vip: !!p.vip });
+      if (it && (!cat || it.cat === cat) && !out.some((x) => x.key === en.item)) out.push({ key: en.item, it, id: p.id, creditos: Number(p.creditos) || 0, vip: !!p.vip });
     });
     else Object.keys(G.CATALOG).forEach((k) => {
       const it = G.CATALOG[k];
-      if (it.cat === cat && (it.exclusivo || it.premium) && Number(it.creditos) > 0) out.push({ key: k, it, id: k, creditos: Number(it.creditos), vip: !!it.vip });
+      if ((!cat || it.cat === cat) && (it.exclusivo || it.premium) && Number(it.creditos) > 0 && (!G.enVenta || G.enVenta(S, k))) out.push({ key: k, it, id: k, creditos: Number(it.creditos), vip: !!it.vip });
     });
     // Un exclusivo apagado en el Centro de Control sigue a la venta con dinero del juego (sin botón de créditos)
     (items || []).forEach((it) => { if (it.exclusivo && !out.some((x) => x.key === it.key)) out.push({ key: it.key, it: G.CATALOG[it.key] || it, id: it.key, creditos: 0, vip: false }); });
     return out.sort((a, b) => (b.it.exclusivo ? 1 : 0) - (a.it.exclusivo ? 1 : 0) || (b.it.q || 0) - (a.it.q || 0) || b.creditos - a.creditos);
   }
   function exPerks(it) {
-    if (!it || !it.exclusivo) return '';
+    if (!it || !(it.exclusivo || it.soloCred)) return '';
     const fc = Number(it.minRepCreditos) || 0;
-    const l = [['bolt', T('bodega.ex_perk_desgaste')], ['wrench', T('bodega.ex_perk_reparar')], ['box', T('bodega.ex_perk_bultos')]];
-    if (fc < it.minRep) l.push(['star', fc > 0 ? T('bodega.ex_perk_antes', { n: fc }) : T('bodega.ex_perk_ya')]);
+    const l = [['bolt', T('bodega.ex_perk_desgaste')], ['wrench', T('bodega.ex_perk_reparar')]].concat(typeof it.bultos === 'number' ? [['box', T('bodega.ex_perk_bultos')]] : []);
+    if (it.exclusivo && fc < it.minRep) l.push(['star', fc > 0 ? T('bodega.ex_perk_antes', { n: fc }) : T('bodega.ex_perk_ya')]);
     return `<ul class="exq-perks">${l.map(([ic, t]) => `<li>${I(ic, 'sm')}${esc(t)}</li>`).join('')}</ul>`;
   }
   function exCard(x, llena, maxEq) {
@@ -1650,14 +1690,14 @@
         : llena ? T('bodega.llena', { n: enBodega(), max: maxEq }) : T('bodega.ex_con_dinero', { m: M(it.price) })}</button>`;
     }
     return `<div class="card gear shopc exq rf r-${x.vip ? 'vip' : 'exclusivo'}" data-ex="${esc(k)}">
-      <div class="exq-top"><span class="exb ${x.vip ? 'vip' : ''}">${I('gem', 'sm')}${x.vip ? 'VIP' : T('bodega.ex_badge')}</span><span class="row" style="gap:0">${owned ? `<span class="num small" style="color:#ffe08a">×${owned}</span>` : ''}${infoBtn(k)}</span></div>
+      <div class="exq-top"><span class="exb ${x.vip ? 'vip' : it.soloCred ? 'plat' : ''}">${I('gem', 'sm')}${x.vip ? 'VIP' : T(it.soloCred ? 'novedades.platino' : 'bodega.ex_badge')}</span>${nuevoTag(k)}<span class="row" style="gap:0">${owned ? `<span class="num small" style="color:#ffe08a">×${owned}</span>` : ''}${infoBtn(k)}</span></div>
       <div class="exq-body"><div class="art">${itemArt(k, 120)}</div>
         <div><div class="nm">${esc(TL(it.name))}</div>${usoHtml(k)}
         <div class="qrow">${T('bodega.calidad')} ${qPips(it.q)}</div>${exPerks(it)}</div></div>
       ${rq.length ? `<div class="rq"><b>${T('bodega.necesita')}</b> ${rq.map(esc).join(' · ')}</div>` : ''}
       ${ac.length ? `<div class="rq ac"><b>${T('bodega.acepta')}</b> ${ac.map(esc).join(' · ')}</div>` : ''}
       <div class="exq-btns">${cred}${libre}</div>
-      ${it.exclusivo ? `<div class="ex-nota">${T('bodega.ex_gratis', { n: it.minRep })}</div>` : x.vip ? `<div class="ex-nota">${T('bodega.ex_vip')}</div>` : ''}</div>`;
+      ${it.exclusivo ? `<div class="ex-nota">${T('bodega.ex_gratis', { n: it.minRep })}</div>` : it.soloCred ? `<div class="ex-nota">${T('novedades.solo_diamantes')}</div>` : x.vip ? `<div class="ex-nota">${T('bodega.ex_vip')}</div>` : ''}</div>`;
   }
   function exCanjear(id) {
     if (!Api.logueado()) { snd.play('tap'); abrirCuenta('registro', T('bodega.ex_cuenta')); return; }
@@ -1836,6 +1876,14 @@
       return `<div class="cathead"><b>${esc(T('nav2.resultados', { n: xs.length }))}</b><button type="button" class="btn sm" data-act="shop-borrar">${I('close', 'sm')}${T('nav2.borrar')}</button></div>
         ${html ? `<div class="ggrid">${html}</div>` : emptyState('box', T('nav2.sin_result_t'), T('nav2.sin_result'))}`;
     }
+    const nuevos = catSel === 'nuevos' ? catNuevos(cats) : null;
+    if (nuevos) {
+      lsSet(NOV_KEY, novedades().fecha);
+      return `<div class="cathead"><b>${T('novedades.titulo')}</b><span class="small muted">${T('bodega.n_equipos', { n: nuevos.n })}</span></div>
+        <p class="small muted" style="margin-top:-2px">${T('novedades.det')}</p>
+        <div class="ggrid">${nuevos.ex.map((x) => exCard(x, llena, maxEq)).join('')}${ordenar(nuevos.items).map((it) => shopCard(it, llena, maxEq)).join('')}</div>
+        ${nuevos.proxima ? `<p class="small muted nv-prox">${I('clock', 'sm')} ${proximaTxt(nuevos.proxima)}</p>` : ''}`;
+    }
     let cur = cats.find((c) => c.key === catSel);
     if (!cur) { cur = cats[0]; catSel = cur ? cur.key : ''; }
     if (!cur) return '';
@@ -1892,8 +1940,8 @@
         ${mine ? `<div class="ggrid">${mine}</div>` : S.equip.length ? emptyState('box', T('nav2.f_vacio_t'), T('nav2.f_vacio')) : emptyState('box', T('bodega.vacia_t'), T('bodega.vacia'))}
         <p class="small muted">${T('bodega.desgaste')}</p>`;
     } else if (s === 'tienda') {
-      const chips = cats.length > 1 ? `<div class="catrow" role="tablist" aria-label="${esc(T('bodega.categorias'))}">${cats.map((c) =>
-        `<button class="catchip ${c.key === catSel && !shopBusca ? 'on' : ''}" role="tab" aria-selected="${c.key === catSel && !shopBusca}" data-act="cat" data-k="${esc(c.key)}">${I(c.icon || 'box', 'sm')}<span>${esc(TL(c.nombre || c.name || c.key))}</span><b>${N(c.items.length)}</b></button>`).join('')}</div>` : '';
+      const chips = cats.length > 1 ? `<div class="catrow" role="tablist" aria-label="${esc(T('bodega.categorias'))}">${[catNuevos(cats)].filter(Boolean).concat(cats).map((c) =>
+        `<button class="catchip ${c.key === catSel && !shopBusca ? 'on' : ''}" role="tab" aria-selected="${c.key === catSel && !shopBusca}" data-act="cat" data-k="${esc(c.key)}">${I(c.icon || 'box', 'sm')}<span>${esc(TL(c.nombre || c.name || c.key))}</span><b>${N(c.n || c.items.length)}</b></button>`).join('')}</div>` : '';
       const orden = `<select id="shopOrden" class="shop-orden" aria-label="${esc(T('nav2.orden'))}">${[['rec', 'nav2.o_rec'], ['precio', 'nav2.o_precio'], ['calidad', 'nav2.o_calidad']]
         .map(([k, t]) => `<option value="${k}" ${sub.shopOrden === k ? 'selected' : ''}>${esc(T(t))}</option>`).join('')}</select>`;
       cuerpo = `<div id="tiendaEq" class="shop-top">
@@ -2202,7 +2250,7 @@
     const app = enApp();   // dentro de la app de Google Play: nada de Plux ni de la tienda web
     const ios = enIOS();   // dentro de la app de iPhone: nada de dinero real (solo lo que se gana jugando)
     if (!Api.disponible || !Api.estado) {
-      const vitrina = Object.keys(G.CATALOG).filter((k) => G.CATALOG[k].premium).slice(0, 4).map((k) => {
+      const vitrina = Object.keys(G.CATALOG).filter((k) => G.CATALOG[k].premium && !G.CATALOG[k].sale).slice(0, 4).map((k) => {
         const r = rar(k);
         return `<div class="card gear rf r-${r.key}"><div class="row between">${rtag(k)}${infoBtn(k)}</div><div class="art">${itemArt(k, 110)}</div><div class="nm">${esc(TL(G.CATALOG[k].name))}</div>${usoHtml(k)}</div>`;
       }).join('');
@@ -2266,7 +2314,7 @@
       const esEquipo = !!G.CATALOG[p.id];
       const rk = p.vip ? 'vip' : esEquipo ? rar(p.id).key : 'comun';
       const rl = p.vip ? { label: 'VIP', color: '#ffd34d' } : rar(p.id);
-      const exIt = esEquipo && G.CATALOG[p.id].exclusivo ? G.CATALOG[p.id] : null;
+      const exIt = esEquipo && (G.CATALOG[p.id].exclusivo || G.CATALOG[p.id].soloCred) ? G.CATALOG[p.id] : null;
       if (exIt) return `<div class="card gear rf r-exclusivo exq-mia" data-ex="${esc(p.id)}">
         <div class="row between"><span class="exb" title="${esc(T('bodega.ex_badge'))}">${I('gem', 'sm')}${T('rareza.exclusivo')}</span></div>
         <div class="art">${itemArt(p.id, 110)}</div>
@@ -3066,6 +3114,9 @@
       yo.o = id > 0 ? id : 0;
       if (camAplicar(c, col)) snd.play('tap');
       foco = `[data-pe-act="op"][data-k="${k}"][data-id="${id}"]`;
+    } else if (a === 'porque') {
+      prep.porque = prep.porque === k ? null : k; snd.play('tap');
+      foco = `.pe-qm-b[data-k="${k}"]`;
     } else if (a === 'inal') {
       const col = (Array.isArray(prep.col) ? prep.col : autoCol(c)).map((x) => Object.assign({}, x));
       const yo = col.find((x) => x.p === k);
@@ -3430,7 +3481,7 @@
     const bloqHtml = bloqueadosHtml(camP, c, equip) + lentesHtml(camP);
     const camOpts = { nombreEquipo: eqName };
     if (camP && Array.isArray(camP.camaras) && G.validarColocacion) {
-      Object.assign(camOpts, { editable: true, tutorial: camTutorial(), modo: col ? 'manual' : 'auto', delta: camDelta, selCam: prep.selCam, selPos: prep.selPos,
+      Object.assign(camOpts, { editable: true, tutorial: camTutorial(), modo: col ? 'manual' : 'auto', delta: camDelta, selCam: prep.selCam, selPos: prep.selPos, porque: prep.porque || null,
         preview: camPreview(c, staff, equip, crudoQ(q)), arte: (t) => itemArt(t, 34, 'mini'), operadores: camOperadores(),
         geo: G.camGeo ? G.camGeo(c) : null, malPunto: prep.malPunto || null });
     }
@@ -3504,7 +3555,7 @@
     const filaP = (p) => { const w = wageFor(p, c.diff); return `<label class="pick ${prep.staff.has(p.id) ? 'sel' : ''}">
         <input type="checkbox" id="st-${p.id}" data-act="tog-staff" data-id="${p.id}" ${prep.staff.has(p.id) ? 'checked' : ''}>
         ${avatarOf(p, 44)}
-        <div class="grow" style="min-width:0"><b>${esc(nmP(p))}</b><div class="small muted pkrol">${I(roleIcon(p.role), 'sm')}<span>${esc(roleName(normRole(p.role)))}</span>${tierBadge(p)}</div></div>
+        <div class="grow" style="min-width:0"><b>${esc(nmP(p))}</b><div class="small muted pkrol"><span>${I(roleIcon(p.role), 'sm')} ${esc(roleName(normRole(p.role)))}${rolBtn(p.role)}</span>${tierBadge(p)}</div><div class="pkuso pkrs">${esc(rolUso(p.role))}</div></div>
         <span class="num small" style="text-align:end">${M(w)}${w > p.wage ? `<br><span class="muted" style="font-size:10.5px">+${Math.round((w / p.wage - 1) * 100)}%</span>` : ''}</span></label>`; };
     const staffList = areas.map((g) => areaTit(g, llevas(g)) + g.gente.map(filaP).join('')).join('');
     // Equipos: filtro por categoría (solo pantalla: las casillas de las otras categorías siguen en la ventana)
@@ -4490,7 +4541,11 @@
 
   document.addEventListener('change', (e) => {
     const el = e.target;
-    if (el && el.id === 'rolBuscar') { rolBuscar = el.value; return; }
+    if (el && el.id === 'rolBuscar') {
+      rolBuscar = el.value;
+      const u = $('rolBuscarUso'); if (u) { u.textContent = rolBuscar ? rolUso(rolBuscar) : ''; u.hidden = !rolBuscar; }
+      return;
+    }
     if (el && el.id === 'shopOrden') { setSub('shopOrden', el.value); const g = $('shopGrid'); if (g) g.innerHTML = shopHtml(categorias(), enBodega() >= maxEquip(), maxEquip()); return; }
     if (!el.dataset || !prep) return;
     const id = Number(el.dataset.id);

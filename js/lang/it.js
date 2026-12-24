@@ -1586,6 +1586,17 @@
     "bodega.ex_cuenta": "Crea il tuo account per riscattare gli esclusivi con i crediti: restano salvati nel magazzino e nel tuo account.",
     "bodega.ex_mercado": "Si rivende al mercato",
     "bodega.ex_vip": "Si riscatta con il VIP attivo.",
+    // Equipos nuevos cada 15 días (docs/EQUIPOS_NUEVOS.md)
+    "novedades.chip": "Nuovi",
+    "novedades.titulo": "Nuove attrezzature",
+    "novedades.det": "Ogni 15 giorni arrivano nuove attrezzature: alcune si comprano con soldi del gioco, altre solo con crediti 💎.",
+    "novedades.banner": "Sono arrivate {n} nuove attrezzature!",
+    "novedades.ver": "Guarda",
+    "novedades.nuevo": "Nuovo",
+    "novedades.proxima": "Prossime attrezzature: {fecha} ({n} giorni)",
+    "novedades.proxima_manana": "Prossime attrezzature: domani",
+    "novedades.platino": "Edizione Platino",
+    "novedades.solo_diamantes": "Solo con crediti 💎",
     // fin de tienda v2
     // Traducción pendiente completada (it)
     "intl.curso": "Corso internazionale ({m})",
@@ -1610,6 +1621,10 @@
     "equipo.para_que": "A cosa serve?",
     "equipo.detalle": "Dettagli tecnici",
     "equipo.ver": "A cosa serve {nombre}",
+    "puesto.que_hace": "Che cosa fa?",
+    "puesto.detalle": "Più in dettaglio",
+    "puesto.si_falta": "Se nessuno copre questo ruolo",
+    "puesto.ver": "Che cosa fa: {nombre}",
     "cuenta.tu_cuenta": "Il tuo account",
     "cuenta.entrar_tu": "Accedi al tuo account",
     "cuenta.mas_opciones": "Altre opzioni dell'account",
@@ -2361,6 +2376,11 @@
     "tema.sv_saludo": "Buon San Valentino!",
     "tema.sv_saludo_sub": "La tua casa di produzione si è riempita di cuori.",
     "tema.sv_boton": "Decorazioni di San Valentino",
+    "tema.fa_saludo": "Buona fine dell'anno!",
+    "tema.fa_saludo_sub": "La tua produzione è pronta per il conto alla rovescia.",
+    "tema.fa_nuevo": "Felice anno nuovo {anio}!",
+    "tema.fa_nuevo_sub": "Che quest'anno la tua produzione sia sempre in onda.",
+    "tema.fa_boton": "Decorazioni di Capodanno",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
     "pda.tag": "Produttore dell’Anno",

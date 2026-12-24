@@ -1,3 +1,18 @@
+## Un «?» que explica el porcentaje de cada cámara (24 dic 2026) — envivo-v93
+- Pedido de Dimitry: «explicar qué es ese porcentaje con algún signo de pregunta».
+- **Hecho:** en Cámaras, «Tomas clave», cada cámara tiene un «?» que dice qué mide el número, de dónde sale y cómo subirlo. En las cámaras extra aclara que con 60 % ya dan todos sus puntos.
+- «Fuera de su marca» ahora dice «Movida por ti», y ya no sale en las cámaras extra (van donde el jugador quiera).
+- Prueba: `tests/test_camaras_extra.js`.
+- **Falta:** traducir los textos nuevos (`pe.q.*`) e instalarla en el servidor (con el sí de Dimitry).
+
+## Equipos nuevos cada 15 días (24 dic 2026) — envivo-v88
+- Pedido de Dimitry: cada 15 días entran equipos nuevos, unos **normales** (dinero del juego) y uno **exclusivo que solo se consigue con diamantes** (Edición Platino).
+- Ya están cargadas **6 entregas** (12 normales + 6 Platino). Salen solas por fecha: 27 dic 2026, 11 ene, 26 ene, 10 feb, 25 feb y 12 mar 2027. No hay que actualizar el juego en cada una.
+- En la tienda: pestaña «Nuevos», etiqueta NUEVO y la fecha de la próxima entrega. En Inicio, un aviso que se va al verlo. En los 10 idiomas.
+- Los Platino no dan más calidad que lo mejor de su clase: se gastan y se reparan a la mitad y ocupan menos bultos.
+- El servidor tampoco los vende antes de su fecha (hora de Ecuador).
+- **Falta:** cargar más entregas antes del **27 mar 2027**. Cómo hacerlo: `docs/EQUIPOS_NUEVOS.md`. Prueba: `tests/test_equipos_nuevos.js`.
+
 ## Empleados y equipos juntos, y qué necesita cada equipo (24 dic 2026) — envivo-v87
 - Pedido de Dimitry: «los empleados deberían estar juntos por la función que tienen», «las cámaras también, las mismas juntas, e indicar qué más necesitas para usar».
 - **Personal:** Dirección y producción, Cámaras, Sonido, Video y transmisión. Al armar un evento cada área dice cuántos llevas (2/5). Igual en «Mi equipo»; Contratar y Capacitar siguen el mismo orden.
@@ -12,7 +27,7 @@
 - **Transmisores:** antes el juego los usaba solo y sin decirlo, en cámaras al hombro. Ahora se toca la cámara y se elige «Con cable» o «Sin cable» (un transmisor por cámara). Suma +1 (tope +2) y deja entrar una cámara de mano donde el cable no puede: pasillos, afuera de la iglesia, junto a los novios, edificios de la calle, pista de autos. La cancha sigue cerrada.
 - Equilibrio: con 60 partidas del bot, la economía y las estrellas del automático salen iguales que antes.
 - Prueba: `tests/test_camaras_extra.js` (lógica, computadora y celular).
-- **Falta:** traducir los textos nuevos (`pos.libre*`, `cam.n.libre`, `cam.r.libre`, `cam.r.sin_cable`, `cam.p.repetida`, `msg.col.transmisor`, `msg.col.sin_tx`, `pe.ex.*`, `pe.w.*`, `res.bono_camaras`) e instalarla en el servidor.
+- **Falta:** traducir los textos nuevos (`pos.libre*`, `cam.n.libre`, `cam.r.libre`, `cam.r.sin_cable`, `cam.p.repetida`, `msg.col.transmisor`, `msg.col.sin_tx`, `pe.ex.*`, `pe.w.*`, `res.bono_camaras`). **Instalada en el servidor** el 24 dic 2026.
 
 ## Las compras de prueba ya no se suman (24 dic 2026) — solo servidor
 - Pedido de Dimitry: que el Centro de Control no sume las compras de prueba («exacto no se suman»). Solo hay una: Fondo de crecimiento $19,99 del 2 dic, Sandbox del App Store.
@@ -151,6 +166,20 @@ Dimitry eligió hacer todo en orden. Listo:
 - Arreglo (PR #8, `envivo-v61`): el aviso del premio diario sale primero y la ventana de la promo espera a que se cierre (`Diario.avisoPendiente`). En pruebas automáticas la ventana no sale sola (solo con `window.__ENVIVO_PROMO_VIP = true`), para no tapar otras pruebas.
 - Al 19 dic 2026 había 6 cuentas (3 nuevas en 30 días), 48 instalaciones en 30 días y 0 invitaciones.
 
+
+## Qué hace cada empleado (24 dic 2026) — envivo-v91
+- Pedido de Dimitry: «deberíamos poner qué hace cada uno, una mini descripción, qué es un runner por ejemplo».
+- **Hecho:** los 14 puestos tienen una frase corta y sencilla en Mi equipo, Contratar, Capacitar y al armar un evento. Al elegir el puesto que buscas también dice qué hace. El «?» explica más y dice qué pasa si nadie cubre ese puesto.
+- No cambia reglas ni costos. 10 idiomas. Los textos están en `rol.<puesto>.uso` (`js/datos.js` y `js/lang/juego/`). Prueba: `tests/test_puestos.js`.
+- **Falta:** unir e instalar en el servidor (con el sí de Dimitry). La v90 la usa el PR #36.
+
+## Temática de Fin de Año (24 dic 2026) — envivo-v89
+- **Qué es:** del **27 de diciembre al 6 de enero** el juego cambia solo de Navidad a Fin de Año: noche azul y dorada, fuegos artificiales, luces, confeti, el letrero «2027» y el año viejo en la vereda. Desde el 1 de enero el saludo dice «¡Feliz Año 2027!» y salen globos. El 7 de enero vuelve el diseño normal. Se repite cada año.
+- Navidad ahora termina el 26 de diciembre. Los eventos especiales de Fin de Año y Reyes no cambian.
+- El jugador la puede apagar en Inicio → ⋯. Está en los 10 idiomas.
+- Pruebas: `tests/test_tema_fin_anio.js` (celular y computadora simulados, 93 bien). Para verla antes: `juego.tukanec.com/?tema=finanio`.
+- **Arreglo de las guirnaldas (reportado por Dimitry):** las luces tapaban el borde de arriba de las pestañas (Mi equipo / Contratar / Capacitar, y las de Clientes y Bodega). Ahora quedan separadas, en Navidad, Fin de Año y San Valentín. La nieve y el confeti pasan por detrás de textos y botones.
+- **Falta:** instalarla en el servidor antes del 27 de diciembre.
 
 ## Navidad 2026 (5 dic 2026) — HECHO
 - Línea gráfica navideña automática (1 dic – 6 ene), sede con nieve y luces, saludo de fiestas, interruptor para apagarla.

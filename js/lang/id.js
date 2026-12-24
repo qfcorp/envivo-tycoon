@@ -1586,6 +1586,17 @@
     "bodega.ex_cuenta": "Buat akunmu untuk menukar barang eksklusif dengan kredit: tersimpan di gudang dan akunmu.",
     "bodega.ex_mercado": "Dijual lagi di pasar",
     "bodega.ex_vip": "Ditukar dengan VIP aktif.",
+    // Equipos nuevos cada 15 días (docs/EQUIPOS_NUEVOS.md)
+    "novedades.chip": "Baru",
+    "novedades.titulo": "Peralatan baru",
+    "novedades.det": "Setiap 15 hari ada peralatan baru: sebagian dibeli dengan uang game, sebagian hanya dengan kredit 💎.",
+    "novedades.banner": "{n} peralatan baru sudah tiba!",
+    "novedades.ver": "Lihat peralatan",
+    "novedades.nuevo": "Baru",
+    "novedades.proxima": "Peralatan berikutnya: {fecha} ({n} hari)",
+    "novedades.proxima_manana": "Peralatan berikutnya: besok",
+    "novedades.platino": "Edisi Platinum",
+    "novedades.solo_diamantes": "Hanya dengan kredit 💎",
     // fin de tienda v2
     // Traducción final (pendientes de tools/pendientes_traduccion.js)
     "intl.curso": "Pelatihan internasional ({m})",
@@ -1610,6 +1621,10 @@
     "equipo.para_que": "Gunanya untuk apa?",
     "equipo.detalle": "Detail teknis",
     "equipo.ver": "Guna {nombre}",
+    "puesto.que_hace": "Apa tugasnya?",
+    "puesto.detalle": "Lebih rinci",
+    "puesto.si_falta": "Jika posisi ini kosong",
+    "puesto.ver": "Tugasnya: {nombre}",
     "cuenta.tu_cuenta": "Akunmu",
     "cuenta.entrar_tu": "Masuk ke akunmu",
     "cuenta.mas_opciones": "Opsi akun lainnya",
@@ -2362,6 +2377,11 @@
     "tema.sv_saludo": "Selamat Hari Valentine!",
     "tema.sv_saludo_sub": "Rumah produksimu penuh dengan hati.",
     "tema.sv_boton": "Dekorasi Hari Valentine",
+    "tema.fa_saludo": "Selamat menyambut Tahun Baru!",
+    "tema.fa_saludo_sub": "Perusahaan produksimu siap untuk hitung mundur.",
+    "tema.fa_nuevo": "Selamat Tahun Baru {anio}!",
+    "tema.fa_nuevo_sub": "Semoga tahun ini perusahaan produksimu selalu mengudara.",
+    "tema.fa_boton": "Dekorasi Tahun Baru",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
     "pda.tag": "Produser Tahun Ini",

@@ -1586,6 +1586,17 @@
     "bodega.ex_cuenta": "创建账号即可用积分兑换独家装备：保存在你的仓库和账号里。",
     "bodega.ex_mercado": "可在市场转卖",
     "bodega.ex_vip": "需激活 VIP 才能兑换。",
+    // Equipos nuevos cada 15 días (docs/EQUIPOS_NUEVOS.md)
+    "novedades.chip": "新品",
+    "novedades.titulo": "新装备",
+    "novedades.det": "每 15 天上新装备：有些用游戏资金购买，有些只能用 💎 积分兑换。",
+    "novedades.banner": "{n} 件新装备到货！",
+    "novedades.ver": "查看装备",
+    "novedades.nuevo": "新",
+    "novedades.proxima": "下一批装备：{fecha}（{n} 天后）",
+    "novedades.proxima_manana": "下一批装备：明天",
+    "novedades.platino": "白金版",
+    "novedades.solo_diamantes": "仅限 💎 积分",
     // fin de tienda v2
     // lote de traducción nov 2026
     "intl.curso": "国际培训（{m}）",
@@ -1610,6 +1621,10 @@
     "equipo.para_que": "有什么用？",
     "equipo.detalle": "技术细节",
     "equipo.ver": "{nombre} 有什么用",
+    "puesto.que_hace": "做什么工作？",
+    "puesto.detalle": "详细说明",
+    "puesto.si_falta": "如果没人担任这个岗位",
+    "puesto.ver": "职责：{nombre}",
     "cuenta.tu_cuenta": "你的账号",
     "cuenta.entrar_tu": "登录你的账号",
     "cuenta.mas_opciones": "更多账号选项",
@@ -2361,6 +2376,11 @@
     "tema.sv_saludo": "情人节快乐！",
     "tema.sv_saludo_sub": "你的制作公司充满了爱心。",
     "tema.sv_boton": "情人节装饰",
+    "tema.fa_saludo": "辞旧迎新，跨年快乐！",
+    "tema.fa_saludo_sub": "你的制作公司已准备好倒计时。",
+    "tema.fa_nuevo": "{anio}新年快乐！",
+    "tema.fa_nuevo_sub": "愿你的制作公司今年一直在直播。",
+    "tema.fa_boton": "新年装饰",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
     "pda.tag": "年度制作人",

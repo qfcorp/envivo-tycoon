@@ -181,6 +181,21 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       await page.screenshot({ path: path.join(OUT, `extra_${cual}_2_aviso.png`) });
       await page.locator('#prepCalcC svg.pe-dia').evaluate((e) => e.scrollIntoView({ block: 'center' }));
       await page.screenshot({ path: path.join(OUT, `extra_${cual}_3_plano.png`) });
+      // El "?" del porcentaje: qué mide, de dónde sale y cómo subirlo
+      const listo = page.locator('#prepCalcC .pe-qk'); if (await listo.count()) await listo.click();
+      const quien = (k) => page.locator(`#prepCalcC .pe-qm-b[data-k="${k}"]`);
+      await quien('principal').click(); await page.waitForTimeout(100);
+      let pq = await page.locator('#prepCalcC .pe-pq').innerText();
+      bien(/lo bien que trabaja esta cámara/.test(pq) && /De dónde sale/i.test(pq) && /Para subirlo/i.test(pq) && /ideal aquí/.test(pq), `[${cual}] «?» de la principal: ${pq.replace(/\s+/g, ' ')}`);
+      await page.locator('#prepCalcC .pe-pq').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+      await page.screenshot({ path: path.join(OUT, `extra_${cual}_5_porque.png`) });
+      await quien(o.key).click(); await page.waitForTimeout(100);
+      pq = await page.locator('#prepCalcC .pe-pq').innerText();
+      bien((await page.locator('#prepCalcC .pe-pq').count()) === 1 && /basta con 60 %/.test(pq) && /donde tú la pusiste/.test(pq), `[${cual}] «?» de una cámara extra: ${pq.replace(/\s+/g, ' ')}`);
+      bien(!/Movida por ti|Fuera de su marca/.test(await page.locator(`#prepCalcC button.pe-clr[data-k="${o.key}"]`).innerText()), `[${cual}] Una cámara extra ya no dice que está fuera de su marca`);
+      bien(await page.evaluate(() => { const m = document.querySelector('#modal'); return m.scrollWidth <= m.clientWidth + 1; }), `[${cual}] Con el «?» abierto nada se sale de la pantalla`);
+      await page.locator('#prepCalcC .pe-pq [data-pe-act="porque"]').click(); await page.waitForTimeout(100);
+      bien((await page.locator('#prepCalcC .pe-pq').count()) === 0, `[${cual}] «Entendido» lo cierra`);
       // Sin cable: tocar la cámara principal del plano y elegir «Sin cable»
       const sel = page.locator('#prepCalcC .pe-qk'); if (await sel.count()) await sel.click();
       await page.locator('#prepCalcC button.pe-clr[data-k="principal"]').click(); await page.waitForTimeout(100);

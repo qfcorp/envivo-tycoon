@@ -1586,6 +1586,17 @@
     "bodega.ex_cuenta": "Создай аккаунт, чтобы обменивать эксклюзивы на кредиты: они сохранятся на складе и в аккаунте.",
     "bodega.ex_mercado": "Перепродаётся на рынке",
     "bodega.ex_vip": "Обмен при активном VIP.",
+    // Equipos nuevos cada 15 días (docs/EQUIPOS_NUEVOS.md)
+    "novedades.chip": "Новое",
+    "novedades.titulo": "Новая техника",
+    "novedades.det": "Каждые 15 дней приходит новая техника: часть покупается за игровые деньги, часть только за кредиты 💎.",
+    "novedades.banner": "Прибыли новинки: {n}!",
+    "novedades.ver": "Смотреть",
+    "novedades.nuevo": "Новое",
+    "novedades.proxima": "Следующая техника: {fecha} (дней: {n})",
+    "novedades.proxima_manana": "Следующая техника: завтра",
+    "novedades.platino": "Платиновое издание",
+    "novedades.solo_diamantes": "Только за кредиты 💎",
     // fin de tienda v2
     // Pendientes traducidos (tools/pendientes_traduccion.js)
     "intl.curso": "Международное обучение ({m})",
@@ -1610,6 +1621,10 @@
     "equipo.para_que": "Для чего это?",
     "equipo.detalle": "Технические детали",
     "equipo.ver": "Для чего нужен {nombre}",
+    "puesto.que_hace": "Чем занимается?",
+    "puesto.detalle": "Подробнее",
+    "puesto.si_falta": "Если на этой должности никого нет",
+    "puesto.ver": "Чем занимается: {nombre}",
     "cuenta.tu_cuenta": "Твой аккаунт",
     "cuenta.entrar_tu": "Войти в аккаунт",
     "cuenta.mas_opciones": "Другие настройки аккаунта",
@@ -2361,6 +2376,11 @@
     "tema.sv_saludo": "С Днём святого Валентина!",
     "tema.sv_saludo_sub": "Ваша студия полна сердечек.",
     "tema.sv_boton": "Украшения ко Дню святого Валентина",
+    "tema.fa_saludo": "С наступающим Новым годом!",
+    "tema.fa_saludo_sub": "Ваша студия готова к обратному отсчёту.",
+    "tema.fa_nuevo": "С Новым {anio} годом!",
+    "tema.fa_nuevo_sub": "Пусть в этом году ваша студия всегда будет в эфире.",
+    "tema.fa_boton": "Новогодний декор",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
     "pda.tag": "Продюсер года",

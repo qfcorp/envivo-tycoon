@@ -1586,6 +1586,17 @@
     "bodega.ex_cuenta": "Özel ürünleri krediyle almak için hesabını oluştur: deponda ve hesabında kayıtlı kalır.",
     "bodega.ex_mercado": "Pazarda yeniden satılır",
     "bodega.ex_vip": "Aktif VIP ile alınır.",
+    // Equipos nuevos cada 15 días (docs/EQUIPOS_NUEVOS.md)
+    "novedades.chip": "Yeni",
+    "novedades.titulo": "Yeni ekipmanlar",
+    "novedades.det": "Her 15 günde bir yeni ekipman gelir: bazıları oyun parasıyla, bazıları yalnızca 💎 kredisiyle alınır.",
+    "novedades.banner": "{n} yeni ekipman geldi!",
+    "novedades.ver": "Ekipmanları gör",
+    "novedades.nuevo": "Yeni",
+    "novedades.proxima": "Sıradaki ekipmanlar: {fecha} ({n} gün)",
+    "novedades.proxima_manana": "Sıradaki ekipmanlar: yarın",
+    "novedades.platino": "Platin Sürüm",
+    "novedades.solo_diamantes": "Yalnızca 💎 kredisiyle",
     // fin de tienda v2
     // Pendientes traducidos (tr)
     "intl.curso": "Uluslararası eğitim ({m})",
@@ -1610,6 +1621,10 @@
     "equipo.para_que": "Ne işe yarar?",
     "equipo.detalle": "Teknik detay",
     "equipo.ver": "{nombre} ne işe yarar",
+    "puesto.que_hace": "Ne iş yapar?",
+    "puesto.detalle": "Daha ayrıntılı",
+    "puesto.si_falta": "Bu görevde kimse yoksa",
+    "puesto.ver": "Görevi: {nombre}",
     "cuenta.tu_cuenta": "Hesabın",
     "cuenta.entrar_tu": "Hesabına gir",
     "cuenta.mas_opciones": "Diğer hesap seçenekleri",
@@ -2362,6 +2377,11 @@
     "tema.sv_saludo": "Sevgililer Günün kutlu olsun!",
     "tema.sv_saludo_sub": "Yapım şirketin kalplerle doldu.",
     "tema.sv_boton": "Sevgililer Günü süslemeleri",
+    "tema.fa_saludo": "Mutlu yıllar!",
+    "tema.fa_saludo_sub": "Yapım şirketin geri sayıma hazır.",
+    "tema.fa_nuevo": "Hoş geldin {anio}!",
+    "tema.fa_nuevo_sub": "Bu yıl yapım şirketin hep yayında olsun.",
+    "tema.fa_boton": "Yılbaşı süslemeleri",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
     "pda.tag": "Yılın Yapımcısı",

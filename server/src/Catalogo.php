@@ -126,6 +126,14 @@ final class Catalogo
         'ex_cable'       => ['nombre' => 'Fibra SMPTE blindada Oro 150 m Edición Exclusiva', 'detalle' => 'Fibra híbrida para la cámara de sistema que aguanta pisadas, calidad 4. Acabado dorado: se gasta la mitad, repararlo cuesta la mitad y ocupa menos en el transporte.', 'creditos' => 200, 'entrega' => ['tipo' => 'item', 'item' => 'ex_cable', 'cantidad' => 1]],
         'ex_lluvia'      => ['nombre' => 'Cobertor broadcast Oro ventilado Edición Exclusiva', 'detalle' => 'Cubre cámara, lente box y operador en aguaceros de estadio, calidad 3. Acabado dorado: se gasta la mitad, repararlo cuesta la mitad y ocupa menos en el transporte.', 'creditos' => 100, 'entrega' => ['tipo' => 'item', 'item' => 'ex_lluvia', 'cantidad' => 1]],
         'ex_maletas'     => ['nombre' => 'Maletas Pelikano Oro con ruedas Edición Exclusiva', 'detalle' => 'Maletas rígidas: el equipo se gasta menos en los viajes, calidad 2. Acabado dorado: se gasta la mitad, repararlo cuesta la mitad y ocupa menos en el transporte.', 'creditos' => 120, 'entrega' => ['tipo' => 'item', 'item' => 'ex_maletas', 'cantidad' => 1]],
+        // Edición Platino: solo con créditos, una por cada entrega de equipos nuevos (docs/EQUIPOS_NUEVOS.md). 'sale': día desde el que
+        // se vende (hora de Ecuador); antes no aparece ni se puede canjear.
+        'nv_ptz_4k' => ['nombre' => 'Panasonika AW-UE160 Edición Platino (robótica 4K)', 'detalle' => 'Cámara robótica 4K de estadio, calidad 5. Necesita operador PTZ. Acabado platino: se gasta la mitad, repararla cuesta la mitad y ocupa menos en el transporte.', 'creditos' => 500, 'sale' => '2026-12-27', 'entrega' => ['tipo' => 'item', 'item' => 'nv_ptz_4k', 'cantidad' => 1]],
+        'nv_aranacam' => ['nombre' => 'Cámara aérea por cables Edición Platino', 'detalle' => 'Cámara colgada de cables que vuela sobre el público, calidad 5. Es tuya: no hay que alquilarla. Acabado platino: se gasta la mitad, repararla cuesta la mitad y ocupa menos en el transporte.', 'creditos' => 900, 'sale' => '2027-01-11', 'entrega' => ['tipo' => 'item', 'item' => 'nv_aranacam', 'cantidad' => 1]],
+        'nv_estabilizador' => ['nombre' => 'Steadikam Volante Edición Platino', 'detalle' => 'Estabilizador corporal con giro remoto, calidad 4. Acabado platino: se gasta la mitad, repararlo cuesta la mitad y ocupa menos en el transporte.', 'creditos' => 350, 'sale' => '2027-01-26', 'entrega' => ['tipo' => 'item', 'item' => 'nv_estabilizador', 'cantidad' => 1]],
+        'nv_central_solar' => ['nombre' => 'Central solar portátil 5 kWh Edición Platino', 'detalle' => 'Batería grande con paneles solares, sin ruido ni humo, calidad 4. Acabado platino: se gasta la mitad, repararla cuesta la mitad y ocupa menos en el transporte.', 'creditos' => 300, 'sale' => '2027-02-10', 'entrega' => ['tipo' => 'item', 'item' => 'nv_central_solar', 'cantidad' => 1]],
+        'nv_dron_fpv' => ['nombre' => 'DGI Relámpago FPV Edición Platino (dron)', 'detalle' => 'Dron de carreras con cámara 4K, calidad 5. Necesita piloto de dron. Acabado platino: se gasta la mitad, repararlo cuesta la mitad y ocupa menos en el transporte.', 'creditos' => 550, 'sale' => '2027-02-25', 'entrega' => ['tipo' => 'item', 'item' => 'nv_dron_fpv', 'cantidad' => 1]],
+        'nv_unidad_4k' => ['nombre' => 'Sprinto OB 4K Edición Platino (6 a 8 cámaras)', 'detalle' => 'Unidad móvil 4K con switcher, audio e intercom adentro. Cuenta como switcher de calidad 5. Acabado platino: se gasta la mitad y repararla cuesta la mitad.', 'creditos' => 1100, 'sale' => '2027-03-12', 'entrega' => ['tipo' => 'item', 'item' => 'nv_unidad_4k', 'cantidad' => 1]],
         // Refuerzos (ayudas por tiempo limitado). Los aplica el juego (entrega tipo "refuerzo").
         'refuerzo_camarografo_senior' => ['tipo' => 'refuerzo', 'nombre' => 'Camarógrafo senior de refuerzo', 'detalle' => 'Un camarógrafo con experiencia te acompaña en tus próximos 2 eventos', 'creditos' => 120, 'entrega' => ['tipo' => 'refuerzo', 'item' => 'refuerzo_camarografo_senior', 'cantidad' => 1, 'nivel' => 'senior', 'eventos' => 2]],
         'refuerzo_tecnico_internacional' => ['tipo' => 'refuerzo', 'nombre' => 'Técnico de streaming internacional', 'detalle' => 'Un técnico de nivel internacional cuida tu señal en tus próximos 3 eventos', 'creditos' => 240, 'entrega' => ['tipo' => 'refuerzo', 'item' => 'refuerzo_tecnico_internacional', 'cantidad' => 1, 'nivel' => 'internacional', 'eventos' => 3]],
@@ -154,6 +162,13 @@ final class Catalogo
         'ex_cable' => 'Fibra SMPTE blindada Oro 150 m Edición Exclusiva',
         'ex_lluvia' => 'Cobertor broadcast Oro ventilado Edición Exclusiva',
         'ex_maletas' => 'Maletas Pelikano Oro con ruedas Edición Exclusiva',
+        // Edición Platino (los mismos nombres que js/datos.js)
+        'nv_ptz_4k' => 'Panasonika AW-UE160 Edición Platino (robótica 4K)',
+        'nv_aranacam' => 'Cámara aérea por cables Edición Platino',
+        'nv_estabilizador' => 'Steadikam Volante Edición Platino',
+        'nv_central_solar' => 'Central solar portátil 5 kWh Edición Platino',
+        'nv_dron_fpv' => 'DGI Relámpago FPV Edición Platino (dron)',
+        'nv_unidad_4k' => 'Sprinto OB 4K Edición Platino (6 a 8 cámaras)',
     ];
 
     /** Comisión del mercado: el vendedor recibe floor(precio * (1 - COMISION)); el resto desaparece. */
@@ -170,6 +185,8 @@ final class Catalogo
         'ex_lente_box' => 2700, 'ex_soporte' => 1350, 'ex_repeticion' => 2850, 'ex_graficos' => 2550, 'ex_monitor' => 900,
         'ex_audio' => 1800, 'ex_mics' => 750, 'ex_intercom' => 1500, 'ex_encoder' => 1650, 'ex_internet' => 450,
         'ex_wireless' => 900, 'ex_cable' => 600, 'ex_lluvia' => 300, 'ex_maletas' => 360,
+        // Edición Platino: 3 veces su costo en créditos
+        'nv_ptz_4k' => 1500, 'nv_aranacam' => 2700, 'nv_estabilizador' => 1050, 'nv_central_solar' => 900, 'nv_dron_fpv' => 1650, 'nv_unidad_4k' => 3300,
     ];
 
     /** Días que quedan retenidos los créditos que gana un vendedor antes de poder gastarlos (auditoría A-01). */
@@ -291,8 +308,15 @@ final class Catalogo
             if ($a['creditos'] !== null) $p['creditos'] = (int) $a['creditos'];
             if ($a['activo'] !== null) $p['activo'] = (bool) (int) $a['activo'];
         }
+        if (!self::enVenta($p)) $p['activo'] = false;
         return $p;
     }
+
+    /** Reloj fijo para pruebas (segundos Unix) o null. */
+    public static ?int $reloj = null;
+
+    /** ¿Ya llegó a la tienda? Los equipos nuevos llevan 'sale' => 'AAAA-MM-DD' (docs/EQUIPOS_NUEVOS.md). */
+    public static function enVenta(array $p): bool { return empty($p['sale']) || date('Y-m-d', self::$reloj ?? time()) >= $p['sale']; }
 
     // ------------------------------------------------------------------ escrituras del Centro de Control (auditan)
     /**
