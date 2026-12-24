@@ -108,6 +108,15 @@ async function jugarPrimerEvento(page) {
     await ctx.close();
   }
 
+  /* ---------- 0b. Por dónde entra: app de iPhone, app de Google Play o navegador ---------- */
+  for (const [q, espera] of [['&origen=ios', 'ios'], ['&origen=android', 'android'], ['&origen=web', 'web']]) {
+    const { ctx, page, srv } = await abrir(browser, { url: URL0 + q, tag: 'origen' });
+    await vaciar(page, srv);
+    const ab = eventos(srv).find((e) => e.n === 'app_abierta');
+    bien(srv.lotes[0] && srv.lotes[0].cuerpo.p === espera && ab && ab.d.origen === espera, 'Plataforma del lote y app_abierta.origen: ' + espera, srv.lotes[0] && srv.lotes[0].cuerpo);
+    await ctx.close();
+  }
+
   /* ---------- 1. Abrir el juego y el primer evento con la guía ---------- */
   {
     const { ctx, page, srv } = await abrir(browser, { guia: true, tag: 'guia' });
