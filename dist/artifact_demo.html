@@ -60271,7 +60271,7 @@
     'pe.ed.marca': 'Marca de piso {n}: {toma}', 'pe.ed.cam_en': 'Cámara {n}: {cam} en «{toma}»',
     'pe.ed.a_marca': 'Volver a la marca', 'pe.ed.lleno': 'Todas las tomas tienen cámara: toca una cámara del plano para moverla o cambiarla.',
     'pe.ed.elige': 'Primero toca una cámara (en el plano o abajo) y después el sitio.',
-    'pe.ed.movida': 'Fuera de su marca', 'pe.ed.cubre': 'Cubre: {toma}', 'pe.ed.comprar': 'Comprar en la Bodega',
+    'pe.ed.movida': 'Movida por ti', 'pe.ed.cubre': 'Cubre: {toma}', 'pe.ed.comprar': 'Comprar en la Bodega',
     'pe.w.t': 'Conexión', 'pe.w.cable': 'Con cable', 'pe.w.sin': 'Sin cable', 'pe.w.corto': 'sin cable',
     'pe.w.uso': 'Transmisores en uso: {a} de {t}. Cada cámara sin cable usa uno.',
     'pe.w.propia': 'Esta cámara ya manda su imagen sin cable: no necesita transmisor.',
@@ -60284,6 +60284,18 @@
     'pe.ex.pon': 'Tienes una cámara sin usar: tócala y luego toca el plano donde la quieras, lejos de las otras.',
     'pe.ex.trae': 'Para sumar otra, marca una cámara más en Equipos y un camarógrafo más en Personal.',
     'pe.ex.lleno': 'Ya tienes todas las cámaras extra que caben.',
+    'pe.q.btn': '¿Qué es este {p} %?', 'pe.q.cerrar': 'Entendido',
+    'pe.q.que': 'Es lo bien que trabaja esta cámara en este lugar. 100 % es lo máximo. No es la calidad de todo el evento.',
+    'pe.q.sale': 'De dónde sale', 'pe.q.sube': 'Para subirlo', 'pe.q.max': 'Está al máximo: no le falta nada.',
+    'pe.q.tipo': 'El tipo de cámara',
+    'pe.q.libre_ok': 'Ya te da todos sus puntos: a tus cámaras extra les basta con 60 %. Subirlo no da más calidad.',
+    'pe.q.libre_no': 'Todavía no suma puntos: primero arregla lo de abajo.',
+    'pe.q.libre_tipo': 'Usa una cámara de hombro, de estudio, de cine o robótica (PTZ): esas llegan a 100 %. Las mini, los celulares y las de cámara lenta rinden menos.',
+    'pe.q.tipo_ideal': 'Cambia de cámara. La ideal aquí: {t}.',
+    'pe.q.operador': 'Ponle quien la maneje: toca la cámara y elige a una persona.',
+    'pe.q.sitio': 'Acércala a su marca (la ✕ del plano): ahí rinde mejor.',
+    'pe.q.movida': 'La moviste de su marca (la ✕ del plano, el sitio sugerido). Eso no es malo: solo baja si abajo sale en rojo.',
+    'pe.q.libre_sitio': 'Está donde tú la pusiste. Una cámara extra no tiene un sitio obligado.',
     'pe.tk.t': 'Tomas clave', 'pe.tk.n': '{a} de {t} bien cubiertas', 'pe.tk.bien': 'Bien cubierta', 'pe.tk.extra': 'Extra',
     'pe.ley.marca': 'Marca sugerida', 'pe.ley.bloq': 'No se puede', 'pe.ley.alto': 'Zona alta', 'pe.v.alto': 'Alto', 'pe.v.no': 'No',
 
@@ -60547,6 +60559,15 @@
 .pe-cl{display:grid}
 .pe-clr{display:grid;grid-template-columns:22px minmax(0,1fr) 50px;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line,#2a3242);cursor:pointer}
 .pe-clr:last-child{border-bottom:0}
+.pe-clw{display:flex;align-items:stretch;border-bottom:1px solid var(--line,#2a3242)}
+.pe-clw>button.pe-clr{flex:1;min-width:0;border-bottom:0}
+.pe-qm-b{appearance:none;flex:0 0 44px;min-height:44px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
+.pe-qm-b i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--muted,#8b95a8);color:var(--text,#e9edf5);font:700 14px/1 inherit;font-style:normal}
+.pe-qm-b[aria-expanded="true"] i{background:var(--text,#e9edf5);color:#10141c}
+.pe-pq{padding:12px;border-bottom:1px solid var(--line,#2a3242);background:var(--panel2,#1e2430);font-size:14px;line-height:1.4}
+.pe-pq p{margin:6px 0}
+.pe-pq-ok{color:#4cd98a}
+.pe-pq-l{margin:4px 0 10px;padding-inline-start:18px}
 .pe-clr.pe-sel{background:var(--panel2,#1e2430)}
 .pe-n{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 10.5px "JetBrains Mono",ui-monospace,monospace;color:var(--pe-c);border:1.6px solid var(--pe-c);background:#0b0e14}
 .pe-k-off .pe-n{border-style:dashed}
@@ -61369,6 +61390,26 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     const b = (v, k) => `<button type="button" class="pe-op" data-pe-act="inal" data-k="${esc(p.key)}" data-id="${v}" aria-pressed="${!!r.inalambrica === !!v ? 'true' : 'false'}">${esc(T(k))}</button>`;
     return `${t}<div class="pe-ops" role="group" aria-label="${esc(T('pe.w.t'))}">${b(0, 'pe.w.cable')}${b(1, 'pe.w.sin')}</div><p class="pe-tip">${esc(T('pe.w.uso', { a: tx.usados, t: tx.total }))}</p>`;
   }
+  /* El "?" del porcentaje de una toma: qué mide, de dónde sale y qué hacer para subirlo */
+  function porque(p) {
+    const r = p.raw || {}, n = Math.min(100, Math.round(p.aj * 100));
+    const pcts = (r.razones || []).filter((x) => typeof x.pct === 'number' && x.pct);
+    const sitioMal = pcts.some((x) => x.pct < 0 && /^cam\.g\./.test(x.k));
+    const suma = (r.razones || []).some((x) => x.k === 'cam.r.libre' && x.pts > 0);
+    const filas = `<li><span>${esc(T('pe.q.tipo'))}</span><span class="pe-v pct">${Math.round((r.base || 0) * 100)}%</span></li>`
+      + pcts.map((x) => `<li><span>${esc(TLx(x.texto || x.k))}</span>${valor(x)}</li>`).join('');
+    const sube = [];
+    if (r.operado === false) sube.push(T('pe.q.operador'));
+    if (r.pistaTexto && !['operador', 'tipo'].includes(r.pista)) sube.push(TLx(r.pistaTexto));
+    if (sitioMal && !r.libre) sube.push(T('pe.q.sitio'));
+    if (r.fit < 1) sube.push(r.libre ? T('pe.q.libre_tipo') : T('pe.q.tipo_ideal', { t: p.ideal }));
+    const donde = r.libre ? T('pe.q.libre_sitio') : r.movida ? T('pe.q.movida') : '';
+    return `<div class="pe-pq" role="note"><b>${esc(T('pe.q.btn', { p: n }))}</b><p>${esc(T('pe.q.que'))}</p>
+      ${r.libre ? `<p class="${suma ? 'pe-pq-ok' : ''}">${esc(T(suma ? 'pe.q.libre_ok' : 'pe.q.libre_no'))}</p>` : ''}
+      <div class="pe-ops-t">${esc(T('pe.q.sale'))}</div><ul class="pe-rz">${filas}</ul>${donde ? `<p>${esc(donde)}</p>` : ''}
+      ${n >= 100 && !sube.length ? `<p class="pe-pq-ok">${esc(T('pe.q.max'))}</p>` : sube.length ? `<div class="pe-ops-t">${esc(T('pe.q.sube'))}</div><ul class="pe-pq-l">${sube.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      <button type="button" class="pe-op" data-pe-act="porque" data-k="${esc(p.key)}">${esc(T('pe.q.cerrar'))}</button></div>`;
+  }
   function detalle(p, plan, o) {
     const r = p.raw || {};
     const toma = r.toma && r.toma !== p.nombre ? `<small>${esc(T('pe.ed.cubre', { toma: r.toma }))}</small>` : '';
@@ -61524,9 +61565,11 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
             const ok = p.opcional && !p.asgName ? null : !!r.ok;
             const pista = r.pistaTexto && !(p.opcional && !p.asgName) ? r.pistaTexto : '';
             const motivo = pv && pv.ok === false ? noVaTxt(p, parts.selC) : '';
-            const sub = motivo || (p.asgName ? `${p.asgName + op}${pista ? ' · ' + pista : r.movida ? ' · ' + T('pe.ed.movida') : ''}` : pista || vacioTxt(p));
-            return `<button type="button" class="pe-clr pe-k-${k}${o.selPos === p.key ? ' pe-on' : ''}" data-pe-act="pos" data-k="${esc(p.key)}" data-ok="${ok === null ? '' : ok ? '1' : '0'}" aria-pressed="${o.selPos === p.key ? 'true' : 'false'}" aria-label="${esc(`${p.n} · ${r.toma || p.nombre}: ${ok ? T('pe.tk.bien') : pista || vacioTxt(p)}`)}"><b class="pe-n">${p.n}</b>
-              <span class="pe-clt"><span class="pe-tkt">${CHECK(ok === null ? undefined : ok)}<em>${esc(r.toma || p.nombre)}${p.opcional ? ` <i class="pe-tkx">${esc(T('pe.tk.extra'))}</i>` : ''}</em></span><small class="${pista && !ok ? 'pe-pista' : ''}">${esc(sub)}</small></span>${right}</button>`;
+            const sub = motivo || (p.asgName ? `${p.asgName + op}${pista ? ' · ' + pista : r.movida && !r.libre ? ' · ' + T('pe.ed.movida') : ''}` : pista || vacioTxt(p));
+            // Al lado (no adentro: un botón no puede llevar otro), el "?" que explica el porcentaje
+            const q = p.asgName && p.aj != null && !pv ? `<button type="button" class="pe-qm-b" data-pe-act="porque" data-k="${esc(p.key)}" aria-expanded="${o.porque === p.key ? 'true' : 'false'}" aria-label="${esc(T('pe.q.btn', { p: Math.min(100, Math.round(p.aj * 100)) }))}"><i>?</i></button>` : '';
+            return `<div class="pe-clw"><button type="button" class="pe-clr pe-k-${k}${o.selPos === p.key ? ' pe-on' : ''}" data-pe-act="pos" data-k="${esc(p.key)}" data-ok="${ok === null ? '' : ok ? '1' : '0'}" aria-pressed="${o.selPos === p.key ? 'true' : 'false'}" aria-label="${esc(`${p.n} · ${r.toma || p.nombre}: ${ok ? T('pe.tk.bien') : pista || vacioTxt(p)}`)}"><b class="pe-n">${p.n}</b>
+              <span class="pe-clt"><span class="pe-tkt">${CHECK(ok === null ? undefined : ok)}<em>${esc(r.toma || p.nombre)}${p.opcional ? ` <i class="pe-tkx">${esc(T('pe.tk.extra'))}</i>` : ''}</em></span><small class="${pista && !ok ? 'pe-pista' : ''}">${esc(sub)}</small></span>${right}</button>${q}</div>${q && o.porque === p.key ? porque(p) : ''}`;
           }
           return `<button type="button" class="pe-clr pe-k-${k}${o.selPos === p.key ? ' pe-on' : ''}" data-pe-act="pos" data-k="${esc(p.key)}" aria-pressed="${o.selPos === p.key ? 'true' : 'false'}"><b class="pe-n">${p.n}</b>
           <span class="pe-clt"><span>${esc(p.nombre)}</span><small>${esc(p.asgName ? p.asgName + op : vacioTxt(p))}${p.asgName ? extra : ''}</small></span>${right}</button>`;
@@ -61705,7 +61748,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     try {
       const r = await fetch(ruta, {
         method,
-        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v92', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
+        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v94', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
           canalIOS()),   // app de iPhone (también con ?origen=ios): el servidor rechaza los pagos con dinero real
         credentials: 'same-origin',
         cache: 'no-store',
@@ -65810,6 +65853,9 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       yo.o = id > 0 ? id : 0;
       if (camAplicar(c, col)) snd.play('tap');
       foco = `[data-pe-act="op"][data-k="${k}"][data-id="${id}"]`;
+    } else if (a === 'porque') {
+      prep.porque = prep.porque === k ? null : k; snd.play('tap');
+      foco = `.pe-qm-b[data-k="${k}"]`;
     } else if (a === 'inal') {
       const col = (Array.isArray(prep.col) ? prep.col : autoCol(c)).map((x) => Object.assign({}, x));
       const yo = col.find((x) => x.p === k);
@@ -66182,7 +66228,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     const bloqHtml = bloqueadosHtml(camP, c, equip) + lentesHtml(camP);
     const camOpts = { nombreEquipo: eqName };
     if (camP && Array.isArray(camP.camaras) && G.validarColocacion) {
-      Object.assign(camOpts, { editable: true, tutorial: camTutorial(), modo: col ? 'manual' : 'auto', delta: camDelta, selCam: prep.selCam, selPos: prep.selPos,
+      Object.assign(camOpts, { editable: true, tutorial: camTutorial(), modo: col ? 'manual' : 'auto', delta: camDelta, selCam: prep.selCam, selPos: prep.selPos, porque: prep.porque || null,
         preview: camPreview(c, staff, equip, crudoQ(q)), arte: (t) => itemArt(t, 34, 'mini'), operadores: camOperadores(),
         geo: G.camGeo ? G.camGeo(c) : null, malPunto: prep.malPunto || null });
     }

@@ -1,9 +1,17 @@
-## Problemas de producciones reales (24 dic 2026) — envivo-v92
+## Problemas de producciones reales (24 dic 2026) — envivo-v94
 - Pedido de Dimitry: que no llevar algo (por ejemplo, comunicación) traiga problemas, con casos de producciones reales.
 - **Hecho:** 11 problemas nuevos que dependen de lo que llevas, radios portátiles baratas ($180) y el aviso «Lo que te falta llevar» en Preparar evento → Equipos. Tres se resuelven jugando (memorizar cámaras, cortar a tiempo y sostener la cámara). En los 10 idiomas. Casos y fuentes: `docs/PROBLEMAS_REALES.md`.
 - **Dificultad medida:** 400 partidas simuladas antes y después: la historia la terminan 93 % y 92,8 %; quiebra 6,5 % en las dos.
 - Prueba: `tests/test_problemas_reales.js`.
-- **Falta:** unirla e instalarla en el servidor (con el sí de Dimitry). Próxima tanda de casos: al final de `docs/PROBLEMAS_REALES.md`.
+- Dimitry dio el sí para unirla e instalarla (24 dic 2026).
+- **Falta:** la próxima tanda de casos: al final de `docs/PROBLEMAS_REALES.md`.
+
+## Un «?» que explica el porcentaje de cada cámara (24 dic 2026) — envivo-v93
+- Pedido de Dimitry: «explicar qué es ese porcentaje con algún signo de pregunta».
+- **Hecho:** en Cámaras, «Tomas clave», cada cámara tiene un «?» que dice qué mide el número, de dónde sale y cómo subirlo. En las cámaras extra aclara que con 60 % ya dan todos sus puntos.
+- «Fuera de su marca» ahora dice «Movida por ti», y ya no sale en las cámaras extra (van donde el jugador quiera).
+- Prueba: `tests/test_camaras_extra.js`.
+- **Falta:** traducir los textos nuevos (`pe.q.*`) e instalarla en el servidor (con el sí de Dimitry).
 
 ## Equipos nuevos cada 15 días (24 dic 2026) — envivo-v88
 - Pedido de Dimitry: cada 15 días entran equipos nuevos, unos **normales** (dinero del juego) y uno **exclusivo que solo se consigue con diamantes** (Edición Platino).
@@ -27,7 +35,7 @@
 - **Transmisores:** antes el juego los usaba solo y sin decirlo, en cámaras al hombro. Ahora se toca la cámara y se elige «Con cable» o «Sin cable» (un transmisor por cámara). Suma +1 (tope +2) y deja entrar una cámara de mano donde el cable no puede: pasillos, afuera de la iglesia, junto a los novios, edificios de la calle, pista de autos. La cancha sigue cerrada.
 - Equilibrio: con 60 partidas del bot, la economía y las estrellas del automático salen iguales que antes.
 - Prueba: `tests/test_camaras_extra.js` (lógica, computadora y celular).
-- **Falta:** traducir los textos nuevos (`pos.libre*`, `cam.n.libre`, `cam.r.libre`, `cam.r.sin_cable`, `cam.p.repetida`, `msg.col.transmisor`, `msg.col.sin_tx`, `pe.ex.*`, `pe.w.*`, `res.bono_camaras`) e instalarla en el servidor.
+- **Falta:** traducir los textos nuevos (`pos.libre*`, `cam.n.libre`, `cam.r.libre`, `cam.r.sin_cable`, `cam.p.repetida`, `msg.col.transmisor`, `msg.col.sin_tx`, `pe.ex.*`, `pe.w.*`, `res.bono_camaras`). **Instalada en el servidor** el 24 dic 2026.
 
 ## Las compras de prueba ya no se suman (24 dic 2026) — solo servidor
 - Pedido de Dimitry: que el Centro de Control no sume las compras de prueba («exacto no se suman»). Solo hay una: Fondo de crecimiento $19,99 del 2 dic, Sandbox del App Store.
@@ -42,7 +50,7 @@
 - **Hecho:** 9 líneas de equipos con 37 mejoras, 5 etapas, 14 grabaciones, el fondo que elige el jugador, 9 problemas de estudio con mini reto y un dibujo que crece con cada mejora. Se abre con la Oficina. 10 idiomas. Detalle y fuentes: `docs/RENTA_ESTUDIO.md`.
 - **Cambia la v76:** los equipos de los eventos ya no se rentan. Las partidas conservan lo ganado y las estrellas; la renta en curso paga lo acordado.
 - Prueba: `tests/test_renta_estudio.js`.
-- **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
+- Instalada en el servidor el 24 dic 2026 (con el sí de Dimitry).
 
 
 ## Equipo caro de regalo al entrar 7 días (24 dic 2026) — envivo-v82
@@ -53,7 +61,7 @@
 - El regalo llega aunque falte fama, no ocupa cupo de bodega, no paga seguro y no se vende.
 - Dificultad con el bot (60 partidas, el regalo el día 5 del juego): termina la historia 58 contra 59 sin regalo; mediana 78 días contra 80.
 - Pruebas: `tests/test_diario.js` y `server/tests/pruebas_diario.php`. En los 10 idiomas.
-- **Falta:** instalarla en el servidor (con el sí de Dimitry).
+- Instalada en el servidor el 24 dic 2026, junto con la v85.
 
 ## «Llevar lente» y elegir cuál (24 dic 2026) — envivo-v80
 - Pedido de Dimitry: «si es que tengo me debería poner ahí llevar lente y elegir qué lente en caso que sean de varias medidas».
