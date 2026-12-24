@@ -234,6 +234,10 @@
     'equipo.para_que': '¿Para qué sirve?',
     'equipo.detalle': 'Detalle técnico',
     'equipo.ver': 'Para qué sirve {nombre}',
+    "puesto.que_hace": "¿Qué hace?",
+    "puesto.detalle": "Más en detalle",
+    "puesto.si_falta": "Si nadie cubre este puesto",
+    "puesto.ver": "Qué hace: {nombre}",
 
     // Tienda
     'tienda.conectando': 'Conectando con la tienda…',

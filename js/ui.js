@@ -1464,8 +1464,18 @@
       return `<span class="nec-${x.estado}">${I(x.estado === 'va' ? 'check' : x.estado === 'tienes' ? 'box' : 'close', 'sm')}<span>${x.estado === 'va' ? `${que}<span class="sr"> (${T('prep.nec_va')})</span>` : T('prep.nec_' + x.estado, { que })}</span></span>`;
     }).join('');
   }
+  // Qué hace cada puesto (rol.<clave>.uso): frase corta en la tarjeta; el "?" abre la hoja con el detalle (itemInfo 'rol:<clave>')
+  const rolUso = (k) => TL((G.ROLES[normRole(k)] || {}).uso || '');
+  const rolBtn = (k) => `<button type="button" class="ay-q ay-it" data-ayuda-item="rol:${esc(normRole(k))}" aria-label="${esc(T('puesto.ver', { nombre: roleName(normRole(k)) }))}">?</button>`;
   function rolLine(p) {
-    return `<div class="rolrow"><span class="roleic">${I(roleIcon(p.role), 'sm')}</span><span class="rn">${esc(roleName(normRole(p.role)))}</span></div>`;
+    return `<div class="rolrow"><span class="roleic">${I(roleIcon(p.role), 'sm')}</span><span class="rn">${esc(roleName(normRole(p.role)))}</span>${rolBtn(p.role)}</div><div class="roluso">${esc(rolUso(p.role))}</div>`;
+  }
+  function rolInfo(k) {
+    const r = G.ROLES[normRole(k)];
+    if (!r) return null;
+    const nom = roleName(normRole(k)), bloque = (t, x, cls) => (x ? `<div class="ay-sub">${T(t)}</div><p class="${cls}">${esc(TL(x))}</p>` : '');
+    return { titulo: nom, top: `<div class="ay-it-top rolrow"><span class="roleic">${I(roleIcon(k), 'sm')}</span><h3>${esc(nom)}</h3></div>`,
+      html: bloque('puesto.que_hace', r.uso, 'ay-uso') + bloque('puesto.detalle', r.desc, 'ay-tec') + bloque('puesto.si_falta', r.siFalta, 'ay-tec') };
   }
   // Capacitación internacional en la tarjeta de cada persona (si la puede hacer)
   function cursoHtml(p) {
@@ -1525,6 +1535,7 @@
         <div class="card buscar">
           <label class="field" for="rolBuscar">${T('personal.buscar_puesto')}
             <select id="rolBuscar" data-act="rol-buscar"><option value="">${T('personal.cualquier_puesto')}</option>${opciones}</select></label>
+          <p class="small muted" id="rolBuscarUso" ${rolBuscar ? '' : 'hidden'}>${esc(rolBuscar ? rolUso(rolBuscar) : '')}</p>
           <button class="btn" data-act="search-staff" ${S.money < 30 ? 'disabled' : ''}>${I('megaphone')}${T('personal.vacante', { m: M(30) })}</button>
           ${G.intlPersonalDisponible && G.intlPersonalDisponible(S) ? (() => { const cb = BAL().intlPersonal ? BAL().intlPersonal.buscar : 400;
             return `<button class="btn" data-act="intl-buscar" data-k="" ${S.money < cb ? 'disabled' : ''}>${I('globe')}${T('intl.buscar', { m: M(cb) })}</button>
@@ -1562,6 +1573,7 @@
   const infoBtn = (type) => { const it = G.CATALOG[type] || (G.CONSUMABLES && G.CONSUMABLES[type]); return it
     ? `<button type="button" class="ay-q ay-it" data-ayuda-item="${esc(type)}" aria-label="${esc(T('equipo.ver', { nombre: TL(it.name || type) }))}">?</button>` : ''; };
   function itemInfo(type) {
+    if (String(type).startsWith('rol:')) return rolInfo(String(type).slice(4));
     const it = G.CATALOG[type] || (G.CONSUMABLES && G.CONSUMABLES[type]);
     if (!it) return null;
     const uso = TL(it.uso || '');
@@ -3548,7 +3560,7 @@
     const filaP = (p) => { const w = wageFor(p, c.diff); return `<label class="pick ${prep.staff.has(p.id) ? 'sel' : ''}">
         <input type="checkbox" id="st-${p.id}" data-act="tog-staff" data-id="${p.id}" ${prep.staff.has(p.id) ? 'checked' : ''}>
         ${avatarOf(p, 44)}
-        <div class="grow" style="min-width:0"><b>${esc(nmP(p))}</b><div class="small muted pkrol">${I(roleIcon(p.role), 'sm')}<span>${esc(roleName(normRole(p.role)))}</span>${tierBadge(p)}</div></div>
+        <div class="grow" style="min-width:0"><b>${esc(nmP(p))}</b><div class="small muted pkrol"><span>${I(roleIcon(p.role), 'sm')} ${esc(roleName(normRole(p.role)))}${rolBtn(p.role)}</span>${tierBadge(p)}</div><div class="pkuso pkrs">${esc(rolUso(p.role))}</div></div>
         <span class="num small" style="text-align:end">${M(w)}${w > p.wage ? `<br><span class="muted" style="font-size:10.5px">+${Math.round((w / p.wage - 1) * 100)}%</span>` : ''}</span></label>`; };
     const staffList = areas.map((g) => areaTit(g, llevas(g)) + g.gente.map(filaP).join('')).join('');
     // Equipos: filtro por categoría (solo pantalla: las casillas de las otras categorías siguen en la ventana)
@@ -4534,7 +4546,11 @@
 
   document.addEventListener('change', (e) => {
     const el = e.target;
-    if (el && el.id === 'rolBuscar') { rolBuscar = el.value; return; }
+    if (el && el.id === 'rolBuscar') {
+      rolBuscar = el.value;
+      const u = $('rolBuscarUso'); if (u) { u.textContent = rolBuscar ? rolUso(rolBuscar) : ''; u.hidden = !rolBuscar; }
+      return;
+    }
     if (el && el.id === 'shopOrden') { setSub('shopOrden', el.value); const g = $('shopGrid'); if (g) g.innerHTML = shopHtml(categorias(), enBodega() >= maxEquip(), maxEquip()); return; }
     if (!el.dataset || !prep) return;
     const id = Number(el.dataset.id);

@@ -1,4 +1,4 @@
-## Problemas de producciones reales (24 dic 2026) — envivo-v90
+## Problemas de producciones reales (24 dic 2026) — envivo-v92
 - Pedido de Dimitry: que no llevar algo (por ejemplo, comunicación) traiga problemas, con casos de producciones reales.
 - **Hecho:** 11 problemas nuevos que dependen de lo que llevas, radios portátiles baratas ($180) y el aviso «Lo que te falta llevar» en Preparar evento → Equipos. Tres se resuelven jugando (memorizar cámaras, cortar a tiempo y sostener la cámara). En los 10 idiomas. Casos y fuentes: `docs/PROBLEMAS_REALES.md`.
 - **Dificultad medida:** 400 partidas simuladas antes y después: la historia la terminan 93 % y 92,8 %; quiebra 6,5 % en las dos.
@@ -166,6 +166,12 @@ Dimitry eligió hacer todo en orden. Listo:
 - Arreglo (PR #8, `envivo-v61`): el aviso del premio diario sale primero y la ventana de la promo espera a que se cierre (`Diario.avisoPendiente`). En pruebas automáticas la ventana no sale sola (solo con `window.__ENVIVO_PROMO_VIP = true`), para no tapar otras pruebas.
 - Al 19 dic 2026 había 6 cuentas (3 nuevas en 30 días), 48 instalaciones en 30 días y 0 invitaciones.
 
+
+## Qué hace cada empleado (24 dic 2026) — envivo-v91
+- Pedido de Dimitry: «deberíamos poner qué hace cada uno, una mini descripción, qué es un runner por ejemplo».
+- **Hecho:** los 14 puestos tienen una frase corta y sencilla en Mi equipo, Contratar, Capacitar y al armar un evento. Al elegir el puesto que buscas también dice qué hace. El «?» explica más y dice qué pasa si nadie cubre ese puesto.
+- No cambia reglas ni costos. 10 idiomas. Los textos están en `rol.<puesto>.uso` (`js/datos.js` y `js/lang/juego/`). Prueba: `tests/test_puestos.js`.
+- **Falta:** unir e instalar en el servidor (con el sí de Dimitry). La v90 la usa el PR #36.
 
 ## Temática de Fin de Año (24 dic 2026) — envivo-v89
 - **Qué es:** del **27 de diciembre al 6 de enero** el juego cambia solo de Navidad a Fin de Año: noche azul y dorada, fuegos artificiales, luces, confeti, el letrero «2027» y el año viejo en la vereda. Desde el 1 de enero el saludo dice «¡Feliz Año 2027!» y salen globos. El 7 de enero vuelve el diseño normal. Se repite cada año.
