@@ -1,3 +1,8 @@
+## Discord en un solo comando (24 dic 2026)
+- Hecho: `sudo bash /var/www/envivo/discord/instalar.sh` arma el servidor (22 canales para arrancar) y lo conecta con el juego. Solo pide el token del bot. Guía corta: `docs/DISCORD_RAPIDO.md`.
+- **Falta (Dimitry):** crear el servidor, crear el bot y correr el comando.
+- Después: abrir todos los canales con `--completo` cuando haya unas 100 personas.
+
 ## Mejoras 2027 — partes 1 y 2 HECHAS (19 dic 2026, envivo-v62)
 Dimitry eligió hacer todo en orden. Listo:
 - **Taller compartido** de la asociación ya baja el costo de reparar (`js/premium.js` `costoReparar`, se suma al descuento VIP).

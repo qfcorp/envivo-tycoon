@@ -324,7 +324,7 @@ Plan: `docs/REALISMO.md`. Investigación: `docs/EQUIPOS_REALES.md`. Datos y text
 - [ ] Contador (auditoría M1): ¿se factura al consumidor final cada venta de Google Play (`FACTURACION_GOOGLE=1`, hoy por defecto) aunque Google es quien cobra (merchant of record) y con el precio del catálogo, no el que cobró Google en cada país? ¿O `FACTURACION_GOOGLE=0` y facturar/declarar según los pagos que liquida Google? No se cambió nada hasta tener la respuesta.
 - [ ] Dimitry en el VPS: `sudo bash /var/www/envivo/server/deploy/actualizar.sh` (instala el respaldo y el cron que faltaban) y luego `sudo -u www-data env ENVIVO_CONFIG=/etc/envivo/config.env php /var/www/envivo/server/bin/google_pruebas.php`.
 - [ ] Dimitry: dirección de la empresa para [DIRECCIÓN] en los términos y la privacidad; revisión de abogado (`docs/LEGAL_REVISION.md`).
-- [ ] Dimitry: crear el servidor de Discord (`docs/DISCORD_CREAR_SERVIDOR.md`).
+- [ ] Dimitry: crear el servidor de Discord (`docs/DISCORD_RAPIDO.md`).
 - [ ] Dimitry: correo (Cloudflare Email Routing + Brevo, `docs/CORREO.md`).
 - [ ] Dimitry: claves push (`sudo php server/bin/push_claves.php --escribir`).
 - [ ] Dimitry: clave de facturación para el ERP (`FACTURACION_CLAVE`).
@@ -360,7 +360,7 @@ Plan: `docs/REALISMO.md`. Investigación: `docs/EQUIPOS_REALES.md`. Datos y text
 **Hecho (26-oct): "Varios eventos por día"** — rama `varios-eventos` (ver Bitácora del 26-oct). Falta que Dimitry lo pruebe en el celular.
 
 **Pendientes de Dimitry (no dependen de programar):**
-- Crear el Discord (`docs/DISCORD_CREAR_SERVIDOR.md`).
+- Crear el Discord (`docs/DISCORD_RAPIDO.md`).
 - Correo de soporte y SMTP (`docs/CORREO.md`).
 - PayPal Business y claves (`docs/PAYPAL.md`).
 - Marca en SENADI (`docs/MARCA_NOMBRE.md`).
@@ -510,3 +510,4 @@ Todo está en main y probado (servidor 106/0, 56 pruebas del juego).
   emergente una vez para los nuevos (día 2–60), promo en la tarjeta y en «Mis invitados», avance por amigo. Versión **`envivo-v59`**.
 - Próximo: lo que Dimitry encuentre al probar en el celular. Después, la traducción final (`node tools/pendientes_traduccion.js`) y la publicación.
 - 2026-12-20: Equipo de gráficos **Vizart** renombrado a **Arena Live** (marca propia) en todos los idiomas, catálogo del servidor y documentos (versión `envivo-v64`). Los ids internos (`gfx_vizart_ar`, `ex_graficos`) no cambian, así las partidas guardadas siguen igual.
+- 2026-12-24: **Discord en un solo comando** (`discord/instalar.sh` + `discord/conectar.js`): con solo el token arma el servidor, crea webhooks e invitación, llena `config.env`, conecta los comandos y los registra. Versión pequeña para arrancar (`--inicio`, 22 canales; `--completo` abre el resto). Pruebas: `node discord/test.js` (95 bien). Guía: `docs/DISCORD_RAPIDO.md`. Falta que Dimitry cree el servidor y el bot.
