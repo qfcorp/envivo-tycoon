@@ -2030,6 +2030,34 @@
     const d = DEPS[req];
     return d ? Object.keys(CATALOG).filter((k) => enTienda(k) && d.da(CATALOG[k])).sort() : [];
   }
+  /* Piezas TUYAS (de la bodega, sin marcar) que hacen funcionar una cámara elegida que no se puede usar: su lente y, si
+     también le falta, la fibra (o el generador / el servidor de repeticiones). Prueba con el plan de verdad: primero la
+     de mejor calidad. Devuelve los ids que hay que agregar, o [] si con lo que tienes no alcanza (entonces hay que comprar).
+     No cambia nada del estado. */
+  const PIEZA_DE = {
+    sin_lente: (it, cam) => (cam.requiere || []).some((r) => LENTE_DE[r] && it.subtipo === LENTE_DE[r]),
+    sin_fibra: (it) => it.subtipo === 'cable_fibra_smpte',
+    sin_generador: (it) => it.subtipo === 'generador_diesel',
+  };
+  function piezasParaCamara(s, c, equipIds, staffIds, camId) {
+    const cam = (s.equip || []).find((e) => e.id === camId);
+    if (!c || !cam || !CATALOG[cam.type]) return [];
+    const ids = [...new Set(equipIds.concat(camId))], extra = [];
+    const bloqueos = () => cameraPlan(s, c, ids.concat(extra), staffIds).bloqueados;
+    let bl = bloqueos();
+    for (let n = 0; n < 4; n++) {
+      const b = bl.find((x) => x.equipId === camId);
+      if (!b) return extra;
+      const sirve = PIEZA_DE[b.motivo];
+      if (!sirve) return [];
+      const pieza = s.equip.filter((e) => CATALOG[e.type] && !ids.includes(e.id) && !extra.includes(e.id) && sirve(itemOf(e), itemOf(cam)))
+        .sort((x, y) => (itemOf(y).q * 100 + y.condition) - (itemOf(x).q * 100 + x.condition))[0];
+      if (!pieza) return [];
+      extra.push(pieza.id);
+      bl = bloqueos();
+    }
+    return bl.some((x) => x.equipId === camId) ? [] : extra;
+  }
   function comboDe(type) {
     const equipos = new Set(), roles = new Set();
     let cola = [type];
@@ -4085,7 +4113,7 @@
     // Personal internacional
     cursoIntl, cursoIntlCosto, puedeCursoIntl, darCursoIntl, searchStaffIntl, ayudaIntl, intlPersonalDisponible, isIntlExp, nuevoNombre: staffName, INTL_CREDITOS: D.INTL_CREDITOS,
     buy, buyConsumable, repair, sell, repairCost, sellPrice, nextDay, shopByCategory,
-    computeQuality, camGeo, suggestLoadout, estimarOferta, ofertaRecomendada, estrellasDe, lenteFaltante, dependencias, opcionesDependencia, comboDe, creditosJuego, COMBO_CREDITOS: D.COMBO_CREDITOS, camaraParaPerfil, startEvent, currentIncident, resolveIncident, finishEvent,
+    computeQuality, camGeo, suggestLoadout, estimarOferta, ofertaRecomendada, estrellasDe, lenteFaltante, dependencias, opcionesDependencia, piezasParaCamara, comboDe, creditosJuego, COMBO_CREDITOS: D.COMBO_CREDITOS, camaraParaPerfil, startEvent, currentIncident, resolveIncident, finishEvent,
     elegirOpcion, // imprevistos v2: la opción razonable (bot de pruebas y fantasma de los duelos)
     crewPlan, cameraPlan, validarColocacion, CAMARAS_REGLAS: CAMR, crewReq, requisitosInternacional, normRole, baseWage,
     canonRole: normRole, // nombre anterior (lo usan premium.js y duelos.js)

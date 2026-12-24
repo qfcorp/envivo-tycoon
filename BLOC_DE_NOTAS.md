@@ -1,3 +1,9 @@
+## El lente se pone solo o el juego dice cuál falta (24 dic 2026) — envivo-v71
+- Pedido de Dimitry: «si es que tengo me debería elegir automático o decirme qué falta».
+- **Hecho:** en la preparación, al marcar una cámara se marcan solos el lente y la fibra que ya tienes. Si no tienes, dice cuál le sirve, si los otros no encajan o si ya lo usa otra cámara, y ofrece comprarlo. Si le quitas el lente a mano, sale el botón «Ponérselo». En los 10 idiomas.
+- Prueba: `tests/test_lente_auto.js`.
+- **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
+
 ## Discord en un solo comando (24 dic 2026)
 - Hecho: `sudo bash /var/www/envivo/discord/instalar.sh` arma el servidor (22 canales para arrancar) y lo conecta con el juego. Solo pide el token del bot. Guía corta: `docs/DISCORD_RAPIDO.md`.
 - **Hecho el 24 dic 2026:** servidor «EN VIVO Tycoon · Oficial» y «EN VIVO Bot» (privado) creados; Dimitry corrió el instalador: 22 canales, roles, mensajes, ícono, invitación y comandos.
