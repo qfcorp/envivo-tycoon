@@ -1,10 +1,18 @@
-## Equipos nuevos cada 15 días (24 dic 2026) — envivo-v87
+## Equipos nuevos cada 15 días (24 dic 2026) — envivo-v88
 - Pedido de Dimitry: cada 15 días entran equipos nuevos, unos **normales** (dinero del juego) y uno **exclusivo que solo se consigue con diamantes** (Edición Platino).
 - Ya están cargadas **6 entregas** (12 normales + 6 Platino). Salen solas por fecha: 27 dic 2026, 11 ene, 26 ene, 10 feb, 25 feb y 12 mar 2027. No hay que actualizar el juego en cada una.
 - En la tienda: pestaña «Nuevos», etiqueta NUEVO y la fecha de la próxima entrega. En Inicio, un aviso que se va al verlo. En los 10 idiomas.
 - Los Platino no dan más calidad que lo mejor de su clase: se gastan y se reparan a la mitad y ocupan menos bultos.
 - El servidor tampoco los vende antes de su fecha (hora de Ecuador).
 - **Falta:** cargar más entregas antes del **27 mar 2027**. Cómo hacerlo: `docs/EQUIPOS_NUEVOS.md`. Prueba: `tests/test_equipos_nuevos.js`.
+
+## Empleados y equipos juntos, y qué necesita cada equipo (24 dic 2026) — envivo-v87
+- Pedido de Dimitry: «los empleados deberían estar juntos por la función que tienen», «las cámaras también, las mismas juntas, e indicar qué más necesitas para usar».
+- **Personal:** Dirección y producción, Cámaras, Sonido, Video y transmisión. Al armar un evento cada área dice cuántos llevas (2/5). Igual en «Mi equipo»; Contratar y Capacitar siguen el mismo orden.
+- **Equipos:** por categoría y los iguales seguidos, al armar un evento y en la Bodega (lo dañado va arriba).
+- **Qué necesita:** cada equipo dice sus piezas y quién lo maneja: ya va, lo tienes y falta marcarlo, el tuyo está en uso, o te falta. En la Bodega sale lo que falta comprar.
+- No cambia reglas ni costos. 10 idiomas. Prueba: `tests/test_personal_funcion.js`.
+- Dimitry aprobó instalarla el 24 dic 2026.
 
 ## Más cámaras en «Tu plan» y cámaras sin cable (24 dic 2026) — envivo-v86
 - Pedidos de Dimitry: «deberíamos poder poner más cámaras en el plan personal, si no qué saca tener las mismas que nos indican» y «para qué hay transmisores inalámbricos si no me deja colocar ninguna cámara inalámbricamente».
@@ -44,7 +52,7 @@
 - Pedido de Dimitry: «si es que tengo me debería poner ahí llevar lente y elegir qué lente en caso que sean de varias medidas».
 - **Hecho:** en «Cámaras que no se pueden usar» sale «Llevar lente»; si tienes varios modelos que le sirven, se escoge cuál. «Lentes de tus cámaras» permite cambiar el que se puso solo. El lente box lleva también su adaptador y su soporte.
 - Prueba: `tests/test_lente_auto.js`.
-- **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
+- **Instalada en el servidor** el 24 dic 2026.
 
 ## El lente se pone solo o el juego dice cuál falta (24 dic 2026) — envivo-v77
 - Pedido de Dimitry: «si es que tengo me debería elegir automático o decirme qué falta».

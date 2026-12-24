@@ -1404,6 +1404,8 @@
     return out;
   }
 
+  // Puesto que maneja una cámara de esa clase (null: va sola)
+  const manejaCamara = (it, clase) => (it.alquiler || clase === 'pov' || clase === 'accion' ? null : clase === 'ptz' ? 'operador_ptz' : clase === 'dron' ? 'piloto_dron' : 'camarografo');
   /* Prepara las cámaras usables con sus lentes y accesorios */
   function readyCams(equip, staff) {
     const pool = (f) => equip.filter((e) => f(itemOf(e))).sort((a, b) => (itemOf(b).q * 100 + b.condition) - (itemOf(a).q * 100 + a.condition));
@@ -1449,7 +1451,7 @@
       }
       const effQ = lens ? Math.min(it.q, itemOf(lens).q + 1) : it.q;
       ready.push({ e, it, clase, lens, box, effQ, cond: 0.5 + e.condition / 200,
-        needs: it.alquiler || clase === 'pov' || (clase === 'accion') ? null : clase === 'ptz' ? 'operador_ptz' : clase === 'dron' ? 'piloto_dron' : 'camarografo' });
+        needs: manejaCamara(it, clase) });
     });
     const usados = [];
     ready.forEach((r) => { usados.push(r.e.id); if (r.lens) usados.push(r.lens.id); });
@@ -2072,6 +2074,22 @@
     vehiculo_ob: { da: (it) => isOB(it), modo: 'uno' },
     generador: { da: (it) => it.subtipo === 'generador_diesel', modo: 'uno' },
   };
+  // ¿Alcanza lo que hay (tienen) para lo que piden los equipos de `piden` de ese requisito? it0: el equipo que se mira
+  function cubreReq(req, it0, piden0, tienen) {
+    const d = DEPS[req];
+    const piden = piden0.filter((it) => (it.requiere || []).includes(req) && !(d.salta && d.salta(it)));
+    let need;
+    if (d.modo === 'suma') need = piden.length;
+    else if (d.modo === 'max') { const g = {}; piden.forEach((it) => { g[it.subtipo] = (g[it.subtipo] || 0) + 1; }); need = Math.max(0, ...Object.values(g)); }
+    else need = piden.length ? 1 : 0;
+    let have = tienen.filter((it) => d.da(it)).length * (d.por || 1);
+    // Un lente box también sirve de lente B4 para una cámara de sistema (si hay con qué montarlo)
+    if (req === 'lente_b4' && isSystem(it0)) have += Math.min(tienen.filter((it) => it.subtipo === 'lente_box').length, tienen.filter(CAM_SIS).length);
+    return have >= need;
+  }
+  // Lo que cubre un requisito en la tienda: primero lo que ya desbloqueaste y lo más barato
+  const masBarato = (s, d) => Object.keys(CATALOG).filter((k) => enTienda(k) && enVenta(s, k) && d.da(CATALOG[k]))
+    .sort((a, b) => ((CATALOG[a].minRep > s.rep) - (CATALOG[b].minRep > s.rep)) || CATALOG[a].price - CATALOG[b].price);
   function dependencias(s, type, extra) {
     const it0 = CATALOG[type];
     if (!it0 || !s) return [];
@@ -2086,17 +2104,8 @@
       }
       const d = DEPS[req];
       if (!d || (d.salta && d.salta(it0))) return;
-      const piden = mios.filter((it) => (it.requiere || []).includes(req) && !(d.salta && d.salta(it)));
-      let need;
-      if (d.modo === 'suma') need = piden.length;
-      else if (d.modo === 'max') { const g = {}; piden.forEach((it) => { g[it.subtipo] = (g[it.subtipo] || 0) + 1; }); need = Math.max(0, ...Object.values(g)); }
-      else need = piden.length ? 1 : 0;
-      let have = mios.filter((it) => d.da(it)).length * (d.por || 1);
-      // Un lente box también sirve de lente B4 para una cámara de sistema (si hay con qué montarlo)
-      if (req === 'lente_b4' && isSystem(it0)) have += Math.min(mios.filter((it) => it.subtipo === 'lente_box').length, mios.filter(CAM_SIS).length);
-      if (have >= need) return;
-      const ops = Object.keys(CATALOG).filter((k) => enTienda(k) && enVenta(s, k) && d.da(CATALOG[k]))
-        .sort((a, b) => ((CATALOG[a].minRep > s.rep) - (CATALOG[b].minRep > s.rep)) || CATALOG[a].price - CATALOG[b].price);
+      if (cubreReq(req, it0, mios, mios)) return;
+      const ops = masBarato(s, d);
       const key = ops[0] || null;
       const creditos = Object.keys(CATALOG).filter((k) => { const x = CATALOG[k]; return enVenta(s, k) && (x.premium || x.exclusivo) && !x.vip && Number(x.creditos) > 0 && d.da(x); });
       out.push({ req, tipo: 'equipo', key, precio: key ? CATALOG[key].price : 0, minRep: key ? CATALOG[key].minRep : 0,
@@ -2110,6 +2119,54 @@
   function opcionesDependencia(req) {
     const d = DEPS[req];
     return d ? Object.keys(CATALOG).filter((k) => enTienda(k) && d.da(CATALOG[k])).sort() : [];
+  }
+  /* Qué necesita cada equipo tuyo para usarse en este evento y si ya va (para la lista de la preparación). Devuelve
+     { id: [{ rol | key, estado }] }: 'va' (está elegido y le alcanza), 'tienes' (es tuyo pero falta elegirlo), 'ocupado'
+     (los que tienes ya los usa otro equipo elegido) o 'falta' (no lo tienes). key = la pieza: la elegida, la tuya sin elegir o la más barata de la tienda.
+     plan: el plan de cámaras ya calculado (opcional). No cambia nada del estado. */
+  const ROL_DE_CAT = { switcher: 'director', audio: 'sonidista', encoder: 'tecnico_transmision' };
+  function rolesDeEquipo(it) {
+    const out = (it.requiere || []).map(normRole).filter((r) => ROLE_KEYS.includes(r));
+    const op = isCamLike(it) ? manejaCamara(it, CLASE[it.subtipo]) : ROL_DE_CAT[it.cat];
+    if (op && !out.includes(op)) out.push(op);
+    return out;
+  }
+  function necesidades(s, c, equipIds, staffIds, plan) {
+    const van = new Set(equipIds), genteVa = new Set(staffIds);
+    const libres = (s.equip || []).filter((e) => CATALOG[e.type]);
+    const puestos = libres.filter((e) => van.has(e.id));
+    const pl = plan && Array.isArray(plan.bloqueados) && Array.isArray(plan.positions) ? plan : cameraPlan(s, c, [...van], [...genteVa]);
+    const bloq = {}; (pl.bloqueados || []).forEach((b) => { bloq[b.equipId] = b.motivo; });
+    const operadas = new Set((pl.positions || []).filter((p) => p.asignado && p.operado).map((p) => p.equipId));
+    const out = {};
+    libres.forEach((e) => {
+      const it = itemOf(e), va = van.has(e.id), lista = [];
+      const con = va ? puestos : puestos.concat(e);   // lo elegido, contando este equipo
+      (it.requiere || []).forEach((req) => {
+        const d = DEPS[req];
+        if (!d || (d.salta && d.salta(it))) return;
+        const sinLente = bloq[e.id] === 'sin_lente' && !!LENTE_DE[req];
+        const alcanza = (xs) => cubreReq(req, it, con.map(itemOf), xs.map(itemOf));
+        const mia = libres.find((x) => !van.has(x.id) && x.id !== e.id && d.da(itemOf(x)));
+        let estado = 'falta', key = null;
+        // Una cámara elegida que el plan sí puede usar ya tiene sus piezas, aunque a otra igual le falten
+        if ((va && isCamLike(it) && !bloq[e.id]) || (!sinLente && alcanza(con))) { estado = 'va'; key = (puestos.find((x) => x.id !== e.id && d.da(itemOf(x))) || {}).type || null; }
+        else if (mia && (sinLente || alcanza(libres))) { estado = 'tienes'; key = mia.type; }
+        else { const usada = libres.find((x) => x.id !== e.id && d.da(itemOf(x))); if (usada) { estado = 'ocupado'; key = usada.type; } }
+        if (!key) key = masBarato(s, d)[0] || Object.keys(CATALOG).find((k) => d.da(CATALOG[k])) || null;   // lo que no está en la tienda también se nombra
+        if (key) lista.push({ key, estado });
+      });
+      rolesDeEquipo(it).forEach((rol) => {
+        // Camarógrafos y pilotos manejan una cámara cada uno; un operador PTZ, cuatro; los demás puestos, uno basta
+        const cam = isCamLike(it) && manejaCamara(it, CLASE[it.subtipo]) === rol;
+        const need = cam ? Math.ceil(con.filter((x) => isCamLike(itemOf(x)) && rolesDeEquipo(itemOf(x)).includes(rol)).length / (rol === 'operador_ptz' ? 4 : 1)) : 1;
+        const gente = (s.staff || []).filter((p) => normRole(p.role) === rol);
+        const llevas = gente.filter((p) => genteVa.has(p.id)).length;
+        lista.push({ rol, estado: (cam && va && operadas.has(e.id)) || llevas >= need ? 'va' : gente.length > llevas ? 'tienes' : gente.length ? 'ocupado' : 'falta' });
+      });
+      out[e.id] = lista;
+    });
+    return out;
   }
   /* Piezas TUYAS (de la bodega, sin marcar) que hacen funcionar una cámara elegida que no se puede usar: su lente y, si
      también le falta, la fibra (o el generador / el servidor de repeticiones). Prueba con el plan de verdad: primero la
@@ -4280,7 +4337,7 @@
     // Personal internacional
     cursoIntl, cursoIntlCosto, puedeCursoIntl, darCursoIntl, searchStaffIntl, ayudaIntl, intlPersonalDisponible, isIntlExp, nuevoNombre: staffName, INTL_CREDITOS: D.INTL_CREDITOS,
     buy, buyConsumable, repair, sell, repairCost, sellPrice, nextDay, shopByCategory, enVenta, novedades,
-    computeQuality, camGeo, suggestLoadout, estimarOferta, ofertaRecomendada, estrellasDe, lenteFaltante, dependencias, opcionesDependencia, piezasParaCamara, opcionesLente, comboDe, creditosJuego, COMBO_CREDITOS: D.COMBO_CREDITOS, camaraParaPerfil, startEvent, currentIncident, resolveIncident, finishEvent,
+    computeQuality, camGeo, suggestLoadout, estimarOferta, ofertaRecomendada, estrellasDe, lenteFaltante, dependencias, necesidades, opcionesDependencia, piezasParaCamara, opcionesLente, comboDe, creditosJuego, COMBO_CREDITOS: D.COMBO_CREDITOS, camaraParaPerfil, startEvent, currentIncident, resolveIncident, finishEvent,
     empezarReto, resolverReto, // mini retos (js/retos.js)
     elegirOpcion, // imprevistos v2: la opción razonable (bot de pruebas y fantasma de los duelos)
     crewPlan, cameraPlan, validarColocacion, CAMARAS_REGLAS: CAMR, crewReq, requisitosInternacional, normRole, baseWage,
