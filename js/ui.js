@@ -1774,7 +1774,7 @@
       <div class="cond"><span>${T('bodega.estado')}</span><b class="num ${e.condition < 40 ? 'neg' : ''}">${e.condition}%</b></div>${condBar(e.condition)}
       <div class="row2">
         <button class="btn sm ${rgo ? 'dn-rep' : ''}" data-act="repair" data-id="${e.id}" ${rc <= 0 ? 'disabled' : ''}>${I('wrench', 'sm')}${rc > 0 ? M(rc) : T('bodega.nuevo')}</button>
-        ${it.premium || delSrv ? `<button class="btn sm" disabled>${delSrv ? T('bodega.ex_mercado') : T('bodega.no_se_vende')}</button>` : `<button class="btn sm" data-act="sell" data-id="${e.id}" ${oc ? 'disabled' : ''}>${T('bodega.vender', { m: M(G.sellPrice(e)) })}</button>`}</div></div>`;
+        ${it.premium || delSrv || e.regalo ? `<button class="btn sm" disabled>${delSrv ? T('bodega.ex_mercado') : T('bodega.no_se_vende')}</button>` : `<button class="btn sm" data-act="sell" data-id="${e.id}" ${oc ? 'disabled' : ''}>${T('bodega.vender', { m: M(G.sellPrice(e)) })}</button>`}</div></div>`;
   }
   // Tienda de equipos: lo que se ve con la categoría, la búsqueda y el orden elegidos
   function shopHtml(cats, llena, maxEq) {

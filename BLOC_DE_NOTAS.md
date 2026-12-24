@@ -1,10 +1,20 @@
-## Más cámaras en «Tu plan» y cámaras sin cable (24 dic 2026) — envivo-v82
+## Más cámaras en «Tu plan» y cámaras sin cable (24 dic 2026) — envivo-v84
 - Pedidos de Dimitry: «deberíamos poder poner más cámaras en el plan personal, si no qué saca tener las mismas que nos indican» y «para qué hay transmisores inalámbricos si no me deja colocar ninguna cámara inalámbricamente».
 - **Tus cámaras extra:** hasta 4 más por evento, donde el jugador quiera. Suman +2, +2, +1 y +1 de calidad (tope +6) y, con 4 o 5 estrellas, el cliente paga 3 % más por cada una. Tienen que tener quien las maneje, con vista despejada y lejos de las otras cámaras. Nunca son obligatorias y el automático no las usa.
 - **Transmisores:** antes el juego los usaba solo y sin decirlo, en cámaras al hombro. Ahora se toca la cámara y se elige «Con cable» o «Sin cable» (un transmisor por cámara). Suma +1 (tope +2) y deja entrar una cámara de mano donde el cable no puede: pasillos, afuera de la iglesia, junto a los novios, edificios de la calle, pista de autos. La cancha sigue cerrada.
 - Equilibrio: con 60 partidas del bot, la economía y las estrellas del automático salen iguales que antes.
 - Prueba: `tests/test_camaras_extra.js` (lógica, computadora y celular).
 - **Falta:** traducir los textos nuevos (`pos.libre*`, `cam.n.libre`, `cam.r.libre`, `cam.r.sin_cable`, `cam.p.repetida`, `msg.col.transmisor`, `msg.col.sin_tx`, `pe.ex.*`, `pe.w.*`, `res.bono_camaras`) e instalarla en el servidor.
+
+## Equipo caro de regalo al entrar 7 días (24 dic 2026) — envivo-v82
+- Pedido de Dimitry: un equipo bueno y normalmente caro a los 7 días de entrar, siempre.
+- Va dentro del **Premio diario** que ya existía (`js/diario.js`, `server/src/Diario.php`): el día 7, además del dinero y los materiales, da un equipo de $5.450 a $12.500. Se ve desde el día 1 («Día 7: … vale $7.650»).
+- Uno distinto cada semana: switcher Rozz Carbonita, mochila LiveYou LU900, cámara robótica Panasonika UV170, consola Yamaka KL5, intercom ClearKom, furgón de carga, consola Kalrek Brío y furgoneta Sprinto. Al acabar la lista vuelve a empezar (`EQUIPOS`, igual en los dos archivos).
+- Los días no tienen que ser seguidos: si faltas uno, sigues donde ibas. Vale con cuenta y sin cuenta.
+- El regalo llega aunque falte fama, no ocupa cupo de bodega, no paga seguro y no se vende.
+- Dificultad con el bot (60 partidas, el regalo el día 5 del juego): termina la historia 58 contra 59 sin regalo; mediana 78 días contra 80.
+- Pruebas: `tests/test_diario.js` y `server/tests/pruebas_diario.php`. En los 10 idiomas.
+- **Falta:** instalarla en el servidor (con el sí de Dimitry).
 
 ## «Llevar lente» y elegir cuál (24 dic 2026) — envivo-v80
 - Pedido de Dimitry: «si es que tengo me debería poner ahí llevar lente y elegir qué lente en caso que sean de varias medidas».
