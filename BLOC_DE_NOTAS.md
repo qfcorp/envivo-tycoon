@@ -1,3 +1,11 @@
+## Colocar cámaras más fácil y lo que eliges ya no se borra (24 dic 2026) — envivo-v72
+- Reportado por Dimitry con dos capturas («no puedo colocar la cámara», «cuando ya señalé los operadores luego se borran»).
+- **Error principal:** con un dron en el plan, el juego rechazaba cualquier cambio de cámaras («no va» en todas y el aviso del operador del dron). Arreglado en `js/logic.js`.
+- **Más amigable:** al elegir una cámara el plano sube solo a la vista; debajo sale un panel con las tomas donde puede ir («Mejor lugar» primero), flechas para moverla y, donde no va, el motivo. En el celular las cámaras del plano se arrastran con el dedo.
+- **Lo elegido se recuerda:** personas, equipos y plan de cámaras siguen al cerrar, ir a contratar, ir a la Bodega o recargar (en ese aparato). «Elegir lo mejor» solo cambia el paso donde se toca. Si quitas a un camarógrafo, su cámara ya no vuelve a la marca.
+- Prueba: `tests/test_colocar_facil.js` (computadora y celular).
+- **Falta:** traducir los textos nuevos (`pe.ed.q_*`, `pe.ed.no_*`) e instalarla en el servidor (con el sí de Dimitry).
+
 ## Personal y bodega al doble (24 dic 2026) — envivo-v70
 - Pedido de Dimitry. El cupo de personal pasa de **18 a 36** para todos los jugadores (`maxStaff` en `js/logic.js`). La escuela de personal de la sede también da el doble: +2 cada 3 mejoras, tope +6 (`js/sede.js`), o sea **42** como máximo. Vale para las partidas ya empezadas, sin hacer nada.
 - **Bodega:** de **80 a 160** equipos (`maxEquip`); la bodega de la sede da +4 cada 3 mejoras, tope +24, o sea **184** como máximo. Lo comprado con diamantes sigue sin ocupar lugar.
