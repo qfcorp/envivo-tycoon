@@ -565,6 +565,14 @@ final class CatalogoJuego
     'precio' => 200,
     'creditos' => 60,
   ),
+  'ic_radios_motorala' => 
+  array (
+    'cat' => 'intercom',
+    'fama' => 0,
+    'nombre' => 'Motorala Radios (6 radios)',
+    'precio' => 180,
+    'creditos' => 60,
+  ),
   'ic_hollyband_solidkom_c2' => 
   array (
     'cat' => 'intercom',

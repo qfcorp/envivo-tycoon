@@ -24,6 +24,8 @@
   const formal = (ev) => ['misa', 'prensa'].includes(ev.contract.type);
   const conDron = (ev) => ev.equip.some((e) => (G.CATALOG[e.type] || {}).subtipo === 'dron');
   const hayCat = (ev, cat) => ev.equip.some((e) => (G.CATALOG[e.type] || {}).cat === cat);
+  // Solo se corta el intercom de quien lo llevó (sin intercom salen los de js/problemas_reales.js)
+  const conIntercom = (ev) => ev.equip.some((e) => { const it = G.CATALOG[e.type] || {}; return (it.cat === 'intercom' && it.subtipo !== 'radio') || /^ob_/.test(it.subtipo || ''); });
   const nCams = (ev) => ev.equip.filter((e) => (G.CATALOG[e.type] || {}).cat === 'cam').length;
 
   // rol = quién lo puede resolver si no lo haces tú; tv = variante del texto principal (t2) según el evento
@@ -32,7 +34,7 @@
     rt_luces: { reto: 'color', rol: 'shader', when: (ev) => !irl(ev) && !delicado(ev) },
     rt_enfoque: { reto: 'enfocar', rol: 'camarografo', when: () => true },
     rt_consola: { reto: 'secuencia', var: 'consola', rol: 'director', when: (ev) => hayCat(ev, 'switcher') },
-    rt_intercom: { reto: 'secuencia', var: 'camaras', rol: 'director', when: (ev) => nCams(ev) >= 2 },
+    rt_intercom: { reto: 'secuencia', var: 'camaras', rol: 'director', when: (ev) => nCams(ev) >= 2 && conIntercom(ev) },
     rt_zocalos: { reto: 'parejas', rol: 'operador_graficos', when: (ev) => !irl(ev) && !delicado(ev) },
     rt_conteo: { reto: 'pulso', rol: 'director', when: (ev) => !irl(ev) },
     rt_repeticion: { reto: 'pulso', rol: 'operador_repeticion', when: (ev) => deporte(ev) },

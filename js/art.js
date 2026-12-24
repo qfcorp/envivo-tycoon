@@ -1067,7 +1067,7 @@
     analoga: ['console', { channels: 8, screen: false }], digital_chica: ['mixer_rack', { tablet: true }], digital: ['mixer_rack', { screen: true }],
     digital_superficie: ['console', { channels: 12 }], digital_grande: ['console', { channels: 16 }], broadcast: ['console', { channels: 20 }],
     dinamico: 'mic_handheld', 'mics:inalambrico': 'mic_wireless', corbatero: 'lavalier', shotgun: 'shotgun', diadema_comentarista: 'headset',
-    'intercom:inalambrico': 'intercom_wl', inalambrico_digital: 'intercom',
+    radio: 'intercom', 'intercom:inalambrico': 'intercom_wl', inalambrico_digital: 'intercom',
     // Transmisión, cables, energía, vehículos
     encoder_hw: 'encoder', bonding: 'bonding', bonding_broadcast: ['bonding', { big: true }], hotspot: 'hotspot', satelite: 'satellite', tx_video: 'wireless_tx',
     conversor_fibra: 'fiber_converter', cable_fibra_smpte: 'cable_reel', ups: 'ups', generador_portatil: 'generator_inverter', generador_diesel: 'generator',

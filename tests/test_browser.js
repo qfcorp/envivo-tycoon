@@ -7,7 +7,8 @@ const fs = require('fs');
 const { chromium } = require('playwright');
 
 (async () => {
-  // Rendimiento: index.html no debe cargar más de 17 scripts que bloquean la primera pantalla (los demás con defer).
+  // Rendimiento: index.html no debe cargar más de 18 scripts que bloquean la primera pantalla (los demás con defer).
+  // 18 = 17 + js/problemas_reales.js (problemas de producciones reales: también es una extensión de la lógica).
   // 17 = 16 + js/retos.js (mini retos: registra imprevistos y tiene que estar antes de js/ui.js; si no, un evento guardado a medias los perdería).
   // 16 = 15 + js/saga2.js (Temporada 2: es una extensión de la lógica y tiene que registrarse antes de js/ui.js, que abre la partida).
   // 15 = 14 anteriores + js/tema.js (tema navideño por fecha: tiene que correr antes de la primera pintura, si no parpadea).
@@ -15,8 +16,8 @@ const { chromium } = require('playwright');
   {
     const idx = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
     const sync = (idx.match(/<script\b[^>]*\bsrc=[^>]*>/g) || []).filter((t) => !/\b(defer|async)\b/.test(t));
-    if (sync.length > 17) { console.error(`❌ index.html carga ${sync.length} scripts síncronos (máximo 17):\n` + sync.join('\n')); process.exit(1); }
-    console.log(`Scripts síncronos en index.html: ${sync.length} (máximo 16: decoracion.js y saga2.js son una extensión de la lógica y tiene que cargar antes que la partida)`);
+    if (sync.length > 18) { console.error(`❌ index.html carga ${sync.length} scripts síncronos (máximo 18):\n` + sync.join('\n')); process.exit(1); }
+    console.log(`Scripts síncronos en index.html: ${sync.length} (máximo 18: decoracion.js, saga2.js y problemas_reales.js son una extensión de la lógica y tiene que cargar antes que la partida)`);
   }
   const outDir = path.join(__dirname, 'capturas');
   fs.mkdirSync(outDir, { recursive: true });

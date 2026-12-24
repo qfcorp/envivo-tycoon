@@ -1,3 +1,11 @@
+## Problemas de producciones reales (24 dic 2026) — envivo-v96
+- Pedido de Dimitry: que no llevar algo (por ejemplo, comunicación) traiga problemas, con casos de producciones reales.
+- **Hecho:** 11 problemas nuevos que dependen de lo que llevas, radios portátiles baratas ($180) y el aviso «Lo que te falta llevar» en Preparar evento → Equipos. Tres se resuelven jugando (memorizar cámaras, cortar a tiempo y sostener la cámara). En los 10 idiomas. Casos y fuentes: `docs/PROBLEMAS_REALES.md`.
+- **Dificultad medida:** 400 partidas simuladas antes y después: la historia la terminan 93 % y 92,8 %; quiebra 6,5 % en las dos.
+- Prueba: `tests/test_problemas_reales.js`.
+- Dimitry dio el sí para unirla e instalarla (24 dic 2026).
+- **Falta:** la próxima tanda de casos: al final de `docs/PROBLEMAS_REALES.md`.
+
 ## La fama ya llega al servidor (24 dic 2026) — solo servidor
 - Error que ya venía de antes: el juego nunca mandaba la fama, así que todos tenían 0 en los rankings, las asociaciones, los duelos y la sede oficial.
 - **Arreglo:** el servidor toma la fama de cada partida que se guarda (`Social::aplicarFama`, desde `Partidas::guardar`). No hay que actualizar el juego.

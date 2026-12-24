@@ -898,7 +898,7 @@
     ptz: { ok: (x) => eqOf(x, (it) => CLASE[it.subtipo] === 'ptz').length >= 1 },
     encoder2: { ok: (x) => eqOf(x, (it) => it.cat === 'encoder').length >= 2 },
     graficos: { ok: (x) => eqOf(x, (it) => it.cat === 'graphics').length >= 1 && x.staff.some((p) => normRole(p.role) === 'operador_graficos') },
-    intercom: { ok: (x) => eqOf(x, (it) => it.cat === 'intercom' || (it.cat === 'vehicle' && /^ob/.test(it.subtipo))).length >= 1 },
+    intercom: { ok: (x) => eqOf(x, (it) => (it.cat === 'intercom' && it.subtipo !== 'radio') || (it.cat === 'vehicle' && /^ob/.test(it.subtipo))).length >= 1 },
     maletas: { ok: (x) => eqOf(x, (it) => it.cat === 'case').length >= 1 },
     bonding: { ok: (x) => eqOf(x, (it) => it.cat === 'encoder' && /bonding/.test(it.subtipo)).length >= 1 },
     iso: { ok: (x) => eqOf(x, (it) => it.cat === 'switcher' && it.q >= 2).length >= 1 },
@@ -2403,7 +2403,7 @@
     }
     // Intercom en eventos grandes
     if (diff >= 4 && contract.cams >= 3) {
-      const ic = equip.some((e) => itemOf(e).cat === 'intercom') || ob > 0;
+      const ic = equip.some((e) => itemOf(e).cat === 'intercom' && itemOf(e).subtipo !== 'radio') || ob > 0; // las radios no bastan
       q += add(ic ? 'parte.intercom' : 'parte.sin_intercom', ic ? Q.intercom : -Q.intercom);
     }
     // Falta de personal (roles que no se cuentan arriba)
@@ -2534,7 +2534,7 @@
     const has = (r) => s.staff.some((p) => normRole(p.role) === r);
     if ((req0.operador_repeticion || [0, 0])[1] > 0 && has('operador_repeticion')) takeSalvo((it) => it.cat === 'replay');
     if ((req0.operador_graficos || [0, 0])[1] > 0 && has('operador_graficos')) takeSalvo((it) => it.cat === 'graphics');
-    if (c.diff >= 3 && c.cams >= 3) takeSalvo((it) => it.cat === 'intercom');
+    if (c.cams >= 2) takeSalvo((it) => it.cat === 'intercom');
     if (c.diff >= 3 && cams.length >= 3) takeSalvo((it) => it.subtipo === 'multiviewer');
     if (sys && has('shader')) takeSalvo((it) => it.subtipo === 'referencia');
     if (perf('hombro') && c.diff >= 3) take((it) => it.cat === 'wireless');
@@ -3613,7 +3613,8 @@
 
   /* Variedad de los imprevistos (dimi, 24-dic-2026: "no siempre los mismos, el cable, el micrófono"). Solo en la partida:
      en un intento en línea el sorteo no cambia (el servidor lo repite igual). s.incVistos = claves que salieron, la última al final. */
-  const FAMILIA = { cable_pisado: 'cable', pieza: 'bateria', senal: 'internet', tmp_red: 'internet', evs_bengalas: 'bengalas', evs_lluvia: 'lluvia' };
+  const FAMILIA = { cable_pisado: 'cable', pieza: 'bateria', senal: 'internet', tmp_red: 'internet', evs_bengalas: 'bengalas', evs_lluvia: 'lluvia',
+    real_sin_intercom: 'rt_intercom', real_intercom_mudo: 'rt_intercom', real_al_aire: 'rt_intercom', real_router: 'internet', real_pc_congelada: 'internet', real_tribuna: 'rt_viento', real_cabina_muda: 'narrador' };
   const CLASICOS = ['cable', 'cable_pisado', 'acople', 'bateria', 'pieza', 'entrevista'];
   const familiaInc = (k) => FAMILIA[k] || k;
   function pesoVariedad(s, k) {
