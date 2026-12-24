@@ -1,3 +1,10 @@
+## Problemas de producciones reales (24 dic 2026) — envivo-v73
+- Pedido de Dimitry: que no llevar algo (por ejemplo, comunicación) traiga problemas, con casos de producciones reales.
+- **Hecho:** 11 problemas nuevos que dependen de lo que llevas, radios portátiles baratas ($180) y el aviso «Lo que te falta llevar» en Preparar evento → Equipos. En los 10 idiomas. Casos y fuentes: `docs/PROBLEMAS_REALES.md`.
+- **Dificultad medida:** 400 partidas simuladas antes y después: 97,8 % y 98,3 % terminan la historia, quiebra 1,8 % en las dos.
+- Prueba: `tests/test_problemas_reales.js`.
+- **Falta:** unirla e instalarla en el servidor (con el sí de Dimitry). Próxima tanda de casos: al final de `docs/PROBLEMAS_REALES.md`.
+
 ## Personal y bodega al doble (24 dic 2026) — envivo-v70
 - Pedido de Dimitry. El cupo de personal pasa de **18 a 36** para todos los jugadores (`maxStaff` en `js/logic.js`). La escuela de personal de la sede también da el doble: +2 cada 3 mejoras, tope +6 (`js/sede.js`), o sea **42** como máximo. Vale para las partidas ya empezadas, sin hacer nada.
 - **Bodega:** de **80 a 160** equipos (`maxEquip`); la bodega de la sede da +4 cada 3 mejoras, tope +24, o sea **184** como máximo. Lo comprado con diamantes sigue sin ocupar lugar.

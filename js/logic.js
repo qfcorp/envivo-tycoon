@@ -830,7 +830,7 @@
     ptz: { ok: (x) => eqOf(x, (it) => CLASE[it.subtipo] === 'ptz').length >= 1 },
     encoder2: { ok: (x) => eqOf(x, (it) => it.cat === 'encoder').length >= 2 },
     graficos: { ok: (x) => eqOf(x, (it) => it.cat === 'graphics').length >= 1 && x.staff.some((p) => normRole(p.role) === 'operador_graficos') },
-    intercom: { ok: (x) => eqOf(x, (it) => it.cat === 'intercom' || (it.cat === 'vehicle' && /^ob/.test(it.subtipo))).length >= 1 },
+    intercom: { ok: (x) => eqOf(x, (it) => (it.cat === 'intercom' && it.subtipo !== 'radio') || (it.cat === 'vehicle' && /^ob/.test(it.subtipo))).length >= 1 },
     maletas: { ok: (x) => eqOf(x, (it) => it.cat === 'case').length >= 1 },
     bonding: { ok: (x) => eqOf(x, (it) => it.cat === 'encoder' && /bonding/.test(it.subtipo)).length >= 1 },
     iso: { ok: (x) => eqOf(x, (it) => it.cat === 'switcher' && it.q >= 2).length >= 1 },
@@ -2140,7 +2140,7 @@
     }
     // Intercom en eventos grandes
     if (diff >= 4 && contract.cams >= 3) {
-      const ic = equip.some((e) => itemOf(e).cat === 'intercom') || ob > 0;
+      const ic = equip.some((e) => itemOf(e).cat === 'intercom' && itemOf(e).subtipo !== 'radio') || ob > 0; // las radios no bastan
       q += add(ic ? 'parte.intercom' : 'parte.sin_intercom', ic ? Q.intercom : -Q.intercom);
     }
     // Falta de personal (roles que no se cuentan arriba)
@@ -2262,7 +2262,7 @@
     const has = (r) => s.staff.some((p) => normRole(p.role) === r);
     if ((req0.operador_repeticion || [0, 0])[1] > 0 && has('operador_repeticion')) take((it) => it.cat === 'replay');
     if ((req0.operador_graficos || [0, 0])[1] > 0 && has('operador_graficos')) take((it) => it.cat === 'graphics');
-    if (c.diff >= 3 && c.cams >= 3) take((it) => it.cat === 'intercom');
+    if (c.cams >= 2) take((it) => it.cat === 'intercom');
     if (c.diff >= 3 && cams.length >= 3) take((it) => it.subtipo === 'multiviewer');
     if (sys && has('shader')) take((it) => it.subtipo === 'referencia');
     if (perf('hombro') && c.diff >= 3) take((it) => it.cat === 'wireless');

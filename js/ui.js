@@ -3059,6 +3059,14 @@
     if (!plata.length) { const v = btnVer(fs); if (v) bs.push(v.replace('class="btn"', 'class="btn sm camav-b"')); }
     return h + (bs.length ? `<div class="bq-acc">${bs.join('')}</div>` : '');
   }
+  // Lo que no llevas y puede volverse un problema en este evento (js/problemas_reales.js): sin intercom, sin UPS...
+  function riesgosHtml(c, staff, equip) {
+    const PR = window.ProblemasReales;
+    const l = PR ? PR.riesgos(S, c, staff, equip) : [];
+    if (!l.length) return '';
+    const t = (k) => esc(TL(G.tx('real.riesgo.' + k)));
+    return `<div class="riesgos-real" role="note"><b class="small">${I('tip', 'sm')} ${t('titulo')}</b><ul>${l.map((r) => `<li class="small${r.mal ? ' mal' : ''}" data-riesgo="${esc(r.k)}">${t(r.k)}${r.tiene ? ` <span class="rr-tienes">${t('tienes')}</span>` : ''}</li>`).join('')}</ul></div>`;
+  }
   function bloqueadosHtml(camP, c, equip) {
     const bl = (camP && Array.isArray(camP.bloqueados)) ? camP.bloqueados.slice() : [];
     // Tus cámaras que no se eligieron porque no funcionarían con nada de lo que tienes
@@ -3206,7 +3214,7 @@
     const resumenSel = `<div class="pp-res small"><span>${T('nav2.llevas', { p: `<b class="num">${N(staff.length)}</b>`, e: `<b class="num">${N(equip.length)}</b>` })}</span>${pos0.length ? `<span>${T('nav2.posiciones', { n: `<b class="num">${N(cubiertas)}</b>`, t: N(pos0.length) })}</span>` : ''}</div>`;
     const calcDe = {
       personal: `${crewHtml ? `<div class="planev">${crewHtml}</div>` : ''}${c.internacional ? ayudaIntlHtml(c, prep.staff) : ''}`,
-      equipos: bloqHtml,
+      equipos: riesgosHtml(c, staff, equip) + bloqHtml,
       mov: window.Movilizacion ? window.Movilizacion.seccionPrep(ctxInicio(), c, [...prep.staff], [...prep.equip]) : '',
       // Lo que no se puede usar (y cómo arreglarlo) va en "Equipos"; aquí el plano, los avisos de cámaras y operadores
       camaras: `${camHtml || avisos || sinOp ? `<div class="planev">${camHtml}${avisos}${sinOp}</div>` : ''}`,
