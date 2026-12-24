@@ -1,10 +1,18 @@
-## Equipos nuevos cada 15 días (24 dic 2026) — envivo-v86
+## Equipos nuevos cada 15 días (24 dic 2026) — envivo-v87
 - Pedido de Dimitry: cada 15 días entran equipos nuevos, unos **normales** (dinero del juego) y uno **exclusivo que solo se consigue con diamantes** (Edición Platino).
 - Ya están cargadas **6 entregas** (12 normales + 6 Platino). Salen solas por fecha: 27 dic 2026, 11 ene, 26 ene, 10 feb, 25 feb y 12 mar 2027. No hay que actualizar el juego en cada una.
 - En la tienda: pestaña «Nuevos», etiqueta NUEVO y la fecha de la próxima entrega. En Inicio, un aviso que se va al verlo. En los 10 idiomas.
 - Los Platino no dan más calidad que lo mejor de su clase: se gastan y se reparan a la mitad y ocupan menos bultos.
 - El servidor tampoco los vende antes de su fecha (hora de Ecuador).
 - **Falta:** cargar más entregas antes del **27 mar 2027**. Cómo hacerlo: `docs/EQUIPOS_NUEVOS.md`. Prueba: `tests/test_equipos_nuevos.js`.
+
+## Más cámaras en «Tu plan» y cámaras sin cable (24 dic 2026) — envivo-v86
+- Pedidos de Dimitry: «deberíamos poder poner más cámaras en el plan personal, si no qué saca tener las mismas que nos indican» y «para qué hay transmisores inalámbricos si no me deja colocar ninguna cámara inalámbricamente».
+- **Tus cámaras extra:** hasta 4 más por evento, donde el jugador quiera. Suman +2, +2, +1 y +1 de calidad (tope +6) y, con 4 o 5 estrellas, el cliente paga 3 % más por cada una. Tienen que tener quien las maneje, con vista despejada y lejos de las otras cámaras. Nunca son obligatorias y el automático no las usa.
+- **Transmisores:** antes el juego los usaba solo y sin decirlo, en cámaras al hombro. Ahora se toca la cámara y se elige «Con cable» o «Sin cable» (un transmisor por cámara). Suma +1 (tope +2) y deja entrar una cámara de mano donde el cable no puede: pasillos, afuera de la iglesia, junto a los novios, edificios de la calle, pista de autos. La cancha sigue cerrada.
+- Equilibrio: con 60 partidas del bot, la economía y las estrellas del automático salen iguales que antes.
+- Prueba: `tests/test_camaras_extra.js` (lógica, computadora y celular).
+- **Falta:** traducir los textos nuevos (`pos.libre*`, `cam.n.libre`, `cam.r.libre`, `cam.r.sin_cable`, `cam.p.repetida`, `msg.col.transmisor`, `msg.col.sin_tx`, `pe.ex.*`, `pe.w.*`, `res.bono_camaras`) e instalarla en el servidor.
 
 ## Las compras de prueba ya no se suman (24 dic 2026) — solo servidor
 - Pedido de Dimitry: que el Centro de Control no sume las compras de prueba («exacto no se suman»). Solo hay una: Fondo de crecimiento $19,99 del 2 dic, Sandbox del App Store.
@@ -21,6 +29,7 @@
 - Prueba: `tests/test_renta_estudio.js`.
 - **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
 
+
 ## Equipo caro de regalo al entrar 7 días (24 dic 2026) — envivo-v82
 - Pedido de Dimitry: un equipo bueno y normalmente caro a los 7 días de entrar, siempre.
 - Va dentro del **Premio diario** que ya existía (`js/diario.js`, `server/src/Diario.php`): el día 7, además del dinero y los materiales, da un equipo de $5.450 a $12.500. Se ve desde el día 1 («Día 7: … vale $7.650»).
@@ -30,6 +39,7 @@
 - Dificultad con el bot (60 partidas, el regalo el día 5 del juego): termina la historia 58 contra 59 sin regalo; mediana 78 días contra 80.
 - Pruebas: `tests/test_diario.js` y `server/tests/pruebas_diario.php`. En los 10 idiomas.
 - **Falta:** instalarla en el servidor (con el sí de Dimitry).
+
 ## «Llevar lente» y elegir cuál (24 dic 2026) — envivo-v80
 - Pedido de Dimitry: «si es que tengo me debería poner ahí llevar lente y elegir qué lente en caso que sean de varias medidas».
 - **Hecho:** en «Cámaras que no se pueden usar» sale «Llevar lente»; si tienes varios modelos que le sirven, se escoge cuál. «Lentes de tus cámaras» permite cambiar el que se puso solo. El lente box lleva también su adaptador y su soporte.
