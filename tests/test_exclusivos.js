@@ -28,6 +28,7 @@ function bien(c, msg) { if (c) { aciertos++; console.log('✅', msg); } else { f
 const PREMIUM = JSON.parse(execFileSync('php', ['-r', `require ${JSON.stringify(path.join(RAIZ, 'server/src/Catalogo.php'))};
   $m = [];
   foreach (\\EnVivo\\Catalogo::PREMIUM as $id => $x) {
+    if (!empty($x['sale'])) continue;   // los nuevos de cada 15 días: tests/test_equipos_nuevos.js
     $tipo = $x['tipo'] ?? ($x['entrega']['tipo'] === 'item' ? (!empty($x['vip']) ? 'vip' : 'equipo') : 'consumo');
     $m[] = ['id' => $id, 'nombre' => $x['nombre'], 'detalle' => $x['detalle'], 'creditos' => $x['creditos'], 'vip' => !empty($x['vip']), 'tipo' => $tipo, 'entrega' => $x['entrega']];
   }
@@ -79,7 +80,7 @@ async function abrir(browser, caso) {
     return route.fulfill({ status: 404, body: '' });
   });
   await page.addInitScript(() => { try { localStorage.setItem('envivo_guia_v1', '"hecha"'); } catch (e) { /* nada */ } });
-  await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  await page.goto(BASE + '/?fecha=2026-12-20', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__game && window.__game.state && window.Api && window.Api.disponible !== null, null, { timeout: 10000 });
   for (let k = 0; k < 4; k++) {
     const b = page.locator('#overlay.on [data-act="close"], #overlay.on [data-act="close-dia"], #overlay.on [data-act="close-story"]');

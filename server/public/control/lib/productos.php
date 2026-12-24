@@ -49,7 +49,7 @@ function cc_t_productos(): string
 
     // Exclusivos con créditos (solo lectura)
     $h .= '<section class="panel"><h2>Exclusivos con créditos</h2><p class="tenue">Por ahora se cambian en <code>Catalogo.php</code> (PREMIUM).</p>'
-        . cc_tabla(['Id', 'Nombre', 'Cuesta', 'Tipo'], array_map(fn($id, $x) => [e($id), e($x['nombre']), cc_num($x['creditos']) . ' créditos',
+        . cc_tabla(['Id', 'Nombre', 'Cuesta', 'Tipo'], array_map(fn($id, $x) => [e($id), e($x['nombre']) . (Catalogo::enVenta($x) ? '' : ' ' . cc_chip('sale el ' . $x['sale'], 'aviso')), cc_num($x['creditos']) . ' créditos',
             e($x['tipo'] ?? ($x['entrega']['tipo'] === 'item' ? (!empty($x['vip']) ? 'equipo VIP' : 'equipo') : 'consumo'))], array_keys(Catalogo::PREMIUM), Catalogo::PREMIUM), '', 'tabla-premium') . '</section>';
 
     $aud = Db::todas("SELECT * FROM auditoria WHERE accion IN ('producto_editar', 'producto_restaurar', 'oferta_crear', 'oferta_terminar') ORDER BY id DESC LIMIT 20");

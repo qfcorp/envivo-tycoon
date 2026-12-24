@@ -56,11 +56,12 @@
   /* Lo que el servidor deja llevar (server/src/Festival.php: equipoJuego() y EQUIPOS_SERVIDOR).
      Equipos del juego: todo el catálogo (js/datos.js); máximo por tipo según su categoría (lo que no está: 1) y fama mínima. */
   const MAX_CAT = { cam: 4, lens: 4, support: 4, wireless: 4, mics: 4, cable: 2, power: 2, rain: 2 };
-  const SRV_CAT = { dron4k: 'cam', grua: 'cam', vip_cam8k: 'cam', unidad_movil: 'switcher', vip_switcher: 'switcher', generador: 'power', vip_satelital: 'internet' };
+  const SRV_CAT = { dron4k: 'cam', grua: 'cam', vip_cam8k: 'cam', unidad_movil: 'switcher', vip_switcher: 'switcher', generador: 'power', vip_satelital: 'internet',
+    nv_ptz_4k: 'cam', nv_aranacam: 'cam', nv_estabilizador: 'support', nv_central_solar: 'power', nv_dron_fpv: 'cam', nv_unidad_4k: 'switcher' };   // nv_*: Edición Platino
   const itemDe = (t) => { const G = root.Game; return (G && G.CATALOG && G.CATALOG[t]) || null; };
   const CAT = new Proxy({}, { get: (o, t) => SRV_CAT[t] || (itemDe(t) || {}).cat });
   const MAX_TIPO = new Proxy({}, { get: (o, t) => (SRV_CAT[t] ? 9 : itemDe(t) ? (MAX_CAT[itemDe(t).cat] || 1) : 0) });
-  const SERVIDOR = ['dron4k', 'grua', 'vip_cam8k', 'unidad_movil', 'vip_switcher', 'generador', 'vip_satelital'];
+  const SERVIDOR = Object.keys(SRV_CAT);
   // Posiciones de los 6 escenarios en el mapa (viewBox 360x240)
   const POS = { 1: [180, 50], 2: [64, 92], 3: [296, 92], 4: [74, 176], 5: [286, 176], 6: [180, 128] };
 
