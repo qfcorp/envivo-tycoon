@@ -705,6 +705,11 @@
   .mv-dentro{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
   .mv-pz,.mv-fila{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);min-width:0}
   .mv-pz b,.mv-pz small{display:block} .mv-pz small{color:var(--muted);font-size:12px;line-height:1.3}
+  .mv-le{color:var(--amber)} .mv-faltas{margin-bottom:10px} .mv-falta{border-color:var(--amber)} .mv-bts{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex:none} .mv-bts .btn{width:auto;white-space:nowrap}
+  .mv-listo{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;color:var(--green)}
+  .mv-puestos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-bottom:8px}
+  .mv-pu{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px} .mv-pu>.num{font-size:18px;flex:none} .mv-pu.lleno>.num{color:var(--amber)} .mv-pu small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+  .mv-pz .grow{min-width:0} .mv-pz .btn{width:auto;flex:none}
   .mv-fila{margin-bottom:6px} .mv-fila .btn{width:auto;flex:none}
   .mv-banner{display:flex;align-items:center;gap:10px;padding:10px;margin:8px 0;border:1px solid var(--amber);border-radius:12px;background:var(--panel2);font-size:14px} .mv-banner .btn{width:auto;flex:none}
   .nec>span{display:inline-flex;align-items:flex-start;gap:4px}
@@ -2513,6 +2518,20 @@
     "movil.dentro_det": "It counts on its own when you take the van. It wears out and gets repaired with it. No cameras included: mount your own.",
     "movil.extra_t": "Extra gear",
     "movil.extra_det": "Whatever you mount travels with the van: it takes no warehouse space, adds no cargo and is selected automatically when you take it.",
+    "movil.puestos": "Camera spots",
+    "movil.puestos_det": "A camera, its lens and its tripod share one spot.",
+    "movil.otros": "Other gear",
+    "movil.otros_det": "Generator, cranes, drones, transmitters, microphones and more.",
+    "movil.mejorar": "Upgrade",
+    "movil.mejora_t": "Upgrade: {que}",
+    "movil.mejora_det": "You trade in {item}, valued used at {m}. You only pay the difference.",
+    "movil.pagar": "Pay {m}",
+    "movil.falta_t": "What it still needs",
+    "movil.falta_det": "Based on the cameras and gear mounted in it.",
+    "movil.falta_nada": "It has everything it needs to go out.",
+    "movil.le_falta": "Still needs:",
+    "movil.subir_tengo": "Mount what I already own",
+    "movil.comprar_m": "Buy {m}",
     "movil.bajar": "Remove",
     "movil.subir": "Mount",
     "movil.vacia": "Nothing mounted yet.",
@@ -4205,9 +4224,11 @@
     "msg.como_nuevo": "It's as good as new.",
     "msg.reparar_cuesta": "Repairing costs {monto}.",
     "msg.quedo_nuevo": "Good as new.",
-    "msg.movil_llena": "{movil} has no free slots. Remove something first.",
+    "msg.movil_llena": "{movil} has no room left for that type of gear. Remove something first.",
     "msg.movil_subio": "{item} is now mounted in {movil}.",
     "msg.movil_bajo": "{item} is back in the warehouse.",
+    "msg.movil_mejoro": "{item} is now installed in {movil}.",
+    "log.movil_mejora": "{movil}: you swapped {viejo} for {item} ({monto}).",
     "msg.vendido": "Sold for {monto}.",
     "msg.evento_en_curso": "An event is already underway.",
     "msg.juego_terminado": "Game over.",
@@ -7840,6 +7861,20 @@
     "movil.dentro_det": "Conta sozinho quando você leva a unidade móvel. Gasta e é consertado junto com ela. Não traz câmeras: monte as suas.",
     "movil.extra_t": "Equipamento extra",
     "movil.extra_det": "O que você montar viaja com a unidade móvel: não ocupa o depósito, não soma volumes e é marcado sozinho ao levá-la.",
+    "movil.puestos": "Lugares de câmera",
+    "movil.puestos_det": "A câmera, a lente e o tripé ocupam um só lugar.",
+    "movil.otros": "Outros equipamentos",
+    "movil.otros_det": "Gerador, gruas, drones, transmissores, microfones e mais.",
+    "movil.mejorar": "Melhorar",
+    "movil.mejora_t": "Melhorar: {que}",
+    "movil.mejora_det": "Você entrega {item} e recebe {m} por ele, como usado. Paga só a diferença.",
+    "movil.pagar": "Pagar {m}",
+    "movil.falta_t": "O que falta",
+    "movil.falta_det": "Conforme as câmeras e os equipamentos montados.",
+    "movil.falta_nada": "Tem tudo o que precisa para sair.",
+    "movil.le_falta": "Falta:",
+    "movil.subir_tengo": "Montar o que já tenho",
+    "movil.comprar_m": "Comprar {m}",
     "movil.bajar": "Tirar",
     "movil.subir": "Montar",
     "movil.vacia": "Nada montado ainda.",
@@ -9040,9 +9075,11 @@
     "msg.como_nuevo": "Está novinho.",
     "msg.reparar_cuesta": "O conserto custa {monto}.",
     "msg.quedo_nuevo": "Ficou novinho.",
-    "msg.movil_llena": "{movil} não tem espaços livres. Tire algo primeiro.",
+    "msg.movil_llena": "{movil} não tem mais espaço para esse tipo de equipamento. Tire algo primeiro.",
     "msg.movil_subio": "{item} já está montado em {movil}.",
     "msg.movil_bajo": "{item} voltou para o depósito.",
+    "msg.movil_mejoro": "{item} já está instalado em {movil}.",
+    "log.movil_mejora": "{movil}: você trocou {viejo} por {item} ({monto}).",
     "msg.vendido": "Vendido: {monto}.",
     "msg.evento_en_curso": "Já tem um evento rolando.",
     "msg.juego_terminado": "Fim de jogo.",
@@ -12686,6 +12723,20 @@
     "movil.dentro_det": "Compte tout seul quand tu emmènes le car régie. S’use et se répare avec lui. Sans caméras : monte les tiennes.",
     "movil.extra_t": "Matériel en plus",
     "movil.extra_det": "Ce que tu montes voyage avec le car régie : pas de place prise à l’entrepôt, pas de bagages en plus, et c’est coché tout seul quand tu l’emmènes.",
+    "movil.puestos": "Places caméra",
+    "movil.puestos_det": "La caméra, son objectif et son trépied prennent une seule place.",
+    "movil.otros": "Autre matériel",
+    "movil.otros_det": "Groupe électrogène, grues, drones, émetteurs, micros et plus.",
+    "movil.mejorar": "Améliorer",
+    "movil.mejora_t": "Améliorer : {que}",
+    "movil.mejora_det": "Tu rends {item}, repris d’occasion à {m}. Tu ne paies que la différence.",
+    "movil.pagar": "Payer {m}",
+    "movil.falta_t": "Ce qu’il manque",
+    "movil.falta_det": "Selon les caméras et le matériel montés à bord.",
+    "movil.falta_nada": "Il a tout ce qu’il faut pour partir.",
+    "movil.le_falta": "Il manque :",
+    "movil.subir_tengo": "Monter ce que j’ai déjà",
+    "movil.comprar_m": "Acheter {m}",
     "movil.bajar": "Retirer",
     "movil.subir": "Monter",
     "movil.vacia": "Rien de monté pour l’instant.",
@@ -13886,9 +13937,11 @@
     "msg.como_nuevo": "Il est comme neuf.",
     "msg.reparar_cuesta": "La réparation coûte {monto}.",
     "msg.quedo_nuevo": "Comme neuf.",
-    "msg.movil_llena": "{movil} n’a plus d’emplacement libre. Retire d’abord quelque chose.",
+    "msg.movil_llena": "{movil} n’a plus de place pour ce type de matériel. Retire d’abord quelque chose.",
     "msg.movil_subio": "{item} est monté dans {movil}.",
     "msg.movil_bajo": "{item} est de retour à l’entrepôt.",
+    "msg.movil_mejoro": "{item} est installé dans {movil}.",
+    "log.movil_mejora": "{movil} : tu as remplacé {viejo} par {item} ({monto}).",
     "msg.vendido": "Vendu pour {monto}.",
     "msg.evento_en_curso": "Un événement est déjà en cours.",
     "msg.juego_terminado": "Partie terminée.",
@@ -17532,6 +17585,20 @@
     "movil.dentro_det": "Zählt automatisch, wenn du den Ü-Wagen mitnimmst. Nutzt sich mit ihm ab und wird mit ihm repariert. Kameras sind nicht dabei: Bau deine eigenen ein.",
     "movil.extra_t": "Zusatzgeräte",
     "movil.extra_det": "Was du einbaust, fährt im Ü-Wagen mit: Es braucht keinen Lagerplatz, zählt nicht als Gepäck und wird automatisch ausgewählt.",
+    "movil.puestos": "Kameraplätze",
+    "movil.puestos_det": "Kamera, Objektiv und Stativ teilen sich einen Platz.",
+    "movil.otros": "Andere Geräte",
+    "movil.otros_det": "Generator, Kräne, Drohnen, Sender, Mikrofone und mehr.",
+    "movil.mejorar": "Aufrüsten",
+    "movil.mejora_t": "Aufrüsten: {que}",
+    "movil.mejora_det": "Du gibst {item} in Zahlung, gebraucht {m} wert. Du zahlst nur die Differenz.",
+    "movil.pagar": "{m} zahlen",
+    "movil.falta_t": "Was noch fehlt",
+    "movil.falta_det": "Je nach eingebauten Kameras und Geräten.",
+    "movil.falta_nada": "Alles da, was er zum Losfahren braucht.",
+    "movil.le_falta": "Es fehlt:",
+    "movil.subir_tengo": "Einbauen, was ich schon habe",
+    "movil.comprar_m": "Kaufen {m}",
     "movil.bajar": "Ausbauen",
     "movil.subir": "Einbauen",
     "movil.vacia": "Noch nichts eingebaut.",
@@ -18733,9 +18800,11 @@
     "msg.como_nuevo": "Ist wie neu.",
     "msg.reparar_cuesta": "Reparieren kostet {monto}.",
     "msg.quedo_nuevo": "Wieder wie neu.",
-    "msg.movil_llena": "{movil} hat keine freien Plätze. Bau zuerst etwas aus.",
+    "msg.movil_llena": "{movil} hat keinen Platz mehr für diese Art von Gerät. Bau zuerst etwas aus.",
     "msg.movil_subio": "{item} ist jetzt in {movil} eingebaut.",
     "msg.movil_bajo": "{item} ist wieder im Lager.",
+    "msg.movil_mejoro": "{item} ist jetzt in {movil} installiert.",
+    "log.movil_mejora": "{movil}: {viejo} gegen {item} getauscht ({monto}).",
     "msg.vendido": "Für {monto} verkauft.",
     "msg.evento_en_curso": "Es läuft schon ein Event.",
     "msg.juego_terminado": "Spiel vorbei.",
@@ -22379,6 +22448,20 @@
     "movil.dentro_det": "Conta da solo quando porti la regia mobile. Si usura e si ripara con lei. Non ha telecamere: monta le tue.",
     "movil.extra_t": "Attrezzatura extra",
     "movil.extra_det": "Ciò che monti viaggia con la regia mobile: non occupa il magazzino, non aggiunge colli e si seleziona da solo quando la porti.",
+    "movil.puestos": "Posti telecamera",
+    "movil.puestos_det": "Telecamera, obiettivo e treppiede occupano un solo posto.",
+    "movil.otros": "Altra attrezzatura",
+    "movil.otros_det": "Generatore, gru, droni, trasmettitori, microfoni e altro.",
+    "movil.mejorar": "Migliora",
+    "movil.mejora_t": "Migliora: {que}",
+    "movil.mejora_det": "Dai indietro {item}, valutato usato {m}. Paghi solo la differenza.",
+    "movil.pagar": "Paga {m}",
+    "movil.falta_t": "Cosa manca",
+    "movil.falta_det": "In base alle telecamere e all’attrezzatura montate.",
+    "movil.falta_nada": "Ha tutto quello che serve per partire.",
+    "movil.le_falta": "Manca:",
+    "movil.subir_tengo": "Monta ciò che ho già",
+    "movil.comprar_m": "Compra {m}",
     "movil.bajar": "Togli",
     "movil.subir": "Monta",
     "movil.vacia": "Non hai ancora montato nulla.",
@@ -23579,9 +23662,11 @@
     "msg.como_nuevo": "È come nuovo.",
     "msg.reparar_cuesta": "La riparazione costa {monto}.",
     "msg.quedo_nuevo": "Tornato come nuovo.",
-    "msg.movil_llena": "{movil} non ha posti liberi. Togli prima qualcosa.",
+    "msg.movil_llena": "{movil} non ha più posto per questo tipo di attrezzatura. Togli prima qualcosa.",
     "msg.movil_subio": "{item} è montato in {movil}.",
     "msg.movil_bajo": "{item} è tornato in magazzino.",
+    "msg.movil_mejoro": "{item} è installato in {movil}.",
+    "log.movil_mejora": "{movil}: hai cambiato {viejo} con {item} ({monto}).",
     "msg.vendido": "Venduto per {monto}.",
     "msg.evento_en_curso": "C'è già un evento in corso.",
     "msg.juego_terminado": "Partita finita.",
@@ -27225,6 +27310,20 @@
     "movil.dentro_det": "Считается само, когда ты берёшь ПТС. Изнашивается и чинится вместе с ней. Камер внутри нет: установи свои.",
     "movil.extra_t": "Дополнительная техника",
     "movil.extra_det": "Всё установленное едет в ПТС: не занимает склад, не добавляет груза и отмечается само, когда ты её берёшь.",
+    "movil.puestos": "Места для камер",
+    "movil.puestos_det": "Камера, её объектив и штатив занимают одно место.",
+    "movil.otros": "Другая техника",
+    "movil.otros_det": "Генератор, краны, дроны, передатчики, микрофоны и прочее.",
+    "movil.mejorar": "Улучшить",
+    "movil.mejora_t": "Улучшить: {que}",
+    "movil.mejora_det": "Сдаёшь {item} как б/у за {m}. Доплачиваешь только разницу.",
+    "movil.pagar": "Заплатить {m}",
+    "movil.falta_t": "Чего не хватает",
+    "movil.falta_det": "С учётом установленных камер и техники.",
+    "movil.falta_nada": "Есть всё, что нужно для выезда.",
+    "movil.le_falta": "Не хватает:",
+    "movil.subir_tengo": "Установить то, что уже есть",
+    "movil.comprar_m": "Купить {m}",
     "movil.bajar": "Снять",
     "movil.subir": "Установить",
     "movil.vacia": "Пока ничего не установлено.",
@@ -28425,9 +28524,11 @@
     "msg.como_nuevo": "Как новое.",
     "msg.reparar_cuesta": "Ремонт стоит {monto}.",
     "msg.quedo_nuevo": "Теперь как новое.",
-    "msg.movil_llena": "{movil}: свободных мест нет. Сначала сними что-нибудь.",
+    "msg.movil_llena": "{movil}: для такой техники мест больше нет. Сначала сними что-нибудь.",
     "msg.movil_subio": "{item} теперь здесь: {movil}.",
     "msg.movil_bajo": "{item} снова на складе.",
+    "msg.movil_mejoro": "{item} теперь здесь: {movil}.",
+    "log.movil_mejora": "{movil}: {viejo} заменено на {item} ({monto}).",
     "msg.vendido": "Продано за {monto}.",
     "msg.evento_en_curso": "Мероприятие уже идёт.",
     "msg.juego_terminado": "Игра окончена.",
@@ -32071,6 +32172,20 @@
     "movil.dentro_det": "Yayın aracını götürdüğünde kendiliğinden sayılır. Onunla birlikte yıpranır ve onarılır. Kamera içermez: kendininkileri tak.",
     "movil.extra_t": "Ek ekipman",
     "movil.extra_det": "Taktığın her şey araçla gider: depoda yer kaplamaz, yük eklemez ve aracı götürdüğünde kendiliğinden seçilir.",
+    "movil.puestos": "Kamera yerleri",
+    "movil.puestos_det": "Kamera, lensi ve tripodu tek bir yer kaplar.",
+    "movil.otros": "Diğer ekipman",
+    "movil.otros_det": "Jeneratör, vinçler, dronlar, vericiler, mikrofonlar ve dahası.",
+    "movil.mejorar": "Yükselt",
+    "movil.mejora_t": "Yükselt: {que}",
+    "movil.mejora_det": "{item} ikinci el olarak {m} değerinde geri alınır. Yalnızca farkı ödersin.",
+    "movil.pagar": "{m} öde",
+    "movil.falta_t": "Eksikler",
+    "movil.falta_det": "İçindeki kameralara ve ekipmana göre.",
+    "movil.falta_nada": "Yola çıkmak için her şeyi tamam.",
+    "movil.le_falta": "Eksik:",
+    "movil.subir_tengo": "Elimdekileri tak",
+    "movil.comprar_m": "Satın al {m}",
     "movil.bajar": "Çıkar",
     "movil.subir": "Tak",
     "movil.vacia": "Henüz bir şey takmadın.",
@@ -33272,9 +33387,11 @@
     "msg.como_nuevo": "Yeni gibi.",
     "msg.reparar_cuesta": "Tamiri {monto}.",
     "msg.quedo_nuevo": "Yeni gibi oldu.",
-    "msg.movil_llena": "{movil} içinde boş yer yok. Önce bir şey çıkar.",
+    "msg.movil_llena": "{movil} içinde bu tür ekipman için yer kalmadı. Önce bir şey çıkar.",
     "msg.movil_subio": "{item} artık {movil} içinde takılı.",
     "msg.movil_bajo": "{item} depoya döndü.",
+    "msg.movil_mejoro": "{item} artık {movil} içinde kurulu.",
+    "log.movil_mejora": "{movil}: {viejo} yerine {item} takıldı ({monto}).",
     "msg.vendido": "{monto} karşılığında satıldı.",
     "msg.evento_en_curso": "Zaten süren bir etkinlik var.",
     "msg.juego_terminado": "Oyun bitti.",
@@ -36919,6 +37036,20 @@
     "movil.dentro_det": "Langsung dihitung saat mobil OB dibawa. Aus dan diperbaiki bersama mobilnya. Tidak termasuk kamera: pasang milikmu.",
     "movil.extra_t": "Alat tambahan",
     "movil.extra_det": "Yang kamu pasang ikut bersama mobil: tidak memakai tempat gudang, tidak menambah barang, dan terpilih otomatis saat mobil dibawa.",
+    "movil.puestos": "Tempat kamera",
+    "movil.puestos_det": "Kamera, lensa, dan tripodnya memakai satu tempat.",
+    "movil.otros": "Alat lain",
+    "movil.otros_det": "Genset, crane, drone, pemancar, mikrofon, dan lainnya.",
+    "movil.mejorar": "Tingkatkan",
+    "movil.mejora_t": "Tingkatkan: {que}",
+    "movil.mejora_det": "Kamu menukar {item}, dihargai bekas {m}. Kamu hanya membayar selisihnya.",
+    "movil.pagar": "Bayar {m}",
+    "movil.falta_t": "Yang masih kurang",
+    "movil.falta_det": "Sesuai kamera dan alat yang terpasang.",
+    "movil.falta_nada": "Semua yang dibutuhkan sudah ada.",
+    "movil.le_falta": "Masih kurang:",
+    "movil.subir_tengo": "Pasang yang sudah kupunya",
+    "movil.comprar_m": "Beli {m}",
     "movil.bajar": "Lepas",
     "movil.subir": "Pasang",
     "movil.vacia": "Belum ada yang dipasang.",
@@ -38120,9 +38251,11 @@
     "msg.como_nuevo": "Masih seperti baru.",
     "msg.reparar_cuesta": "Biaya perbaikan {monto}.",
     "msg.quedo_nuevo": "Kembali seperti baru.",
-    "msg.movil_llena": "{movil} tidak punya slot kosong. Lepas sesuatu dulu.",
+    "msg.movil_llena": "{movil} tidak punya tempat lagi untuk jenis alat ini. Lepas sesuatu dulu.",
     "msg.movil_subio": "{item} sudah terpasang di {movil}.",
     "msg.movil_bajo": "{item} kembali ke gudang.",
+    "msg.movil_mejoro": "{item} sudah terpasang di {movil}.",
+    "log.movil_mejora": "{movil}: {viejo} diganti dengan {item} ({monto}).",
     "msg.vendido": "Terjual seharga {monto}.",
     "msg.evento_en_curso": "Sudah ada acara yang berjalan.",
     "msg.juego_terminado": "Permainan selesai.",
@@ -41766,6 +41899,20 @@
     "movil.dentro_det": "带上转播车就自动生效，和车一起磨损、一起维修。不含摄像机：请装上你自己的。",
     "movil.extra_t": "额外设备",
     "movil.extra_det": "装上的设备随车走：不占仓库、不算行李，带车时自动选中。",
+    "movil.puestos": "摄像机位",
+    "movil.puestos_det": "一台摄像机连同镜头和三脚架只占一个机位。",
+    "movil.otros": "其他设备",
+    "movil.otros_det": "发电机、摇臂、无人机、发射器、麦克风等。",
+    "movil.mejorar": "升级",
+    "movil.mejora_t": "升级：{que}",
+    "movil.mejora_det": "交回{item}，按二手价抵{m}，只需补差价。",
+    "movil.pagar": "支付{m}",
+    "movil.falta_t": "还缺什么",
+    "movil.falta_det": "根据车上已装的摄像机和设备计算。",
+    "movil.falta_nada": "出发所需的设备都齐了。",
+    "movil.le_falta": "还缺：",
+    "movil.subir_tengo": "装上我已有的",
+    "movil.comprar_m": "购买 {m}",
     "movil.bajar": "卸下",
     "movil.subir": "装上",
     "movil.vacia": "还没有装任何设备。",
@@ -42966,9 +43113,11 @@
     "msg.como_nuevo": "跟新的一样。",
     "msg.reparar_cuesta": "修理费 {monto}。",
     "msg.quedo_nuevo": "修好了，跟新的一样。",
-    "msg.movil_llena": "{movil}没有空位了，请先卸下一些设备。",
+    "msg.movil_llena": "{movil}没有空间放这类设备了，请先卸下一些设备。",
     "msg.movil_subio": "{item}已装进{movil}。",
     "msg.movil_bajo": "{item}已放回仓库。",
+    "msg.movil_mejoro": "{item}已装进{movil}。",
+    "log.movil_mejora": "{movil}：{viejo}换成了{item}（{monto}）。",
     "msg.vendido": "以 {monto} 售出。",
     "msg.evento_en_curso": "已经有活动在进行中。",
     "msg.juego_terminado": "游戏结束。",
@@ -46539,6 +46688,20 @@
     "movil.dentro_det": "Cuenta solo cuando llevas la móvil. Se gasta y se repara con ella. No trae cámaras: móntale las tuyas.",
     "movil.extra_t": "Equipo extra",
     "movil.extra_det": "Lo que montes viaja con la móvil: no ocupa la bodega, no suma bultos y se marca solo al llevarla.",
+    "movil.puestos": "Puestos de cámara",
+    "movil.puestos_det": "La cámara, su lente y su trípode ocupan un solo puesto.",
+    "movil.otros": "Otros equipos",
+    "movil.otros_det": "Generador, grúas, drones, transmisores, micrófonos y más.",
+    "movil.mejorar": "Mejorar",
+    "movil.mejora_t": "Mejorar: {que}",
+    "movil.mejora_det": "Entregas {item} y te lo reciben usado en {m}. Pagas solo la diferencia.",
+    "movil.pagar": "Pagar {m}",
+    "movil.falta_t": "Lo que le falta",
+    "movil.falta_det": "Según las cámaras y equipos que lleva montados.",
+    "movil.falta_nada": "Tiene todo lo que necesita para salir.",
+    "movil.le_falta": "Le falta:",
+    "movil.subir_tengo": "Subir lo que ya tengo",
+    "movil.comprar_m": "Comprar {m}",
     "movil.bajar": "Bajar",
     "movil.subir": "Subir",
     "movil.vacia": "Todavía no le montas nada.",
@@ -48073,7 +48236,8 @@
     'msg.falta_dinero': 'Te falta dinero ({monto}).', 'msg.bodega_llena': 'Tu bodega está llena.',
     'msg.compraste': 'Compraste {item}.', 'msg.alquilaste': 'Reservaste {item} para tu próximo evento.', 'msg.compraste_n': 'Compraste {n} × {item}.',
     'msg.como_nuevo': 'Está como nuevo.', 'msg.reparar_cuesta': 'Reparar cuesta {monto}.', 'msg.quedo_nuevo': 'Quedó como nuevo.',
-    'msg.movil_llena': '{movil} ya no tiene espacios libres. Baja algo primero.', 'msg.movil_subio': '{item} ya va montado en {movil}.', 'msg.movil_bajo': '{item} volvió a la bodega.',
+    'msg.movil_llena': '{movil} ya no tiene espacio para ese tipo de equipo. Baja algo primero.', 'msg.movil_subio': '{item} ya va montado en {movil}.', 'msg.movil_bajo': '{item} volvió a la bodega.',
+    'msg.movil_mejoro': '{item} ya está instalado en {movil}.', 'log.movil_mejora': '{movil}: cambiaste {viejo} por {item} ({monto}).',
     'msg.vendido': 'Vendido por {monto}.', 'msg.evento_en_curso': 'Ya hay un evento en curso.', 'msg.juego_terminado': 'Juego terminado.',
     'msg.oferta_no_existe': 'Esa oferta ya no existe.', 'msg.lleva_persona': 'Lleva al menos una persona.', 'msg.lleva_camara': 'Lleva al menos una cámara.',
     'msg.intl_falta': 'El cliente extranjero exige: {req}.', 'msg.intl_viaje': 'Necesitas {monto} para pasajes y viáticos.',
@@ -49707,14 +49871,19 @@
     pw_apz_smart_2200: { sale: '2027-03-12', icon: 'ups', cat: 'power', subtipo: 'ups', q: 3, price: 1400, minRep: 12, rareza: 'profesional', durabilidad: 4, eventos: ['misa','graduacion','prensa','boda','barrial','concierto'] },
   };
   /* Unidades móviles por dentro: el equipo que cada una trae instalado (cuenta solo cuando la llevas, ver conDentro en
-     js/logic.js) y cuántos espacios tiene para equipo extra tuyo. No traen cámaras: para eso son los espacios. */
+     js/logic.js) y su lugar para equipo tuyo. No traen cámaras.
+     camaras: puestos de cámara, uno por cada cámara que maneja. La cámara, su lente y su trípode ocupan uno solo.
+     extras: espacios aparte para lo demás (generador, grúas, dron, transmisores...).
+     dentro: el equipo de fábrica, según el precio de la móvil (la más moderna trae lo mejor de cada cosa). El jugador lo
+     puede mejorar (mejorarDentro en js/logic.js). Una fibra SMPTE atiende 2 cámaras. */
+  const fibras = (n) => Array(n).fill('fib_cable_smpte_100m');
   const MOVILES = {
-    veh_sprinto_ob_usada: { extras: 4, dentro: ['sw_blackmagia_atom_tv_estudio_hd9_iso', 'audio_pro', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'enc_kilovista_p3'] },
-    unidad_movil: { extras: 6, dentro: ['switch_pro', 'au_behringa_x33_rack', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'enc_liveyou_solo_pro', 'rep_vmax_repeticion', 'gfx_kasparcg_pc'] },
-    nv_unidad_4k: { extras: 8, dentro: ['sw_rosco_carbonita_ultra', 'au_mydas_m33_live', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'enc_liveyou_lu900', 'rep_trikaster_3jugadas', 'gfx_rosco_xpresion_go', 'fib_cable_smpte_100m'] },
-    veh_trailer_ob_hd12: { extras: 12, dentro: ['sw_rosco_carbonita_ultra', 'au_mydas_m33_live', 'ic_clearkom_freehabla_3', 'mon_blackmagia_multivista_16', 'mon_referencia_shader', 'enc_liveyou_lu900', 'rep_trikaster_3jugadas', 'gfx_rosco_xpresion_go', 'fib_cable_smpte_100m', 'fib_cable_smpte_100m'] },
-    veh_trailer_ob_uhd20: { extras: 20, dentro: ['sw_glass_valley_kayena', 'au_kalrek_brio_37', 'ic_clearkom_freehabla_3', 'mon_blackmagia_multivista_16', 'mon_referencia_shader', 'enc_liveyou_lu900', 'rep_evx_xt_via', 'gfx_vizart_ar', 'fib_cable_smpte_100m', 'fib_cable_smpte_100m', 'fib_cable_smpte_100m', 'fib_cable_smpte_100m'] },
-    srv_unidad_movil_4cam: { extras: 0, dentro: ['switch_pro', 'au_behringa_x33_rack', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'rep_trikaster_3jugadas'] },
+    veh_sprinto_ob_usada: { camaras: 4, extras: 8, dentro: ['sw_blackmagia_atom_tv_estudio_hd9_iso', 'audio_pro', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'enc_kilovista_p3'] },
+    unidad_movil: { camaras: 6, extras: 12, dentro: ['switch_pro', 'au_behringa_x33_rack', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'enc_liveyou_solo_pro', 'rep_vmax_repeticion', 'gfx_kasparcg_pc'] },
+    nv_unidad_4k: { camaras: 8, extras: 16, dentro: ['sw_rosco_carbonita_ultra', 'au_mydas_m33_live', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'enc_liveyou_lu900', 'rep_trikaster_3jugadas', 'gfx_rosco_xpresion_go'].concat(fibras(4)) },
+    veh_trailer_ob_hd12: { camaras: 12, extras: 22, dentro: ['sw_rosco_carbonita_ultra', 'au_yamaka_kl5', 'ic_clearkom_freehabla_3', 'mon_blackmagia_multivista_16', 'mon_referencia_shader', 'enc_liveyou_lu900', 'rep_trikaster_3jugadas', 'gfx_rosco_xpresion_go'].concat(fibras(6)) },
+    veh_trailer_ob_uhd20: { camaras: 20, extras: 30, dentro: ['sw_glass_valley_kayena', 'au_kalrek_brio_37', 'ic_clearkom_freehabla_3', 'mon_blackmagia_multivista_16', 'mon_referencia_shader', 'enc_liveyou_lu900', 'rep_evx_xt_via', 'gfx_vizart_ar'].concat(fibras(10)) },
+    srv_unidad_movil_4cam: { camaras: 0, extras: 0, dentro: ['switch_pro', 'au_behringa_x33_rack', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'rep_trikaster_3jugadas'] },
   };
   const ITEM_ALIAS = {}; // claves de equipos que cambiaron de nombre (vieja → nueva)
 
@@ -50370,7 +50539,8 @@
   function cuentaBodega(s) { return (s && Array.isArray(s.equip) ? s.equip : []).filter((e) => !esDeDiamantes(e) && !e.regalo && !montadoEn(s, e)).length; }
 
   /* ---------- Unidades móviles por dentro (js/datos.js MOVILES) ----------
-     Cada móvil trae su equipo instalado (dentro) y espacios para equipo extra (extras).
+     Cada móvil trae su equipo instalado (dentro), un puesto por cámara (camaras: cámara, lente y trípode juntos)
+     y espacios para lo demás (extras).
      - Lo de adentro no está en s.equip: se suma al calcular un evento al que va la móvil (conDentro), como piezas { fijo: true,
        movil: id }. No se vende, no pesa y se gasta y repara con la móvil. Repeticiones y gráficos solo cuentan si va su
        operador (sin él se quedan apagados y no restan).
@@ -50384,14 +50554,78 @@
     return (s.equip || []).find((v) => v.id === e.movil && movilDe(v.type) && movilDe(v.type).extras > 0) || null;
   }
   const extrasDe = (s, vanId) => (s.equip || []).filter((e) => e.movil === vanId && montadoEn(s, e));
-  const espaciosMovil = (s, van) => { const m = van && movilDe(van.type); return m ? Math.max(0, m.extras - extrasDe(s, van.id).length) : 0; };
+  // Qué ocupa un equipo: 'cam', 'lens' o 'tripode' van juntos en un puesto de cámara; lo demás (grúas, drones, cables...) es 'otros'
+  const APARTE = ['dron', 'dron_cine', 'grua', 'camara_aerea_cables', 'jib', 'dolly'];
+  function lugarEnMovil(it) {
+    if (!it || APARTE.includes(it.subtipo)) return 'otros';
+    return it.cat === 'cam' || it.cat === 'lens' ? it.cat : it.cat === 'support' ? 'tripode' : 'otros';
+  }
+  /* Para la pantalla: [{ k: 'cam' (puestos de cámara) u 'otros', n: ocupados, max, cant: { cam, lens, tripode } }]
+     Un puesto lleva una cámara, un lente y un trípode. Los que sobran van con los otros equipos. */
+  function puestosMovil(s, van) {
+    const m = van && movilDe(van.type);
+    if (!m) return [];
+    const cant = { cam: 0, lens: 0, tripode: 0, otros: 0 };
+    extrasDe(s, van.id).forEach((e) => { cant[lugarEnMovil(CATALOG[e.type])]++; });
+    let otros = cant.otros;
+    const en = {};
+    ['cam', 'lens', 'tripode'].forEach((k) => { en[k] = Math.min(cant[k], m.camaras); otros += cant[k] - en[k]; });
+    return [{ k: 'cam', n: Math.max(en.cam, en.lens, en.tripode), max: m.camaras, cant: en }, { k: 'otros', n: otros, max: m.extras }];
+  }
+  // Cuántos equipos más de ese tipo entran. Cámaras, solo tantas como maneja la móvil
+  function espaciosMovil(s, van, type) {
+    const [c, o] = puestosMovil(s, van), k = lugarEnMovil(CATALOG[type]);
+    if (!c) return 0;
+    const libres = Math.max(0, o.max - o.n);
+    return k === 'otros' ? libres : c.max - c.cant[k] + (k === 'cam' ? 0 : libres);
+  }
   const sePuedeMontar = (it) => !!it && !it.alquiler && it.cat !== 'vehicle' && it.cat !== 'service';
+  /* Lo de adentro se puede mejorar: van.mejoras = { ranura: tipo }. Se entrega el equipo que trae (a precio de usado) y se
+     paga la diferencia. Lo mejorado se va con la móvil: al venderla, su valor de usado se suma al precio. */
+  const ranuraDe = (it) => (it.cat === 'monitor' ? 'monitor_' + it.subtipo : it.cat);
+  function equipoDentro(van) {
+    const m = van && movilDe(van.type), mej = (van && van.mejoras) || {};
+    return (m ? m.dentro : []).filter((k) => CATALOG[k]).map((k) => {
+      const up = mej[ranuraDe(CATALOG[k])];
+      return CATALOG[up] && CATALOG[up].q > CATALOG[k].q ? up : k;
+    });
+  }
+  const usadoDe = (type, condition) => sellPrice({ type, condition });
+  // Lo que suman las mejoras al vender la móvil
+  function valorMejoras(van) {
+    const m = van && van.mejoras && movilDe(van.type);
+    if (!m) return 0;
+    const hoy = equipoDentro(van), base = m.dentro.filter((k) => CATALOG[k]);
+    return hoy.reduce((n, k, i) => n + (k === base[i] ? 0 : Math.max(0, usadoDe(k, van.condition) - usadoDe(base[i], van.condition))), 0);
+  }
+  // Por cuáles se puede cambiar una pieza de adentro: [{ type, precio, usado, paga, fama (la que pide, si te falta) }]
+  function mejorasDentro(s, van, type) {
+    const it = CATALOG[type];
+    if (!it || !movilDe(van.type) || !movilDe(van.type).extras || it.cat === 'cable' || !equipoDentro(van).includes(type)) return [];
+    return Object.keys(CATALOG).filter((k) => {
+      const x = CATALOG[k];
+      return ranuraDe(x) === ranuraDe(it) && x.q > it.q && x.price > 0 && !x.premium && !x.exclusivo && !x.alquiler && enVenta(s, k);
+    }).sort((a, b) => CATALOG[a].q - CATALOG[b].q || CATALOG[a].price - CATALOG[b].price).map((k) => {
+      const precio = CATALOG[k].price, usado = Math.min(precio, usadoDe(type, van.condition));
+      return { type: k, precio, usado, paga: precio - usado, fama: CATALOG[k].minRep > s.rep ? CATALOG[k].minRep : 0 };
+    });
+  }
+  function mejorarDentro(s, vanId, viejo, nuevo) {
+    const van = s.equip.find((e) => e.id === vanId), op = van ? mejorasDentro(s, van, viejo).find((x) => x.type === nuevo) : null;
+    if (!op || s.currentEvent) return { ok: false, msg: tx('msg.no_existe') };
+    if (op.fama) return { ok: false, msg: tx('msg.fama_para_comprar', { n: op.fama }) };
+    if (s.money < op.paga) return { ok: false, msg: tx('msg.falta_dinero', { monto: money(op.paga) }) };
+    s.money -= op.paga;
+    van.mejoras = Object.assign({}, van.mejoras, { [ranuraDe(CATALOG[nuevo])]: nuevo });
+    log(s, 'log.movil_mejora', { movil: itemP(van.type), viejo: itemP(viejo), item: itemP(nuevo), monto: money(op.paga) });
+    return { ok: true, msg: tx('msg.movil_mejoro', { item: CATALOG[nuevo].name, movil: equipName(van) }) };
+  }
   // Las piezas de adentro de una móvil que funcionan con ese personal
   function fijosDe(van, staff) {
     const m = van && movilDe(van.type);
     if (!m) return [];
     const va = (rol) => (staff || []).some((p) => normRole(p.role) === rol);
-    return m.dentro.map((type, i) => ({ id: `m${van.id}-${i}`, type, condition: van.condition, movil: van.id, fijo: true, sinGfx: !va('operador_graficos') }))
+    return equipoDentro(van).map((type, i) => ({ id: `m${van.id}-${i}`, type, condition: van.condition, movil: van.id, fijo: true, sinGfx: !va('operador_graficos') }))
       .filter((e) => { const it = CATALOG[e.type]; return it && (!DENTRO_ROL[it.cat] || va(DENTRO_ROL[it.cat])); });
   }
   function conDentro(s, equip, staff) {
@@ -50400,11 +50634,10 @@
     equip.forEach((e) => { if (movilDe(e.type)) f.push(...fijosDe(e, staff)); });
     return f.length ? equip.concat(f) : equip;
   }
-  /* Para la pantalla: qué trae adentro una móvil. staff (opcional): el personal que va, para saber si alguien lo maneja.
+  /* Para la pantalla: qué trae adentro una móvil ({ type, mejoras }). staff (opcional): el personal que va, para saber si alguien lo maneja.
      [{ type, rol (quién lo maneja o null), listo }] */
-  function dentroDe(type, staff) {
-    const m = movilDe(type);
-    return (m ? m.dentro : []).filter((k) => CATALOG[k]).map((k) => {
+  function dentroDe(van, staff) {
+    return equipoDentro(van).map((k) => {
       const it = CATALOG[k], rol = DENTRO_ROL[it.cat] || ROL_DE_CAT[it.cat] || (it.requiere || []).map(normRole).find((x) => ROLE_KEYS.includes(x)) || null;
       return { type: k, rol, listo: !rol || !staff || staff.some((p) => normRole(p.role) === rol) };
     });
@@ -50413,7 +50646,7 @@
     const van = s.equip.find((e) => e.id === vanId), e = s.equip.find((x) => x.id === equipId);
     if (!van || !movilDe(van.type) || !e || !sePuedeMontar(CATALOG[e.type])) return { ok: false, msg: tx('msg.no_existe') };
     if (e.movil === vanId) return { ok: true, msg: '' };
-    if (!espaciosMovil(s, van)) return { ok: false, msg: tx('msg.movil_llena', { movil: equipName(van) }) };
+    if (!espaciosMovil(s, van, e.type)) return { ok: false, msg: tx('msg.movil_llena', { movil: equipName(van) }) };
     e.movil = vanId;
     return { ok: true, msg: tx('msg.movil_subio', { item: equipName(e), movil: equipName(van) }) };
   }
@@ -50626,7 +50859,7 @@
   function sellPrice(e) {
     const it = itemOf(e);
     if (it.alquiler) return Math.round(it.price * BALANCE.rentalRefund);
-    return Math.round(it.price * BALANCE.sellFactor * e.condition / 100);
+    return Math.round(it.price * BALANCE.sellFactor * e.condition / 100) + valorMejoras(e);
   }
   const owned = (s) => s.equip.filter((e) => !itemOf(e).alquiler);
 
@@ -51198,7 +51431,7 @@
     if (it.minRep > s.rep) return { ok: false, msg: tx('msg.fama_para_comprar', { n: it.minRep }) };
     if (s.money < it.price) return { ok: false, msg: tx('msg.falta_dinero', { monto: money(it.price) }) };
     const van = movilId && sePuedeMontar(it) ? s.equip.find((e) => e.id === movilId && movilDe(e.type)) : null;
-    if (van && !espaciosMovil(s, van)) return { ok: false, msg: tx('msg.movil_llena', { movil: equipName(van) }) };
+    if (van && !espaciosMovil(s, van, type)) return { ok: false, msg: tx('msg.movil_llena', { movil: equipName(van) }) };
     if (!van && cuentaBodega(s) >= maxEquip(s)) return { ok: false, msg: tx('msg.bodega_llena') };
     s.money -= it.price;
     s.equip.push(Object.assign({ id: nextId(s), type, condition: 100 }, van ? { movil: van.id } : null));
@@ -52215,7 +52448,7 @@
     const it0 = CATALOG[type];
     if (!it0 || !s) return [];
     const mios = (s.equip || []).map((e) => CATALOG[e.type]).filter(Boolean);
-    (s.equip || []).forEach((e) => dentroDe(e.type).forEach((x) => mios.push(CATALOG[x.type])));
+    (s.equip || []).forEach((e) => dentroDe(e).forEach((x) => mios.push(CATALOG[x.type])));
     if (extra) mios.push(it0);
     const out = [];
     (it0.requiere || []).forEach((req) => {
@@ -52233,6 +52466,37 @@
       out.push({ req, tipo: 'equipo', key, precio: key ? CATALOG[key].price : 0, minRep: key ? CATALOG[key].minRep : 0,
         bloqueado: key ? CATALOG[key].minRep > s.rep : true, cat: key ? CATALOG[key].cat : (creditos[0] ? CATALOG[creditos[0]].cat : null), creditos });
     });
+    return out;
+  }
+  /* Lo que le falta a una unidad móvil para salir a trabajar, según las cámaras y equipos que lleva montados (dimi, 24-dic):
+     lentes, trípodes, fibra (una por cada 2 cámaras de sistema), lo que pide la propia móvil (generador) y lo que siempre se
+     usa (micrófonos, internet, energía y protección para la lluvia). Cuenta lo de adentro. Devuelve solo lo que falta:
+     [{ req (requisito) o cat (categoría), n (lleva), max (necesita), mios: [ids sueltos en la bodega que sirven, el mejor
+     primero], key (lo más barato de la tienda, o null), precio, fama (la que pide, si te falta) }] */
+  const CON_TRIPODE = ['consumo', 'camcorder', 'camcorder_sdi', 'estudio', 'cine', 'sistema', 'lenta'];
+  function faltaMovil(s, van) {
+    const m = van && movilDe(van.type);
+    if (!m || !m.extras) return [];
+    const lleva = equipoDentro(van).map((k) => CATALOG[k]).concat(extrasDe(s, van.id).map(itemOf));
+    const cams = lleva.filter((it) => lugarEnMovil(it) === 'cam');
+    const sueltos = s.equip.filter((e) => CATALOG[e.type] && sePuedeMontar(itemOf(e)) && !montadoEn(s, e))
+      .sort((a, b) => (itemOf(b).q * 100 + b.condition) - (itemOf(a).q * 100 + a.condition));
+    const out = [];
+    const mira = (id, da, max, extra) => {
+      const n = lleva.filter(da).length + (extra || 0);
+      if (n >= max) return;
+      const key = masBarato(s, { da })[0] || null;
+      out.push(Object.assign({}, id, { n, max, mios: sueltos.filter((e) => da(itemOf(e))).map((e) => e.id), key, precio: key ? CATALOG[key].price : 0,
+        fama: key && CATALOG[key].minRep > s.rep ? CATALOG[key].minRep : 0 }));
+    };
+    mira({ cat: 'cam' }, (it) => lugarEnMovil(it) === 'cam', 1);
+    const box = Math.min(...['lente_box', 'adaptador_lente_box', 'soporte_pesado'].map((x) => lleva.filter((it) => it.subtipo === x).length), cams.filter(CAM_SIS).length);
+    ['lente_b4', 'lente_cine', 'lente_mft', 'cable_fibra_smpte', 'adaptador_lente_box', 'soporte_pesado', 'generador'].forEach((req) => {
+      const d = DEPS[req], piden = lleva.concat(CATALOG[van.type]).filter((it) => (it.requiere || []).includes(req) && !(d.salta && d.salta(it))).length;
+      if (piden) mira({ req }, d.da, d.modo === 'uno' ? 1 : Math.ceil(piden / (d.por || 1)), req === 'lente_b4' ? box : 0);
+    });
+    mira({ cat: 'support' }, (it) => lugarEnMovil(it) === 'tripode', cams.filter((it) => CON_TRIPODE.includes(CLASE[it.subtipo])).length);
+    ['mics', 'internet', 'power', 'rain'].forEach((cat) => { if (cat !== 'power' || !out.some((x) => x.req === 'generador')) mira({ cat }, (it) => it.cat === cat, 1); });
     return out;
   }
   /* Combo con créditos (js/datos.js COMBO_CREDITOS): las piezas de la tienda y los roles que puede necesitar un equipo
@@ -54497,7 +54761,7 @@
     registrarExtension, extensiones, franjasDia, esIntento, extActivas, extSuma, maxStaff, maxEquip, cuentaBodega, esDeDiamantes, rnd, log, aviso, registrarTipoEvento,
     registrarImprevisto, incAyuda, itemOf,
     // Unidades móviles por dentro
-    movilDe, dentroDe, conDentro, montadoEn, extrasDe, espaciosMovil, sePuedeMontar, montar, desmontar,
+    movilDe, dentroDe, conDentro, montadoEn, extrasDe, puestosMovil, espaciosMovil, mejorasDentro, mejorarDentro, valorMejoras, faltaMovil, sePuedeMontar, montar, desmontar,
     // Movilización y flota
     planTransporte, vaMontado, distanciaKm, bultosDe, flota, flotaDe, esVehiculoFlota, tarifaApp, desgasteVehiculo, vehiclesDaily, publicidadFlota, topeTransporte,
   };
@@ -62092,7 +62356,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     try {
       const r = await fetch(ruta, {
         method,
-        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v96', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
+        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v97', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
           canalIOS()),   // app de iPhone (también con ?origen=ios): el servidor rechaza los pagos con dinero real
         credentials: 'same-origin',
         cache: 'no-store',
@@ -62347,6 +62611,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     s.equip = s.equip.filter((e) => {
       if (e.srvId === undefined || ids.includes(e.srvId) || enUso.includes(e.id)) return true;
       quitados.push(G.CATALOG[e.type] ? G.CATALOG[e.type].name : e.type);
+      if (G.valorMejoras) s.money += G.valorMejoras(e);   // las mejoras de una móvil no van al mercado: te las pagan como usadas
       return false;
     });
     inventario.forEach((x) => {
@@ -64718,16 +64983,19 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   const catTxt = (type) => { const it = G.CATALOG[type] || {}, c = (G.CATEGORIAS || []).find((x) => x.key === it.cat); return c ? TL(c.nombre || c.name) : itemName(type); };
   const catIco = (type) => { const it = G.CATALOG[type] || {}, c = (G.CATEGORIAS || []).find((x) => x.key === it.cat); return I((c && c.icon) || 'box', 'sm'); };
   // Lo de adentro sin repetir (los cables iguales, juntos): [{ type, rol, listo, n }]
-  function dentroUnico(type, staff) {
+  function dentroUnico(van, staff) {
     const out = [];
-    (G.dentroDe ? G.dentroDe(type, staff) : []).forEach((x) => { const y = out.find((z) => z.type === x.type); if (y) y.n++; else out.push(Object.assign({ n: 1 }, x)); });
+    (G.dentroDe ? G.dentroDe(van, staff) : []).forEach((x) => { const y = out.find((z) => z.type === x.type); if (y) y.n++; else out.push(Object.assign({ n: 1 }, x)); });
     return out;
   }
   // Una línea para la tienda y la ficha: qué trae y cuántos espacios tiene
-  function movilTxt(type) {
-    const m = movilInfo(type);
+  const puestoTxt = (k) => T(k === 'cam' ? 'movil.puestos' : 'movil.otros');
+  const movilUso = (v) => G.puestosMovil(S, v).reduce((r, p) => ({ n: r.n + p.n, max: r.max + p.max }), { n: 0, max: 0 });
+  const movilUsoTxt = (v) => { const u = movilUso(v); return `${N(u.n)}/${N(u.max)}`; };
+  function movilTxt(van) {
+    const m = movilInfo(van.type);
     if (!m) return '';
-    return `<b>${T('movil.dentro')}</b> ${dentroUnico(type).map((x) => esc(catTxt(x.type)) + (x.n > 1 ? ` ×${x.n}` : '')).join(' · ')}${m.extras ? `<br><b>${T('movil.espacios')}</b> <span class="num">${N(m.extras)}</span>` : ''}`;
+    return `<b>${T('movil.dentro')}</b> ${dentroUnico(van).map((x) => esc(catTxt(x.type)) + (x.n > 1 ? ` ×${x.n}` : '')).join(' · ')}${m.extras ? `<br><b>${T('movil.espacios')}</b> ${G.puestosMovil(S, { id: null, type: van.type }).map((p) => `${esc(puestoTxt(p.k))} <span class="num">${N(p.max)}</span>`).join(' · ')}` : ''}`;
   }
   // En la preparación: lo de adentro, y qué está apagado porque no va quien lo maneja
   function movilPrepHtml(e) {
@@ -64736,47 +65004,86 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       const v = G.montadoEn ? G.montadoEn(S, e) : null;
       return v ? `<span class="${prep.equip.has(v.id) ? 'nec-va' : 'nec-t'}">${I('unidad_movil', 'sm')}${T(prep.equip.has(v.id) ? 'movil.va_en' : 'movil.suelto', { movil: esc(nmE(v)) })}</span>` : '';
     }
-    const va = prep.equip.has(e.id), staff = S.staff.filter((p) => prep.staff.has(p.id)), ex = G.extrasDe(S, e.id);
-    return `<span class="nec-t">${T('movil.dentro')}</span>` + dentroUnico(e.type, staff).map((x) => (!va ? `<span class="nec-t">${esc(catTxt(x.type))}</span>`
+    const va = prep.equip.has(e.id), staff = S.staff.filter((p) => prep.staff.has(p.id)), uso = movilUso(e);
+    return `<span class="nec-t">${T('movil.dentro')}</span>` + dentroUnico(e, staff).map((x) => (!va ? `<span class="nec-t">${esc(catTxt(x.type))}</span>`
       : x.listo ? `<span class="nec-va">${I('check', 'sm')}${esc(catTxt(x.type))}</span>` : `<span class="nec-tienes">${I('alert', 'sm')}${T('movil.falta_rol', { que: esc(catTxt(x.type)), rol: esc(roleName(x.rol)) })}</span>`)).join('')
-      + (m.extras ? `<span class="nec-t">${T('movil.extra_n', { n: N(ex.length), max: N(m.extras) })}</span>` : '');
+      + (m.extras ? `<span class="nec-t">${T('movil.extra_n', { n: N(uso.n), max: N(uso.max) })}</span>` : '');
+  }
+  // Lo que le falta a la móvil (G.faltaMovil), con el botón para subirlo de la bodega o comprarlo ahí mismo
+  const faltaNom = (f) => { if (f.req) return rqLabel(f.req); const c = (G.CATEGORIAS || []).find((x) => x.key === f.cat); return c ? TL(c.nombre || c.name) : f.cat; };
+  function faltaMovilHtml(v, ocupado) {
+    const fs = G.faltaMovil(S, v);
+    if (!fs.length) return `<div class="mv-listo">${I('check', 'sm')}<span>${T('movil.falta_nada')}</span></div>`;
+    const cabe = (type) => G.espaciosMovil(S, v, type);
+    const tengo = fs.some((f) => f.mios.some((i) => cabe(S.equip.find((e) => e.id === i).type)));
+    return `<div class="mv-faltas">${fs.map((f) => {
+      const n = f.max - f.n, mio = f.mios.length ? S.equip.find((e) => e.id === f.mios[0]) : null, tipo = mio ? mio.type : f.key;
+      const no = (c) => (ocupado || !tipo || cabe(tipo) < c || (!mio && S.money < f.precio * c) ? 'disabled' : '');
+      const compra = (c) => `<button class="btn sm" data-act="movil-compra-falta" data-id="${v.id}" data-k="${esc(f.key)}" data-n="${c}" ${no(c)}>${c > 1 ? `×${c} · ` : ''}${T('movil.comprar_m', { m: M(f.precio * c) })}</button>`;
+      const btn = mio ? `<button class="btn sm green" data-act="movil-subir" data-id="${mio.id}" data-v="${v.id}" ${no(1)}>${T('movil.subir')}</button>`
+        : !f.key ? '' : f.fama ? `<button class="btn sm" disabled>${I('lock', 'sm')} ${T('bodega.fama_min', { n: f.fama })}</button>` : compra(1) + (n > 1 ? compra(n) : '');
+      return `<div class="mv-fila mv-falta" data-falta="${esc(f.req || f.cat)}">${tipo ? itemArt(tipo, 40, 'mini') : I('alert', 'sm')}<div class="grow" style="min-width:0"><b>${esc(faltaNom(f))} <span class="num">${N(f.n)}/${N(f.max)}</span></b><div class="small muted">${tipo ? esc(itemName(tipo)) : ''}</div></div><div class="mv-bts">${btn}</div></div>`;
+    }).join('')}${tengo ? `<button class="btn green" data-act="movil-subir-falta" data-id="${v.id}" ${ocupado ? 'disabled' : ''}>${T('movil.subir_tengo')}</button>` : ''}</div>`;
+  }
+  const faltan = (v) => { const fs = G.faltaMovil(S, v); return fs.length ? `<br><b class="mv-le">${T('movil.le_falta')}</b> ${fs.map((f) => esc(faltaNom(f)) + (f.max - f.n > 1 ? ` <span class="num">×${N(f.max - f.n)}</span>` : '')).join(' · ')}` : ''; };
+  // Sube de la bodega todo lo que tienes y a la móvil le falta
+  function subirFaltas(v) {
+    for (let n = 0; n < 200; n++) {
+      const i = G.faltaMovil(S, v).map((f) => f.mios.find((x) => G.espaciosMovil(S, v, S.equip.find((e) => e.id === x).type))).find(Boolean);
+      if (!i || !G.montar(S, v.id, i).ok) return;
+    }
   }
   function abrirMovil(id) {
     const v = movilPorId(id), m = v && movilInfo(v.type);
     if (!m || !m.extras) return;
-    const ex = G.extrasDe(S, id), libres = G.espaciosMovil(S, v), ocupado = !!S.currentEvent;
+    const ex = G.extrasDe(S, id), pts = G.puestosMovil(S, v), libres = movilLibre(v), ocupado = !!S.currentEvent;
     const fila = (e, act, txt, dis) => `<div class="mv-fila">${itemArt(e.type, 40, 'mini')}<div class="grow" style="min-width:0"><b>${esc(nmE(e))}</b><div class="small muted">${esc(catTxt(e.type))} · <span class="num ${e.condition < 40 ? 'neg' : ''}">${e.condition}%</span></div></div>
       <button class="btn sm ${act === 'movil-subir' ? 'green' : ''}" data-act="${act}" data-id="${e.id}" data-v="${id}" ${dis ? 'disabled' : ''}>${txt}</button></div>`;
     const sueltos = porCategoria(S.equip.filter((e) => e.id !== id && G.sePuedeMontar(G.CATALOG[e.type]) && !G.montadoEn(S, e)));
     const pos = $('overlay').classList.contains('on') && $('movilSheet') ? $('modal').scrollTop : 0;
     openModal(`<div id="movilSheet"><div class="row between"><h2>${esc(nmE(v))}</h2><button class="btn sm" data-act="close" aria-label="${esc(T('comun.cerrar'))}">${I('close', 'sm')}</button></div>
       <div class="mv-arte">${itemArt(v.type, 150)}</div>
+      <div class="sectitle">${T('movil.falta_t')}</div><p class="small muted mv-p">${T('movil.falta_det')}</p>
+      ${faltaMovilHtml(v, ocupado)}
       <div class="sectitle">${T('movil.dentro_t')}</div><p class="small muted mv-p">${T('movil.dentro_det')}</p>
-      <div class="mv-dentro">${dentroUnico(v.type).map((x) => `<div class="mv-pz">${catIco(x.type)}<div><b>${esc(catTxt(x.type))}${x.n > 1 ? ` ×${x.n}` : ''}</b><small>${esc(itemName(x.type))} · ${T('bodega.calidad')} <span class="num">${N(G.CATALOG[x.type].q)}</span></small></div></div>`).join('')}</div>
-      <div class="sectitle">${T('movil.extra_t')} <b class="num" id="movilN">${N(ex.length)}/${N(m.extras)}</b></div><p class="small muted mv-p">${T('movil.extra_det')}</p>
+      <div class="mv-dentro">${dentroUnico(v).map((x) => `<div class="mv-pz">${catIco(x.type)}<div class="grow"><b>${esc(catTxt(x.type))}${x.n > 1 ? ` ×${x.n}` : ''}</b><small>${esc(itemName(x.type))} · ${T('bodega.calidad')} <span class="num">${N(G.CATALOG[x.type].q)}</span></small></div>${G.mejorasDentro(S, v, x.type).length ? `<button class="btn sm" data-act="movil-mejoras" data-id="${id}" data-k="${esc(x.type)}" ${ocupado ? 'disabled' : ''}>${I('wrench', 'sm')}${T('movil.mejorar')}</button>` : ''}</div>`).join('')}</div>
+      <div class="sectitle">${T('movil.extra_t')} <b class="num" id="movilN">${movilUsoTxt(v)}</b></div><p class="small muted mv-p">${T('movil.extra_det')}</p>
+      <div class="mv-puestos">${pts.map((p) => `<div class="mv-pu ${p.n < p.max ? '' : 'lleno'}" data-puesto="${p.k}"><div><b>${esc(puestoTxt(p.k))}</b><small>${T(p.k === 'cam' ? 'movil.puestos_det' : 'movil.otros_det')}</small></div><b class="num">${N(p.n)}/${N(p.max)}</b></div>`).join('')}</div>
       ${ex.map((e) => fila(e, 'movil-bajar', T('movil.bajar'), ocupado)).join('') || `<p class="small">${T('movil.vacia')}</p>`}
       <button class="btn main" data-act="movil-comprar" data-id="${id}" ${libres ? '' : 'disabled'}>${I('cart', 'sm')} ${T(libres ? 'movil.comprar' : 'movil.llena')}</button>
       <div class="sectitle">${T('movil.de_bodega')}</div>
-      ${sueltos.map((g) => grupoTit(`data-cat="${esc(g.k)}"`, g.ic, g.nombre, N(g.equipos.length)) + g.equipos.map((e) => fila(e, 'movil-subir', T('movil.subir'), !libres || ocupado)).join('')).join('') || `<p class="small muted">${T('movil.nada_bodega')}</p>`}</div>`);
+      ${sueltos.map((g) => grupoTit(`data-cat="${esc(g.k)}"`, g.ic, g.nombre, N(g.equipos.length)) + g.equipos.map((e) => fila(e, 'movil-subir', T('movil.subir'), ocupado || !G.espaciosMovil(S, v, e.type))).join('')).join('') || `<p class="small muted">${T('movil.nada_bodega')}</p>`}</div>`);
     $('modal').scrollTop = pos;
   }
+  // Mejorar una pieza de adentro: se entrega la que trae a precio de usado y se paga la diferencia
+  function abrirMejoras(id, type) {
+    const v = movilPorId(id), ops = v ? G.mejorasDentro(S, v, type) : [];
+    if (!ops.length) return;
+    openModal(`<div id="mejoraSheet"><div class="row between"><h2>${T('movil.mejora_t', { que: esc(catTxt(type)) })}</h2><button class="btn sm" data-act="movil-abrir" data-id="${id}" aria-label="${esc(T('comun.cerrar'))}">${I('close', 'sm')}</button></div>
+      <p class="small">${T('movil.mejora_det', { item: `<b>${esc(itemName(type))}</b>`, m: `<b class="num">${M(ops[0].usado)}</b>` })}</p>
+      ${ops.map((o) => `<div class="mv-fila">${itemArt(o.type, 52, 'mini')}<div class="grow" style="min-width:0"><b>${esc(itemName(o.type))}</b><div class="small muted">${T('bodega.calidad')} <span class="num">${N(G.CATALOG[type].q)} → ${N(G.CATALOG[o.type].q)}</span> · <span class="num">${M(o.precio)} − ${M(o.usado)}</span></div></div>
+        <button class="btn sm green" data-act="movil-mejorar" data-id="${id}" data-k="${esc(type)}" data-n="${esc(o.type)}" ${o.fama || S.money < o.paga ? 'disabled' : ''}>${o.fama ? `${I('lock', 'sm')} ${T('bodega.fama_min', { n: o.fama })}` : T('movil.pagar', { m: M(o.paga) })}</button></div>`).join('')}</div>`);
+  }
   // ¿Se está comprando para una móvil con lugar? (entonces la bodega llena no estorba)
-  const movilCompra = () => { const v = paraMovil !== null ? movilPorId(paraMovil) : null; return v && G.espaciosMovil(S, v) > 0 ? v : null; };
+  // Con type: si hay lugar para ese equipo. Si no hay, lo comprado va a la bodega.
+  const movilLibre = (v) => { const u = movilUso(v); return u.max - u.n; };
+  const movilCompra = (type) => { const v = paraMovil !== null ? movilPorId(paraMovil) : null; return v && G.espaciosMovil(S, v, type) > 0 ? v : null; };
   // Lo canjeado con créditos mientras se compra para una móvil también queda montado en ella (antes: ids de antes del canje)
   function montarNuevos(antes) {
-    const v = movilCompra();
+    const v = paraMovil !== null ? movilPorId(paraMovil) : null;
     if (v) S.equip.filter((e) => !antes.has(e.id)).forEach((e) => { G.montar(S, v.id, e.id); });
     if (v) save();
   }
-  const llenaTienda = () => enBodega() >= maxEquip() && !movilCompra();
+  const llenaTienda = () => enBodega() >= maxEquip();
   function movilBanner() {
     const v = paraMovil !== null ? movilPorId(paraMovil) : null;
     if (!v) return '';
-    return `<div class="mv-banner">${I('unidad_movil', 'sm')}<span class="grow">${T(G.espaciosMovil(S, v) ? 'movil.comprando' : 'movil.comprando_llena', { movil: `<b>${esc(nmE(v))}</b>`, n: N(G.espaciosMovil(S, v)) })}</span><button class="btn sm" data-act="movil-listo" data-id="${v.id}">${T('movil.listo')}</button></div>`;
+    return `<div class="mv-banner">${I('unidad_movil', 'sm')}<span class="grow">${T(movilLibre(v) ? 'movil.comprando' : 'movil.comprando_llena', { movil: `<b>${esc(nmE(v))}</b>`, n: G.puestosMovil(S, v).map((p) => `${esc(puestoTxt(p.k))} <b class="num">${N(p.max - p.n)}</b>`).join(' · ') })}</span><button class="btn sm" data-act="movil-listo" data-id="${v.id}">${T('movil.listo')}</button></div>`;
   }
 
   function shopCard(it, llena, maxEq) {
     const k = it.key;
+    llena = llena && !movilCompra(k);
     const r = rar(k);
     const locked = !!it.locked;
     const owned = it.owned || 0;
@@ -64791,7 +65098,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       <div class="qrow">${T('bodega.calidad')} ${qPips(it.q)}</div>
       ${rq.length ? `<div class="rq"><b>${T('bodega.necesita')}</b> ${rq.map(esc).join(' · ')}</div>` : ''}
       ${ac.length ? `<div class="rq ac"><b>${T('bodega.acepta')}</b> ${ac.map(esc).join(' · ')}</div>` : ''}
-      ${movilInfo(k) ? `<div class="rq mv-trae">${movilTxt(k)}</div>` : ''}
+      ${movilInfo(k) ? `<div class="rq mv-trae">${movilTxt({ type: k })}</div>` : ''}
       ${locked ? `<div class="lockwhy">${T('bodega.desbloquea', { n: it.minRep })}</div>` : ''}
       <div class="grow2"></div>
       <button class="btn ${locked || llena ? '' : 'green'}" data-act="buy" data-k="${esc(k)}" ${locked || llena || S.money < it.price ? 'disabled' : ''}>${label}</button></div>`;
@@ -64827,6 +65134,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   }
   function exCard(x, llena, maxEq) {
     const k = x.key, it = x.it;
+    llena = llena && !movilCompra(k);
     const owned = S.equip.filter((e) => e.type === k).length;
     const fc = Number(it.minRepCreditos) || 0;
     const bloq = S.rep < fc;
@@ -64848,7 +65156,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
         <div class="qrow">${T('bodega.calidad')} ${qPips(it.q)}</div>${exPerks(it)}</div></div>
       ${rq.length ? `<div class="rq"><b>${T('bodega.necesita')}</b> ${rq.map(esc).join(' · ')}</div>` : ''}
       ${ac.length ? `<div class="rq ac"><b>${T('bodega.acepta')}</b> ${ac.map(esc).join(' · ')}</div>` : ''}
-      ${movilInfo(k) ? `<div class="rq mv-trae">${movilTxt(k)}</div>` : ''}
+      ${movilInfo(k) ? `<div class="rq mv-trae">${movilTxt({ type: k })}</div>` : ''}
       <div class="exq-btns">${cred}${libre}</div>
       ${it.exclusivo ? `<div class="ex-nota">${T('bodega.ex_gratis', { n: it.minRep })}</div>` : it.soloCred ? `<div class="ex-nota">${T('novedades.solo_diamantes')}</div>` : x.vip ? `<div class="ex-nota">${T('bodega.ex_vip')}</div>` : ''}</div>`;
   }
@@ -65002,7 +65310,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     const delSrv = !!(Pm && Pm.exclusivoDelServidor && Pm.exclusivoDelServidor(e));
     const rgo = enRiesgo(e);
     const mvI = movilInfo(e.type), mvEn = !mvI && G.montadoEn ? G.montadoEn(S, e) : null;
-    const mvCard = mvI && mvI.extras ? `<div class="rq mv-trae">${movilTxt(e.type)}</div><button class="btn sm mv-btn" data-act="movil-abrir" data-id="${e.id}">${I('wrench', 'sm')}${T('movil.equipar')} <b class="num">${N(G.extrasDe(S, e.id).length)}/${N(mvI.extras)}</b></button>`
+    const mvCard = mvI && mvI.extras ? `<div class="rq mv-trae">${movilTxt(e)}${faltan(e)}</div><button class="btn sm mv-btn" data-act="movil-abrir" data-id="${e.id}">${I('wrench', 'sm')}${T('movil.equipar')} <b class="num">${movilUsoTxt(e)}</b></button>`
       : mvEn ? `<button class="btn sm mv-btn" data-act="movil-abrir" data-id="${mvEn.id}">${I('unidad_movil', 'sm')}<span>${T('movil.va_en', { movil: esc(nmE(mvEn)) })}</span></button>` : '';
     return `<div class="card gear rf r-${r.key} ${it.exclusivo ? 'exq-mia' : ''} ${rgo ? 'worn' + (e.condition < 25 ? ' dn-rojo' : '') : ''}" data-eq="${e.id}">
       <div class="row between">${rtag(e.type)}<span class="row" style="gap:0">${e.serie ? `<span class="num small muted">#${String(e.serie).padStart(4, '0')}</span>` : ''}${infoBtn(e.type)}</span></div>
@@ -65810,7 +66118,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
 
   /* ---------- Comprar un equipo (y el lente que necesita) ---------- */
   function comprarEquipo(k) {
-    const mv = movilCompra();
+    const mv = movilCompra(k);
     const r = act(G.buy(S, k, mv ? mv.id : null), 'buy');
     if (r && r.chapterDone && !Array.isArray(S.capCompletados)) showChapterDone(r.chapterDone); else continuar();
   }
@@ -65959,7 +66267,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     let ultimo = null, cd = null;
     for (const k of keys) {
       const antes = new Set(S.equip.map((e) => e.id));
-      const mv = prep ? null : movilCompra();
+      const mv = prep ? null : movilCompra(k);
       const r = G.buy(S, k, mv ? mv.id : null);
       ultimo = r;
       if (!r || !r.ok) break;
@@ -67634,6 +67942,19 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       case 'movil-subir': case 'movil-bajar': {
         const r = act(el.dataset.act === 'movil-subir' ? G.montar(S, Number(el.dataset.v), id) : G.desmontar(S, id), 'tap');
         if (r && r.ok) { save(); abrirMovil(Number(el.dataset.v)); }
+        break;
+      }
+      case 'movil-subir-falta': { const v = movilPorId(id); if (v) { subirFaltas(v); snd.play('tap'); save(); render(); abrirMovil(id); } break; }
+      case 'movil-compra-falta': {
+        let r = null;
+        for (let n = Number(el.dataset.n) || 1; n > 0; n--) { r = G.buy(S, el.dataset.k, id); if (!r.ok) break; }
+        act(r, 'buy'); abrirMovil(id);
+        break;
+      }
+      case 'movil-mejoras': snd.play('tap'); abrirMejoras(id, el.dataset.k); break;
+      case 'movil-mejorar': {
+        const r = act(G.mejorarDentro(S, id, el.dataset.k, el.dataset.n), 'buy');
+        if (r && r.ok) { save(); abrirMovil(id); }
         break;
       }
       case 'movil-comprar': paraMovil = id; closeModal(); snd.play('tap'); if (catSel === 'vehicle' || catSel === 'service') catSel = 'cam'; irA('bodega', 'tienda'); break;
