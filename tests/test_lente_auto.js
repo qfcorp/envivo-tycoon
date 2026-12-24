@@ -4,7 +4,7 @@
                 a mano se respeta y sale "Ponérselo", que lo arregla.
      falta    – con lentes de otra montura: dice cuál le sirve, que los otros no encajan, y "Comprar lo que falta" lo arregla.
      ocupado  – dos cámaras y un solo lente: dice que ya lo usa otra cámara.
-     rentado  – el lente está rentado en tu estudio: no se lleva y se dice por qué.
+     rentado  – partida de envivo-v76 con el lente rentado en el estudio: ahora el estudio tiene equipos propios y el lente queda libre.
      sistema  – la cámara de sistema lleva sola su lente B4 y su fibra.
    Uso:  NODE_PATH=/opt/node22/lib/node_modules node tests/test_lente_auto.js */
 'use strict';
@@ -45,7 +45,7 @@ const fibra = () => Object.keys(G.CATALOG).find((k) => G.CATALOG[k].subtipo === 
       s.equip = [];
       o.tipos.forEach((t) => { s.idc = (s.idc || 0) + 1; s.equip.push({ id: s.idc, type: t, condition: 100 }); });
       ['camarografo', 'camarografo', 'camarografo', 'director'].forEach((r, i) => { s.idc++; s.staff.push({ id: s.idc, name: 'Persona ' + (i + 1), role: r, tier: 'senior', skill: 4, wage: 60, morale: 100, events: 3 }); });
-      if (o.rentado) {   // ese equipo está grabando con un cliente en tu estudio
+      if (o.rentado) {   // partida de envivo-v76: ese equipo estaba grabando con un cliente en tu estudio
         const id = s.equip.find((e) => e.type === o.rentado).id;
         s.renta = { abierto: 1, activas: [{ id: 1, tipo: Object.keys(window.RentaEstudio.TIPOS)[0], cli: 'Cliente', desde: s.day, hasta: s.day + 3, eq: [id], pago: 100, est: 4 }] };
       }
@@ -120,10 +120,9 @@ const fibra = () => Object.keys(G.CATALOG).find((k) => G.CATALOG[k].subtipo === 
       await ctx.close();
     }
     { // rentado
-      const { ctx, page, ids: [cam] } = await abrir([CAM, MFT, 'cam_basic'], 33, MFT);
+      const { ctx, page, ids: [cam, mft] } = await abrir([CAM, MFT, 'cam_basic'], 33, MFT);
       await toca(page, cam);
-      const t = await fila(page, BM);
-      bien(await marcadas(page) === String(cam) && /rentado en tu estudio/.test(t) && !/Ponérselo/.test(t), 'rentado: el lente que graba en tu estudio no se pone, y lo dice: ' + t);
+      bien(await marcadas(page) === [cam, mft].join(), 'rentado (v76): el lente quedó libre y se pone solo');
       await ctx.close();
     }
     bien(!errores.length, 'sin errores de JavaScript ' + errores.join(' | '));

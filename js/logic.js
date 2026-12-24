@@ -261,7 +261,7 @@
 
   /* ---------- Extensiones (temporadas, sede...) ----------
      Un módulo se registra con registrarExtension({ id, migrar, alNuevoDia, alTerminarEvento, bonoCalidad, multPago,
-     multGastos, limites ({ turnos, staff, equip, xpEvento }), contratosExtra, cobrosDelDia (entra dinero antes de revisar la quiebra), equipoOcupado(s, equipo, contrato) (true = ese equipo no puede ir a ese evento; sin contrato, no se puede vender),
+     multGastos, limites ({ turnos, staff, equip, xpEvento }), contratosExtra, cobrosDelDia (entra dinero antes de revisar la quiebra),
      alHistoria (la historia de 6 capítulos acaba de terminar) }). Todo es opcional. Los intentos en línea (estado armado por intento.js:
      s.intento = true) NUNCA aplican extensiones: el servidor repite el intento sin ellas y tiene que dar lo mismo. */
   const extensiones = [];
@@ -298,9 +298,6 @@
     cadaExt(s, 'limites', (h) => { const l = h(s) || {}; const v = Number(l[campo]); if (isFinite(v)) n += Math.round(v); });
     return n;
   }
-  // Equipo ocupado por una extensión (rentado en tu estudio, js/renta_estudio.js): no va al evento `contrato` ni se vende (sin contrato)
-  function equipoOcupado(s, e, contrato) { let r = false; cadaExt(s, 'equipoOcupado', (h) => { if (h(s, e, contrato || null)) r = true; }); return r; }
-  const equipLibre = (s, c) => s.equip.filter((e) => !equipoOcupado(s, e, c)).map((e) => e.id);
   // Gastos fijos en dólares de las extensiones (decoración: café, agua, luz). No los toca multGastos.
   function extSuma(s, nombre) { let n = 0; cadaExt(s, nombre, (h) => { const v = Number(h(s)); if (isFinite(v) && v > 0) n += v; }); return Math.round(n); }
   // Turnos (eventos) por día en el modo historia: 3 + lo que den las extensiones (Pase VIP: +1 o +2), nunca más de 5
@@ -789,7 +786,7 @@
     const fpi = extMult(s, 'multPago', c);
     if (fpi !== 1) c.pay = Math.round(c.pay * fpi / 10) * 10;
     c.travelCost = Math.round(c.pay * K.travelShare / 10) * 10;
-    c.requisitos = requisitosInternacional(s, c, s.staff.map((p) => p.id), equipLibre(s, c));
+    c.requisitos = requisitosInternacional(s, c, s.staff.map((p) => p.id), s.equip.map((e) => e.id));
     s.contracts.push(c);
     aviso(s, 'internacional', 'log.intl_oferta', { cliente: c.client, pais: paisP(c), monto: money(c.pay) });
     return c;
@@ -982,7 +979,7 @@
   function darCursoIntl(s, p) {
     p.eventos_internacionales = Math.max(1, p.eventos_internacionales || 0);
     p.cursoIntl = true;
-    s.contracts.forEach((c) => { if (c.internacional) c.requisitos = requisitosInternacional(s, c, s.staff.map((x) => x.id), equipLibre(s, c)); });
+    s.contracts.forEach((c) => { if (c.internacional) c.requisitos = requisitosInternacional(s, c, s.staff.map((x) => x.id), s.equip.map((e) => e.id)); });
   }
   function cursoIntl(s, staffId) {
     if (s.currentEvent || s.gameOver) return { ok: false, msg: tx('msg.ahora_no') };
@@ -1094,7 +1091,6 @@
     const i = s.equip.findIndex((x) => x.id === equipId);
     if (i < 0) return { ok: false, msg: tx('msg.no_existe') };
     const e = s.equip[i];
-    if (equipoOcupado(s, e)) return { ok: false, msg: tx('renta.ocupado_msg', { item: itemP(e.type) }) };
     const p = sellPrice(e);
     s.money += p;
     s.equip.splice(i, 1);
@@ -1200,7 +1196,7 @@
       }
     }
     // Requisitos internacionales al día (con todo tu personal y tus equipos)
-    s.contracts.forEach((c) => { if (c.internacional) c.requisitos = requisitosInternacional(s, c, s.staff.map((p) => p.id), equipLibre(s, c)); });
+    s.contracts.forEach((c) => { if (c.internacional) c.requisitos = requisitosInternacional(s, c, s.staff.map((p) => p.id), s.equip.map((e) => e.id)); });
     // Moral y renuncias: descansar un día (sin evento) recupera el ánimo
     const rested = s.lastWorkDay !== s.day && !opts.travel;
     s.staff.forEach((p) => { if (!p.owner) p.morale = clamp(p.morale + (p.morale < 60 ? 2 : 0) + (rested ? BALANCE.morale.rest : 0), 0, 100); });
@@ -1240,7 +1236,7 @@
         aviso(s, 'quiebra_aviso', left > 1 ? 'log.quiebra_aviso' : 'log.quiebra_aviso1', { monto: money(-bk.limit), n: left });
       }
     } else s.redDays = 0;
-    if (!s.gameOver) cadaExt(s, 'alNuevoDia', (h) => h(s));
+    if (!s.gameOver) cadaExt(s, 'alNuevoDia', (h) => h(s, !!opts.travel));   // true = día de viaje internacional
   }
 
   /* Límite de quiebra: crece con los gastos diarios (una productora grande aguanta más deuda) */
@@ -2054,7 +2050,7 @@
   };
   function piezasParaCamara(s, c, equipIds, staffIds, camId) {
     const cam = (s.equip || []).find((e) => e.id === camId);
-    if (!c || !cam || !CATALOG[cam.type] || equipoOcupado(s, cam, c)) return [];
+    if (!c || !cam || !CATALOG[cam.type]) return [];
     const ids = [...new Set(equipIds.concat(camId))], extra = [];
     const bloqueos = () => cameraPlan(s, c, ids.concat(extra), staffIds).bloqueados;
     let bl = bloqueos();
@@ -2063,7 +2059,7 @@
       if (!b) return extra;
       const sirve = PIEZA_DE[b.motivo];
       if (!sirve) return [];
-      const pieza = s.equip.filter((e) => CATALOG[e.type] && !ids.includes(e.id) && !extra.includes(e.id) && !equipoOcupado(s, e, c) && sirve(itemOf(e), itemOf(cam)))
+      const pieza = s.equip.filter((e) => CATALOG[e.type] && !ids.includes(e.id) && !extra.includes(e.id) && sirve(itemOf(e), itemOf(cam)))
         .sort((x, y) => (itemOf(y).q * 100 + y.condition) - (itemOf(x).q * 100 + x.condition))[0];
       if (!pieza) return [];
       extra.push(pieza.id);
@@ -2270,7 +2266,7 @@
     // Sin operador de robóticas, las PTZ se quedan en la bodega (salvo que no haya otra cámara)
     const hasR = (r) => s.staff.some((p) => normRole(p.role) === r);
     const skip = (it) => CLASE[it.subtipo] === 'ptz' && !hasR('operador_ptz');
-    let avail = s.equip.filter((e) => CATALOG[e.type] && !equipoOcupado(s, e, c));
+    let avail = s.equip.filter((e) => CATALOG[e.type]);
     const camsOk = avail.filter((e) => isCamLike(itemOf(e)) && !skip(itemOf(e)));
     if (camsOk.length) avail = avail.filter((e) => !isCamLike(itemOf(e)) || !skip(itemOf(e)));
     // Equipos: primero las cámaras (con lentes, fibra y soportes), luego el resto
@@ -3400,8 +3396,6 @@
     const equip = s.equip.filter((e) => equipIds.includes(e.id) && CATALOG[e.type]);
     if (!staff.length) return { ok: false, msg: tx('msg.lleva_persona') };
     if (!equip.some((e) => itemOf(e).cat === 'cam')) return { ok: false, msg: tx('msg.lleva_camara') };
-    const enEstudio = equip.find((e) => equipoOcupado(s, e, contract));
-    if (enEstudio) return { ok: false, msg: tx('renta.ocupado_msg', { item: itemP(enEstudio.type) }) };
     // Ya usaste los turnos de hoy (no debería pasar: el día se cierra solo al usar el último)
     if (!esIntento(s) && hoyDe(s).n >= franjasDia(s)) return { ok: false, msg: tx('msg.dia_lleno', { n: franjasDia(s) }) };
     staff.forEach((p) => { p.role = normRole(p.role); if (!p.tier) p.tier = 'junior'; });
@@ -4194,7 +4188,8 @@
     BALANCE, dailyCost, dailyCostBreakdown, eventWage, rivalQualityFor, SAVE_VERSION,
     staffName: nombrePersona, equipName, paisNombre, bankruptLimit, bankruptInfo, payFactor, payMult, demoGame,
     // Extensiones
-    registrarExtension, extensiones, equipoOcupado, franjasDia, esIntento, extActivas, extSuma, maxStaff, maxEquip, cuentaBodega, esDeDiamantes, rnd, log, aviso, registrarTipoEvento,
+    equipoOcupado: () => false,   // solo por si una pantalla vieja (envivo-v76) sigue en la caché del navegador
+    registrarExtension, extensiones, franjasDia, esIntento, extActivas, extSuma, maxStaff, maxEquip, cuentaBodega, esDeDiamantes, rnd, log, aviso, registrarTipoEvento,
     registrarImprevisto, incAyuda, itemOf,
     // Movilización y flota
     planTransporte, distanciaKm, bultosDe, flota, flotaDe, esVehiculoFlota, tarifaApp, desgasteVehiculo, vehiclesDaily, publicidadFlota, topeTransporte,

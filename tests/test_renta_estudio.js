@@ -1,134 +1,150 @@
-/* Prueba de "Renta tu estudio" (js/renta_estudio.js).
-   Node: textos en 10 idiomas, cuándo se abre, elección de equipos y motivos de lo que falta, equipos bloqueados (eventos, venta,
-   reciclaje), cobro, desgaste, garantía, cupos, vencimientos, partidas viejas o dañadas, sin efecto en intentos en línea.
-   Navegador 390x844 (Playwright): acceso en Inicio, franja en Clientes, lista, pedido, paquetes, cambiar, rentar, preparación y bodega,
-   pasar los días y cobrar, lo que falta → tienda, 9 idiomas sin desborde, sin errores de JS. Capturas en /home/claude/shots/renta/.
+/* Prueba de "Tu estudio" (js/renta_estudio.js): el juego paralelo del estudio con equipos propios.
+   Node: textos en 10 idiomas, cuándo se abre, equipos por niveles y etapas, fondo, cobro, problemas de estudio, cupos, vencimientos,
+   partidas de envivo-v76 (usaban los equipos de los eventos), viejas o dañadas, sin efecto en intentos en línea ni en la bodega.
+   Navegador 390x844 (Playwright): acceso en Inicio, franja en Clientes, mejorar, pedido, fondo, grabar, problema con mini reto y con
+   técnico, cobrar, estudio al máximo, 9 idiomas sin desborde, sin errores de JS. Capturas en /home/claude/shots/renta/.
    Uso:  NODE_PATH=/opt/node22/lib/node_modules node tests/test_renta_estudio.js */
 'use strict';
 const path = require('path');
 const fs = require('fs');
 const G = require('../js/logic.js');
-const Sede = require('../js/sede.js');
 const RE = require('../js/renta_estudio.js');
+const Retos = require('../js/retos.js');
 const RAIZ = path.resolve(__dirname, '..');
 const OUT = '/home/claude/shots/renta';
 fs.mkdirSync(OUT, { recursive: true });
 const BASE = 'http://envivo.test';
 let fallas = 0, aciertos = 0;
 function bien(c, msg) { if (c) { aciertos++; console.log('✅', msg); } else { fallas++; console.error('❌', msg); } }
+const IDIOMAS = ['en', 'pt-BR', 'fr', 'de', 'it', 'ru', 'tr', 'id', 'zh-CN'];
+const LS = Object.keys(RE.LINEAS), TS = Object.keys(RE.TIPOS);
 
-const eq = (s, type, condition) => { s.idc = (s.idc || 0) + 1; const e = { id: s.idc, type, condition: condition === undefined ? 95 : condition }; s.equip.push(e); return e; };
-const KIT = ['cam_basic', 'cam_pro', 'cam_cine', 'cam_cine', 'mics', 'mic_shur_sm59', 'audio_basic', 'audio_pro', 'switch_basic', 'sw_vmax_pro_pc', 'encoder', 'router4g', 'sop_tripode_basico', 'sop_manfrotti_504x', 'lente_kit_mft', 'gfx_kasparcg_pc', 'mon_blackmagia_multivista_16', 'ups', 'raincover', 'mic_shur_sm59', 'cam_basic'];
+// Partida con Oficina (o garaje con gente: 3)
 function partida(o) {
   o = o || {};
   const s = G.newGame(o.semilla || 11);
-  s.chapter = 2; s.stats.events = 12; s.stats.earned = 12 * 600; s.day = 20; s.money = 9000; s.rep = o.rep === undefined ? 40 : o.rep; s.lastWorkDay = 20;
+  s.chapter = 2; s.stats.events = 12; s.stats.earned = 12 * 600; s.day = 20; s.money = 9000; s.rep = 40; s.lastWorkDay = 20;
   s.equip = [];
-  (o.kit || KIT).forEach((k) => eq(s, k));
+  for (let i = 0; i < (o.kit === undefined ? 12 : o.kit); i++) { s.idc = (s.idc || 0) + 1; s.equip.push({ id: s.idc, type: ['cam_basic', 'mics', 'audio_basic', 'sop_tripode_basico'][i % 4], condition: 95 }); }
   for (let i = s.staff.length; i < (o.gente || 6); i++) { s.idc++; s.staff.push({ id: s.idc, name: 'Persona ' + i, role: ['camarografo', 'sonidista', 'director', 'tecnico_transmision'][i % 4], tier: 'junior', skill: 3, wage: 40, morale: 90, xp: 0, events: 0 }); }
+  if (!o.cerrado) { const r = RE.estado(s); r.abierto = 1; if (o.etapa) { r.etapa = o.etapa; r.prest = RE.ETAPAS[o.etapa - 1].pide; } if (o.eq) LS.forEach((l) => { r.eq[l] = Math.min(RE.LINEAS[l].p.length, o.eq); }); }
   return s;
 }
-const pedido = (s, tipo, x) => { const r = RE.estado(s); r.abierto = 1; const p = Object.assign({ id: ++r.idc, tipo, cli: 'Cliente X', dias: 1, vence: s.day + 4, pago: 100 }, x); r.pedidos.push(p); return p; };
-const quitar = (s, f) => { s.equip = s.equip.filter((e) => !f(G.CATALOG[e.type])); };
+const pedido = (s, tipo, x) => { const r = RE.estado(s); const p = Object.assign({ id: ++r.idc, tipo, cli: 'Cliente X', dias: 1, vence: s.day + 4, pago: 100 }, x); r.pedidos.push(p); return p; };
+// Sin problemas al azar (los que se prueban se ponen a mano)
+const PROB = RE.AJUSTE.probProblema;
+const sinProb = (f) => { RE.AJUSTE.probProblema = 0; try { return f(); } finally { RE.AJUSTE.probProblema = PROB; } };
 
 function nodo() {
   const es = RE.TRAD.es, ks = Object.keys(es), ph = (x) => (String(x).match(/\{\w+\}/g) || []).sort().join();
-  ['en', 'pt-BR', 'fr', 'de', 'it', 'ru', 'tr', 'id', 'zh-CN'].forEach((c) => {
+  IDIOMAS.forEach((c) => {
     const d = RE.TRAD[c] || {}, mal = ks.filter((k) => !d[k] || ph(d[k]) !== ph(es[k])).concat(Object.keys(d).filter((k) => !(k in es)));
     bien(!mal.length, `textos ${c}: ${ks.length} claves ${mal}`);
   });
-  bien(Object.keys(RE.TIPOS).every((k) => es['tp.' + k] && RE.TIPOS[k].req.every(([c]) => es['c.' + c]) && RE.TIPOS[k].ext.every((c) => es['c.' + c])), 'cada tipo de grabación tiene nombre y equipos con nombre');
+  bien(TS.every((k) => es['tp.' + k] && es['q.' + k]) && LS.every((l) => es['l.' + l] && es['d.' + l] && RE.LINEAS[l].p.every((x, i) => es[`i.${l}.${i + 1}`])) && Object.keys(RE.PROBLEMAS).every((k) => es[`pr.${k}.t`] && es[`pr.${k}.d`]) && RE.ETAPAS.every((x, i) => es['et.' + (i + 1)]), 'todo tiene su texto');
+  bien(Object.values(RE.PROBLEMAS).every((p) => Retos.JUEGOS[p.reto]), 'cada problema tiene un mini reto que existe');
+  bien(TS.every((k) => { const T = RE.TIPOS[k]; return Object.keys(T.req).every((l) => T.req[l] <= RE.LINEAS[l].p.length && RE.etapaPara(T.req[l]) <= T.e); }), 'todo lo que pide un cliente se puede comprar en su etapa');
+  bien(TS.every((k) => RE.TIPOS[k].fondo.length === 2 && RE.TIPOS[k].fondo.every((f) => f in RE.FONDOS)), 'cada grabación tiene fondo ideal y alternativa');
+  bien([1, 2, 3, 4, 5].every((e) => TS.some((k) => RE.TIPOS[k].e === e)) && RE.TIPOS.podcast.e === 1 && RE.TIPOS.noticiero.e === 5, 'se empieza con podcasts y se llega al noticiero de una gran cadena');
+  bien(LS.every((l) => !G.CATALOG[l]) && LS.every((l) => RE.LINEAS[l].p.every((x, i, a) => !i || x > a[i - 1])), 'los equipos del estudio no están en la tienda de eventos y cada nivel cuesta más');
 
-  // Se abre con el Estudio propio
-  let s = partida({ kit: KIT.slice(0, 6), gente: 3 });
-  G.nextDay(s); bien(!RE.desbloqueado(s) && !s.renta.pedidos.length, 'en el garaje no se renta');
-  s = partida(); bien(G.venue(s).nivel >= 2, 'la partida de prueba tiene Estudio propio');
-  G.nextDay(s);
-  bien(RE.desbloqueado(s) && s.renta.pedidos.length >= 2 && s.avisos.some((a) => a.k === 'renta.log_abre'), 'con el Estudio propio se abre, avisa y llegan 2 pedidos');
-  bien(s.renta.pedidos.slice(0, 2).every((p) => RE.plan(s, p, 'basico').ok), 'los 2 primeros se pueden hacer con lo que tienes');
+  // Se abre con la Oficina
+  let s = partida({ kit: 6, gente: 3, cerrado: true }); G.nextDay(s); bien(!RE.desbloqueado(s) && !s.renta.pedidos.length, 'en el garaje todavía no se abre');
+  s = partida({ cerrado: true }); bien(G.venue(s).nivel === 1, 'la partida de prueba tiene Oficina');
+  G.nextDay(s); bien(RE.desbloqueado(s) && s.renta.pedidos.length >= 2 && s.avisos.some((a) => a.k === 'renta.log_abre'), 'con la Oficina se abre, avisa y llegan 2 pedidos');
+  bien(s.renta.eq.cam === 1 && s.renta.eq.audio === 1 && s.renta.eq.luces === 1 && s.renta.eq.led === 0, 'viene con cámara, micrófono y luz propios');
+  bien(s.renta.pedidos.every((p) => !RE.plan(s, p, 'pared').faltan.length), 'los primeros pedidos se pueden hacer sin comprar nada');
 
-  // Elección de equipos
-  s = partida(); s.contracts = []; let p = pedido(s, 'podcast');
-  const b = RE.plan(s, p, 'basico'), c = RE.plan(s, p, 'completo');
-  const q = (pl) => pl.lugares.filter((L) => L.e && !L.extra).reduce((a, L) => a + G.CATALOG[L.e.type].q, 0);
-  bien(b.ok && c.ok && c.pago > b.pago && c.estrellas > b.estrellas && q(c) > q(b), `el completo usa lo mejor y paga más ($${b.pago} ${b.estrellas}★ → $${c.pago} ${c.estrellas}★)`);
-  bien(new Set(c.equipos).size === c.equipos.length && b.equipos.length === 3, 'ningún equipo se usa dos veces');
-  const L0 = c.lugares[0], otro = RE.siguiente(s, c, L0.k);
-  const cambiado = RE.plan(s, p, 'completo', { [L0.k]: otro.id });
-  bien(otro && cambiado.lugares[0].e.id === otro.id, 'se puede cambiar un equipo');
-  bien(RE.plan(s, p, 'completo', { [L0.k]: 99999 }).ok, 'un cambio inválido se ignora');
-  // En el básico, lo que piden tus ofertas queda para el final
-  s = partida(); p = pedido(s, 'fotos'); const uso = RE.enUso(s);
-  const libreCam = s.equip.some((e) => G.CATALOG[e.type].cat === 'cam' && !uso.has(e.id));
-  bien(!libreCam || !RE.plan(s, p, 'basico').lugares[0].uso, 'el básico prefiere lo que no piden tus ofertas');
+  // Mejorar equipos: no toca la bodega de los eventos
+  s = partida(); const eq0 = JSON.stringify(s.equip), local0 = G.venue(s).size, m0 = s.money;
+  let r = RE.mejorar(s, 'croma'); bien(r.ok && s.renta.eq.croma === 1 && s.money === m0 - RE.LINEAS.croma.p[0] && JSON.stringify(s.equip) === eq0 && G.venue(s).size === local0, 'comprar pantalla verde: cobra, sube de nivel y no toca la bodega ni el tamaño del local');
+  RE.mejorar(s, 'cam'); r = RE.mejorar(s, 'cam'); bien(!r.ok && r.k === 'pide_etapa' && s.renta.eq.cam === 2, 'el nivel 3 pide la etapa 2');
+  s.money = 10; r = RE.mejorar(s, 'luces'); bien(!r.ok && r.k === 'falta_dinero' && s.money === 10, 'sin dinero no se compra');
+  s = partida({ etapa: 5, eq: 9 }); bien(LS.every((l) => RE.precio(s, l) === null) && RE.mejorar(s, 'cam').k === 'al_maximo', 'al máximo no se cobra más');
 
-  // Qué falta y por qué
-  const falta = (pr, tipo, cat) => { const x = partida(); pr(x); const pl = RE.plan(x, pedido(x, tipo), 'basico'); const L = pl.lugares.find((l) => l.c === cat && !l.e); return !pl.ok && L ? L.falta : null; };
-  bien(falta((x) => quitar(x, (i) => i.cat === 'mics'), 'podcast', 'mics') === 'no', 'falta: no lo tienes');
-  bien(falta((x) => quitar(x, (i) => i.cat === 'cam' && i.q >= 3), 'comercial', 'cam') === 'calidad', 'falta: el tuyo tiene poca calidad');
-  bien(falta((x) => x.equip.forEach((e) => { if (G.CATALOG[e.type].cat === 'audio') e.condition = 20; }), 'podcast', 'audio') === 'gastado', 'falta: está muy gastado');
-  bien(falta((x) => { quitar(x, (i) => i.cat === 'cam' && i.q >= 3); eq(x, 'cam_cine'); }, 'videoclip', 'cam') === 'mas', 'falta: necesita uno más');
-  bien(falta((x) => { x.staff.length = 6; const a = RE.aceptar(x, pedido(x, 'curso').id, 'basico'); quitar(x, () => false); x.equip = x.equip.filter((e) => G.CATALOG[e.type].cat !== 'audio' || a.renta.eq.includes(e.id)); }, 'podcast', 'audio') === 'ocupado', 'falta: está en otra renta');
+  // Fondo: acertar da más estrellas; equivocarse, menos y paga menos
+  s = partida({ etapa: 2, eq: 2 }); let p = pedido(s, 'curso');
+  const f2 = RE.plan(s, p, 'croma'), f1 = RE.plan(s, p, 'led'), f0 = RE.plan(s, p, 'pared');
+  bien(f2.estrellas > f1.estrellas && f1.estrellas > f0.estrellas && f0.pago < f1.pago && f1.pago === f2.pago, `el fondo cuenta: ${f2.estrellas}★ / ${f1.estrellas}★ / ${f0.estrellas}★`);
+  bien(!RE.plan(s, p).ok && RE.aceptar(s, p.id).k === 'fondo_elige', 'sin elegir fondo no se graba');
+  s = partida(); p = pedido(s, 'podcast'); bien(!RE.plan(s, p, 'led').ok && !RE.aceptar(s, p.id, 'led').ok, 'un fondo que no tienes no se puede usar');
+  p = pedido(s, 'entrevista'); r = RE.plan(s, p, 'pared'); bien(r.faltan.map((x) => x.l).sort().join() === 'cam,luces,set' && RE.aceptar(s, p.id, 'pared').k === 'falta_msg', 'dice qué línea falta mejorar');
+  const basico = partida(), mejor = partida({ etapa: 3, eq: 4 }); bien(RE.plan(mejor, pedido(mejor, 'podcast'), 'set').pago > RE.plan(basico, pedido(basico, 'podcast'), 'pared').pago, 'con mejores equipos te pagan más');
 
-  // Aceptar, bloquear, cobrar
-  s = partida(); p = pedido(s, 'podcast', { dias: 2 });
-  let r = RE.aceptar(s, p.id, 'basico');
-  bien(r.ok && r.renta.desde === s.day && r.renta.hasta === s.day + 2 && !s.renta.pedidos.includes(p), 'aceptar: graba desde hoy, 2 días');
-  const id = r.renta.eq[0], e0 = s.equip.find((e) => e.id === id);
-  bien(!G.sell(s, id).ok && s.equip.includes(e0), 'no se puede vender lo rentado');
-  bien(!Sede.reciclables(s).some((x) => r.renta.eq.includes(x.e.id)), 'no se puede reciclar lo rentado');
-  G.addContract(s, 'barrial'); const con = s.contracts[s.contracts.length - 1];
-  bien(!G.suggestLoadout(s, con.id).equipIds.some((x) => r.renta.eq.includes(x)), '«Elegir lo mejor» no usa lo rentado');
-  const camLibre = s.equip.find((e) => G.CATALOG[e.type].cat === 'cam' && !r.renta.eq.includes(e.id));
-  const mal = G.startEvent(s, con.id, [s.staff[0].id], [camLibre.id, id]);
-  bien(!mal.ok && /rentado en tu estudio/.test(mal.msg) && !s.currentEvent, 'un evento no puede llevar lo rentado: ' + mal.msg);
-  bien(G.startEvent(s, con.id, [s.staff[0].id], [camLibre.id]).ok, 'con lo demás sí sale al aire');
-  bien(RE.aceptar(s, pedido(s, 'fotos').id, 'basico').k === 'en_evento', 'en pleno evento no se acepta una renta');
-  s.currentEvent = null;
-  G.nextDay(s); bien(s.renta.activas.length === 1 && s.renta.hechas === 0, 'al primer día sigue grabando');
-  s.money = 0; const cond = e0.condition, pend = (s.pending || []).reduce((a, x) => a + x.amount, 0);
-  const gasto = G.dailyCost(s); G.nextDay(s);
-  const pagado = r.renta.pago + (r.renta.est >= 5 ? Math.round(r.renta.pago * 0.1) : 0);
-  bien(!s.renta.activas.length && s.renta.hechas === 1 && s.renta.total === pagado && s.money >= pagado - gasto - 5 && !pend, `al terminar paga $${pagado}`);
-  bien(e0.condition < cond && G.sell(s, id).ok, 'se desgasta un poco y vuelve a estar libre');
-  bien(s.avisos.some((a) => a.k === 'renta.log_fin' && a.p && /\$/.test(a.p.monto)), 'avisa en el resumen del día');
+  // Grabar, cobrar y sumar prestigio (en paralelo a los eventos)
+  sinProb(() => {
+    s = partida(); s.hoy = { dia: s.day, n: 1, pagos: 0, ganancia: 0, eventos: [] }; p = pedido(s, 'podcast', { dias: 2 });
+    r = RE.aceptar(s, p.id, 'pared');
+    bien(r.ok && r.renta.desde === s.day && r.renta.hasta === s.day + 2 && !s.renta.pedidos.includes(p), 'graba desde hoy aunque ya hiciste un evento');
+    G.addContract(s, 'barrial'); const con = s.contracts[s.contracts.length - 1], sug = G.suggestLoadout(s, con.id);
+    bien(sug.equipIds.length > 0 && G.startEvent(s, con.id, sug.staffIds, sug.equipIds).ok, 'mientras graban puedes llevar tus equipos a un evento'); s.currentEvent = null;
+    G.nextDay(s); bien(s.renta.activas.length === 1 && s.renta.hechas === 0, 'al primer día sigue grabando');
+    G.nextDay(s);
+    bien(!s.renta.activas.length && s.renta.hechas === 1 && s.renta.total === r.renta.pago && s.renta.prest === r.renta.est, `al terminar paga $${r.renta.pago} y deja ${r.renta.est}★`);
+    bien(s.avisos.some((a) => a.k === 'renta.log_fin' && a.p && /\$/.test(a.p.monto)), 'avisa en el resumen del día');
+    // Subir de etapa
+    s = partida(); s.renta.prest = 14; RE.aceptar(s, pedido(s, 'fotos').id, 'pared'); G.nextDay(s);
+    bien(s.renta.etapa === 2 && s.avisos.some((a) => a.k === 'renta.log_etapa'), 'con 15 estrellas sube a la etapa 2 y avisa');
+    // Cupos
+    [1, 1, 2, 2, 3].forEach((n, i) => { const x = partida({ etapa: i + 1, eq: 2 }); bien(RE.cupos(x) === n, `etapa ${i + 1}: ${n} set${n > 1 ? 's' : ''}`); });
+    s = partida(); RE.aceptar(s, pedido(s, 'fotos').id, 'pared'); bien(RE.aceptar(s, pedido(s, 'casting').id, 'pared').k === 'lleno', 'con el set ocupado no se acepta otra');
+    // Propina, cobro antes de la quiebra
+    s = partida({ etapa: 4, eq: 4 }); r = RE.aceptar(s, pedido(s, 'podcast').id, 'set'); bien(r.renta.est === 5, 'fondo perfecto y buenos equipos: 5★'); G.nextDay(s); bien(s.renta.total === r.renta.pago + Math.round(r.renta.pago * RE.AJUSTE.propina), 'con 5★ deja propina');
+    s = partida(); RE.aceptar(s, pedido(s, 'fotos', { pago: 90000 }).id, 'pared'); s.money = -50000; s.redDays = 99; G.nextDay(s); bien(!s.gameOver && s.money > 0, 'una grabación que termina hoy te salva de la quiebra');
+    // Rechazar, cancelar, vencer
+    s = partida(); p = pedido(s, 'fotos'); bien(RE.rechazar(s, p.id).ok && !s.renta.pedidos.length && !RE.rechazar(s, p.id).ok, 'rechazar quita el pedido');
+    r = RE.aceptar(s, pedido(s, 'fotos').id, 'pared'); const m1 = s.money; bien(RE.cancelar(s, r.renta.id).ok && s.money === m1 && s.renta.hechas === 0 && s.renta.opiniones === 1 && s.renta.prest === 0, 'cancelar: no cobra y no suma prestigio');
+    p = pedido(s, 'casting', { vence: s.day + 1 }); G.nextDay(s); bien(!s.renta.pedidos.includes(p), 'un pedido vence');
+  });
 
-  // Ya trabajaste hoy → desde mañana; los equipos siguen libres hoy, menos para un viaje internacional o vender
-  s = partida(); s.hoy = { dia: s.day, n: 1, pagos: 0, ganancia: 0, eventos: [] }; r = RE.aceptar(s, pedido(s, 'podcast').id, 'basico');
-  const x0 = s.equip.find((e) => e.id === r.renta.eq[0]);
-  bien(r.renta.desde === s.day + 1 && !G.equipoOcupado(s, x0, { type: 'barrial' }) && G.equipoOcupado(s, x0, { internacional: true }) && G.equipoOcupado(s, x0), 'con un evento hecho hoy, graba desde mañana');
-  G.nextDay(s); bien(G.equipoOcupado(s, x0, { type: 'barrial' }) && s.renta.hechas === 0, 'mañana sí está ocupado y todavía no cobra');
+  // Problemas de estudio
+  const con = (k) => sinProb(() => { const x = partida({ etapa: 3, eq: 3 }); const a = RE.aceptar(x, pedido(x, 'curso', { dias: 2 }).id, 'croma').renta; a.est = 3; a.prob = { k, int: 0 }; return [x, a]; });
+  let [x, a] = con('sombras'); let d0 = a.pago;
+  bien(!RE.resolver(x, a.id, 'reto', 2).ok && a.prob, 'no se cobra un reto que no se jugó');
+  bien(RE.empezarReto(x, a.id) && !RE.empezarReto(x, a.id), 'el mini reto tiene un solo intento');
+  r = RE.resolver(x, a.id, 'reto', 2); bien(r.ok && a.est === 4 && !a.prob && a.pago === d0 + r.monto, 'perfecto: una estrella más y premio, que se cobra al terminar');
+  [x, a] = con('sombras'); a.est = 5; RE.empezarReto(x, a.id); r = RE.resolver(x, a.id, 'reto', 2); bien(a.est === 5 && r.k === 'pr_fin2_5', 'con 5★ no promete otra estrella');
+  [x, a] = con('sombras'); RE.empezarReto(x, a.id); RE.resolver(x, a.id, 'reto', 0); bien(a.est === 2, 'si no sale: una estrella menos');
+  [x, a] = con('guion'); d0 = x.money; r = RE.resolver(x, a.id, 'tecnico'); bien(r.ok && a.est === 3 && x.money === d0 - r.monto && r.monto >= 20, 'el técnico cobra y la grabación sigue igual');
+  [x, a] = con('guion'); x.money = 0; bien(!RE.resolver(x, a.id, 'tecnico').ok && a.prob, 'sin dinero no viene el técnico');
+  [x, a] = con('guion'); RE.resolver(x, a.id, 'nada'); bien(a.est === 2, 'dejarlo así: una estrella menos');
+  [x, a] = con('guion'); sinProb(() => G.nextDay(x)); bien(a.est === 2 && !a.prob && x.avisos.some((v) => v.k === 'renta.log_nadie'), 'si pasas el día sin atenderlo, el cliente lo nota');
+  { // Viaje internacional: no salen problemas que no puedes atender
+    RE.AJUSTE.probProblema = 1;
+    const v = partida({ etapa: 3, eq: 3 }), av = RE.aceptar(v, pedido(v, 'curso', { dias: 9 }).id, 'croma').renta; av.prob = null; const e0 = av.est;
+    for (let i = 0; i < 4; i++) G.nextDay(v, { travel: true });
+    bien(!av.prob && av.est === e0, 'en los días de viaje no salen problemas'); G.nextDay(v); bien(!!av.prob, 'al volver, sí');
+    RE.AJUSTE.probProblema = PROB;
+  }
+  sinProb(() => { // Clientes de etapas anteriores suman menos para la etapa
+    const suma = (e) => { const v = partida({ etapa: e, eq: 2 }), p0 = v.renta.prest; RE.aceptar(v, pedido(v, 'podcast').id, 'set'); G.nextDay(v); return v.renta.prest - p0; };
+    const n1 = suma(1), n2 = suma(2), n3 = suma(3); bien(n1 > n2 && n2 > n3 && n3 === 1, `un podcast suma ${n1}, ${n2} y ${n3} según tu etapa`);
+  });
+  const vistos = new Set(); TS.forEach((tp) => Object.keys(RE.FONDOS).forEach((f) => Object.keys(RE.PROBLEMAS).forEach((k) => { if (RE.PROBLEMAS[k].si({ tipo: tp, fondo: f })) vistos.add(k); })));
+  bien(vistos.size === Object.keys(RE.PROBLEMAS).length && !RE.PROBLEMAS.sombras.si({ tipo: 'curso', fondo: 'led' }), 'todos los problemas pueden salir y solo donde tienen sentido');
 
-  // Cupos
-  s = partida(); const cu = RE.cupos(s); RE.aceptar(s, pedido(s, 'fotos').id, 'basico'); if (cu === 2) RE.aceptar(s, pedido(s, 'casting').id, 'basico');
-  bien(RE.aceptar(s, pedido(s, 'podcast').id, 'basico').k === 'lleno', `sets llenos (${cu}): no acepta más`);
-  // Rechazar, cancelar, vencer
-  s = partida(); p = pedido(s, 'fotos'); bien(RE.rechazar(s, p.id).ok && !s.renta.pedidos.length && !RE.rechazar(s, p.id).ok, 'rechazar quita el pedido');
-  r = RE.aceptar(s, pedido(s, 'fotos').id, 'basico'); const m0 = s.money;
-  bien(RE.cancelar(s, r.renta.id).ok && s.money === m0 && s.renta.hechas === 0 && s.renta.opiniones === 1 && s.renta.estrellas === 1 && !G.equipoOcupado(s, s.equip.find((e) => e.id === r.renta.eq[0])), 'cancelar: no cobra, 1 estrella y libera los equipos');
-  p = pedido(s, 'casting', { vence: s.day + 1 }); G.nextDay(s); bien(!s.renta.pedidos.includes(p), 'un pedido vence');
-  // Garantía por golpes
-  s = partida(); const pd = RE.AJUSTE.probDano; RE.AJUSTE.probDano = 1; r = RE.aceptar(s, pedido(s, 'fotos').id, 'basico'); G.nextDay(s); RE.AJUSTE.probDano = pd;
-  bien(s.avisos.some((a) => a.k === 'renta.log_dano'), 'si golpean un equipo, avisa y paga la garantía');
-  // Desaparece un equipo rentado (equipo VIP vencido)
-  s = partida(); r = RE.aceptar(s, pedido(s, 'fotos').id, 'basico'); s.equip = s.equip.filter((e) => !r.renta.eq.includes(e.id)); G.nextDay(s);
-  bien(s.renta.hechas === 1 && s.renta.total === 0 && s.renta.estrellas === 1, 'si los equipos rentados ya no están, termina sin pago y con 1 estrella');
-  // El cobro llega antes de revisar la quiebra
-  s = partida(); r = RE.aceptar(s, pedido(s, 'fotos', { pago: 90000 }).id, 'basico'); s.money = -50000; s.redDays = 99; G.nextDay(s);
-  bien(!s.gameOver && s.money > 0, 'una renta que termina hoy te salva de la quiebra');
-
-  // Guardado, partida vieja y dañada
-  s = partida(); RE.aceptar(s, pedido(s, 'curso', { dias: 3 }).id, 'basico'); const g = G.deserialize(G.serialize(s));
-  bien(JSON.stringify(g.renta) === JSON.stringify(s.renta), 'se guarda y se carga igual');
+  // Partidas de envivo-v76, guardado y datos dañados
+  s = partida({ cerrado: true }); const camV = s.equip[0];
+  s.renta = { sem: 5, n: 3, idc: 9, abierto: 1, pedidos: [{ id: 8, tipo: 'podcast', cli: 'Viejo', dias: 1, vence: 30, pago: 100 }], activas: [{ id: 7, tipo: 'comercial', cli: 'Helados Nevado', desde: 20, hasta: 21, eq: [camV.id], pago: 300, est: 4 }], total: 900, hechas: 6, opiniones: 6, estrellas: 24, famaDia: 3 };
+  s = G.deserialize(G.serialize(s));
+  bien(s.renta.v === 2 && s.renta.total === 900 && s.renta.hechas === 6 && s.renta.prest === 24 && s.renta.etapa === 2 && s.renta.pedidos.length === 2 && s.renta.pedidos.every((q) => q.cli !== 'Viejo'), 'una partida de la v76 conserva lo ganado y las estrellas, y recibe pedidos nuevos');
+  bien(G.sell(s, s.equip[0].id).ok, 'los equipos que estaban rentados quedan libres');
+  d0 = s.renta.total; sinProb(() => G.nextDay(s)); bien(s.renta.total === d0 + 300 && !s.gameOver, 'la renta que estaba en curso paga lo acordado');
+  s = partida({ etapa: 3, eq: 3 }); RE.aceptar(s, pedido(s, 'curso', { dias: 3 }).id, 'croma'); let g = G.deserialize(G.serialize(s)); bien(JSON.stringify(g.renta) === JSON.stringify(s.renta), 'se guarda y se carga igual');
   const vieja = JSON.parse(G.serialize(partida())); delete vieja.renta; bien(G.deserialize(JSON.stringify(vieja)).renta.pedidos.length === 0, 'una partida vieja se abre');
-  vieja.renta = { pedidos: [{ tipo: 'nada' }, null, 5], activas: [{ id: 1, tipo: 'fotos', cli: 'x', pago: 'a' }], total: 'x', hechas: -4 };
-  const d = G.deserialize(JSON.stringify(vieja)); bien(d && !d.renta.pedidos.length && !d.renta.activas.length && d.renta.total === 0 && d.renta.hechas === 0, 'un s.renta dañado se arregla');
-  // Intentos en línea y azar
+  vieja.renta = { v: 2, eq: { cam: 99, led: -4, set: 'x', nada: 3 }, etapa: 88, prest: 'x', pedidos: [{ tipo: 'nada' }, null, 5, { id: 1, tipo: 'constructor', cli: 'x', pago: 1, dias: 1, vence: 3 }], activas: [{ id: 1, tipo: 'fotos', cli: 'x', pago: 'a' }, { id: 2, tipo: 'fotos', cli: 'x', pago: 5, desde: 1, hasta: 2, est: 3, fondo: 'nada', prob: { k: 'toString' } }], total: 'x', hechas: -4 };
+  g = G.deserialize(JSON.stringify(vieja)).renta; bien(g.eq.cam === 5 && g.eq.led === 0 && g.eq.set === 0 && !('nada' in g.eq) && g.etapa === 5 && g.prest === 0 && !g.pedidos.length && g.activas.length === 1 && g.activas[0].fondo === 'pared' && g.activas[0].prob === null && g.total === 0, 'un s.renta dañado se arregla');
   s = partida(); s.intento = true; const ren = JSON.stringify(s.renta); G.nextDay(s); bien(!RE.desbloqueado(s) && JSON.stringify(s.renta) === ren, 's.intento: nada cambia');
-  s = partida(); s.renta.abierto = 1; const sem = s.seed; for (let i = 0; i < 20; i++) RE.nuevoPedido(s, s.renta); bien(s.seed === sem, 'no gasta tiradas del azar del juego');
-  // 200 días: nunca más de 3 pedidos, números válidos
-  s = partida(); let maxP = 0; for (let i = 0; i < 200; i++) { s.money = 9000; s.equip.forEach((e) => { e.condition = 95; }); G.nextDay(s); s.rep = 60; maxP = Math.max(maxP, s.renta.pedidos.length); s.renta.pedidos.slice().forEach((x) => { RE.aceptar(s, x.id, i % 2 ? 'basico' : 'completo'); }); }
-  bien(maxP <= 3 && s.renta.hechas > 60 && Number.isFinite(s.money) && Number.isInteger(s.renta.total), `200 días: ${s.renta.hechas} rentas, promedio ${(s.renta.estrellas / s.renta.opiniones).toFixed(1)}★, $${s.renta.total}`);
+  s = partida(); const sem = s.seed; for (let i = 0; i < 20; i++) RE.nuevoPedido(s, s.renta); bien(s.seed === sem, 'no gasta tiradas del azar del juego');
+  // 200 días jugando: se llega al noticiero de una gran cadena
+  s = partida(); let maxP = 0, noti = 0, probs = 0;
+  for (let i = 0; i < 200; i++) {
+    s.money = 30000; G.nextDay(s); maxP = Math.max(maxP, s.renta.pedidos.length);
+    s.renta.activas.forEach((q) => { if (q.prob) { probs++; RE.resolver(s, q.id, 'tecnico'); } });
+    LS.forEach((l) => RE.mejorar(s, l));
+    s.renta.pedidos.slice().forEach((q) => { const y = RE.aceptar(s, q.id, RE.TIPOS[q.tipo].fondo[0]); if (y.ok && q.tipo === 'noticiero') noti++; });
+  }
+  bien(maxP <= 3 && s.renta.etapa === 5 && noti > 0 && probs > 10 && Number.isInteger(s.renta.total), `200 días: ${s.renta.hechas} grabaciones, etapa ${s.renta.etapa}, ${noti} noticieros de cadena, ${probs} problemas, $${s.renta.total}`);
 }
 
 async function abrirPagina(browser, save, errores, o) {
@@ -173,70 +189,73 @@ async function navegador() {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
   const errores = [];
   const foto = (page, n) => page.screenshot({ path: path.join(OUT, n + '.png') });
-  const save = () => { const s = partida(); s.hoy = { dia: s.day, n: 0, pagos: 0, ganancia: 0, eventos: [] }; s.contracts = []; G.addContract(s, 'barrial'); pedido(s, 'podcast', { cli: 'Café y Fútbol', dias: 1 }); pedido(s, 'comercial', { cli: 'Helados Nevado', dias: 2, pago: 260 }); return s; };
+  const listo = (s) => { s.hoy = { dia: s.day, n: 0, pagos: 0, ganancia: 0, eventos: [] }; return s; };
   const guardado = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('envivo_tycoon_save_v1')));
+  const ok = async (page) => !await desborde(page) && !await chicos(page);
   try {
-    // Oficina: anuncia cuánto falta
-    const of = partida({ kit: KIT.slice(0, 14), gente: 4 });
-    let a = await abrirPagina(browser, G.serialize(of), errores), page = a.page;
-    bien(/18 de 23/.test(await page.textContent('.re-acc.cerrado')), 'en la oficina dice cuánto falta para el Estudio propio');
+    let a = await abrirPagina(browser, G.serialize(partida({ kit: 6, gente: 5, cerrado: true })), errores), page = a.page;
+    bien(/11 de 15/.test(await page.textContent('.re-acc.cerrado')), 'en el garaje dice cuánto falta para la Oficina');
     await a.ctx.close();
 
-    a = await abrirPagina(browser, G.serialize(save()), errores); page = a.page;
+    let s = listo(partida()); s.contracts = []; G.addContract(s, 'barrial'); pedido(s, 'podcast', { cli: 'Café y Fútbol' }); pedido(s, 'curso', { cli: 'Chef Marcela', dias: 2, pago: 160 });
+    a = await abrirPagina(browser, G.serialize(s), errores); page = a.page;
     await page.locator('.re-acc').scrollIntoViewIfNeeded(); await foto(page, '01_inicio');
-    await page.click('nav button[data-tab="clientes"]');
-    bien(await page.isVisible('#tab-clientes .re-acc'), 'en Clientes sale la franja de rentas'); await foto(page, '02_clientes');
-    // Todos los equipos marcados a mano antes de rentar: la preparación los recuerda (envivo_prep)
-    await page.click('[data-act="prep"]'); await page.click('[data-act="prep-paso"][data-k="equipos"]');
-    await page.$$eval('#modal input[data-act="tog-equip"]', (xs) => xs.forEach((x) => { if (!x.checked) x.click(); }));
-    const recordados = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('envivo_prep') || '{}')).flatMap((d) => d.equip));
-    await page.click('#modal [data-act="close"]');
+    await page.click('nav button[data-tab="clientes"]'); bien(await page.isVisible('#tab-clientes .re-acc'), 'en Clientes sale la franja del estudio');
     await page.click('#tab-clientes .re-acc'); await page.waitForSelector('#re-panel .card[data-pedido]');
-    bien((await page.$$('#re-panel .card[data-pedido]')).length === 2 && !await desborde(page) && !await chicos(page), 'lista con 2 pedidos, sin desborde y botones de 44 px'); await foto(page, '03_lista');
-    await page.click('#re-panel .card[data-pedido] [data-re="ver"]');
-    await page.click('[data-re="paquete"][data-k="basico"]'); const p1 = await page.textContent('.re-pie .re-pago'); await foto(page, '04_basico');
-    await page.click('[data-re="paquete"][data-k="completo"]'); const p2 = await page.textContent('.re-pie .re-pago');
-    bien(p1 !== p2 && !await desborde(page) && !await chicos(page), `básico ${p1} / completo ${p2}`); await foto(page, '05_completo');
-    const antes = await page.getAttribute('.re-eq[data-lugar="r0"]', 'data-eq'), otros = await page.$$eval('.re-eq[data-eq]', (xs) => xs.slice(1).map((x) => x.dataset.eq).join());
-    await page.click('.re-eq[data-lugar="r0"] [data-re="cambiar"]');
-    bien(await page.getAttribute('.re-eq[data-lugar="r0"]', 'data-eq') !== antes && await page.$$eval('.re-eq[data-eq]', (xs) => xs.slice(1).map((x) => x.dataset.eq).join()) === otros, 'Cambiar pone otro equipo y no mueve los demás');
-    await page.click('[data-re="rentar"]'); await page.waitForSelector('[data-activa]'); await page.waitForTimeout(300);
-    let sv = await guardado(page); const ren = sv.renta.activas[0];
-    bien(ren && ren.eq.length >= 3, 'rentado y guardado en la partida'); await foto(page, '06_grabando');
+    bien((await page.$$('#re-panel .card[data-pedido]')).length === 2 && await ok(page), 'lista con 2 pedidos, sin desborde y botones de 44 px'); await foto(page, '02_estudio');
+    // Equipos
+    await page.click('[data-re="tab"][data-k="equipos"]'); bien((await page.$$('.re-linea')).length === LS.length && await ok(page), `${LS.length} líneas de equipos propios`); await foto(page, '03_equipos');
+    await page.dblclick('[data-linea="set"] [data-re="mejorar"]'); let sv = await guardado(page); bien(sv.renta.eq.set === 1 && sv.money === 9000 - RE.LINEAS.set.p[0], 'comprar escenografía se guarda, y un doble toque compra un solo nivel');
+    await page.click('[data-re="tab"][data-k="grabar"]'); await page.waitForTimeout(700);
+    // Pedido con algo que falta: se compra ahí mismo
+    await page.click('.card[data-pedido]:nth-of-type(n) [data-re="ver"] >> nth=1'); bien(await page.isDisabled('[data-re="grabar"]') && await page.isVisible('[data-req="prompter"].falta'), 'el pedido dice qué falta'); await foto(page, '04_falta');
+    await page.click('[data-req="prompter"] [data-re="mejorar"]'); bien(!await page.$('.re-eq.falta') && await page.isDisabled('[data-re="grabar"]'), 'se compra ahí mismo; falta elegir el fondo');
+    await page.click('[data-re="volver"]');
+    // Podcast: elegir fondo y grabar
+    await page.click('.card[data-pedido] [data-re="ver"] >> nth=0'); await page.click('[data-re="fondo"][data-k="set"]');
+    bien(await page.isEnabled('[data-re="grabar"]') && await ok(page), 'con fondo elegido se puede grabar'); await foto(page, '05_fondo');
+    await page.evaluate(() => { window.RentaEstudio.AJUSTE.probProblema = 1; });
+    await page.click('[data-re="grabar"]'); await page.waitForSelector('[data-re="pr_yo"]'); await page.waitForTimeout(200);
+    sv = await guardado(page); bien(sv.renta.activas[0].prob && await ok(page), 'grabando, con un problema en el set: ' + sv.renta.activas[0].prob.k); await foto(page, '06_problema');
+    // Mini reto
+    await page.click('[data-re="pr_yo"]'); await page.waitForSelector('#re-reto [data-reto="empezar"]'); await foto(page, '07_reto');
+    await page.click('#re-reto [data-reto="empezar"]'); await page.waitForTimeout(600); await foto(page, '08_reto_jugando');
+    bien((await guardado(page)).renta.activas[0].prob.int === 1 && !await page.$('[data-re="cerrar"]'), 'al empezar se gasta el único intento');
+    await page.waitForSelector('[data-re="prob_fin"]', { timeout: 40000 }); sv = await guardado(page); bien(!sv.renta.activas[0].prob, 'al terminar el reto el problema queda resuelto'); await foto(page, '09_reto_fin');
+    await page.click('[data-re="prob_fin"]'); bien(await page.isVisible('[data-activa]'), 'vuelve a la lista con la grabación en curso'); await foto(page, '10_grabando');
     await page.click('[data-re="cerrar"]');
-    // Bodega y preparación
-    await page.click('nav button[data-tab="bodega"]');
-    bien(await page.isDisabled(`[data-eq="${ren.eq[0]}"] [data-act="sell"]`) && /En tu estudio/.test(await page.textContent(`[data-eq="${ren.eq[0]}"]`)), 'en la bodega sale «En tu estudio» y no se vende');
-    await page.locator(`#tab-bodega [data-eq="${ren.eq[0]}"]`).scrollIntoViewIfNeeded(); await foto(page, '07_bodega');
-    await page.click('nav button[data-tab="clientes"]'); await page.click('[data-act="prep"]'); await page.click('[data-act="prep-paso"][data-k="equipos"]');
-    bien(await page.isDisabled('#eq-' + ren.eq[0]) && !await page.isChecked('#eq-' + ren.eq[0]), 'en la preparación no se puede elegir');
-    bien(ren.eq.every((id) => recordados.includes(id)) && (await page.$$eval('#modal input[data-act="tog-equip"]:disabled', (xs) => xs.filter((x) => x.checked).length)) === 0, 'lo recordado de antes no deja marcado un equipo rentado');
-    await page.locator('#eq-' + ren.eq[0]).scrollIntoViewIfNeeded(); await foto(page, '08_preparacion');
-    await page.click('#modal [data-act="close"]');
-    // Pasar el día: cobra y avisa
-    await page.click('nav button[data-tab="inicio"]');
-    await page.click('[data-act="next-day"]').catch(() => page.click('[data-act="nextday"]'));
-    await page.waitForTimeout(500);
+    // Los equipos de eventos siguen libres
+    await page.click('nav button[data-tab="bodega"]'); bien(!await page.$('#tab-bodega [data-act="sell"][disabled]'), 'los equipos de tus eventos siguen libres');
+    // Pasar el día: cobra
+    await page.click('nav button[data-tab="inicio"]'); await page.click('[data-act="next-day"]').catch(() => page.click('[data-act="nextday"]')); await page.waitForTimeout(500);
     const si = await page.$('#overlay.on [data-act="ask-yes"], #overlay.on [data-act="ask-ok"], #overlay.on [data-act="ask-si"]'); if (si) { await si.click(); await page.waitForTimeout(500); }
-    bien(/terminó de grabar en tu estudio/.test(await page.textContent('#overlay')), 'el resumen del día cuenta la renta'); await foto(page, '09_resumen');
+    bien(/terminó de grabar en tu estudio/.test(await page.textContent('#overlay')), 'el resumen del día cuenta la grabación'); await foto(page, '11_resumen');
     sv = await guardado(page); bien(sv.renta.hechas === 1 && sv.renta.total > 0, `cobró $${sv.renta.total}`);
     await a.ctx.close();
 
-    // Lo que falta → tienda
-    const f = save(); quitar(f, (i) => i.cat === 'mics'); f.renta.hechas = 7; f.renta.opiniones = 7; f.renta.estrellas = 30; f.renta.total = 1240; for (let i = 0; i < 4; i++) eq(f, 'raincover');
-    a = await abrirPagina(browser, G.serialize(f), errores); page = a.page;
-    await page.click('.re-acc'); bien(/Te falta: Micrófono/.test(await page.textContent('#re-panel')), 'la tarjeta dice qué falta'); await foto(page, '10_falta_lista');
-    await page.click('#re-panel [data-re="ver"]'); bien(await page.isDisabled('[data-re="rentar"]'), 'sin lo necesario no se puede rentar'); await foto(page, '11_falta');
-    await page.click('.re-eq.falta [data-act="ir-bodega"]'); await page.waitForTimeout(300);
-    bien(await page.evaluate(() => document.getElementById('re-panel').hidden && document.querySelector('#tab-bodega').classList.contains('on') && !!document.querySelector('#tab-bodega [data-act="buy"][data-k="mics"]')), '«Ver en la tienda» abre la tienda en micrófonos');
+    // Problema con técnico, aviso en Inicio y no perderlo al recargar
+    s = listo(partida({ etapa: 4, eq: 3 })); sinProb(() => { const y = RE.aceptar(s, pedido(s, 'clima', { cli: 'Tele Cumbre', dias: 3, pago: 1500 }).id, 'croma').renta; y.prob = { k: 'sombras', int: 1 }; });
+    a = await abrirPagina(browser, G.serialize(s), errores); page = a.page;
+    bien(await page.isVisible('.re-acc.mal'), 'Inicio avisa que hay un problema'); await page.click('.re-acc.mal'); await foto(page, '12_clima');
+    await page.click('[data-re="atender"]'); bien(await page.isDisabled('[data-re="pr_yo"]'), 'el intento gastado no vuelve al recargar');
+    await page.click('[data-re="pr_tec"]'); await page.waitForSelector('[data-re="prob_fin"]'); sv = await guardado(page); bien(!sv.renta.activas[0].prob && sv.money < 9000, 'el técnico cobra y lo arregla');
     await a.ctx.close();
 
-    // Otros idiomas en un celular angosto
-    for (const lang of ['en', 'pt-BR', 'fr', 'de', 'it', 'ru', 'tr', 'id', 'zh-CN']) {
-      a = await abrirPagina(browser, G.serialize(f), errores, { lang, ancho: 340 }); page = a.page;
-      await page.click('.re-acc'); const d1 = await desborde(page); if (lang === 'de') await foto(page, '12_de_lista');
-      await page.click('#re-panel [data-re="ver"]'); const d2 = await desborde(page); if (['de', 'ru'].includes(lang)) await foto(page, '13_' + lang);
-      bien(!d1 && !d2 && (await page.textContent('#re-panel h2')) === RE.TRAD[lang]['tp.podcast'], `${lang}: traducido y sin desborde a 340 px`);
+    // Estudio al máximo con el noticiero de una gran cadena
+    s = listo(partida({ etapa: 5, eq: 9 })); sinProb(() => { RE.aceptar(s, pedido(s, 'noticiero', { cli: 'Cadena Continental', dias: 8, pago: 12000 }).id, 'led'); RE.aceptar(s, pedido(s, 'elecciones', { cli: 'Red Mundo', dias: 2, pago: 3400 }).id, 'croma'); }); pedido(s, 'concurso', { cli: 'Gana Ya', dias: 2, pago: 1560 });
+    const max = G.serialize(s);
+    a = await abrirPagina(browser, max, errores); page = a.page; await page.click('.re-acc'); bien(await ok(page), 'estudio al máximo sin desborde'); await foto(page, '13_noticiero');
+    await page.click('[data-re="tab"][data-k="equipos"]'); bien(!await page.$('[data-re="mejorar"]'), 'al máximo no hay nada que comprar'); await a.ctx.close();
+
+    // Otros idiomas en un celular angosto: lista, equipos, pedido y problema
+    s = listo(partida({ etapa: 4, eq: 2 })); s.money = 1200; pedido(s, 'noticiero_local', { cli: 'Noticias del Valle', dias: 5, pago: 3500 }); pedido(s, 'curso', { cli: 'Chef Marcela', dias: 2 }); sinProb(() => { RE.aceptar(s, pedido(s, 'entrevista').id, 'set').renta.prob = { k: 'intercom', int: 0 }; });
+    for (const lang of IDIOMAS) {
+      a = await abrirPagina(browser, G.serialize(s), errores, { lang, ancho: 340 }); page = a.page; await page.click('.re-acc'); const mal = [];
+      const mira = async (n) => { if (!await ok(page)) mal.push(n); if (['de', 'ru', 'en'].includes(lang)) await foto(page, `20_${lang}_${n}`); };
+      await mira('lista'); await page.click('[data-re="tab"][data-k="equipos"]'); await mira('equipos'); await page.click('[data-re="tab"][data-k="grabar"]');
+      await page.click('.card[data-pedido] [data-re="ver"] >> nth=0'); await mira('pedido'); await page.click('[data-re="volver"]');
+      await page.click('[data-re="atender"]'); await mira('problema');
+      bien(!mal.length && (await page.textContent('#re-panel h2')) === RE.TRAD[lang].problema, `${lang}: traducido y sin desborde a 340 px ${mal}`);
       await a.ctx.close();
     }
   } finally { await browser.close(); }
@@ -246,6 +265,6 @@ async function navegador() {
 (async () => {
   nodo();
   if (!process.env.SOLO_NODE) await navegador();
-  console.log(`\n${fallas ? '❌' : '✅'} Renta tu estudio: ${aciertos} bien, ${fallas} fallas (capturas en ${OUT})`);
+  console.log(`\n${fallas ? '❌' : '✅'} Tu estudio: ${aciertos} bien, ${fallas} fallas (capturas en ${OUT})`);
   process.exit(fallas ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
