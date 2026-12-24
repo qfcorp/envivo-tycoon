@@ -377,6 +377,8 @@
     'bloq.sin_lente': '{item} no tiene lente: no sirve sin uno',
     'bloq.sin_fibra': '{item} necesita cable de fibra SMPTE',
     'bloq.sin_piloto': '{item} no puede volar sin piloto de dron',
+    "bloq.piloto_ocupado": "Cada piloto vuela un solo dron. Pilotos que llevas: {n}, y ya vuelan otros drones. Para usar también {item}, lleva otro piloto",
+    "bloq.fibra_ocupada": "Cada cable de fibra sirve para 2 cámaras. Cables que llevas: {n}, y ya están ocupados. Para usar también {item}, lleva otro cable",
     'bloq.sin_generador': '{item} necesita un generador diésel',
     'bloq.sin_operador_repeticion': '{item} necesita un operador de repeticiones',
     'bloq.sin_vip': '{item} es un equipo VIP: funciona siempre, con o sin el Pase VIP',

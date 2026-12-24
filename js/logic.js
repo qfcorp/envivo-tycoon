@@ -1540,8 +1540,9 @@
     const lenses = pool((it) => it.cat === 'lens' && it.subtipo !== 'adaptador_lente_box');
     let adapters = pool((it) => it.subtipo === 'adaptador_lente_box').length;
     let heavy = pool((it) => it.subtipo === 'soporte_pesado').length;
-    let fiberCap = pool((it) => it.subtipo === 'cable_fibra_smpte').length * 2; // un cable híbrido atiende 2 cámaras
-    let pilots = roleCount(staff, 'piloto_dron');
+    const fibras = pool((it) => it.subtipo === 'cable_fibra_smpte').length, pilotos = roleCount(staff, 'piloto_dron');
+    let fiberCap = fibras * 2; // un cable híbrido atiende 2 cámaras
+    let pilots = pilotos;      // cada piloto vuela un solo dron
     const hasReplay = equip.some((e) => itemOf(e).cat === 'replay');
     const hasRepOp = roleCount(staff, 'operador_repeticion') > 0;
     const hasGen = equip.some((e) => itemOf(e).subtipo === 'generador_diesel');
@@ -1574,7 +1575,9 @@
       if (!motivo && rq.includes('servidor_repeticion') && !hasReplay) clase = 'sistema'; // sin servidor la súper lenta es una cámara de sistema normal
       if (motivo) {
         if (lens) usedLens.delete(lens.id);
-        blocked.push({ equipId: e.id, tipo: e.type, motivo, texto: tx('bloq.' + motivo, { item: it.name }) });
+        // Llevas pilotos (o fibra), pero ya los usan otras cámaras: se dice eso y no "sin piloto"
+        const ocupado = motivo === 'sin_piloto' && pilotos ? 'piloto_ocupado' : motivo === 'sin_fibra' && fibras ? 'fibra_ocupada' : null;
+        blocked.push({ equipId: e.id, tipo: e.type, motivo, ocupado, texto: tx('bloq.' + (ocupado || motivo), { item: it.name, n: ocupado === 'piloto_ocupado' ? pilotos : fibras }) });
         return;
       }
       const effQ = lens ? Math.min(it.q, itemOf(lens).q + 1) : it.q;
@@ -2652,7 +2655,8 @@
     const owner = s.staff.find((p) => p.owner);
     if (owner) staffIds.push(owner.id);
     ROLE_KEYS.forEach((role) => {
-      const need = (req[role] || [0, 0])[1];
+      // Cada dron elegido lleva su piloto (si no, el automático dejaría uno en tierra)
+      const need = Math.max((req[role] || [0, 0])[1], role === 'piloto_dron' ? cams.filter((e) => (itemOf(e).requiere || []).includes('piloto_dron')).length : 0);
       if (!need) return;
       const already = staffIds.filter((id) => normRole(s.staff.find((p) => p.id === id).role) === role).length;
       // En un contrato internacional va primero quien tiene experiencia internacional (es requisito)

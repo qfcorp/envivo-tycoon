@@ -527,6 +527,8 @@
     "bloq.sin_lente": "{item} has no lens: useless without one",
     "bloq.sin_fibra": "{item} needs an SMPTE fiber cable",
     "bloq.sin_piloto": "{item} can't fly without a drone pilot",
+    "bloq.piloto_ocupado": "Each pilot flies only one drone. Pilots you're bringing: {n}, already flying other drones. To use {item} too, bring another pilot",
+    "bloq.fibra_ocupada": "Each fiber cable serves 2 cameras. Cables you're bringing: {n}, already in use. To use {item} too, bring another cable",
     "bloq.sin_generador": "{item} needs a diesel generator",
     "bloq.sin_operador_repeticion": "{item} needs a replay operator",
     "bloq.sin_vip": "{item} is VIP gear: it always works, with or without the VIP Pass",
