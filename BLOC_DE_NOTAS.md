@@ -1,3 +1,12 @@
+## Imprevistos variados y mini retos (24 dic 2026) — envivo-v68
+- Pedido de Dimitry: que no salgan siempre los mismos (cable, micrófono) y que sea más interactivo.
+- **16 imprevistos nuevos que se resuelven jugando** (`js/retos.js`), con 11 juegos distintos de 9 a 20 segundos: mezclar el sonido, igualar luces, enfocar, memorizar botones, nombres con su persona, cortar a tiempo, seguir la jugada, encontrar el monitor malo o al colado, limpiar el chat de trolls, aguantar el viento, ordenar el guion, atrapar al perro y reventar globos. Quien no quiera jugar puede dejarlo a su equipo.
+- Un solo intento por reto (recargar no da otro). Perfecto suma calidad, a medias resta poco, fallar resta más.
+- **Memoria:** el juego recuerda los últimos 14 imprevistos y evita repetirlos. En partidas simuladas, cable + micrófono + batería bajaron de 36 % a 9 % y los repetidos del evento anterior de 12 % a menos de 1 %.
+- La dificultad quedó como antes (`negPartida` en `js/logic.js`). En los primeros eventos y en Liga, Duelos y Festival no salen retos: el servidor repite esas jugadas.
+- 10 idiomas. Prueba: `tests/test_retos.js`. La analítica guarda qué reto se jugó y cómo salió (`m_reto_vivo`).
+- **Falta:** instalarla en el servidor (con el sí de Dimitry).
+
 ## Discord en un solo comando (24 dic 2026)
 - Hecho: `sudo bash /var/www/envivo/discord/instalar.sh` arma el servidor (22 canales para arrancar) y lo conecta con el juego. Solo pide el token del bot. Guía corta: `docs/DISCORD_RAPIDO.md`.
 - **Hecho el 24 dic 2026:** servidor «EN VIVO Tycoon · Oficial» y «EN VIVO Bot» (privado) creados; Dimitry corrió el instalador: 22 canales, roles, mensajes, ícono, invitación y comandos.
