@@ -64,6 +64,16 @@ bien(!!php && JSON.stringify(Object.values(php).map(norm)) === JSON.stringify(D.
 bien(D.PREMIOS[1].grande && D.PREMIOS[6].grande && D.PREMIOS.filter((p) => p.grande).length === 2, 'Días grandes: 2 y 7');
 bien(D.PREMIOS[6].dinero === 1000 && D.PREMIOS.reduce((a, p) => a + p.dinero, 0) === 3600, 'Dinero modesto: día 7 $1.000, semana $3.600 (se empieza con $1.500)');
 
+let eqPhp = null;
+try { eqPhp = JSON.parse(execFileSync('php', ['-r', 'require $argv[1]; echo json_encode(EnVivo\\Diario::EQUIPOS);', path.join(RAIZ, 'server/src/Diario.php')], { encoding: 'utf8' })); } catch (e) { eqPhp = null; }
+bien(!!eqPhp && JSON.stringify(eqPhp) === JSON.stringify(D.EQUIPOS), 'EQUIPOS del día 7 iguales en js/diario.js y Diario.php');
+{
+  const Cat = require(path.join(RAIZ, 'js', 'logic.js')).CATALOG;
+  bien(D.EQUIPOS.every((k) => Cat[k] && Cat[k].price >= 5000 && !Cat[k].exclusivo && !Cat[k].alquiler), 'Equipos de regalo: existen, son normales y cuestan $5.000 o más (se empieza con $1.500)');
+  bien(new Set(D.EQUIPOS).size === D.EQUIPOS.length && D.equipoDe(1) === D.EQUIPOS[0] && D.equipoDe(D.EQUIPOS.length + 1) === D.EQUIPOS[0], 'Uno distinto cada semana; al acabar la lista vuelve a empezar');
+  bien(D.premioDe(7, 0, { ciclo: 2 }).equipo === D.EQUIPOS[1] && [1, 2, 3, 4, 5, 6].every((d) => D.premioDe(d, 0).equipo === null), 'Solo el día 7 trae equipo');
+}
+
 /* ---------- 3. Reglas del calendario (invitado) ---------- */
 console.log('Reglas');
 {
@@ -138,9 +148,10 @@ async function abrir(browser, o) {
         const r = D.reclamarLocal(srv.st, HOY_SRV);
         if (!r) return json(409, { ok: false, error: 'Ya reclamaste el premio de hoy. Vuelve mañana.', codigo: 'ya_reclamado' });
         srv.st = r.st;
-        const p = D.premioDe(r.paso, srv.vip);
+        const p = D.premioDe(r.paso, srv.vip, { ciclo: r.ciclo });
         const nuevas = [];
         const ent = (tipo, item, cantidad) => { const e = { id: ++srv.id, tipo, item, cantidad, origen: 'diario:' + HOY_SRV, creado: '2026-11-10T10:00:00-05:00' }; srv.entregas.push(e); nuevas.push(e); };
+        if (p.equipo) ent('equipo', p.equipo, 1);
         ent('dinero', '-', p.dinero);
         Object.keys(p.consumibles).forEach((k) => ent('consumible', k, p.consumibles[k]));
         Object.keys(p.materiales).forEach((k) => ent('materiales', k, p.materiales[k]));
@@ -310,10 +321,20 @@ async function verTarjeta(page, archivo) {
       bien(/Día 7 de 7/.test(await modalTxt(page)) && /\$1\.000/.test(await modalTxt(page)) && /Con cuenta: \+20 créditos/.test(await modalTxt(page)), 'C: Día 7 de 7: $1.000 + materiales (créditos solo con cuenta)');
       await page.waitForTimeout(400);
       await page.screenshot({ path: path.join(OUT, 'diario_dia7.png') });
+      bien(/Día 7: Rozz Carbonita Ultra/.test(await modalTxt(page)) && /vale \$7\.650/.test(await modalTxt(page)), 'C: se ve el equipo caro y lo que vale');
+      const gastos = () => page.evaluate(() => { const G = window.Game, s = window.__game.state; return [G.cuentaBodega(s), G.dailyCostBreakdown(s).equip]; });
+      const g0 = await gastos();
       const a = await S(page);
       await page.click('#modal [data-acc="reclamar"]');
       await page.waitForSelector('#modal [data-diario="listo"]', { timeout: 3000 });
       const d = await S(page);
+      const reg = await page.evaluate(() => { const s = window.__game.state; const xs = s.equip.filter((e) => e.regalo); return { n: xs.length, type: xs[0] && xs[0].type, precio: xs[0] && window.Game.sellPrice(xs[0]), vende: xs[0] && window.Game.sell(s, xs[0].id).ok, ids: new Set(s.equip.map((e) => e.id)).size === s.equip.length }; });
+      bien(reg.n === 1 && reg.type === D.EQUIPOS[0] && reg.ids, 'C: el switcher caro llega a la bodega aunque falte fama');
+      bien(reg.precio === 0 && reg.vende === false, 'C: el regalo no se vende');
+      bien(JSON.stringify(await gastos()) === JSON.stringify(g0), 'C: el regalo no ocupa cupo ni sube el seguro');
+      bien(/Rozz Carbonita Ultra/.test(await modalTxt(page)) && /ya está en la bodega/.test(await modalTxt(page)), 'C: la ventana final muestra el equipo');
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: path.join(OUT, 'diario_dia7_listo.png') });
       bien(d.money === a.money + 1000 && d.cable === a.cable + 2 && d.battery === a.battery + 2, 'C: +$1.000, +2 cables, +2 baterías');
       bien(d.mats && d.mats.placas === ((a.mats && a.mats.placas) || 0) + 4 && d.mats.chips === ((a.mats && a.mats.chips) || 0) + 2, 'C: materiales de la sede (placas, chips...)');
       await page.click('#modal [data-act="close"]');
@@ -411,6 +432,25 @@ async function verTarjeta(page, archivo) {
       await page.click('[data-diario="tarjeta"] [data-acc="reclamar"]');
       await page.waitForTimeout(800);
       bien(srv.posts === 3 && /ya reclamaste/i.test(await page.textContent('#toast')) && /Listo por hoy/.test(await tarjetaTxt(page)), 'E: 409 ya_reclamado: mensaje amable y vuelve a lo del servidor');
+      await ctx.close();
+    }
+
+    /* ---------- E2. Con cuenta, día 7 de la segunda semana ---------- */
+    console.log('E2. Con cuenta, día 7');
+    {
+      const srv = servidorFalso({});
+      srv.st = { paso: 6, ciclo: 2, total: 13, racha: 6, ultimo: '2026-11-09' };
+      const { ctx, page } = await abrir(browser, { partida, srv, fecha: '2026-11-10' });
+      await cerrarOtras(page);
+      bien(await esperarAviso(page) && /LiveYou LU900/.test(await modalTxt(page)), 'E2: la segunda semana ofrece otro equipo');
+      await page.click('#modal [data-acc="reclamar"]');
+      await page.waitForFunction(() => window.__game.state.equip.some((e) => e.regalo), null, { timeout: 5000 }).catch(() => {});
+      const regalos = () => page.evaluate(() => window.__game.state.equip.filter((e) => e.regalo).map((e) => e.type));
+      bien(JSON.stringify(await regalos()) === JSON.stringify([D.EQUIPOS[1]]), 'E2: la entrega del servidor llega una vez, marcada como regalo');
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.__game && window.Api && window.Api.disponible !== null, null, { timeout: 8000 });
+      await page.waitForTimeout(1200);
+      bien((await regalos()).length === 1, 'E2: al recargar no se duplica');
       await ctx.close();
     }
 

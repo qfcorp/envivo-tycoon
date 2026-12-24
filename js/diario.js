@@ -6,6 +6,8 @@
      se juega como invitado (sin créditos).
    - Invitado (sin cuenta o sin servidor): en este celular, por el día del calendario del celular, un reclamo por día.
      Dinero y repuestos a la partida, materiales a la sede (si está js/sede.js). Nunca créditos.
+   - Día 7: además, un equipo caro de regalo (EQUIPOS, uno distinto cada semana del ciclo; con cuenta llega como entrega
+     'equipo'). Va a la bodega aunque falte fama, no ocupa cupo, no paga seguro y no se vende (e.regalo).
    - Faltar un día no reinicia nada: el avance se pausa ("Día 3 de 7" sigue en el 3).
    - VIP 3 o más: el dinero sale doble (el servidor lo calcula; como invitado se lee window.Vip / Api.estado.vip_nivel).
    - Tarjeta de Inicio (window.EnVivoInicio, id 'diario', orden 2): 7 casillas, la de hoy brilla, un botón "Reclamar".
@@ -33,6 +35,12 @@
     { dinero: 1000, consumibles: { cable: 2, battery: 2 }, materiales: { cables: 5, placas: 4, paneles: 3, chips: 2 }, creditos: 20, grande: true }
   ];
 
+  // Equipo de regalo del día 7: el de la semana (ciclo) que toca; al acabar la lista vuelve a empezar.
+  // La misma lista que Diario::EQUIPOS en server/src/Diario.php.
+  const EQUIPOS = ['sw_rosco_carbonita_ultra', 'enc_liveyou_lu900', 'cam_panasonika_aw_uv170', 'au_yamaka_kl5',
+    'ic_clearkom_freehabla_3', 'veh_furgon_carga', 'au_kalrek_brio_37', 'veh_sprinto_ob_usada'];
+  const equipoDe = (ciclo) => EQUIPOS[(Math.max(1, Math.floor(Number(ciclo)) || 1) - 1) % EQUIPOS.length];
+
   /* ---------- Textos (español primero; 9 idiomas más) ---------- */
   const TRAD = {
     es: { titulo: 'Premio diario', dia_de: 'Día {n} de {t}', dia: 'Día {n}', hoy: 'Hoy', grande: '¡Grande!', espera: '¡Tu premio te espera!',
@@ -42,6 +50,7 @@
       cargando: 'Cargando tu premio…', error: 'Sin conexión. Intenta de nuevo.', reintentar: 'Intentar de nuevo', ya: 'Ya reclamaste hoy. Vuelve mañana.',
       t_h: '{h} h {m} min', t_m: '{m} min', cable: 'Cable de repuesto', battery: 'Batería', 'mat.cables': 'Cables y conectores', 'mat.placas': 'Placas electrónicas',
       'mat.paneles': 'Paneles LED', 'mat.credenciales': 'Credenciales de prensa', 'mat.planos': 'Planos técnicos', 'mat.chips': 'Chips 4K',
+      dia7: 'Día 7: {e}', vale: 'vale {m}', en_bodega: 'Tu regalo ya está en la bodega.',
       log: 'Premio diario (día {n}): {r}' },
     en: { titulo: 'Daily reward', dia_de: 'Day {n} of {t}', dia: 'Day {n}', hoy: 'Today', grande: 'Big!', espera: 'Your reward is waiting!',
       listo: 'Done for today', reclamar: 'Claim', manana: 'Come back tomorrow · {t}', recibes: 'Today you get:', manana_recibes: 'Tomorrow:',
@@ -50,6 +59,7 @@
       cargando: 'Loading your reward…', error: 'No connection. Try again.', reintentar: 'Try again', ya: 'Already claimed today. Come back tomorrow.',
       t_h: '{h} h {m} min', t_m: '{m} min', cable: 'Spare cable', battery: 'Battery', 'mat.cables': 'Cables & connectors', 'mat.placas': 'Circuit boards',
       'mat.paneles': 'LED panels', 'mat.credenciales': 'Press passes', 'mat.planos': 'Blueprints', 'mat.chips': '4K chips',
+      dia7: 'Day 7: {e}', vale: 'worth {m}', en_bodega: 'Your free gear is already in your warehouse.',
       log: 'Daily reward (day {n}): {r}' },
     'pt-BR': { titulo: 'Prêmio diário', dia_de: 'Dia {n} de {t}', dia: 'Dia {n}', hoy: 'Hoje', grande: 'Grande!', espera: 'Seu prêmio está esperando!',
       listo: 'Feito por hoje', reclamar: 'Resgatar', manana: 'Volte amanhã · {t}', recibes: 'Hoje você ganha:', manana_recibes: 'Amanhã:',
@@ -58,6 +68,7 @@
       cargando: 'Carregando seu prêmio…', error: 'Sem conexão. Tente de novo.', reintentar: 'Tentar de novo', ya: 'Você já resgatou hoje. Volte amanhã.',
       t_h: '{h} h {m} min', t_m: '{m} min', cable: 'Cabo reserva', battery: 'Bateria', 'mat.cables': 'Cabos e conectores', 'mat.placas': 'Placas eletrônicas',
       'mat.paneles': 'Painéis de LED', 'mat.credenciales': 'Credenciais de imprensa', 'mat.planos': 'Plantas técnicas', 'mat.chips': 'Chips 4K',
+      dia7: 'Dia 7: {e}', vale: 'vale {m}', en_bodega: 'Seu equipamento grátis já está no depósito.',
       log: 'Prêmio diário (dia {n}): {r}' },
     fr: { titulo: 'Cadeau du jour', dia_de: 'Jour {n} sur {t}', dia: 'Jour {n}', hoy: 'Aujourd’hui', grande: 'Gros !', espera: 'Ton cadeau t’attend !',
       listo: 'Fini pour aujourd’hui', reclamar: 'Récupérer', manana: 'Reviens demain · {t}', recibes: 'Aujourd’hui :', manana_recibes: 'Demain :',
@@ -66,6 +77,7 @@
       cargando: 'Chargement de ton cadeau…', error: 'Pas de connexion. Réessaie.', reintentar: 'Réessayer', ya: 'Déjà récupéré aujourd’hui. Reviens demain.',
       t_h: '{h} h {m} min', t_m: '{m} min', cable: 'Câble de rechange', battery: 'Batterie', 'mat.cables': 'Câbles et connecteurs', 'mat.placas': 'Cartes électroniques',
       'mat.paneles': 'Panneaux LED', 'mat.credenciales': 'Accréditations presse', 'mat.planos': 'Plans techniques', 'mat.chips': 'Puces 4K',
+      dia7: 'Jour 7 : {e}', vale: 'vaut {m}', en_bodega: 'Ton matériel offert est déjà au dépôt.',
       log: 'Cadeau du jour (jour {n}) : {r}' },
     de: { titulo: 'Tagesbelohnung', dia_de: 'Tag {n} von {t}', dia: 'Tag {n}', hoy: 'Heute', grande: 'Groß!', espera: 'Deine Belohnung wartet!',
       listo: 'Für heute erledigt', reclamar: 'Abholen', manana: 'Komm morgen wieder · {t}', recibes: 'Heute bekommst du:', manana_recibes: 'Morgen:',
@@ -74,6 +86,7 @@
       cargando: 'Belohnung wird geladen…', error: 'Keine Verbindung. Versuch es noch mal.', reintentar: 'Nochmal versuchen', ya: 'Heute schon abgeholt. Komm morgen wieder.',
       t_h: '{h} Std. {m} Min.', t_m: '{m} Min.', cable: 'Ersatzkabel', battery: 'Akku', 'mat.cables': 'Kabel & Stecker', 'mat.placas': 'Platinen',
       'mat.paneles': 'LED-Panels', 'mat.credenciales': 'Presseausweise', 'mat.planos': 'Baupläne', 'mat.chips': '4K-Chips',
+      dia7: 'Tag 7: {e}', vale: 'Wert: {m}', en_bodega: 'Dein Geschenk liegt schon im Lager.',
       log: 'Tagesbelohnung (Tag {n}): {r}' },
     it: { titulo: 'Premio del giorno', dia_de: 'Giorno {n} di {t}', dia: 'Giorno {n}', hoy: 'Oggi', grande: 'Grande!', espera: 'Il tuo premio ti aspetta!',
       listo: 'Fatto per oggi', reclamar: 'Riscatta', manana: 'Torna domani · {t}', recibes: 'Oggi ricevi:', manana_recibes: 'Domani:',
@@ -82,6 +95,7 @@
       cargando: 'Carico il tuo premio…', error: 'Nessuna connessione. Riprova.', reintentar: 'Riprova', ya: 'Già riscattato oggi. Torna domani.',
       t_h: '{h} h {m} min', t_m: '{m} min', cable: 'Cavo di ricambio', battery: 'Batteria', 'mat.cables': 'Cavi e connettori', 'mat.placas': 'Schede elettroniche',
       'mat.paneles': 'Pannelli LED', 'mat.credenciales': 'Accrediti stampa', 'mat.planos': 'Progetti tecnici', 'mat.chips': 'Chip 4K',
+      dia7: 'Giorno 7: {e}', vale: 'vale {m}', en_bodega: 'La tua attrezzatura in regalo è già in magazzino.',
       log: 'Premio del giorno (giorno {n}): {r}' },
     ru: { titulo: 'Ежедневная награда', dia_de: 'День {n} из {t}', dia: 'День {n}', hoy: 'Сегодня', grande: 'Большая!', espera: 'Награда ждёт тебя!',
       listo: 'На сегодня всё', reclamar: 'Забрать', manana: 'Приходи завтра · {t}', recibes: 'Сегодня ты получишь:', manana_recibes: 'Завтра:',
@@ -90,6 +104,7 @@
       cargando: 'Загружаем награду…', error: 'Нет связи. Попробуй ещё раз.', reintentar: 'Ещё раз', ya: 'Сегодня уже забрано. Приходи завтра.',
       t_h: '{h} ч {m} мин', t_m: '{m} мин', cable: 'Запасной кабель', battery: 'Аккумулятор', 'mat.cables': 'Кабели и разъёмы', 'mat.placas': 'Платы',
       'mat.paneles': 'LED-панели', 'mat.credenciales': 'Пресс-карты', 'mat.planos': 'Чертежи', 'mat.chips': 'Чипы 4K',
+      dia7: 'День 7: {e}', vale: 'цена {m}', en_bodega: 'Подаренная техника уже на складе.',
       log: 'Ежедневная награда (день {n}): {r}' },
     tr: { titulo: 'Günlük ödül', dia_de: 'Gün {n} / {t}', dia: 'Gün {n}', hoy: 'Bugün', grande: 'Büyük!', espera: 'Ödülün seni bekliyor!',
       listo: 'Bugünlük tamam', reclamar: 'Al', manana: 'Yarın gel · {t}', recibes: 'Bugün alacakların:', manana_recibes: 'Yarın:',
@@ -98,6 +113,7 @@
       cargando: 'Ödülün yükleniyor…', error: 'Bağlantı yok. Tekrar dene.', reintentar: 'Tekrar dene', ya: 'Bugün zaten aldın. Yarın gel.',
       t_h: '{h} sa {m} dk', t_m: '{m} dk', cable: 'Yedek kablo', battery: 'Pil', 'mat.cables': 'Kablo ve konektör', 'mat.placas': 'Devre kartı',
       'mat.paneles': 'LED panel', 'mat.credenciales': 'Basın kartı', 'mat.planos': 'Teknik çizim', 'mat.chips': '4K çip',
+      dia7: '7. gün: {e}', vale: 'değeri {m}', en_bodega: 'Hediye ekipmanın depoda.',
       log: 'Günlük ödül ({n}. gün): {r}' },
     id: { titulo: 'Hadiah harian', dia_de: 'Hari {n} dari {t}', dia: 'Hari {n}', hoy: 'Hari ini', grande: 'Besar!', espera: 'Hadiahmu menunggu!',
       listo: 'Selesai untuk hari ini', reclamar: 'Ambil', manana: 'Kembali besok · {t}', recibes: 'Hari ini kamu dapat:', manana_recibes: 'Besok:',
@@ -106,6 +122,7 @@
       cargando: 'Memuat hadiahmu…', error: 'Tidak ada koneksi. Coba lagi.', reintentar: 'Coba lagi', ya: 'Sudah diambil hari ini. Kembali besok.',
       t_h: '{h} j {m} mnt', t_m: '{m} mnt', cable: 'Kabel cadangan', battery: 'Baterai', 'mat.cables': 'Kabel & konektor', 'mat.placas': 'Papan sirkuit',
       'mat.paneles': 'Panel LED', 'mat.credenciales': 'Kartu pers', 'mat.planos': 'Cetak biru', 'mat.chips': 'Chip 4K',
+      dia7: 'Hari 7: {e}', vale: 'senilai {m}', en_bodega: 'Alat hadiahmu sudah ada di gudang.',
       log: 'Hadiah harian (hari {n}): {r}' },
     'zh-CN': { titulo: '每日奖励', dia_de: '第 {n} 天 / 共 {t} 天', dia: '第 {n} 天', hoy: '今天', grande: '大奖！', espera: '你的奖励在等你！',
       listo: '今天已领取', reclamar: '领取', manana: '明天再来 · {t}', recibes: '今天可得：', manana_recibes: '明天：',
@@ -114,6 +131,7 @@
       cargando: '正在加载奖励…', error: '没有网络，请重试。', reintentar: '重试', ya: '今天已经领过了，明天再来。',
       t_h: '{h} 小时 {m} 分', t_m: '{m} 分', cable: '备用线缆', battery: '电池', 'mat.cables': '线缆和接头', 'mat.placas': '电路板',
       'mat.paneles': 'LED 面板', 'mat.credenciales': '记者证', 'mat.planos': '技术图纸', 'mat.chips': '4K 芯片',
+      dia7: '第 7 天：{e}', vale: '价值 {m}', en_bodega: '赠送的设备已放入仓库。',
       log: '每日奖励（第 {n} 天）：{r}' }
   };
   const idioma = () => { try { const c = root.I18N && root.I18N.idioma; return c && TRAD[c] ? c : 'es'; } catch (e) { return 'es'; } };
@@ -161,7 +179,8 @@
     const p = PREMIOS[paso - 1] || PREMIOS[0];
     const doble = (vip || 0) >= VIP_DOBLE;
     return { dia: paso, dinero: p.dinero * (doble ? 2 : 1), dinero_base: p.dinero, consumibles: Object.assign({}, p.consumibles),
-      materiales: op.sinMateriales ? {} : Object.assign({}, p.materiales), creditos: p.creditos, grande: p.grande, vip_doble: doble };
+      materiales: op.sinMateriales ? {} : Object.assign({}, p.materiales), creditos: p.creditos, grande: p.grande, vip_doble: doble,
+      equipo: paso === DIAS ? equipoDe(op.ciclo) : null };
   }
   // Mismo formato que GET /api/diario (así la pantalla es una sola para invitado y cuenta)
   function estadoDe(st, hoy, vip, op) {
@@ -170,12 +189,14 @@
     const lleno = hecho && st.paso === 0 && st.total > 0;
     const hechos = lleno ? DIAS : st.paso;
     const dia = hecho ? hechos : st.paso + 1;
+    const ciclo = st.ciclo - (lleno ? 1 : 0);
+    op = Object.assign({}, op, { ciclo });
     const premios = [];
     for (let d = 1; d <= DIAS; d++) {
       const e = d <= hechos ? 'reclamado' : (!hecho && d === dia ? 'hoy' : (hecho && d === hechos + 1 ? 'siguiente' : 'bloqueado'));
       premios.push(Object.assign(premioDe(d, vip, op), { estado: e }));
     }
-    return { ok: true, hoy, reclamado_hoy: hecho, dia, dias: DIAS, ciclo: st.ciclo - (lleno ? 1 : 0), total: st.total, racha: st.racha, ultimo_dia: st.ultimo,
+    return { ok: true, hoy, reclamado_hoy: hecho, dia, dias: DIAS, ciclo, total: st.total, racha: st.racha, ultimo_dia: st.ultimo,
       vip_nivel: vip || 0, vip_doble: (vip || 0) >= VIP_DOBLE, vip_doble_desde: VIP_DOBLE, premios, local: true,
       quedan_seg: segHastaMedianoche() };
   }
@@ -186,7 +207,7 @@
     const paso = st.paso + 1;
     const racha = st.ultimo === ayer(hoy) ? st.racha + 1 : 1;
     const nuevo = Object.assign({}, st, { paso: paso >= DIAS ? 0 : paso, ciclo: paso >= DIAS ? st.ciclo + 1 : st.ciclo, total: st.total + 1, racha, ultimo: hoy });
-    return { st: nuevo, paso };
+    return { st: nuevo, paso, ciclo: st.ciclo };
   }
 
   /* ---------- Estado de la pantalla ---------- */
@@ -262,9 +283,20 @@
   /* ---------- Textos de un premio ---------- */
   const money = (ctx, n) => { try { if (ctx && typeof ctx.M === 'function') return ctx.M(n); } catch (e) { /* nada */ } return '$' + Math.round(n).toLocaleString('es-EC'); };
   const icon = (ctx, n, cls) => { try { const A = (ctx && ctx.A) || root.Art; if (A && A.icon) return A.icon(n, cls || 'sm'); } catch (e) { /* nada */ } return ''; };
+  // Ficha del equipo de regalo en el catálogo (null si no lo hay o el juego no lo conoce)
+  function fichaEquipo(ctx, k) {
+    const G = (ctx && ctx.G) || root.Game || null;
+    const it = k && G && G.CATALOG ? G.CATALOG[k] : null;
+    if (!it) return null;
+    const nombre = ctx && typeof ctx.TL === 'function' ? ctx.TL(it.name) : it.name;
+    let arte = '';
+    try { const A = (ctx && ctx.A) || root.Art; arte = A && A.item ? A.item(k, 52) : ''; } catch (e) { arte = ''; }
+    return { nombre, arte, precio: money(ctx, it.price) };
+  }
   function partes(ctx, p, op) {
     op = op || {};
-    const xs = [money(ctx, p.dinero)];
+    const eq = fichaEquipo(ctx, p.equipo);
+    const xs = (eq ? [eq.nombre] : []).concat(money(ctx, p.dinero));
     Object.keys(p.consumibles || {}).forEach((k) => { if (p.consumibles[k] > 0) xs.push(p.consumibles[k] + ' × ' + t(k)); });
     Object.keys(p.materiales || {}).forEach((k) => { if (p.materiales[k] > 0) xs.push(p.materiales[k] + ' × ' + t('mat.' + k)); });
     if (p.creditos > 0 && op.creditos) xs.push(t('creditos', { n: p.creditos }));
@@ -302,6 +334,12 @@
 .dr-t.siguiente{border-style:dashed;border-color:#ffb02099}
 @keyframes drBrillo{0%,100%{box-shadow:0 0 0 2px #ffb02033,0 0 10px 0 #ffb02066}50%{box-shadow:0 0 0 3px #ffb02055,0 0 22px 4px #ffb020aa}}
 @media (prefers-reduced-motion: reduce){.dr-t.hoy{animation:none}}
+.dr-t .dr-eq{position:absolute;inset-inline-end:6px;bottom:4px;line-height:0}
+.dr-t .dr-eq svg,.dr-t .dr-eq img{width:38px;height:auto}
+.dr-meta{display:flex;align-items:center;gap:10px;margin:4px 0 10px;padding:8px 10px;border-radius:12px;border:1px solid #ffb02088;background:linear-gradient(90deg,#2a2412,var(--panel2,#1e2430));text-align:start}
+.dr-meta svg,.dr-meta img{width:52px;height:auto;flex:none}
+.dr-meta b{display:block;font-size:14px;line-height:1.25}
+.dr-meta span{font-size:12.5px;color:var(--amber,#ffb020);font-weight:700}
 .dr-hoy{margin:2px 0 0;font-size:13.5px;line-height:1.4}
 .dr-hoy b{color:var(--amber,#ffb020)}
 .dr-pausa{margin:6px 0 0}
@@ -334,6 +372,7 @@
       <span class="dr-ic">${icon(ctx, p.dia === DIAS ? 'gift' : 'money', 'sm')}</span>
       <b class="dr-v">${esc(money(ctx, p.dinero))}</b>
       <span class="dr-x">${xs.join('')}</span>
+      ${p.equipo && fichaEquipo(ctx, p.equipo) ? `<span class="dr-eq">${fichaEquipo(ctx, p.equipo).arte}</span>` : ''}
       ${p.estado === 'reclamado' ? `<span class="dr-ok">${icon(ctx, 'check', 'sm')}</span>` : ''}
     </div>`;
   }
@@ -347,7 +386,12 @@
     const boton = d.reclamado_hoy
       ? `<button class="btn dr-btn" disabled>${icon(ctx, 'clock', 'sm')} ${esc(t('manana', { t: tiempo(quedan(d)) }))}</button>`
       : `<button class="btn main dr-btn" data-ext="${ID}" data-acc="reclamar" data-donde="${donde}"${srv.reclamando ? ' disabled' : ''}>${icon(ctx, 'gift', 'sm')} ${esc(t('reclamar'))}</button>`;
+    // El equipo caro del día 7, a la vista desde el día 1 (hasta que se reclama)
+    const p7 = d.premios[DIAS - 1];
+    const eq = p7 && p7.estado !== 'reclamado' ? fichaEquipo(ctx, p7.equipo) : null;
+    const meta = eq ? `<div class="dr-meta">${eq.arte}<div><b>${esc(t('dia7', { e: eq.nombre }))}</b><span>${esc(t('vale', { m: eq.precio }))}</span></div></div>` : '';
     return `<div class="dr-grid">${d.premios.map((x) => casilla(ctx, x, op)).join('')}</div>
+      ${meta}
       <p class="dr-hoy"><b>${esc(d.reclamado_hoy ? t('manana_recibes') : t('recibes'))}</b> ${esc(lista.join(' · '))}${extraCuenta}</p>
       ${d.vip_doble ? `<span class="dr-vip">★ ${esc(t('vip', { n: d.vip_nivel }))}</span>` : ''}
       ${boton}
@@ -376,9 +420,12 @@
       ${d.reclamado_hoy ? '' : `<button class="btn" data-act="close">${esc(t('mas_tarde'))}</button>`}</div>`;
   }
   function final(ctx, p, conCred) {
+    const eq = fichaEquipo(ctx, p.equipo);
     return `<div class="dr-pop dr-fin" data-diario="listo">
       <div class="dr-gran">${icon(ctx, 'check', 'sm')}</div>
       <h2>${esc(t('recibiste', { n: p.dia }))}</h2>
+      ${eq ? `<div class="dr-meta">${eq.arte}<div><b>${esc(eq.nombre)}</b><span>${esc(t('vale', { m: eq.precio }))}</span></div></div>
+      <p class="small muted" style="margin:0">${esc(t('en_bodega'))}</p>` : ''}
       <ul>${partes(ctx, p, { creditos: conCred }).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
       <button class="btn main dr-btn" data-act="close">${esc(t('genial'))}</button></div>`;
   }
@@ -398,6 +445,10 @@
       if (G && G.CONSUMABLES && !G.CONSUMABLES[k]) return;
       S.stock[k] = (Number(S.stock[k]) || 0) + p.consumibles[k];
     });
+    if (p.equipo && G && G.CATALOG && G.CATALOG[p.equipo] && Array.isArray(S.equip)) {
+      S.idc = (Number(S.idc) || 0) + 1;
+      S.equip.push({ id: S.idc, type: p.equipo, condition: 100, regalo: true });
+    }
     const mats = Object.keys(p.materiales).filter((k) => p.materiales[k] > 0);
     if (mats.length && root.Sede) {
       try {
@@ -423,7 +474,7 @@
       const st = estadoLocal();
       const r = reclamarLocal(st, hoy);
       if (!r || !S) { if (typeof ctx.toast === 'function') ctx.toast(t('ya')); sonar(ctx, 'error'); return; }
-      const p = premioDe(r.paso, vipLocal(ctx), { sinMateriales: !sedeLocal(ctx) });
+      const p = premioDe(r.paso, vipLocal(ctx), { sinMateriales: !sedeLocal(ctx), ciclo: r.ciclo });
       aplicarLocal(ctx, S, p);
       r.st.aviso = hoy;
       guardarLocal(r.st);
@@ -555,7 +606,7 @@
     Object.assign(srv, { datos: null, cargando: false, cargadoEn: 0, error: '', errorEn: 0, noDisponible: false, cuenta: null, reclamando: false });
   }
 
-  const Diario = { ID, KEY, DIAS, VIP_DOBLE, PREMIOS, TRAD, t, titulo: () => t('titulo'), tarjeta, clic, abrir, avisar, puedeAvisar, avisoPendiente,
+  const Diario = { ID, KEY, DIAS, VIP_DOBLE, PREMIOS, EQUIPOS, equipoDe, TRAD, t, titulo: () => t('titulo'), tarjeta, clic, abrir, avisar, puedeAvisar, avisoPendiente,
     estadoLocal, estadoDe, reclamarLocal, premioDe, hoyLocal, olvidar, get servidor() { return srv; } };
   root.Diario = Diario;
   root.EnVivoInicio = root.EnVivoInicio || [];
