@@ -1635,16 +1635,19 @@
   const catTxt = (type) => { const it = G.CATALOG[type] || {}, c = (G.CATEGORIAS || []).find((x) => x.key === it.cat); return c ? TL(c.nombre || c.name) : itemName(type); };
   const catIco = (type) => { const it = G.CATALOG[type] || {}, c = (G.CATEGORIAS || []).find((x) => x.key === it.cat); return I((c && c.icon) || 'box', 'sm'); };
   // Lo de adentro sin repetir (los cables iguales, juntos): [{ type, rol, listo, n }]
-  function dentroUnico(type, staff) {
+  function dentroUnico(van, staff) {
     const out = [];
-    (G.dentroDe ? G.dentroDe(type, staff) : []).forEach((x) => { const y = out.find((z) => z.type === x.type); if (y) y.n++; else out.push(Object.assign({ n: 1 }, x)); });
+    (G.dentroDe ? G.dentroDe(van, staff) : []).forEach((x) => { const y = out.find((z) => z.type === x.type); if (y) y.n++; else out.push(Object.assign({ n: 1 }, x)); });
     return out;
   }
   // Una línea para la tienda y la ficha: qué trae y cuántos espacios tiene
-  function movilTxt(type) {
-    const m = movilInfo(type);
+  const puestoTxt = (k) => T(k === 'cam' ? 'movil.puestos' : 'movil.otros');
+  const movilUso = (v) => G.puestosMovil(S, v).reduce((r, p) => ({ n: r.n + p.n, max: r.max + p.max }), { n: 0, max: 0 });
+  const movilUsoTxt = (v) => { const u = movilUso(v); return `${N(u.n)}/${N(u.max)}`; };
+  function movilTxt(van) {
+    const m = movilInfo(van.type);
     if (!m) return '';
-    return `<b>${T('movil.dentro')}</b> ${dentroUnico(type).map((x) => esc(catTxt(x.type)) + (x.n > 1 ? ` ×${x.n}` : '')).join(' · ')}${m.extras ? `<br><b>${T('movil.espacios')}</b> <span class="num">${N(m.extras)}</span>` : ''}`;
+    return `<b>${T('movil.dentro')}</b> ${dentroUnico(van).map((x) => esc(catTxt(x.type)) + (x.n > 1 ? ` ×${x.n}` : '')).join(' · ')}${m.extras ? `<br><b>${T('movil.espacios')}</b> ${G.puestosMovil(S, { id: null, type: van.type }).map((p) => `${esc(puestoTxt(p.k))} <span class="num">${N(p.max)}</span>`).join(' · ')}` : ''}`;
   }
   // En la preparación: lo de adentro, y qué está apagado porque no va quien lo maneja
   function movilPrepHtml(e) {
@@ -1653,47 +1656,86 @@
       const v = G.montadoEn ? G.montadoEn(S, e) : null;
       return v ? `<span class="${prep.equip.has(v.id) ? 'nec-va' : 'nec-t'}">${I('unidad_movil', 'sm')}${T(prep.equip.has(v.id) ? 'movil.va_en' : 'movil.suelto', { movil: esc(nmE(v)) })}</span>` : '';
     }
-    const va = prep.equip.has(e.id), staff = S.staff.filter((p) => prep.staff.has(p.id)), ex = G.extrasDe(S, e.id);
-    return `<span class="nec-t">${T('movil.dentro')}</span>` + dentroUnico(e.type, staff).map((x) => (!va ? `<span class="nec-t">${esc(catTxt(x.type))}</span>`
+    const va = prep.equip.has(e.id), staff = S.staff.filter((p) => prep.staff.has(p.id)), uso = movilUso(e);
+    return `<span class="nec-t">${T('movil.dentro')}</span>` + dentroUnico(e, staff).map((x) => (!va ? `<span class="nec-t">${esc(catTxt(x.type))}</span>`
       : x.listo ? `<span class="nec-va">${I('check', 'sm')}${esc(catTxt(x.type))}</span>` : `<span class="nec-tienes">${I('alert', 'sm')}${T('movil.falta_rol', { que: esc(catTxt(x.type)), rol: esc(roleName(x.rol)) })}</span>`)).join('')
-      + (m.extras ? `<span class="nec-t">${T('movil.extra_n', { n: N(ex.length), max: N(m.extras) })}</span>` : '');
+      + (m.extras ? `<span class="nec-t">${T('movil.extra_n', { n: N(uso.n), max: N(uso.max) })}</span>` : '');
+  }
+  // Lo que le falta a la móvil (G.faltaMovil), con el botón para subirlo de la bodega o comprarlo ahí mismo
+  const faltaNom = (f) => { if (f.req) return rqLabel(f.req); const c = (G.CATEGORIAS || []).find((x) => x.key === f.cat); return c ? TL(c.nombre || c.name) : f.cat; };
+  function faltaMovilHtml(v, ocupado) {
+    const fs = G.faltaMovil(S, v);
+    if (!fs.length) return `<div class="mv-listo">${I('check', 'sm')}<span>${T('movil.falta_nada')}</span></div>`;
+    const cabe = (type) => G.espaciosMovil(S, v, type);
+    const tengo = fs.some((f) => f.mios.some((i) => cabe(S.equip.find((e) => e.id === i).type)));
+    return `<div class="mv-faltas">${fs.map((f) => {
+      const n = f.max - f.n, mio = f.mios.length ? S.equip.find((e) => e.id === f.mios[0]) : null, tipo = mio ? mio.type : f.key;
+      const no = (c) => (ocupado || !tipo || cabe(tipo) < c || (!mio && S.money < f.precio * c) ? 'disabled' : '');
+      const compra = (c) => `<button class="btn sm" data-act="movil-compra-falta" data-id="${v.id}" data-k="${esc(f.key)}" data-n="${c}" ${no(c)}>${c > 1 ? `×${c} · ` : ''}${T('movil.comprar_m', { m: M(f.precio * c) })}</button>`;
+      const btn = mio ? `<button class="btn sm green" data-act="movil-subir" data-id="${mio.id}" data-v="${v.id}" ${no(1)}>${T('movil.subir')}</button>`
+        : !f.key ? '' : f.fama ? `<button class="btn sm" disabled>${I('lock', 'sm')} ${T('bodega.fama_min', { n: f.fama })}</button>` : compra(1) + (n > 1 ? compra(n) : '');
+      return `<div class="mv-fila mv-falta" data-falta="${esc(f.req || f.cat)}">${tipo ? itemArt(tipo, 40, 'mini') : I('alert', 'sm')}<div class="grow" style="min-width:0"><b>${esc(faltaNom(f))} <span class="num">${N(f.n)}/${N(f.max)}</span></b><div class="small muted">${tipo ? esc(itemName(tipo)) : ''}</div></div><div class="mv-bts">${btn}</div></div>`;
+    }).join('')}${tengo ? `<button class="btn green" data-act="movil-subir-falta" data-id="${v.id}" ${ocupado ? 'disabled' : ''}>${T('movil.subir_tengo')}</button>` : ''}</div>`;
+  }
+  const faltan = (v) => { const fs = G.faltaMovil(S, v); return fs.length ? `<br><b class="mv-le">${T('movil.le_falta')}</b> ${fs.map((f) => esc(faltaNom(f)) + (f.max - f.n > 1 ? ` <span class="num">×${N(f.max - f.n)}</span>` : '')).join(' · ')}` : ''; };
+  // Sube de la bodega todo lo que tienes y a la móvil le falta
+  function subirFaltas(v) {
+    for (let n = 0; n < 200; n++) {
+      const i = G.faltaMovil(S, v).map((f) => f.mios.find((x) => G.espaciosMovil(S, v, S.equip.find((e) => e.id === x).type))).find(Boolean);
+      if (!i || !G.montar(S, v.id, i).ok) return;
+    }
   }
   function abrirMovil(id) {
     const v = movilPorId(id), m = v && movilInfo(v.type);
     if (!m || !m.extras) return;
-    const ex = G.extrasDe(S, id), libres = G.espaciosMovil(S, v), ocupado = !!S.currentEvent;
+    const ex = G.extrasDe(S, id), pts = G.puestosMovil(S, v), libres = movilLibre(v), ocupado = !!S.currentEvent;
     const fila = (e, act, txt, dis) => `<div class="mv-fila">${itemArt(e.type, 40, 'mini')}<div class="grow" style="min-width:0"><b>${esc(nmE(e))}</b><div class="small muted">${esc(catTxt(e.type))} · <span class="num ${e.condition < 40 ? 'neg' : ''}">${e.condition}%</span></div></div>
       <button class="btn sm ${act === 'movil-subir' ? 'green' : ''}" data-act="${act}" data-id="${e.id}" data-v="${id}" ${dis ? 'disabled' : ''}>${txt}</button></div>`;
     const sueltos = porCategoria(S.equip.filter((e) => e.id !== id && G.sePuedeMontar(G.CATALOG[e.type]) && !G.montadoEn(S, e)));
     const pos = $('overlay').classList.contains('on') && $('movilSheet') ? $('modal').scrollTop : 0;
     openModal(`<div id="movilSheet"><div class="row between"><h2>${esc(nmE(v))}</h2><button class="btn sm" data-act="close" aria-label="${esc(T('comun.cerrar'))}">${I('close', 'sm')}</button></div>
       <div class="mv-arte">${itemArt(v.type, 150)}</div>
+      <div class="sectitle">${T('movil.falta_t')}</div><p class="small muted mv-p">${T('movil.falta_det')}</p>
+      ${faltaMovilHtml(v, ocupado)}
       <div class="sectitle">${T('movil.dentro_t')}</div><p class="small muted mv-p">${T('movil.dentro_det')}</p>
-      <div class="mv-dentro">${dentroUnico(v.type).map((x) => `<div class="mv-pz">${catIco(x.type)}<div><b>${esc(catTxt(x.type))}${x.n > 1 ? ` ×${x.n}` : ''}</b><small>${esc(itemName(x.type))} · ${T('bodega.calidad')} <span class="num">${N(G.CATALOG[x.type].q)}</span></small></div></div>`).join('')}</div>
-      <div class="sectitle">${T('movil.extra_t')} <b class="num" id="movilN">${N(ex.length)}/${N(m.extras)}</b></div><p class="small muted mv-p">${T('movil.extra_det')}</p>
+      <div class="mv-dentro">${dentroUnico(v).map((x) => `<div class="mv-pz">${catIco(x.type)}<div class="grow"><b>${esc(catTxt(x.type))}${x.n > 1 ? ` ×${x.n}` : ''}</b><small>${esc(itemName(x.type))} · ${T('bodega.calidad')} <span class="num">${N(G.CATALOG[x.type].q)}</span></small></div>${G.mejorasDentro(S, v, x.type).length ? `<button class="btn sm" data-act="movil-mejoras" data-id="${id}" data-k="${esc(x.type)}" ${ocupado ? 'disabled' : ''}>${I('wrench', 'sm')}${T('movil.mejorar')}</button>` : ''}</div>`).join('')}</div>
+      <div class="sectitle">${T('movil.extra_t')} <b class="num" id="movilN">${movilUsoTxt(v)}</b></div><p class="small muted mv-p">${T('movil.extra_det')}</p>
+      <div class="mv-puestos">${pts.map((p) => `<div class="mv-pu ${p.n < p.max ? '' : 'lleno'}" data-puesto="${p.k}"><div><b>${esc(puestoTxt(p.k))}</b><small>${T(p.k === 'cam' ? 'movil.puestos_det' : 'movil.otros_det')}</small></div><b class="num">${N(p.n)}/${N(p.max)}</b></div>`).join('')}</div>
       ${ex.map((e) => fila(e, 'movil-bajar', T('movil.bajar'), ocupado)).join('') || `<p class="small">${T('movil.vacia')}</p>`}
       <button class="btn main" data-act="movil-comprar" data-id="${id}" ${libres ? '' : 'disabled'}>${I('cart', 'sm')} ${T(libres ? 'movil.comprar' : 'movil.llena')}</button>
       <div class="sectitle">${T('movil.de_bodega')}</div>
-      ${sueltos.map((g) => grupoTit(`data-cat="${esc(g.k)}"`, g.ic, g.nombre, N(g.equipos.length)) + g.equipos.map((e) => fila(e, 'movil-subir', T('movil.subir'), !libres || ocupado)).join('')).join('') || `<p class="small muted">${T('movil.nada_bodega')}</p>`}</div>`);
+      ${sueltos.map((g) => grupoTit(`data-cat="${esc(g.k)}"`, g.ic, g.nombre, N(g.equipos.length)) + g.equipos.map((e) => fila(e, 'movil-subir', T('movil.subir'), ocupado || !G.espaciosMovil(S, v, e.type))).join('')).join('') || `<p class="small muted">${T('movil.nada_bodega')}</p>`}</div>`);
     $('modal').scrollTop = pos;
   }
+  // Mejorar una pieza de adentro: se entrega la que trae a precio de usado y se paga la diferencia
+  function abrirMejoras(id, type) {
+    const v = movilPorId(id), ops = v ? G.mejorasDentro(S, v, type) : [];
+    if (!ops.length) return;
+    openModal(`<div id="mejoraSheet"><div class="row between"><h2>${T('movil.mejora_t', { que: esc(catTxt(type)) })}</h2><button class="btn sm" data-act="movil-abrir" data-id="${id}" aria-label="${esc(T('comun.cerrar'))}">${I('close', 'sm')}</button></div>
+      <p class="small">${T('movil.mejora_det', { item: `<b>${esc(itemName(type))}</b>`, m: `<b class="num">${M(ops[0].usado)}</b>` })}</p>
+      ${ops.map((o) => `<div class="mv-fila">${itemArt(o.type, 52, 'mini')}<div class="grow" style="min-width:0"><b>${esc(itemName(o.type))}</b><div class="small muted">${T('bodega.calidad')} <span class="num">${N(G.CATALOG[type].q)} → ${N(G.CATALOG[o.type].q)}</span> · <span class="num">${M(o.precio)} − ${M(o.usado)}</span></div></div>
+        <button class="btn sm green" data-act="movil-mejorar" data-id="${id}" data-k="${esc(type)}" data-n="${esc(o.type)}" ${o.fama || S.money < o.paga ? 'disabled' : ''}>${o.fama ? `${I('lock', 'sm')} ${T('bodega.fama_min', { n: o.fama })}` : T('movil.pagar', { m: M(o.paga) })}</button></div>`).join('')}</div>`);
+  }
   // ¿Se está comprando para una móvil con lugar? (entonces la bodega llena no estorba)
-  const movilCompra = () => { const v = paraMovil !== null ? movilPorId(paraMovil) : null; return v && G.espaciosMovil(S, v) > 0 ? v : null; };
+  // Con type: si hay lugar para ese equipo. Si no hay, lo comprado va a la bodega.
+  const movilLibre = (v) => { const u = movilUso(v); return u.max - u.n; };
+  const movilCompra = (type) => { const v = paraMovil !== null ? movilPorId(paraMovil) : null; return v && G.espaciosMovil(S, v, type) > 0 ? v : null; };
   // Lo canjeado con créditos mientras se compra para una móvil también queda montado en ella (antes: ids de antes del canje)
   function montarNuevos(antes) {
-    const v = movilCompra();
+    const v = paraMovil !== null ? movilPorId(paraMovil) : null;
     if (v) S.equip.filter((e) => !antes.has(e.id)).forEach((e) => { G.montar(S, v.id, e.id); });
     if (v) save();
   }
-  const llenaTienda = () => enBodega() >= maxEquip() && !movilCompra();
+  const llenaTienda = () => enBodega() >= maxEquip();
   function movilBanner() {
     const v = paraMovil !== null ? movilPorId(paraMovil) : null;
     if (!v) return '';
-    return `<div class="mv-banner">${I('unidad_movil', 'sm')}<span class="grow">${T(G.espaciosMovil(S, v) ? 'movil.comprando' : 'movil.comprando_llena', { movil: `<b>${esc(nmE(v))}</b>`, n: N(G.espaciosMovil(S, v)) })}</span><button class="btn sm" data-act="movil-listo" data-id="${v.id}">${T('movil.listo')}</button></div>`;
+    return `<div class="mv-banner">${I('unidad_movil', 'sm')}<span class="grow">${T(movilLibre(v) ? 'movil.comprando' : 'movil.comprando_llena', { movil: `<b>${esc(nmE(v))}</b>`, n: G.puestosMovil(S, v).map((p) => `${esc(puestoTxt(p.k))} <b class="num">${N(p.max - p.n)}</b>`).join(' · ') })}</span><button class="btn sm" data-act="movil-listo" data-id="${v.id}">${T('movil.listo')}</button></div>`;
   }
 
   function shopCard(it, llena, maxEq) {
     const k = it.key;
+    llena = llena && !movilCompra(k);
     const r = rar(k);
     const locked = !!it.locked;
     const owned = it.owned || 0;
@@ -1708,7 +1750,7 @@
       <div class="qrow">${T('bodega.calidad')} ${qPips(it.q)}</div>
       ${rq.length ? `<div class="rq"><b>${T('bodega.necesita')}</b> ${rq.map(esc).join(' · ')}</div>` : ''}
       ${ac.length ? `<div class="rq ac"><b>${T('bodega.acepta')}</b> ${ac.map(esc).join(' · ')}</div>` : ''}
-      ${movilInfo(k) ? `<div class="rq mv-trae">${movilTxt(k)}</div>` : ''}
+      ${movilInfo(k) ? `<div class="rq mv-trae">${movilTxt({ type: k })}</div>` : ''}
       ${locked ? `<div class="lockwhy">${T('bodega.desbloquea', { n: it.minRep })}</div>` : ''}
       <div class="grow2"></div>
       <button class="btn ${locked || llena ? '' : 'green'}" data-act="buy" data-k="${esc(k)}" ${locked || llena || S.money < it.price ? 'disabled' : ''}>${label}</button></div>`;
@@ -1744,6 +1786,7 @@
   }
   function exCard(x, llena, maxEq) {
     const k = x.key, it = x.it;
+    llena = llena && !movilCompra(k);
     const owned = S.equip.filter((e) => e.type === k).length;
     const fc = Number(it.minRepCreditos) || 0;
     const bloq = S.rep < fc;
@@ -1765,7 +1808,7 @@
         <div class="qrow">${T('bodega.calidad')} ${qPips(it.q)}</div>${exPerks(it)}</div></div>
       ${rq.length ? `<div class="rq"><b>${T('bodega.necesita')}</b> ${rq.map(esc).join(' · ')}</div>` : ''}
       ${ac.length ? `<div class="rq ac"><b>${T('bodega.acepta')}</b> ${ac.map(esc).join(' · ')}</div>` : ''}
-      ${movilInfo(k) ? `<div class="rq mv-trae">${movilTxt(k)}</div>` : ''}
+      ${movilInfo(k) ? `<div class="rq mv-trae">${movilTxt({ type: k })}</div>` : ''}
       <div class="exq-btns">${cred}${libre}</div>
       ${it.exclusivo ? `<div class="ex-nota">${T('bodega.ex_gratis', { n: it.minRep })}</div>` : it.soloCred ? `<div class="ex-nota">${T('novedades.solo_diamantes')}</div>` : x.vip ? `<div class="ex-nota">${T('bodega.ex_vip')}</div>` : ''}</div>`;
   }
@@ -1919,7 +1962,7 @@
     const delSrv = !!(Pm && Pm.exclusivoDelServidor && Pm.exclusivoDelServidor(e));
     const rgo = enRiesgo(e);
     const mvI = movilInfo(e.type), mvEn = !mvI && G.montadoEn ? G.montadoEn(S, e) : null;
-    const mvCard = mvI && mvI.extras ? `<div class="rq mv-trae">${movilTxt(e.type)}</div><button class="btn sm mv-btn" data-act="movil-abrir" data-id="${e.id}">${I('wrench', 'sm')}${T('movil.equipar')} <b class="num">${N(G.extrasDe(S, e.id).length)}/${N(mvI.extras)}</b></button>`
+    const mvCard = mvI && mvI.extras ? `<div class="rq mv-trae">${movilTxt(e)}${faltan(e)}</div><button class="btn sm mv-btn" data-act="movil-abrir" data-id="${e.id}">${I('wrench', 'sm')}${T('movil.equipar')} <b class="num">${movilUsoTxt(e)}</b></button>`
       : mvEn ? `<button class="btn sm mv-btn" data-act="movil-abrir" data-id="${mvEn.id}">${I('unidad_movil', 'sm')}<span>${T('movil.va_en', { movil: esc(nmE(mvEn)) })}</span></button>` : '';
     return `<div class="card gear rf r-${r.key} ${it.exclusivo ? 'exq-mia' : ''} ${rgo ? 'worn' + (e.condition < 25 ? ' dn-rojo' : '') : ''}" data-eq="${e.id}">
       <div class="row between">${rtag(e.type)}<span class="row" style="gap:0">${e.serie ? `<span class="num small muted">#${String(e.serie).padStart(4, '0')}</span>` : ''}${infoBtn(e.type)}</span></div>
@@ -2727,7 +2770,7 @@
 
   /* ---------- Comprar un equipo (y el lente que necesita) ---------- */
   function comprarEquipo(k) {
-    const mv = movilCompra();
+    const mv = movilCompra(k);
     const r = act(G.buy(S, k, mv ? mv.id : null), 'buy');
     if (r && r.chapterDone && !Array.isArray(S.capCompletados)) showChapterDone(r.chapterDone); else continuar();
   }
@@ -2876,7 +2919,7 @@
     let ultimo = null, cd = null;
     for (const k of keys) {
       const antes = new Set(S.equip.map((e) => e.id));
-      const mv = prep ? null : movilCompra();
+      const mv = prep ? null : movilCompra(k);
       const r = G.buy(S, k, mv ? mv.id : null);
       ultimo = r;
       if (!r || !r.ok) break;
@@ -4551,6 +4594,19 @@
       case 'movil-subir': case 'movil-bajar': {
         const r = act(el.dataset.act === 'movil-subir' ? G.montar(S, Number(el.dataset.v), id) : G.desmontar(S, id), 'tap');
         if (r && r.ok) { save(); abrirMovil(Number(el.dataset.v)); }
+        break;
+      }
+      case 'movil-subir-falta': { const v = movilPorId(id); if (v) { subirFaltas(v); snd.play('tap'); save(); render(); abrirMovil(id); } break; }
+      case 'movil-compra-falta': {
+        let r = null;
+        for (let n = Number(el.dataset.n) || 1; n > 0; n--) { r = G.buy(S, el.dataset.k, id); if (!r.ok) break; }
+        act(r, 'buy'); abrirMovil(id);
+        break;
+      }
+      case 'movil-mejoras': snd.play('tap'); abrirMejoras(id, el.dataset.k); break;
+      case 'movil-mejorar': {
+        const r = act(G.mejorarDentro(S, id, el.dataset.k, el.dataset.n), 'buy');
+        if (r && r.ok) { save(); abrirMovil(id); }
         break;
       }
       case 'movil-comprar': paraMovil = id; closeModal(); snd.play('tap'); if (catSel === 'vehicle' || catSel === 'service') catSel = 'cam'; irA('bodega', 'tienda'); break;

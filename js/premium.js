@@ -168,6 +168,7 @@
     s.equip = s.equip.filter((e) => {
       if (e.srvId === undefined || ids.includes(e.srvId) || enUso.includes(e.id)) return true;
       quitados.push(G.CATALOG[e.type] ? G.CATALOG[e.type].name : e.type);
+      if (G.valorMejoras) s.money += G.valorMejoras(e);   // las mejoras de una móvil no van al mercado: te las pagan como usadas
       return false;
     });
     inventario.forEach((x) => {

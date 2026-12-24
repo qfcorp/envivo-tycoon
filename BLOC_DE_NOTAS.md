@@ -36,10 +36,19 @@
 - El servidor tampoco los vende antes de su fecha (hora de Ecuador).
 - **Falta:** cargar más entregas antes del **27 mar 2027**. Cómo hacerlo: `docs/EQUIPOS_NUEVOS.md`. Prueba: `tests/test_equipos_nuevos.js`.
 
+## Las móviles: puestos de cámara, mejoras y lo que falta (24 dic 2026) — envivo-v97
+- Pedido de Dimitry: cámara, lente y trípode son un solo puesto; tantos puestos como cámaras maneja la móvil; aparte, espacios para generador, grúas, dron y transmisores; equipo de fábrica según el precio, que se pueda mejorar entregando el usado; la más moderna con lo mejor; y que diga qué le falta (por ejemplo, fibra).
+- **Puestos de cámara / otros equipos:** Sprinto usada 4 / 8, equipada 6 / 12, 4K 8 / 16, tráiler HD 12 / 22, tráiler UHD 20 / 30. Los lentes y trípodes de más van con los otros equipos.
+- **Equipo de fábrica:** sube con el precio. El tráiler UHD trae la calidad más alta que hay en switcher, audio, intercom, encoder, repeticiones y gráficos. La 4K y los tráileres traen fibra para todas sus cámaras.
+- **Mejorar:** en «Equipar por dentro». Recibes el equipo viejo a precio de usado (igual que al vender en la Bodega) y pagas la diferencia. Pide la fama de la tienda. Al vender la móvil, la mejora se paga como usada.
+- **Lo que le falta:** lentes, trípodes, fibra (una por cada 2 cámaras de sistema), generador si la móvil lo pide, micrófonos, internet, energía y lluvia. Se sube de la bodega o se compra ahí mismo.
+- Los duelos, copas y liga en línea no cambian. En los 10 idiomas. Prueba: `tests/test_moviles.js`. Todo se ajusta en `MOVILES` de `js/datos.js`.
+- **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
+
 ## Unidades móviles por dentro (24 dic 2026) — envivo-v95
 - Pedido de Dimitry («¿qué saco llevando la móvil? debería tener ya dentro equipo… y poder poner extra equipación»).
 - **Trae equipo adentro** y cuenta solo al llevarla: switcher, audio, intercom, monitores y encoder; las equipadas también repeticiones y gráficos (con su operador; sin él quedan apagados y no restan). No traen cámaras.
-- **Espacios para equipo extra:** Sprinto usada 4, Sprinto equipada 6, Sprinto 4K 8, tráiler HD 12, tráiler UHD 20. Bodega → la móvil → «Equipar por dentro»: subir de la bodega o comprar directo para ella. Lo montado no ocupa la bodega, no suma bultos y se marca solo al llevar la móvil.
+- **Espacios para equipo extra:** (los números cambiaron en la v97, ver arriba). Bodega → la móvil → «Equipar por dentro»: subir de la bodega o comprar directo para ella. Lo montado no ocupa la bodega, no suma bultos y se marca solo al llevar la móvil.
 - «Elegir lo mejor» ya no lleva aparte lo que la móvil trae igual o mejor.
 - Los intentos en línea (duelos, copas, liga) no cambian. En los 10 idiomas.
 - Prueba: `tests/test_moviles.js`. Los equipos de cada móvil se cambian en `MOVILES` de `js/datos.js`.
