@@ -55,7 +55,7 @@
     }
     const tipos = Object.keys(ctx.G.CATALOG).filter((k) => ctx.G.CATALOG[k].premium);
     const s = ctx.estado();
-    const vendibles = s.equip.filter((e) => e.srvId !== undefined && !ctx.G.equipoOcupado(s, e) && !(s.currentEvent && s.currentEvent.equipIds.includes(e.id)));
+    const vendibles = s.equip.filter((e) => e.srvId !== undefined && !(s.currentEvent && s.currentEvent.equipIds.includes(e.id)));
     const ajenas = (datos.publicaciones || []).filter((p) => !p.mia);
     el.innerHTML = `
       ${datos.puede ? '' : `<div class="card" style="border-color:var(--amber)"><p class="small">${ctx.A.icon('lock', 'sm')} ${esc(datos.motivo ? TL(datos.motivo) : T('mercado.motivo'))}</p></div>`}
