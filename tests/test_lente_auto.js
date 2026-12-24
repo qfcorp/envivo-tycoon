@@ -4,6 +4,7 @@
                 a mano se respeta y sale "Ponérselo", que lo arregla.
      falta    – con lentes de otra montura: dice cuál le sirve, que los otros no encajan, y "Comprar lo que falta" lo arregla.
      ocupado  – dos cámaras y un solo lente: dice que ya lo usa otra cámara.
+     rentado  – el lente está rentado en tu estudio: no se lleva y se dice por qué.
      sistema  – la cámara de sistema lleva sola su lente B4 y su fibra.
    Uso:  NODE_PATH=/opt/node22/lib/node_modules node tests/test_lente_auto.js */
 'use strict';
@@ -23,7 +24,7 @@ const fibra = () => Object.keys(G.CATALOG).find((k) => G.CATALOG[k].subtipo === 
 (async () => {
   const browser = await chromium.launch();
   const errores = [];
-  async function abrir(tipos, rep) {
+  async function abrir(tipos, rep, rentado) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale: 'es-EC' });
     await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
     await ctx.route(BASE + '/**', (route) => {
@@ -44,10 +45,14 @@ const fibra = () => Object.keys(G.CATALOG).find((k) => G.CATALOG[k].subtipo === 
       s.equip = [];
       o.tipos.forEach((t) => { s.idc = (s.idc || 0) + 1; s.equip.push({ id: s.idc, type: t, condition: 100 }); });
       ['camarografo', 'camarografo', 'camarografo', 'director'].forEach((r, i) => { s.idc++; s.staff.push({ id: s.idc, name: 'Persona ' + (i + 1), role: r, tier: 'senior', skill: 4, wage: 60, morale: 100, events: 3 }); });
+      if (o.rentado) {   // ese equipo está grabando con un cliente en tu estudio
+        const id = s.equip.find((e) => e.type === o.rentado).id;
+        s.renta = { abierto: 1, activas: [{ id: 1, tipo: Object.keys(window.RentaEstudio.TIPOS)[0], cli: 'Cliente', desde: s.day, hasta: s.day + 3, eq: [id], pago: 100, est: 4 }] };
+      }
       s.contracts = [];
       const c = Gm.addContract(s, 'graduacion'); c.daysLeft = 5; c.cams = 1;   // 1 cámara: el automático no lleva todas
       return Gm.serialize(s);
-    }, { tipos, rep });
+    }, { tipos, rep, rentado });
     await page.goto(BASE + '/vacia.html');
     await page.evaluate(([k, x]) => localStorage.setItem(k, x), [SAVE, st]);
     await page.goto(BASE + '/index.html', { waitUntil: 'load' });
@@ -112,6 +117,13 @@ const fibra = () => Object.keys(G.CATALOG).find((k) => G.CATALOG[k].subtipo === 
       const { ctx, page, ids: [cam, eng, fib] } = await abrir(['cam_zony_hdk_3200', ENG, fibra(), MFT], 50);
       await toca(page, cam);
       bien(await marcadas(page) === [cam, eng, fib].join(), 'sistema: la cámara de sistema lleva sola su lente B4 y su fibra');
+      await ctx.close();
+    }
+    { // rentado
+      const { ctx, page, ids: [cam] } = await abrir([CAM, MFT, 'cam_basic'], 33, MFT);
+      await toca(page, cam);
+      const t = await fila(page, BM);
+      bien(await marcadas(page) === String(cam) && /rentado en tu estudio/.test(t) && !/Ponérselo/.test(t), 'rentado: el lente que graba en tu estudio no se pone, y lo dice: ' + t);
       await ctx.close();
     }
     bien(!errores.length, 'sin errores de JavaScript ' + errores.join(' | '));
