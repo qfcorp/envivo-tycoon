@@ -1442,12 +1442,18 @@
       .concat({ k: 'otro', ic: 'box', nombre: T('bodega.tienda'), equipos: sueltos }).filter((g) => g.equipos.length)
       .map((g) => { g.equipos.sort((a, b) => q(b) - q(a) || (a.type < b.type ? -1 : a.type > b.type ? 1 : 0) || b.condition - a.condition || a.id - b.id); return g; });
   }
+  // Un lente se dice que es lente: por el modelo solo («Kanon KX21x8.2») no se entiende qué comprar
+  function piezaNombre(k) {
+    const n = itemName(k), it = G.CATALOG[k] || {};
+    const c = it.cat === 'lens' ? categorias().find((x) => x.key === 'lens') : null, cn = c ? TL(c.nombre || c.name || '') : '';
+    return cn && !n.toLowerCase().includes(cn.toLowerCase().slice(0, 4)) ? `${cn} · ${n}` : n;
+  }
   // Qué más necesita un equipo para usarse y si ya va, lo tienes sin marcar o te falta
   function necHtml(e, lista) {
     if (!lista) return '';
     if (!lista.length) return isCam(e) ? `<span class="nec-va">${I('check', 'sm')}${T('prep.nec_nada')}</span>` : '';
     return `<span class="nec-t">${T('prep.nec_t')}</span>` + lista.map((x) => {
-      const que = esc(x.rol ? roleName(x.rol) : itemName(x.key));
+      const que = esc(x.rol ? roleName(x.rol) : piezaNombre(x.key));
       return `<span class="nec-${x.estado}">${I(x.estado === 'va' ? 'check' : x.estado === 'tienes' ? 'box' : 'close', 'sm')}<span>${x.estado === 'va' ? `${que}<span class="sr"> (${T('prep.nec_va')})</span>` : T('prep.nec_' + x.estado, { que })}</span></span>`;
     }).join('');
   }
@@ -1786,7 +1792,7 @@
   // Tarjeta de un equipo tuyo (Bodega → Mis equipos)
   const enEstudioTag = (cls) => ` <span class="rent ${cls || ''}">${I('rec', 'sm')}${esc(window.RentaEstudio ? window.RentaEstudio.t('chip') : '')}</span>`;
   // En la Bodega: lo que no tienes y ese equipo necesita para usarse
-  const faltaCorta = (type) => { const fs = resolverFaltas(deps(type, 0), type); return fs.length ? `<div class="small neg eq-falta">${T('prep.falta_motivo', { que: fs.map((x) => esc(x.nombre)).join(', ') })}</div>` : ''; };
+  const faltaCorta = (type) => { const fs = resolverFaltas(deps(type, 0), type); return fs.length ? `<div class="small neg eq-falta">${T('prep.falta_motivo', { que: fs.map((x) => esc(x.tipo === 'equipo' && x.key ? piezaNombre(x.key) : x.nombre)).join(', ') })}</div>` : ''; };
   function miEquipoCard(e) {
     const it = G.CATALOG[e.type] || { name: e.type, desc: '' };
     const r = rar(e.type);
@@ -3188,6 +3194,27 @@
     if (!plata.length) { const v = btnVer(fs); if (v) bs.push(v.replace('class="btn"', 'class="btn sm camav-b"')); }
     return h + (bs.length ? `<div class="bq-acc">${bs.join('')}</div>` : '');
   }
+  // Una cámara que no se puede usar: si la pieza ya es tuya, "Ponérselo"; si no, qué falta, qué lentes le sirven y comprarlo
+  function piezaHtml(b) {
+    const ps = piezasDe(b.equipId);
+    if (ps.length) {
+      return `<div class="small camav-t">${T('prep.pieza_tienes', { que: esc(nombresDe(ps)) })}</div>
+        <div class="bq-acc"><button class="btn sm camav-b green" data-act="poner-pieza" data-id="${b.equipId}">${I('check', 'sm')}${T('prep.pieza_poner')}</button></div>`;
+    }
+    const falta = arreglo(b.tipo, b.equipId);
+    let h = '';
+    if (b.motivo === 'sin_lente') {
+      const rq = ((G.CATALOG[b.tipo] || {}).requiere || []).find((x) => /^lente_/.test(x));
+      const sirven = rq ? G.opcionesDependencia(rq) : [];
+      const lentes = S.equip.filter((e) => /^lente_/.test((G.CATALOG[e.type] || {}).subtipo || ''));
+      if (sirven.length > 1 || (sirven.length && !falta)) h += `<div class="small camav-t">${T('prep.lente_sirven', { que: sirven.map((k) => esc(itemName(k))).join(', ') })}</div>`;
+      const enRenta = lentes.find((e) => sirven.includes(e.type) && G.equipoOcupado(S, e, contratoPrep()));
+      if (enRenta) h += `<div class="small muted">${esc(window.RentaEstudio ? window.RentaEstudio.t('ocupado_msg', { item: nmE(enRenta) }) : T('prep.lente_ocupado'))}</div>`;
+      else if (lentes.some((e) => sirven.includes(e.type))) h += `<div class="small muted">${T('prep.lente_ocupado')}</div>`;
+      else if (lentes.length) h += `<div class="small muted">${T('prep.lente_otros')}</div>`;
+    }
+    return falta + h;
+  }
   function bloqueadosHtml(camP, c, equip) {
     const bl = (camP && Array.isArray(camP.bloqueados)) ? camP.bloqueados.slice() : [];
     // Tus cámaras que no se eligieron porque no funcionarían con nada de lo que tienes
@@ -3206,7 +3233,7 @@
     const camHtml = bl.map((b) => {
       const corto = b.motivo && I18 && I18.T.has('prep.bloq.' + b.motivo) ? T('prep.bloq.' + b.motivo) : (b.motivo || '').replace(/_/g, ' ');
       const e = S.equip.find((x) => x.id === b.equipId);
-      const extra = arreglo(b.tipo, b.equipId);
+      const extra = piezaHtml(b);
       return fila(b.tipo, e, b.texto || '', corto, extra);
     }).join('');
     const otrosHtml = otros.map((e) => fila(e.type, e, '', T('prep.bloq.falta'), arreglo(e.type, e.id))).join('');
@@ -3230,6 +3257,44 @@
     }
     save();
     renderPrep();
+  }
+  /* Una cámara que marcas se lleva sola el lente (y la fibra) que ya tienes en la bodega: nadie tiene que adivinar cuál le
+     queda. Si desmarcas una pieza a mano se respeta: la cámara sale en "no se pueden usar" con el botón "Ponérselo". */
+  const contratoPrep = () => (prep ? S.contracts.find((x) => x.id === prep.id) : null);
+  function bloqueadas() {
+    const c = contratoPrep();
+    try { return new Set(c ? G.cameraPlan(S, c, [...prep.equip], [...prep.staff]).bloqueados.map((b) => b.equipId) : []); } catch (e) { return new Set(); }
+  }
+  function piezasDe(camId) {
+    const c = contratoPrep();
+    try { return c ? G.piezasParaCamara(S, c, [...prep.equip], [...prep.staff], camId) : []; } catch (e) { return []; }
+  }
+  const nombresDe = (ids) => ids.map((x) => nmE(S.equip.find((e) => e.id === x))).join(', ');
+  // antes: cámaras que ya estaban sin poder usarse (esas no se tocan). Se completa la marcada y la que se quedó sin su
+  // lente porque la nueva se lo llevó.
+  function ponerPiezas(id, antes) {
+    const puestas = [];
+    [id, ...bloqueadas()].forEach((camId) => {
+      if (antes.has(camId) || !isCam(S.equip.find((e) => e.id === camId))) return;
+      const ps = piezasDe(camId);
+      ps.forEach((x) => { prep.equip.add(x); puestas.push(x); });
+      if (ps.length) prep.auto = (prep.auto || []).concat(ps.map((x) => ({ cam: camId, pieza: x })));
+    });
+    if (!puestas.length) return;
+    marcarSeleccion();
+    toast(T('prep.pieza_auto', { que: nombresDe(puestas) }));
+  }
+  // Al desmarcar la cámara se devuelve a la bodega lo que se puso solo, si ninguna otra lo está usando
+  function quitarPiezas(id) {
+    const suyas = (prep.auto || []).filter((x) => x.cam === id);
+    prep.auto = (prep.auto || []).filter((x) => x.cam !== id && x.pieza !== id);
+    suyas.forEach((x) => {
+      if (!prep.equip.has(x.pieza)) return;
+      const n = bloqueadas().size;
+      prep.equip.delete(x.pieza);
+      if (bloqueadas().size > n) prep.equip.add(x.pieza);
+    });
+    if (suyas.length) marcarSeleccion();
   }
   // Avisos de las cámaras: las que elegiste y no se usan (y por qué) y, si una posición obligatoria queda vacía o mal
   // cubierta, qué cámara ya puedes comprar para ella en la Bodega
@@ -4250,6 +4315,9 @@
         break;
       }
       case 'combo-canjear': canjearCombo(el.dataset.k, (el.dataset.l || '').split(','), el.dataset.item || null); break;
+      case 'poner-pieza': { e.preventDefault(); const ps = prep ? piezasDe(id) : [];
+        if (ps.length) { prep.equip.add(id); ps.forEach((x) => prep.equip.add(x)); prep.auto = (prep.auto || []).concat(ps.map((x) => ({ cam: id, pieza: x }))); prep.tocada = true; toast(T('prep.pieza_auto', { que: nombresDe(ps) })); snd.play('tap'); marcarSeleccion(); renderPrep(true); }
+        break; }
       case 'buy-falta': e.preventDefault(); comprarFalta(el.dataset.k, id); break;
       case 'ir-pase-vip': {
         e.preventDefault();
@@ -4369,7 +4437,9 @@
     const id = Number(el.dataset.id);
     if (el.dataset.act === 'tog-staff' || el.dataset.act === 'tog-equip') {
       const set = el.dataset.act === 'tog-staff' ? prep.staff : prep.equip;
+      const antes = el.dataset.act === 'tog-equip' ? bloqueadas() : null;
       if (el.checked) set.add(id); else set.delete(id);
+      if (antes) { if (el.checked) ponerPiezas(id, antes); else quitarPiezas(id); }
       prep.tocada = true;
       const l = el.closest('.pick'); if (l) l.classList.toggle('sel', el.checked);
       renderPrep(true);

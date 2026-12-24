@@ -665,6 +665,13 @@
   .card.buscar .field{margin-top:0}
   .areat .ico{color:var(--amber)}
   .areat b{font-size:13px;color:var(--text)}
+  .areat[hidden]{display:none}
+  .nec{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;line-height:1.35;margin:4px 0}
+  .nec:empty{display:none}
+  .nec>span{display:inline-flex;align-items:flex-start;gap:4px}
+  .nec .ico{width:13px;height:13px;margin:1px 0 0;flex:none}
+  .nec-t{color:var(--muted)} .nec-va{color:var(--green)} .nec-tienes{color:var(--amber)} .nec-falta,.nec-ocupado{color:#ff8a8a}
+  .ggrid .areat{grid-column:1/-1;margin:8px 0 0}
   .sgrid .areat{grid-column:1/-1;margin:8px 0 0}
   .pkrol{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
   .pkrol .ico{width:13px;height:13px;margin:0;color:var(--amber)}
@@ -2381,6 +2388,18 @@
     "prep.ir_pase_vip": "Activate VIP Pass",
     "prep.falta_t": "Missing something to work",
     "prep.falta_n": { "one": "{n} item", "other": "{n} items" },
+    "prep.nec_t": "Needs:",
+    "prep.nec_va": "included",
+    "prep.nec_tienes": "{que}: you own it, just select it",
+    "prep.nec_falta": "{que}: missing",
+    "prep.nec_ocupado": "{que}: you need another, yours is in use",
+    "prep.nec_nada": "Needs nothing else",
+    "prep.pieza_auto": "Added what it needed: {que}.",
+    "prep.pieza_tienes": "You already own it: {que}. You just have to bring it.",
+    "prep.pieza_poner": "Attach it",
+    "prep.lente_sirven": "Lens that fits: {que}.",
+    "prep.lente_ocupado": "The one you own is on another camera: each camera needs its own.",
+    "prep.lente_otros": "The other lenses you own don't fit this camera.",
     "prep.falta_motivo": "Missing: {que}.",
     "prep.falta_comprar": "Buy what's missing ({m})",
     "prep.falta_compro": "Done: you bought {que}.",
@@ -7433,6 +7452,18 @@
     "prep.ir_pase_vip": "Ativar o Passe VIP",
     "prep.falta_t": "Falta algo para funcionarem",
     "prep.falta_n": { "one": "{n} equipamento", "other": "{n} equipamentos" },
+    "prep.nec_t": "Precisa de:",
+    "prep.nec_va": "já vai",
+    "prep.nec_tienes": "{que}: você tem, falta marcar",
+    "prep.nec_falta": "{que}: falta",
+    "prep.nec_ocupado": "{que}: precisa de outro, o seu já está em uso",
+    "prep.nec_nada": "Não precisa de mais nada",
+    "prep.pieza_auto": "Coloquei o que faltava: {que}.",
+    "prep.pieza_tienes": "Você já tem no depósito: {que}. Só falta levar.",
+    "prep.pieza_poner": "Colocar",
+    "prep.lente_sirven": "Lente que serve: {que}.",
+    "prep.lente_ocupado": "A que você tem já está em outra câmera: cada câmera precisa da sua.",
+    "prep.lente_otros": "As outras lentes que você tem não encaixam nesta câmera.",
     "prep.falta_motivo": "Falta: {que}.",
     "prep.falta_comprar": "Comprar o que falta ({m})",
     "prep.falta_compro": "Pronto: você comprou {que}.",
@@ -12015,6 +12046,18 @@
     "prep.ir_pase_vip": "Activer le Pass VIP",
     "prep.falta_t": "Il leur manque quelque chose pour fonctionner",
     "prep.falta_n": { "one": "{n} équipement", "other": "{n} équipements"},
+    "prep.nec_t": "Il faut :",
+    "prep.nec_va": "inclus",
+    "prep.nec_tienes": "{que} : tu l’as, il reste à le cocher",
+    "prep.nec_falta": "{que} : il te manque",
+    "prep.nec_ocupado": "{que} : il en faut un autre, le tien est déjà pris",
+    "prep.nec_nada": "Rien d’autre à prévoir",
+    "prep.pieza_auto": "Ajouté ce qu’il fallait : {que}.",
+    "prep.pieza_tienes": "Tu l’as déjà : {que}. Il suffit de l’emporter.",
+    "prep.pieza_poner": "L’installer",
+    "prep.lente_sirven": "Objectif compatible : {que}.",
+    "prep.lente_ocupado": "Le tien est déjà sur une autre caméra : chaque caméra a besoin du sien.",
+    "prep.lente_otros": "Tes autres objectifs ne se montent pas sur cette caméra.",
     "prep.falta_motivo": "Il manque : {que}.",
     "prep.falta_comprar": "Acheter ce qui manque ({m})",
     "prep.falta_compro": "C’est fait : tu as acheté {que}.",
@@ -16597,6 +16640,18 @@
     "prep.ir_pase_vip": "VIP-Pass aktivieren",
     "prep.falta_t": "Hier fehlt noch was, damit es läuft",
     "prep.falta_n": { "one": "{n} Gerät", "other": "{n} Geräte" },
+    "prep.nec_t": "Braucht:",
+    "prep.nec_va": "dabei",
+    "prep.nec_tienes": "{que}: vorhanden, nur noch auswählen",
+    "prep.nec_falta": "{que}: fehlt dir",
+    "prep.nec_ocupado": "{que}: noch eins nötig, deins ist im Einsatz",
+    "prep.nec_nada": "Braucht sonst nichts",
+    "prep.pieza_auto": "Passendes Zubehör eingepackt: {que}.",
+    "prep.pieza_tienes": "Hast du schon im Lager: {que}. Du musst es nur mitnehmen.",
+    "prep.pieza_poner": "Anbringen",
+    "prep.lente_sirven": "Passendes Objektiv: {que}.",
+    "prep.lente_ocupado": "Deins steckt schon an einer anderen Kamera: Jede Kamera braucht ihr eigenes.",
+    "prep.lente_otros": "Deine anderen Objektive passen nicht an diese Kamera.",
     "prep.falta_motivo": "Es fehlt: {que}.",
     "prep.falta_comprar": "Fehlendes kaufen ({m})",
     "prep.falta_compro": "Fertig: Du hast {que} gekauft.",
@@ -21180,6 +21235,18 @@
     "prep.ir_pase_vip": "Attiva il Pass VIP",
     "prep.falta_t": "Gli manca qualcosa per funzionare",
     "prep.falta_n": {"one":"{n} attrezzatura","other":"{n} attrezzature"},
+    "prep.nec_t": "Serve:",
+    "prep.nec_va": "incluso",
+    "prep.nec_tienes": "{que}: ce l’hai, devi solo selezionarlo",
+    "prep.nec_falta": "{que}: ti manca",
+    "prep.nec_ocupado": "{que}: ne serve un altro, il tuo è già in uso",
+    "prep.nec_nada": "Non serve altro",
+    "prep.pieza_auto": "Aggiunto quello che serviva: {que}.",
+    "prep.pieza_tienes": "Ce l'hai già in magazzino: {que}. Basta portarlo.",
+    "prep.pieza_poner": "Montalo",
+    "prep.lente_sirven": "Obiettivo compatibile: {que}.",
+    "prep.lente_ocupado": "Quello che hai è già su un'altra camera: ogni camera ha bisogno del suo.",
+    "prep.lente_otros": "Gli altri obiettivi che hai non vanno su questa camera.",
     "prep.falta_motivo": "Manca: {que}.",
     "prep.falta_comprar": "Compra quello che manca ({m})",
     "prep.falta_compro": "Fatto: hai comprato {que}.",
@@ -25762,6 +25829,18 @@
     "prep.ir_pase_vip": "Активировать VIP-пропуск",
     "prep.falta_t": "Чего-то не хватает для работы",
     "prep.falta_n": { "one": "{n} единица техники", "few": "{n} единицы техники", "many": "{n} единиц техники", "other": "{n} единицы техники"},
+    "prep.nec_t": "Нужно:",
+    "prep.nec_va": "уже выбрано",
+    "prep.nec_tienes": "{que}: есть у тебя, осталось отметить",
+    "prep.nec_falta": "{que}: не хватает",
+    "prep.nec_ocupado": "{que}: нужен ещё один, твой уже занят",
+    "prep.nec_nada": "Больше ничего не нужно",
+    "prep.pieza_auto": "Добавлено нужное: {que}.",
+    "prep.pieza_tienes": "Это уже есть на складе: {que}. Осталось взять с собой.",
+    "prep.pieza_poner": "Поставить",
+    "prep.lente_sirven": "Подходящий объектив: {que}.",
+    "prep.lente_ocupado": "Твой уже стоит на другой камере: каждой камере нужен свой.",
+    "prep.lente_otros": "Остальные твои объективы не подходят к этой камере.",
     "prep.falta_motivo": "Не хватает: {que}.",
     "prep.falta_comprar": "Купить недостающее ({m})",
     "prep.falta_compro": "Готово: ты купил {que}.",
@@ -30344,6 +30423,18 @@
     "prep.ir_pase_vip": "VIP Kart'ı etkinleştir",
     "prep.falta_t": "Çalışmaları için bir şey eksik",
     "prep.falta_n": {"one": "{n} ekipman", "other": "{n} ekipman"},
+    "prep.nec_t": "Gerekli:",
+    "prep.nec_va": "seçildi",
+    "prep.nec_tienes": "{que}: sende var, seçmen yeterli",
+    "prep.nec_falta": "{que}: eksik",
+    "prep.nec_ocupado": "{que}: bir tane daha gerekli, seninki kullanımda",
+    "prep.nec_nada": "Başka bir şey gerekmiyor",
+    "prep.pieza_auto": "Gereken parça eklendi: {que}.",
+    "prep.pieza_tienes": "Depoda zaten var: {que}. Yanına alman yeterli.",
+    "prep.pieza_poner": "Tak",
+    "prep.lente_sirven": "Uyan lens: {que}.",
+    "prep.lente_ocupado": "Sendeki lens başka bir kamerada: her kameranın kendi lensi olmalı.",
+    "prep.lente_otros": "Diğer lenslerin bu kameraya uymuyor.",
     "prep.falta_motivo": "Eksik: {que}.",
     "prep.falta_comprar": "Eksikleri al ({m})",
     "prep.falta_compro": "Tamam: {que} aldın.",
@@ -34928,6 +35019,18 @@
     "prep.ir_pase_vip": "Aktifkan VIP Pass",
     "prep.falta_t": "Masih ada yang kurang supaya berfungsi",
     "prep.falta_n": "{n} alat",
+    "prep.nec_t": "Butuh:",
+    "prep.nec_va": "sudah dibawa",
+    "prep.nec_tienes": "{que}: kamu punya, tinggal dipilih",
+    "prep.nec_falta": "{que}: belum ada",
+    "prep.nec_ocupado": "{que}: perlu satu lagi, punyamu sedang dipakai",
+    "prep.nec_nada": "Tidak butuh apa-apa lagi",
+    "prep.pieza_auto": "Yang dibutuhkan sudah dipasang: {que}.",
+    "prep.pieza_tienes": "Kamu sudah punya di gudang: {que}. Tinggal dibawa.",
+    "prep.pieza_poner": "Pasang",
+    "prep.lente_sirven": "Lensa yang cocok: {que}.",
+    "prep.lente_ocupado": "Lensa milikmu sudah dipakai kamera lain: tiap kamera butuh lensanya sendiri.",
+    "prep.lente_otros": "Lensa lain milikmu tidak cocok dengan kamera ini.",
     "prep.falta_motivo": "Kurang: {que}.",
     "prep.falta_comprar": "Beli yang kurang ({m})",
     "prep.falta_compro": "Beres: kamu membeli {que}.",
@@ -39511,6 +39614,18 @@
     "prep.ir_pase_vip": "激活 VIP 通行证",
     "prep.falta_t": "还缺东西才能运作",
     "prep.falta_n": "{n} 件设备",
+    "prep.nec_t": "需要：",
+    "prep.nec_va": "已带上",
+    "prep.nec_tienes": "{que}：你已拥有，勾选即可",
+    "prep.nec_falta": "{que}：缺少",
+    "prep.nec_ocupado": "{que}：还需要一个，你的已在使用中",
+    "prep.nec_nada": "不需要其他东西",
+    "prep.pieza_auto": "已配上所需配件：{que}。",
+    "prep.pieza_tienes": "仓库里已经有了：{que}，带上就行。",
+    "prep.pieza_poner": "装上",
+    "prep.lente_sirven": "适用的镜头：{que}。",
+    "prep.lente_ocupado": "你的那个已装在另一台摄像机上：每台摄像机都需要自己的镜头。",
+    "prep.lente_otros": "你的其他镜头装不上这台摄像机。",
     "prep.falta_motivo": "缺少：{que}。",
     "prep.falta_comprar": "购买缺少的部分（{m}）",
     "prep.falta_compro": "搞定：你买了{que}。",
@@ -44025,6 +44140,18 @@
     "prep.ir_pase_vip": "Activar el Pase VIP",
     "prep.falta_t": "Les falta algo para funcionar",
     "prep.falta_n": {"one":"{n} equipo","other":"{n} equipos"},
+    "prep.nec_t": "Necesita:",
+    "prep.nec_va": "ya va",
+    "prep.nec_tienes": "{que}: lo tienes, falta marcarlo",
+    "prep.nec_falta": "{que}: te falta",
+    "prep.nec_ocupado": "{que}: necesitas otro, el tuyo ya está en uso",
+    "prep.nec_nada": "No necesita nada más",
+    "prep.pieza_auto": "Le puse lo que necesitaba: {que}.",
+    "prep.pieza_tienes": "Ya lo tienes en la bodega: {que}. Solo falta llevarlo.",
+    "prep.pieza_poner": "Ponérselo",
+    "prep.lente_sirven": "Lente que le sirve: {que}.",
+    "prep.lente_ocupado": "El que tienes ya lo usa otra cámara: cada cámara necesita el suyo.",
+    "prep.lente_otros": "Los otros lentes que tienes no encajan en esta cámara.",
     "prep.falta_motivo": "Le falta: {que}.",
     "prep.falta_comprar": "Comprar lo que falta ({m})",
     "prep.falta_compro": "Listo: compraste {que}.",
@@ -48645,6 +48772,8 @@
     return out;
   }
 
+  // Puesto que maneja una cámara de esa clase (null: va sola)
+  const manejaCamara = (it, clase) => (it.alquiler || clase === 'pov' || clase === 'accion' ? null : clase === 'ptz' ? 'operador_ptz' : clase === 'dron' ? 'piloto_dron' : 'camarografo');
   /* Prepara las cámaras usables con sus lentes y accesorios */
   function readyCams(equip, staff) {
     const pool = (f) => equip.filter((e) => f(itemOf(e))).sort((a, b) => (itemOf(b).q * 100 + b.condition) - (itemOf(a).q * 100 + a.condition));
@@ -48690,7 +48819,7 @@
       }
       const effQ = lens ? Math.min(it.q, itemOf(lens).q + 1) : it.q;
       ready.push({ e, it, clase, lens, box, effQ, cond: 0.5 + e.condition / 200,
-        needs: it.alquiler || clase === 'pov' || (clase === 'accion') ? null : clase === 'ptz' ? 'operador_ptz' : clase === 'dron' ? 'piloto_dron' : 'camarografo' });
+        needs: manejaCamara(it, clase) });
     });
     const usados = [];
     ready.forEach((r) => { usados.push(r.e.id); if (r.lens) usados.push(r.lens.id); });
@@ -49269,6 +49398,22 @@
     vehiculo_ob: { da: (it) => isOB(it), modo: 'uno' },
     generador: { da: (it) => it.subtipo === 'generador_diesel', modo: 'uno' },
   };
+  // ¿Alcanza lo que hay (tienen) para lo que piden los equipos de `piden` de ese requisito? it0: el equipo que se mira
+  function cubreReq(req, it0, piden0, tienen) {
+    const d = DEPS[req];
+    const piden = piden0.filter((it) => (it.requiere || []).includes(req) && !(d.salta && d.salta(it)));
+    let need;
+    if (d.modo === 'suma') need = piden.length;
+    else if (d.modo === 'max') { const g = {}; piden.forEach((it) => { g[it.subtipo] = (g[it.subtipo] || 0) + 1; }); need = Math.max(0, ...Object.values(g)); }
+    else need = piden.length ? 1 : 0;
+    let have = tienen.filter((it) => d.da(it)).length * (d.por || 1);
+    // Un lente box también sirve de lente B4 para una cámara de sistema (si hay con qué montarlo)
+    if (req === 'lente_b4' && isSystem(it0)) have += Math.min(tienen.filter((it) => it.subtipo === 'lente_box').length, tienen.filter(CAM_SIS).length);
+    return have >= need;
+  }
+  // Lo que cubre un requisito en la tienda: primero lo que ya desbloqueaste y lo más barato
+  const masBarato = (s, d) => Object.keys(CATALOG).filter((k) => enTienda(k) && d.da(CATALOG[k]))
+    .sort((a, b) => ((CATALOG[a].minRep > s.rep) - (CATALOG[b].minRep > s.rep)) || CATALOG[a].price - CATALOG[b].price);
   function dependencias(s, type, extra) {
     const it0 = CATALOG[type];
     if (!it0 || !s) return [];
@@ -49283,17 +49428,8 @@
       }
       const d = DEPS[req];
       if (!d || (d.salta && d.salta(it0))) return;
-      const piden = mios.filter((it) => (it.requiere || []).includes(req) && !(d.salta && d.salta(it)));
-      let need;
-      if (d.modo === 'suma') need = piden.length;
-      else if (d.modo === 'max') { const g = {}; piden.forEach((it) => { g[it.subtipo] = (g[it.subtipo] || 0) + 1; }); need = Math.max(0, ...Object.values(g)); }
-      else need = piden.length ? 1 : 0;
-      let have = mios.filter((it) => d.da(it)).length * (d.por || 1);
-      // Un lente box también sirve de lente B4 para una cámara de sistema (si hay con qué montarlo)
-      if (req === 'lente_b4' && isSystem(it0)) have += Math.min(mios.filter((it) => it.subtipo === 'lente_box').length, mios.filter(CAM_SIS).length);
-      if (have >= need) return;
-      const ops = Object.keys(CATALOG).filter((k) => enTienda(k) && d.da(CATALOG[k]))
-        .sort((a, b) => ((CATALOG[a].minRep > s.rep) - (CATALOG[b].minRep > s.rep)) || CATALOG[a].price - CATALOG[b].price);
+      if (cubreReq(req, it0, mios, mios)) return;
+      const ops = masBarato(s, d);
       const key = ops[0] || null;
       const creditos = Object.keys(CATALOG).filter((k) => { const x = CATALOG[k]; return (x.premium || x.exclusivo) && !x.vip && Number(x.creditos) > 0 && d.da(x); });
       out.push({ req, tipo: 'equipo', key, precio: key ? CATALOG[key].price : 0, minRep: key ? CATALOG[key].minRep : 0,
@@ -49307,6 +49443,82 @@
   function opcionesDependencia(req) {
     const d = DEPS[req];
     return d ? Object.keys(CATALOG).filter((k) => enTienda(k) && d.da(CATALOG[k])).sort() : [];
+  }
+  /* Qué necesita cada equipo tuyo para usarse en este evento y si ya va (para la lista de la preparación). Devuelve
+     { id: [{ rol | key, estado }] }: 'va' (está elegido y le alcanza), 'tienes' (es tuyo pero falta elegirlo), 'ocupado'
+     (los que tienes ya los usa otro equipo elegido) o 'falta' (no lo tienes). key = la pieza: la elegida, la tuya sin elegir o la más barata de la tienda.
+     plan: el plan de cámaras ya calculado (opcional). No cambia nada del estado. */
+  const ROL_DE_CAT = { switcher: 'director', audio: 'sonidista', encoder: 'tecnico_transmision' };
+  function rolesDeEquipo(it) {
+    const out = (it.requiere || []).map(normRole).filter((r) => ROLE_KEYS.includes(r));
+    const op = isCamLike(it) ? manejaCamara(it, CLASE[it.subtipo]) : ROL_DE_CAT[it.cat];
+    if (op && !out.includes(op)) out.push(op);
+    return out;
+  }
+  function necesidades(s, c, equipIds, staffIds, plan) {
+    const van = new Set(equipIds), genteVa = new Set(staffIds);
+    const libres = (s.equip || []).filter((e) => CATALOG[e.type] && (van.has(e.id) || !equipoOcupado(s, e, c)));
+    const puestos = libres.filter((e) => van.has(e.id));
+    const pl = plan && Array.isArray(plan.bloqueados) && Array.isArray(plan.positions) ? plan : cameraPlan(s, c, [...van], [...genteVa]);
+    const bloq = {}; (pl.bloqueados || []).forEach((b) => { bloq[b.equipId] = b.motivo; });
+    const operadas = new Set((pl.positions || []).filter((p) => p.asignado && p.operado).map((p) => p.equipId));
+    const out = {};
+    libres.forEach((e) => {
+      const it = itemOf(e), va = van.has(e.id), lista = [];
+      const con = va ? puestos : puestos.concat(e);   // lo elegido, contando este equipo
+      (it.requiere || []).forEach((req) => {
+        const d = DEPS[req];
+        if (!d || (d.salta && d.salta(it))) return;
+        const sinLente = bloq[e.id] === 'sin_lente' && !!LENTE_DE[req];
+        const alcanza = (xs) => cubreReq(req, it, con.map(itemOf), xs.map(itemOf));
+        const mia = libres.find((x) => !van.has(x.id) && x.id !== e.id && d.da(itemOf(x)));
+        let estado = 'falta', key = null;
+        // Una cámara elegida que el plan sí puede usar ya tiene sus piezas, aunque a otra igual le falten
+        if ((va && isCamLike(it) && !bloq[e.id]) || (!sinLente && alcanza(con))) { estado = 'va'; key = (puestos.find((x) => x.id !== e.id && d.da(itemOf(x))) || {}).type || null; }
+        else if (mia && (sinLente || alcanza(libres))) { estado = 'tienes'; key = mia.type; }
+        else { const usada = libres.find((x) => x.id !== e.id && d.da(itemOf(x))); if (usada) { estado = 'ocupado'; key = usada.type; } }
+        if (!key) key = masBarato(s, d)[0] || Object.keys(CATALOG).find((k) => d.da(CATALOG[k])) || null;   // lo que no está en la tienda también se nombra
+        if (key) lista.push({ key, estado });
+      });
+      rolesDeEquipo(it).forEach((rol) => {
+        // Camarógrafos y pilotos manejan una cámara cada uno; un operador PTZ, cuatro; los demás puestos, uno basta
+        const cam = isCamLike(it) && manejaCamara(it, CLASE[it.subtipo]) === rol;
+        const need = cam ? Math.ceil(con.filter((x) => isCamLike(itemOf(x)) && rolesDeEquipo(itemOf(x)).includes(rol)).length / (rol === 'operador_ptz' ? 4 : 1)) : 1;
+        const gente = (s.staff || []).filter((p) => normRole(p.role) === rol);
+        const llevas = gente.filter((p) => genteVa.has(p.id)).length;
+        lista.push({ rol, estado: (cam && va && operadas.has(e.id)) || llevas >= need ? 'va' : gente.length > llevas ? 'tienes' : gente.length ? 'ocupado' : 'falta' });
+      });
+      out[e.id] = lista;
+    });
+    return out;
+  }
+  /* Piezas TUYAS (de la bodega, sin marcar) que hacen funcionar una cámara elegida que no se puede usar: su lente y, si
+     también le falta, la fibra (o el generador / el servidor de repeticiones). Prueba con el plan de verdad: primero la
+     de mejor calidad. Devuelve los ids que hay que agregar, o [] si con lo que tienes no alcanza (entonces hay que comprar).
+     No cambia nada del estado. */
+  const PIEZA_DE = {
+    sin_lente: (it, cam) => (cam.requiere || []).some((r) => LENTE_DE[r] && it.subtipo === LENTE_DE[r]),
+    sin_fibra: (it) => it.subtipo === 'cable_fibra_smpte',
+    sin_generador: (it) => it.subtipo === 'generador_diesel',
+  };
+  function piezasParaCamara(s, c, equipIds, staffIds, camId) {
+    const cam = (s.equip || []).find((e) => e.id === camId);
+    if (!c || !cam || !CATALOG[cam.type] || equipoOcupado(s, cam, c)) return [];
+    const ids = [...new Set(equipIds.concat(camId))], extra = [];
+    const bloqueos = () => cameraPlan(s, c, ids.concat(extra), staffIds).bloqueados;
+    let bl = bloqueos();
+    for (let n = 0; n < 4; n++) {
+      const b = bl.find((x) => x.equipId === camId);
+      if (!b) return extra;
+      const sirve = PIEZA_DE[b.motivo];
+      if (!sirve) return [];
+      const pieza = s.equip.filter((e) => CATALOG[e.type] && !ids.includes(e.id) && !extra.includes(e.id) && !equipoOcupado(s, e, c) && sirve(itemOf(e), itemOf(cam)))
+        .sort((x, y) => (itemOf(y).q * 100 + y.condition) - (itemOf(x).q * 100 + x.condition))[0];
+      if (!pieza) return [];
+      extra.push(pieza.id);
+      bl = bloqueos();
+    }
+    return bl.some((x) => x.equipId === camId) ? [] : extra;
   }
   function comboDe(type) {
     const equipos = new Set(), roles = new Set();
@@ -51419,7 +51631,7 @@
     // Personal internacional
     cursoIntl, cursoIntlCosto, puedeCursoIntl, darCursoIntl, searchStaffIntl, ayudaIntl, intlPersonalDisponible, isIntlExp, nuevoNombre: staffName, INTL_CREDITOS: D.INTL_CREDITOS,
     buy, buyConsumable, repair, sell, repairCost, sellPrice, nextDay, shopByCategory,
-    computeQuality, camGeo, suggestLoadout, estimarOferta, ofertaRecomendada, estrellasDe, lenteFaltante, dependencias, opcionesDependencia, comboDe, creditosJuego, COMBO_CREDITOS: D.COMBO_CREDITOS, camaraParaPerfil, startEvent, currentIncident, resolveIncident, finishEvent,
+    computeQuality, camGeo, suggestLoadout, estimarOferta, ofertaRecomendada, estrellasDe, lenteFaltante, dependencias, necesidades, opcionesDependencia, piezasParaCamara, comboDe, creditosJuego, COMBO_CREDITOS: D.COMBO_CREDITOS, camaraParaPerfil, startEvent, currentIncident, resolveIncident, finishEvent,
     empezarReto, resolverReto, // mini retos (js/retos.js)
     elegirOpcion, // imprevistos v2: la opción razonable (bot de pruebas y fantasma de los duelos)
     crewPlan, cameraPlan, validarColocacion, CAMARAS_REGLAS: CAMR, crewReq, requisitosInternacional, normRole, baseWage,
@@ -58656,7 +58868,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     try {
       const r = await fetch(ruta, {
         method,
-        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v80', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
+        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v81', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
           canalIOS()),   // app de iPhone (también con ?origen=ios): el servidor rechaza los pagos con dinero real
         credentials: 'same-origin',
         cache: 'no-store',
@@ -61063,7 +61275,31 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
         .sort((x, y) => (y.owner ? 1 : 0) - (x.owner ? 1 : 0) || a.roles.indexOf(puesto(x)) - a.roles.indexOf(puesto(y)) || y.skill - x.skill),
     })).filter((g) => g.gente.length);
   }
-  const areaTit = (g, n) => `<div class="sectitle areat" data-area="${g.k}">${I(g.ic, 'sm')}<span>${T('personal.area_' + g.k)}</span><b class="num">${n}</b></div>`;
+  const grupoTit = (attr, ic, nombre, n) => `<div class="sectitle areat" ${attr}>${I(ic, 'sm')}<span>${esc(nombre)}</span><b class="num">${n}</b></div>`;
+  const areaTit = (g, n) => grupoTit(`data-area="${g.k}"`, g.ic, T('personal.area_' + g.k), n);
+  // Equipos agrupados por categoría (cámaras, lentes, soportes...): en cada una, lo mejor primero y los iguales seguidos
+  function porCategoria(lista) {
+    const catDe = (e) => (G.CATALOG[e.type] || {}).cat || 'otro', q = (e) => (G.CATALOG[e.type] || {}).q || 0;
+    const cats = categorias(), sueltos = lista.filter((e) => !cats.some((c) => c.key === catDe(e)));
+    return cats.map((c) => ({ k: c.key, ic: c.icon || 'box', nombre: TL(c.nombre || c.name || c.key), equipos: lista.filter((e) => catDe(e) === c.key) }))
+      .concat({ k: 'otro', ic: 'box', nombre: T('bodega.tienda'), equipos: sueltos }).filter((g) => g.equipos.length)
+      .map((g) => { g.equipos.sort((a, b) => q(b) - q(a) || (a.type < b.type ? -1 : a.type > b.type ? 1 : 0) || b.condition - a.condition || a.id - b.id); return g; });
+  }
+  // Un lente se dice que es lente: por el modelo solo («Kanon KX21x8.2») no se entiende qué comprar
+  function piezaNombre(k) {
+    const n = itemName(k), it = G.CATALOG[k] || {};
+    const c = it.cat === 'lens' ? categorias().find((x) => x.key === 'lens') : null, cn = c ? TL(c.nombre || c.name || '') : '';
+    return cn && !n.toLowerCase().includes(cn.toLowerCase().slice(0, 4)) ? `${cn} · ${n}` : n;
+  }
+  // Qué más necesita un equipo para usarse y si ya va, lo tienes sin marcar o te falta
+  function necHtml(e, lista) {
+    if (!lista) return '';
+    if (!lista.length) return isCam(e) ? `<span class="nec-va">${I('check', 'sm')}${T('prep.nec_nada')}</span>` : '';
+    return `<span class="nec-t">${T('prep.nec_t')}</span>` + lista.map((x) => {
+      const que = esc(x.rol ? roleName(x.rol) : piezaNombre(x.key));
+      return `<span class="nec-${x.estado}">${I(x.estado === 'va' ? 'check' : x.estado === 'tienes' ? 'box' : 'close', 'sm')}<span>${x.estado === 'va' ? `${que}<span class="sr"> (${T('prep.nec_va')})</span>` : T('prep.nec_' + x.estado, { que })}</span></span>`;
+    }).join('');
+  }
   function rolLine(p) {
     return `<div class="rolrow"><span class="roleic">${I(roleIcon(p.role), 'sm')}</span><span class="rn">${esc(roleName(normRole(p.role)))}</span></div>`;
   }
@@ -61398,6 +61634,8 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
 
   // Tarjeta de un equipo tuyo (Bodega → Mis equipos)
   const enEstudioTag = (cls) => ` <span class="rent ${cls || ''}">${I('rec', 'sm')}${esc(window.RentaEstudio ? window.RentaEstudio.t('chip') : '')}</span>`;
+  // En la Bodega: lo que no tienes y ese equipo necesita para usarse
+  const faltaCorta = (type) => { const fs = resolverFaltas(deps(type, 0), type); return fs.length ? `<div class="small neg eq-falta">${T('prep.falta_motivo', { que: fs.map((x) => esc(x.tipo === 'equipo' && x.key ? piezaNombre(x.key) : x.nombre)).join(', ') })}</div>` : ''; };
   function miEquipoCard(e) {
     const it = G.CATALOG[e.type] || { name: e.type, desc: '' };
     const r = rar(e.type);
@@ -61417,7 +61655,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     return `<div class="card gear rf r-${r.key} ${it.exclusivo ? 'exq-mia' : ''} ${rgo ? 'worn' + (e.condition < 25 ? ' dn-rojo' : '') : ''}" data-eq="${e.id}">
       <div class="row between">${rtag(e.type)}<span class="row" style="gap:0">${e.serie ? `<span class="num small muted">#${String(e.serie).padStart(4, '0')}</span>` : ''}${infoBtn(e.type)}</span></div>
       <div class="art">${itemArt(e.type, 110)}${rgo ? `<span class="dn-chip">${I('wrench', 'sm')}${T('danos.chip')}</span>` : ''}${oc ? enEstudioTag('rentov') : ''}</div>
-      <div class="nm">${esc(nmE(e))}</div>${usoHtml(e.type)}
+      <div class="nm">${esc(nmE(e))}</div>${usoHtml(e.type)}${faltaCorta(e.type)}
       <div class="grow2"></div>
       <div class="cond"><span>${T('bodega.estado')}</span><b class="num ${e.condition < 40 ? 'neg' : ''}">${e.condition}%</b></div>${condBar(e.condition)}
       <div class="row2">
@@ -61487,7 +61725,11 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       if (!fs.some((x) => x.k === f)) f = 'todo';
       const repIds = new Set(porReparar().map((e) => e.id));
       const vista = sorted.filter((e) => f === 'todo' || (f === 'reparar' ? repIds.has(e.id) : catDe(e) === f));
-      const mine = vista.map(miEquipoCard).join('');
+      // Lo que necesita reparación va arriba; el resto, por categoría (las cámaras juntas y las iguales seguidas)
+      const urge = f === 'todo' ? vista.filter(enRiesgo) : [];
+      const mine = f === 'reparar' ? vista.map(miEquipoCard).join('')
+        : (urge.length ? grupoTit('data-cat="reparar"', 'wrench', T('nav2.f_reparar'), N(urge.length)) + urge.map(miEquipoCard).join('') : '')
+          + porCategoria(vista.filter((e) => !urge.includes(e))).map((g) => (f === 'todo' ? grupoTit(`data-cat="${esc(g.k)}"`, g.ic, g.nombre, N(g.equipos.length)) : '') + g.equipos.map(miEquipoCard).join('')).join('');
       cuerpo = `<div class="sectitle" id="tusEquipos">${T('bodega.tus_equipos', { n: S.equip.length })}</div>
         ${capacidad}${repararTodoBodega()}
         ${S.equip.length > 3 && fs.length > 2 ? chipsFiltro('eqFiltro', fs, f) : ''}
@@ -62795,6 +63037,27 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     if (!plata.length) { const v = btnVer(fs); if (v) bs.push(v.replace('class="btn"', 'class="btn sm camav-b"')); }
     return h + (bs.length ? `<div class="bq-acc">${bs.join('')}</div>` : '');
   }
+  // Una cámara que no se puede usar: si la pieza ya es tuya, "Ponérselo"; si no, qué falta, qué lentes le sirven y comprarlo
+  function piezaHtml(b) {
+    const ps = piezasDe(b.equipId);
+    if (ps.length) {
+      return `<div class="small camav-t">${T('prep.pieza_tienes', { que: esc(nombresDe(ps)) })}</div>
+        <div class="bq-acc"><button class="btn sm camav-b green" data-act="poner-pieza" data-id="${b.equipId}">${I('check', 'sm')}${T('prep.pieza_poner')}</button></div>`;
+    }
+    const falta = arreglo(b.tipo, b.equipId);
+    let h = '';
+    if (b.motivo === 'sin_lente') {
+      const rq = ((G.CATALOG[b.tipo] || {}).requiere || []).find((x) => /^lente_/.test(x));
+      const sirven = rq ? G.opcionesDependencia(rq) : [];
+      const lentes = S.equip.filter((e) => /^lente_/.test((G.CATALOG[e.type] || {}).subtipo || ''));
+      if (sirven.length > 1 || (sirven.length && !falta)) h += `<div class="small camav-t">${T('prep.lente_sirven', { que: sirven.map((k) => esc(itemName(k))).join(', ') })}</div>`;
+      const enRenta = lentes.find((e) => sirven.includes(e.type) && G.equipoOcupado(S, e, contratoPrep()));
+      if (enRenta) h += `<div class="small muted">${esc(window.RentaEstudio ? window.RentaEstudio.t('ocupado_msg', { item: nmE(enRenta) }) : T('prep.lente_ocupado'))}</div>`;
+      else if (lentes.some((e) => sirven.includes(e.type))) h += `<div class="small muted">${T('prep.lente_ocupado')}</div>`;
+      else if (lentes.length) h += `<div class="small muted">${T('prep.lente_otros')}</div>`;
+    }
+    return falta + h;
+  }
   function bloqueadosHtml(camP, c, equip) {
     const bl = (camP && Array.isArray(camP.bloqueados)) ? camP.bloqueados.slice() : [];
     // Tus cámaras que no se eligieron porque no funcionarían con nada de lo que tienes
@@ -62813,7 +63076,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     const camHtml = bl.map((b) => {
       const corto = b.motivo && I18 && I18.T.has('prep.bloq.' + b.motivo) ? T('prep.bloq.' + b.motivo) : (b.motivo || '').replace(/_/g, ' ');
       const e = S.equip.find((x) => x.id === b.equipId);
-      const extra = arreglo(b.tipo, b.equipId);
+      const extra = piezaHtml(b);
       return fila(b.tipo, e, b.texto || '', corto, extra);
     }).join('');
     const otrosHtml = otros.map((e) => fila(e.type, e, '', T('prep.bloq.falta'), arreglo(e.type, e.id))).join('');
@@ -62837,6 +63100,44 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     }
     save();
     renderPrep();
+  }
+  /* Una cámara que marcas se lleva sola el lente (y la fibra) que ya tienes en la bodega: nadie tiene que adivinar cuál le
+     queda. Si desmarcas una pieza a mano se respeta: la cámara sale en "no se pueden usar" con el botón "Ponérselo". */
+  const contratoPrep = () => (prep ? S.contracts.find((x) => x.id === prep.id) : null);
+  function bloqueadas() {
+    const c = contratoPrep();
+    try { return new Set(c ? G.cameraPlan(S, c, [...prep.equip], [...prep.staff]).bloqueados.map((b) => b.equipId) : []); } catch (e) { return new Set(); }
+  }
+  function piezasDe(camId) {
+    const c = contratoPrep();
+    try { return c ? G.piezasParaCamara(S, c, [...prep.equip], [...prep.staff], camId) : []; } catch (e) { return []; }
+  }
+  const nombresDe = (ids) => ids.map((x) => nmE(S.equip.find((e) => e.id === x))).join(', ');
+  // antes: cámaras que ya estaban sin poder usarse (esas no se tocan). Se completa la marcada y la que se quedó sin su
+  // lente porque la nueva se lo llevó.
+  function ponerPiezas(id, antes) {
+    const puestas = [];
+    [id, ...bloqueadas()].forEach((camId) => {
+      if (antes.has(camId) || !isCam(S.equip.find((e) => e.id === camId))) return;
+      const ps = piezasDe(camId);
+      ps.forEach((x) => { prep.equip.add(x); puestas.push(x); });
+      if (ps.length) prep.auto = (prep.auto || []).concat(ps.map((x) => ({ cam: camId, pieza: x })));
+    });
+    if (!puestas.length) return;
+    marcarSeleccion();
+    toast(T('prep.pieza_auto', { que: nombresDe(puestas) }));
+  }
+  // Al desmarcar la cámara se devuelve a la bodega lo que se puso solo, si ninguna otra lo está usando
+  function quitarPiezas(id) {
+    const suyas = (prep.auto || []).filter((x) => x.cam === id);
+    prep.auto = (prep.auto || []).filter((x) => x.cam !== id && x.pieza !== id);
+    suyas.forEach((x) => {
+      if (!prep.equip.has(x.pieza)) return;
+      const n = bloqueadas().size;
+      prep.equip.delete(x.pieza);
+      if (bloqueadas().size > n) prep.equip.add(x.pieza);
+    });
+    if (suyas.length) marcarSeleccion();
   }
   // Avisos de las cámaras: las que elegiste y no se usan (y por qué) y, si una posición obligatoria queda vacía o mal
   // cubierta, qué cámara ya puedes comprar para ella en la Bodega
@@ -62965,6 +63266,10 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     // Personal por función; junto al título de cada área, cuántos llevas de los que tienes
     const areas = porFuncion(S.staff);
     const llevas = (g) => `${N(g.gente.filter((p) => prep.staff.has(p.id)).length)}/${N(g.gente.length)}`;
+    const grupos = porCategoria(S.equip);
+    const llevasEq = (g) => `${N(g.equipos.filter((e) => prep.equip.has(e.id)).length)}/${N(g.equipos.length)}`;
+    let nec = {};
+    try { nec = G.necesidades ? G.necesidades(S, c, [...prep.equip], [...prep.staff], camP) : {}; } catch (e) { nec = {}; }
     const CALC_ID = { personal: 'prepCalcP', equipos: 'prepCalcE', mov: 'prepCalcM', camaras: 'prepCalcC', resumen: 'prepCalcR' };
     if (soloCalculo && $('prepPie') && $('prepPasos') && $('prepCalcP')) {
       // Al marcar o desmarcar (o al cambiar de paso): solo se rehace lo que depende de la selección (no toda la ventana)
@@ -62972,6 +63277,8 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       Object.keys(CALC_ID).forEach((k) => { const n = $(CALC_ID[k]); if (n) n.innerHTML = calcDe[k]; });
       if ($('prepTabla')) $('prepTabla').innerHTML = tablaHtml;
       areas.forEach((g) => { const n = document.querySelector(`#modal .areat[data-area="${g.k}"] b`); if (n) n.textContent = llevas(g); });
+      grupos.forEach((g) => { const n = document.querySelector(`#modal .areat[data-cat="${g.k}"] b`); if (n) n.textContent = llevasEq(g); });
+      S.equip.forEach((e) => { const n = document.querySelector(`#modal [data-nec="${e.id}"]`); if (n) n.innerHTML = necHtml(e, nec[e.id]); });
       $('prepPie').innerHTML = pieHtml;
       document.querySelectorAll('#modal .prep-paso').forEach((x) => { x.hidden = x.dataset.paso !== paso; });
       enlazarPlano();
@@ -62991,15 +63298,16 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     const chips = cats.length > 1 ? `<div class="catrow fchips" role="group" aria-label="${esc(T('nav2.cats_eq'))}">${[{ key: 'todo', nombre: T('nav2.todos'), icon: '' }].concat(cats).map((k) => {
       const n = k.key === 'todo' ? S.equip.length : S.equip.filter((e) => catDe(e) === k.key).length;
       return `<button type="button" class="catchip ${k.key === f ? 'on' : ''}" aria-pressed="${k.key === f}" data-act="prep-cat" data-k="${esc(k.key)}">${k.icon ? I(k.icon, 'sm') : ''}<span>${esc(k.key === 'todo' ? k.nombre : TL(k.nombre || k.name || k.key))}</span><b>${N(n)}</b></button>`; }).join('')}</div>` : '';
-    const equipList = S.equip.map((e) => {
+    const filaE = (e) => {
       const it = G.CATALOG[e.type] || { name: e.type };
       const oc = G.equipoOcupado(S, e, c);   // rentado en tu estudio (js/renta_estudio.js)
       return `<label class="pick ${prep.equip.has(e.id) ? 'sel' : ''} ${oc ? 'ocupado' : ''}" data-cat="${esc(catDe(e))}" ${f !== 'todo' && catDe(e) !== f ? 'hidden' : ''}>
         <input type="checkbox" id="eq-${e.id}" data-act="tog-equip" data-id="${e.id}" ${prep.equip.has(e.id) ? 'checked' : ''} ${oc ? 'disabled' : ''}>
         ${itemArt(e.type, 44, 'mini')}
-        <div class="grow" style="min-width:0"><b>${esc(nmE(e))}</b> ${rtag(e.type)}${oc ? enEstudioTag() : ''}${it.alquiler ? ` <span class="rent">${T('bodega.alquiler')}</span>` : ''}${infoBtn(e.type)}${usoHtml(e.type, 'pkuso')}${it.alquiler ? '' : condBar(e.condition) + prepDano(e)}</div>
+        <div class="grow" style="min-width:0"><b>${esc(nmE(e))}</b> ${rtag(e.type)}${oc ? enEstudioTag() : ''}${it.alquiler ? ` <span class="rent">${T('bodega.alquiler')}</span>` : ''}${infoBtn(e.type)}${usoHtml(e.type, 'pkuso')}<div class="nec" data-nec="${e.id}">${necHtml(e, nec[e.id])}</div>${it.alquiler ? '' : condBar(e.condition) + prepDano(e)}</div>
         <span class="num small ${e.condition < 40 ? 'neg' : 'muted'}">${it.alquiler ? '' : e.condition + '%'}</span></label>`;
-    }).join('');
+    };
+    const equipList = grupos.map((g) => grupoTit(`data-cat="${esc(g.k)}" ${f !== 'todo' && g.k !== f ? 'hidden' : ''}`, g.ic, g.nombre, llevasEq(g)) + g.equipos.map(filaE).join('')).join('');
     const auto = `<button class="btn sm pp-auto" data-act="auto">${I('sparkle', 'sm')}${T('prep.auto')}</button>`;
     const panel = (k, html) => `<div class="prep-paso" data-paso="${k}" ${k === paso ? '' : 'hidden'}>${html}</div>`;
     const pos = $('modal').scrollTop;
@@ -63749,7 +64057,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       case 'prep-cat': if (prep && !S.currentEvent) {
         e.preventDefault(); prep.cat = el.dataset.k; snd.play('tap');
         document.querySelectorAll('#modal [data-act="prep-cat"]').forEach((b) => { const on = b.dataset.k === prep.cat; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-        document.querySelectorAll('#modal label.pick[data-cat]').forEach((l) => { l.hidden = prep.cat !== 'todo' && l.dataset.cat !== prep.cat; });
+        document.querySelectorAll('#modal label.pick[data-cat], #modal .areat[data-cat]').forEach((l) => { l.hidden = prep.cat !== 'todo' && l.dataset.cat !== prep.cat; });
       } break;
       case 'cuenta': abrirCuenta(el.dataset.modo, el.dataset.nota === 'nube' ? T('nube.entrar_nota') : undefined); break;
       case 'nube-bar-cerrar': try { sessionStorage.setItem(BAR_CERRADA, '1'); } catch (err) { /* nada */ } snd.play('tap'); pintarNube(); break;
@@ -63850,6 +64158,9 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
         break;
       }
       case 'combo-canjear': canjearCombo(el.dataset.k, (el.dataset.l || '').split(','), el.dataset.item || null); break;
+      case 'poner-pieza': { e.preventDefault(); const ps = prep ? piezasDe(id) : [];
+        if (ps.length) { prep.equip.add(id); ps.forEach((x) => prep.equip.add(x)); prep.auto = (prep.auto || []).concat(ps.map((x) => ({ cam: id, pieza: x }))); prep.tocada = true; toast(T('prep.pieza_auto', { que: nombresDe(ps) })); snd.play('tap'); marcarSeleccion(); renderPrep(true); }
+        break; }
       case 'buy-falta': e.preventDefault(); comprarFalta(el.dataset.k, id); break;
       case 'ir-pase-vip': {
         e.preventDefault();
@@ -63969,7 +64280,9 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     const id = Number(el.dataset.id);
     if (el.dataset.act === 'tog-staff' || el.dataset.act === 'tog-equip') {
       const set = el.dataset.act === 'tog-staff' ? prep.staff : prep.equip;
+      const antes = el.dataset.act === 'tog-equip' ? bloqueadas() : null;
       if (el.checked) set.add(id); else set.delete(id);
+      if (antes) { if (el.checked) ponerPiezas(id, antes); else quitarPiezas(id); }
       prep.tocada = true;
       const l = el.closest('.pick'); if (l) l.classList.toggle('sel', el.checked);
       renderPrep(true);
