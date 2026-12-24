@@ -1,3 +1,10 @@
+## Renta tu estudio con tus equipos (24 dic 2026) — envivo-v74
+- Pedido de Dimitry: rentar nuestro propio estudio, con el equipo que se tiene, para que clientes filmen comerciales, podcasts y eso.
+- **Hecho:** 9 tipos de grabación, equipos elegidos solos (o dice qué falta y por qué), paquete básico o completo, equipos ocupados mientras graban, cobro al terminar. Se abre con el Estudio propio (23 entre personas y equipos). En los 10 idiomas. Detalle: `docs/RENTA_ESTUDIO.md`.
+- Medido con el bot: con un juego sencillo de equipos para el estudio, la caja sube 6 % al día 120 y la historia tarda lo mismo.
+- Prueba: `tests/test_renta_estudio.js`.
+- **Falta:** instalarla en el servidor (con el sí de Dimitry).
+
 ## Imprevistos variados y mini retos (24 dic 2026) — envivo-v72
 - Pedido de Dimitry: que no salgan siempre los mismos (cable, micrófono) y que sea más interactivo.
 - **16 imprevistos nuevos que se resuelven jugando** (`js/retos.js`), con 11 juegos distintos de 9 a 20 segundos: mezclar el sonido, igualar luces, enfocar, memorizar botones, nombres con su persona, cortar a tiempo, seguir la jugada, encontrar el monitor malo o al colado, limpiar el chat de trolls, aguantar el viento, ordenar el guion, atrapar al perro y reventar globos. Quien no quiera jugar puede dejarlo a su equipo.
