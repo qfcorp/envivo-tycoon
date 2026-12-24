@@ -577,6 +577,8 @@ check('Orden -> 503', 503, $s->http);
 require __DIR__ . '/pruebas_mercado_social.php';
 // Tienda nueva, transferencias, reembolsos, Google Play, Centro de Control, soporte, borrar cuenta y arreglos de la auditoría
 require __DIR__ . '/pruebas_tienda_cuenta.php';
+// Pase de cambio y cambios de equipo entre jugadores
+require __DIR__ . '/pruebas_pase_cambio.php';
 
 // =====================================================================
 titulo('Edición Exclusiva: un equipo top por categoría, con créditos (MONETIZACION.md §5)');

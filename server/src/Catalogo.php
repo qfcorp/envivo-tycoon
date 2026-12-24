@@ -77,6 +77,9 @@ final class Catalogo
         // No sale en la lista general de la tienda: solo en la hoja de la ruta de novato (RutaNovato::exigirOferta la valida).
         'oferta_novato' => ['tipo' => 'oferta', 'oferta_novato' => true, 'modulo' => 'RutaNovato', 'nombre' => 'Oferta de novato', 'detalle' => 'Solo en tus primeras 72 horas, una vez: 200 créditos, $3.000 del juego, 5 cables y 3 baterías', 'precio' => 0.99, 'creditos' => 200, 'una_vez' => true,
             'entregas' => [['tipo' => 'dinero', 'item' => '-', 'cantidad' => 3000], ['tipo' => 'consumible', 'item' => 'cable', 'cantidad' => 5], ['tipo' => 'consumible', 'item' => 'battery', 'cantidad' => 3]]],
+        // Pase de cambio (src/PaseCambio.php, server/MERCADO.md): lo gasta quien recibe un equipo de otro jugador. 'apagado': no se vende
+        // hasta encenderlo en el Centro de Control → Productos (antes hay que crearlo en Google Play y en App Store Connect).
+        'pase_cambio' => ['tipo' => 'pase_cambio', 'nombre' => 'Pase de cambio de equipo', 'detalle' => 'Sirve para recibir 1 equipo especial de otro jugador. No vence: se guarda hasta que lo uses', 'precio' => 4.00, 'creditos' => 0, 'una_vez' => false, 'apagado' => true],
         // No sale en la tienda: lo crea POST /api/cuenta/transferir/iniciar (lo paga el dueño actual de la cuenta)
         'transferencia_cuenta' => ['tipo' => 'transferencia', 'nombre' => 'Transferencia oficial de cuenta', 'detalle' => 'Pasa esta cuenta (con todo lo comprado) a otro correo', 'precio' => 9.99, 'creditos' => 0, 'una_vez' => false, 'oculto' => true],
     ];
@@ -192,6 +195,12 @@ final class Catalogo
     /** Días que quedan retenidos los créditos que gana un vendedor antes de poder gastarlos (auditoría A-01). */
     public const MERCADO_DIAS_RETENCION = 7;
 
+    /** Lo que vale un equipo en créditos (para que los cambios sean parejos): su costo de canje; la cámara del paquete de inicio, 200. */
+    public static function valorEquipo(string $item): int { return (int) (self::PREMIUM[$item]['creditos'] ?? intdiv(self::MERCADO_PRECIO_MAX[$item] ?? 0, 3)); }
+
+    /** ¿Ese tipo de equipo ya salió? (los de Edición Platino llegan por fecha) */
+    public static function equipoDisponible(string $item): bool { return self::esEquipo($item) && self::enVenta(self::PREMIUM[$item] ?? []); }
+
     public static function nombreEquipo(string $item): string { return self::EQUIPOS[$item] ?? $item; }
     public static function esEquipo(string $item): bool { return isset(self::EQUIPOS[$item]); }
 
@@ -225,8 +234,8 @@ final class Catalogo
     }
 
     /** Producto con los cambios del Centro de Control y la oferta vigente: precio, creditos (con bono), activo, oferta. */
-    /** Tipos que no salen en la lista general de la tienda: tienen su propia pantalla (pase de temporada, pase de copa). */
-    public const TIPOS_CON_PANTALLA = ['pase', 'pase_copa'];
+    /** Tipos que no salen en la lista general de la tienda: tienen su propia pantalla (pase de temporada, pase de copa, pase de cambio). */
+    public const TIPOS_CON_PANTALLA = ['pase', 'pase_copa', 'pase_cambio'];
 
     /** ¿Está instalado el módulo que entrega este producto? (los productos sin "modulo" siempre lo están) */
     public static function moduloListo(array $p): bool
@@ -273,7 +282,7 @@ final class Catalogo
         $p['id'] = $id;
         $p['precio_base'] = $p['precio'];
         $p['creditos_base'] = $p['creditos'];
-        $p['activo'] = true;
+        $p['activo'] = empty($p['apagado']);   // 'apagado': nace sin venderse hasta que se enciende en el Centro de Control
         $a = self::ajustes()[$id] ?? null;
         if ($a) {
             if ($a['precio'] !== null) $p['precio'] = round((float) $a['precio'], 2);

@@ -183,7 +183,7 @@ async function foto(page, nombre, sel) {
       await o.page.click('#tab-bodega .subnav [data-k="equipos"]');   // tus equipos: sub-pestaña "Mis equipos"
       await o.page.waitForSelector('#tab-bodega .exq-mia');
       const mia = await o.page.$eval('#tab-bodega .ggrid .exq-mia', (c) => ({ t: c.innerText, venta: [...c.querySelectorAll('button')].map((b) => [b.textContent.trim(), b.disabled]) }));
-      bien(/EVX XT-VIA Oro/.test(mia.t) && /#0001/.test(mia.t) && mia.venta.some(([t, d]) => /mercado/i.test(t) && d), 'Tus equipos: marco dorado, serie #0001 y "Se revende en el mercado" (no al desarmadero)');
+      bien(/EVX XT-VIA Oro/.test(mia.t) && /#0001/.test(mia.t) && mia.venta.some(([t, d]) => /Vender a jugadores/.test(t) && !d), 'Tus equipos: marco dorado, serie #0001 y "Vender a jugadores" (abre el Mercado)');
       await foto(o.page, 'mi_bodega', '#tab-bodega .exq-mia');
       const hc = await o.page.$eval('#hGem', (el) => el.textContent.replace(/\D/g, '')).catch(() => '');
       bien(hc === String(5000 - 950), `Cabecera: créditos actualizados (${hc})`);

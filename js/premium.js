@@ -128,13 +128,14 @@
     if (esPremium(type)) return { ok: false, msg: tx('msg.exclusivo_tienda') };
     return buyOriginal(s, type, movilId);
   };
+  // Nada del inventario del servidor (srvId, también la cámara del Paquete de inicio) se vende aquí: volvería en la próxima sincronización
   G.sell = function (s, id) {
     const e = s.equip.find((x) => x.id === id);
-    if (e && (esPremium(e.type) || exclusivoDelServidor(e) || e.regalo)) return { ok: false, msg: tx('msg.exclusivo_no_vender') };
+    if (e && (esPremium(e.type) || e.srvId !== undefined || e.regalo)) return { ok: false, msg: tx('msg.exclusivo_no_vender') };
     return sellOriginal(s, id);
   };
   const sellPriceOriginal = G.sellPrice;
-  G.sellPrice = (e) => (esPremium(e.type) || exclusivoDelServidor(e) || e.regalo ? 0 : sellPriceOriginal(e));
+  G.sellPrice = (e) => (esPremium(e.type) || e.srvId !== undefined || e.regalo ? 0 : sellPriceOriginal(e));
   G.repairCost = costoReparar;
   G.repair = function (s, id) {
     const e = s.equip.find((x) => x.id === id);
