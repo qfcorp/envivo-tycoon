@@ -1432,7 +1432,25 @@
         .sort((x, y) => (y.owner ? 1 : 0) - (x.owner ? 1 : 0) || a.roles.indexOf(puesto(x)) - a.roles.indexOf(puesto(y)) || y.skill - x.skill),
     })).filter((g) => g.gente.length);
   }
-  const areaTit = (g, n) => `<div class="sectitle areat" data-area="${g.k}">${I(g.ic, 'sm')}<span>${T('personal.area_' + g.k)}</span><b class="num">${n}</b></div>`;
+  const grupoTit = (attr, ic, nombre, n) => `<div class="sectitle areat" ${attr}>${I(ic, 'sm')}<span>${esc(nombre)}</span><b class="num">${n}</b></div>`;
+  const areaTit = (g, n) => grupoTit(`data-area="${g.k}"`, g.ic, T('personal.area_' + g.k), n);
+  // Equipos agrupados por categoría (cámaras, lentes, soportes...): en cada una, lo mejor primero y los iguales seguidos
+  function porCategoria(lista) {
+    const catDe = (e) => (G.CATALOG[e.type] || {}).cat || 'otro', q = (e) => (G.CATALOG[e.type] || {}).q || 0;
+    const cats = categorias(), sueltos = lista.filter((e) => !cats.some((c) => c.key === catDe(e)));
+    return cats.map((c) => ({ k: c.key, ic: c.icon || 'box', nombre: TL(c.nombre || c.name || c.key), equipos: lista.filter((e) => catDe(e) === c.key) }))
+      .concat({ k: 'otro', ic: 'box', nombre: T('bodega.tienda'), equipos: sueltos }).filter((g) => g.equipos.length)
+      .map((g) => { g.equipos.sort((a, b) => q(b) - q(a) || (a.type < b.type ? -1 : a.type > b.type ? 1 : 0) || b.condition - a.condition || a.id - b.id); return g; });
+  }
+  // Qué más necesita un equipo para usarse y si ya va, lo tienes sin marcar o te falta
+  function necHtml(e, lista) {
+    if (!lista) return '';
+    if (!lista.length) return isCam(e) ? `<span class="nec-va">${I('check', 'sm')}${T('prep.nec_nada')}</span>` : '';
+    return `<span class="nec-t">${T('prep.nec_t')}</span>` + lista.map((x) => {
+      const que = esc(x.rol ? roleName(x.rol) : itemName(x.key));
+      return `<span class="nec-${x.estado}">${I(x.estado === 'va' ? 'check' : x.estado === 'tienes' ? 'box' : 'close', 'sm')}<span>${x.estado === 'va' ? `${que}<span class="sr"> (${T('prep.nec_va')})</span>` : T('prep.nec_' + x.estado, { que })}</span></span>`;
+    }).join('');
+  }
   function rolLine(p) {
     return `<div class="rolrow"><span class="roleic">${I(roleIcon(p.role), 'sm')}</span><span class="rn">${esc(roleName(normRole(p.role)))}</span></div>`;
   }
@@ -1767,6 +1785,8 @@
 
   // Tarjeta de un equipo tuyo (Bodega → Mis equipos)
   const enEstudioTag = (cls) => ` <span class="rent ${cls || ''}">${I('rec', 'sm')}${esc(window.RentaEstudio ? window.RentaEstudio.t('chip') : '')}</span>`;
+  // En la Bodega: lo que no tienes y ese equipo necesita para usarse
+  const faltaCorta = (type) => { const fs = resolverFaltas(deps(type, 0), type); return fs.length ? `<div class="small neg eq-falta">${T('prep.falta_motivo', { que: fs.map((x) => esc(x.nombre)).join(', ') })}</div>` : ''; };
   function miEquipoCard(e) {
     const it = G.CATALOG[e.type] || { name: e.type, desc: '' };
     const r = rar(e.type);
@@ -1786,7 +1806,7 @@
     return `<div class="card gear rf r-${r.key} ${it.exclusivo ? 'exq-mia' : ''} ${rgo ? 'worn' + (e.condition < 25 ? ' dn-rojo' : '') : ''}" data-eq="${e.id}">
       <div class="row between">${rtag(e.type)}<span class="row" style="gap:0">${e.serie ? `<span class="num small muted">#${String(e.serie).padStart(4, '0')}</span>` : ''}${infoBtn(e.type)}</span></div>
       <div class="art">${itemArt(e.type, 110)}${rgo ? `<span class="dn-chip">${I('wrench', 'sm')}${T('danos.chip')}</span>` : ''}${oc ? enEstudioTag('rentov') : ''}</div>
-      <div class="nm">${esc(nmE(e))}</div>${usoHtml(e.type)}
+      <div class="nm">${esc(nmE(e))}</div>${usoHtml(e.type)}${faltaCorta(e.type)}
       <div class="grow2"></div>
       <div class="cond"><span>${T('bodega.estado')}</span><b class="num ${e.condition < 40 ? 'neg' : ''}">${e.condition}%</b></div>${condBar(e.condition)}
       <div class="row2">
@@ -1856,7 +1876,11 @@
       if (!fs.some((x) => x.k === f)) f = 'todo';
       const repIds = new Set(porReparar().map((e) => e.id));
       const vista = sorted.filter((e) => f === 'todo' || (f === 'reparar' ? repIds.has(e.id) : catDe(e) === f));
-      const mine = vista.map(miEquipoCard).join('');
+      // Lo que necesita reparación va arriba; el resto, por categoría (las cámaras juntas y las iguales seguidas)
+      const urge = f === 'todo' ? vista.filter(enRiesgo) : [];
+      const mine = f === 'reparar' ? vista.map(miEquipoCard).join('')
+        : (urge.length ? grupoTit('data-cat="reparar"', 'wrench', T('nav2.f_reparar'), N(urge.length)) + urge.map(miEquipoCard).join('') : '')
+          + porCategoria(vista.filter((e) => !urge.includes(e))).map((g) => (f === 'todo' ? grupoTit(`data-cat="${esc(g.k)}"`, g.ic, g.nombre, N(g.equipos.length)) : '') + g.equipos.map(miEquipoCard).join('')).join('');
       cuerpo = `<div class="sectitle" id="tusEquipos">${T('bodega.tus_equipos', { n: S.equip.length })}</div>
         ${capacidad}${repararTodoBodega()}
         ${S.equip.length > 3 && fs.length > 2 ? chipsFiltro('eqFiltro', fs, f) : ''}
@@ -3334,6 +3358,10 @@
     // Personal por función; junto al título de cada área, cuántos llevas de los que tienes
     const areas = porFuncion(S.staff);
     const llevas = (g) => `${N(g.gente.filter((p) => prep.staff.has(p.id)).length)}/${N(g.gente.length)}`;
+    const grupos = porCategoria(S.equip);
+    const llevasEq = (g) => `${N(g.equipos.filter((e) => prep.equip.has(e.id)).length)}/${N(g.equipos.length)}`;
+    let nec = {};
+    try { nec = G.necesidades ? G.necesidades(S, c, [...prep.equip], [...prep.staff], camP) : {}; } catch (e) { nec = {}; }
     const CALC_ID = { personal: 'prepCalcP', equipos: 'prepCalcE', mov: 'prepCalcM', camaras: 'prepCalcC', resumen: 'prepCalcR' };
     if (soloCalculo && $('prepPie') && $('prepPasos') && $('prepCalcP')) {
       // Al marcar o desmarcar (o al cambiar de paso): solo se rehace lo que depende de la selección (no toda la ventana)
@@ -3341,6 +3369,8 @@
       Object.keys(CALC_ID).forEach((k) => { const n = $(CALC_ID[k]); if (n) n.innerHTML = calcDe[k]; });
       if ($('prepTabla')) $('prepTabla').innerHTML = tablaHtml;
       areas.forEach((g) => { const n = document.querySelector(`#modal .areat[data-area="${g.k}"] b`); if (n) n.textContent = llevas(g); });
+      grupos.forEach((g) => { const n = document.querySelector(`#modal .areat[data-cat="${g.k}"] b`); if (n) n.textContent = llevasEq(g); });
+      S.equip.forEach((e) => { const n = document.querySelector(`#modal [data-nec="${e.id}"]`); if (n) n.innerHTML = necHtml(e, nec[e.id]); });
       $('prepPie').innerHTML = pieHtml;
       document.querySelectorAll('#modal .prep-paso').forEach((x) => { x.hidden = x.dataset.paso !== paso; });
       enlazarPlano();
@@ -3360,15 +3390,16 @@
     const chips = cats.length > 1 ? `<div class="catrow fchips" role="group" aria-label="${esc(T('nav2.cats_eq'))}">${[{ key: 'todo', nombre: T('nav2.todos'), icon: '' }].concat(cats).map((k) => {
       const n = k.key === 'todo' ? S.equip.length : S.equip.filter((e) => catDe(e) === k.key).length;
       return `<button type="button" class="catchip ${k.key === f ? 'on' : ''}" aria-pressed="${k.key === f}" data-act="prep-cat" data-k="${esc(k.key)}">${k.icon ? I(k.icon, 'sm') : ''}<span>${esc(k.key === 'todo' ? k.nombre : TL(k.nombre || k.name || k.key))}</span><b>${N(n)}</b></button>`; }).join('')}</div>` : '';
-    const equipList = S.equip.map((e) => {
+    const filaE = (e) => {
       const it = G.CATALOG[e.type] || { name: e.type };
       const oc = G.equipoOcupado(S, e, c);   // rentado en tu estudio (js/renta_estudio.js)
       return `<label class="pick ${prep.equip.has(e.id) ? 'sel' : ''} ${oc ? 'ocupado' : ''}" data-cat="${esc(catDe(e))}" ${f !== 'todo' && catDe(e) !== f ? 'hidden' : ''}>
         <input type="checkbox" id="eq-${e.id}" data-act="tog-equip" data-id="${e.id}" ${prep.equip.has(e.id) ? 'checked' : ''} ${oc ? 'disabled' : ''}>
         ${itemArt(e.type, 44, 'mini')}
-        <div class="grow" style="min-width:0"><b>${esc(nmE(e))}</b> ${rtag(e.type)}${oc ? enEstudioTag() : ''}${it.alquiler ? ` <span class="rent">${T('bodega.alquiler')}</span>` : ''}${infoBtn(e.type)}${usoHtml(e.type, 'pkuso')}${it.alquiler ? '' : condBar(e.condition) + prepDano(e)}</div>
+        <div class="grow" style="min-width:0"><b>${esc(nmE(e))}</b> ${rtag(e.type)}${oc ? enEstudioTag() : ''}${it.alquiler ? ` <span class="rent">${T('bodega.alquiler')}</span>` : ''}${infoBtn(e.type)}${usoHtml(e.type, 'pkuso')}<div class="nec" data-nec="${e.id}">${necHtml(e, nec[e.id])}</div>${it.alquiler ? '' : condBar(e.condition) + prepDano(e)}</div>
         <span class="num small ${e.condition < 40 ? 'neg' : 'muted'}">${it.alquiler ? '' : e.condition + '%'}</span></label>`;
-    }).join('');
+    };
+    const equipList = grupos.map((g) => grupoTit(`data-cat="${esc(g.k)}" ${f !== 'todo' && g.k !== f ? 'hidden' : ''}`, g.ic, g.nombre, llevasEq(g)) + g.equipos.map(filaE).join('')).join('');
     const auto = `<button class="btn sm pp-auto" data-act="auto">${I('sparkle', 'sm')}${T('prep.auto')}</button>`;
     const panel = (k, html) => `<div class="prep-paso" data-paso="${k}" ${k === paso ? '' : 'hidden'}>${html}</div>`;
     const pos = $('modal').scrollTop;
@@ -4118,7 +4149,7 @@
       case 'prep-cat': if (prep && !S.currentEvent) {
         e.preventDefault(); prep.cat = el.dataset.k; snd.play('tap');
         document.querySelectorAll('#modal [data-act="prep-cat"]').forEach((b) => { const on = b.dataset.k === prep.cat; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-        document.querySelectorAll('#modal label.pick[data-cat]').forEach((l) => { l.hidden = prep.cat !== 'todo' && l.dataset.cat !== prep.cat; });
+        document.querySelectorAll('#modal label.pick[data-cat], #modal .areat[data-cat]').forEach((l) => { l.hidden = prep.cat !== 'todo' && l.dataset.cat !== prep.cat; });
       } break;
       case 'cuenta': abrirCuenta(el.dataset.modo, el.dataset.nota === 'nube' ? T('nube.entrar_nota') : undefined); break;
       case 'nube-bar-cerrar': try { sessionStorage.setItem(BAR_CERRADA, '1'); } catch (err) { /* nada */ } snd.play('tap'); pintarNube(); break;

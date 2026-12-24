@@ -3,6 +3,8 @@
      1. Preparar evento y Mi equipo: áreas en orden, cada puesto seguido y nadie falta ni se repite.
      2. El contador de cada área cambia al marcar y con «Elegir lo mejor»; lo marcado se queda al cerrar y volver.
      3. El orden guardado de la partida (S.staff) no cambia.
+     4. Equipos: por categoría y los iguales seguidos (evento y Bodega); el filtro de categorías esconde también los títulos.
+     5. Cada equipo dice qué necesita: te falta, lo tienes sin marcar, ya va, o el tuyo está en uso; cambia al marcar.
    Capturas en tests/capturas/funcion_*.png.   Uso: NODE_PATH=/opt/node22/lib/node_modules node tests/test_personal_funcion.js */
 'use strict';
 const path = require('path');
@@ -50,7 +52,7 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       s.chapter = 3; s.chapterSeen = 3; s.rep = 40; s.money = 90000; s.stats.events = 5;
       s.equip = [];
       const id = () => { s.idc = (s.idc || 0) + 1; return s.idc; };
-      ['cam_zony_hxr_mk2500', 'cam_zony_hxr_mk2500', 'cam_zony_hxr_mk2500', 'cam_zony_pxv_z760', 'dron_dgi_micro_4_pro', 'sw_vmax_pro_pc', 'audio_pro', 'mics', 'encoder', 'router4g', 'ups'].forEach((type) => s.equip.push({ id: id(), type, condition: 95 }));
+      ['cam_zony_hxr_mk2500', 'cam_zony_hxr_mk2500', 'cam_zony_hxr_mk2500', 'cam_zony_pxv_z760', 'dron_dgi_micro_4_pro', 'sw_vmax_pro_pc', 'cam_blackmagia_estudio_4k_g3', 'lente_kit_mft', 'audio_pro', 'mics', 'encoder', 'router4g', 'ups', 'cam_zony_hdk_3200', 'cam_zony_hxr_mk2500', 'cam_blackmagia_estudio_4k_g3'].forEach((type) => s.equip.push({ id: id(), type, condition: 95 }));
       const ROLES = ['tecnico_transmision', 'operador_repeticion', 'runner', 'shader', 'coordinador_piso', 'operador_graficos', 'director', 'cablero', 'piloto_dron', 'camarografo', 'operador_ptz', 'microfonista', 'sonidista', 'productor', 'camarografo', 'sonidista', 'director', 'camarografo'];
       ROLES.forEach((role, i) => s.staff.push({ id: id(), name: 'Persona ' + (i + 1), role, skill: 1 + (i % 5), tier: 'semi_senior', wage: 60, morale: 90, events: 10, eventos_nacionales: 10, eventos_internacionales: 0 }));
       s.contracts = [];
@@ -116,6 +118,48 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
     await page.screenshot({ path: path.join(OUT, `funcion_equipo_${donde}.png`) });
     await page.locator('#tab-personal [data-act="filtro"][data-k="camarografo"]').click();
     bien(await page.locator('#tab-personal .areat').count() === 0 && await page.locator('#tab-personal .staffc').count() === 4, `${donde}: el filtro por puesto sigue funcionando`);
+    // Equipos en el evento
+    await preparar(page);
+    await paso(page, 'equipos');
+    const E = '.prep-paso[data-paso="equipos"]';
+    const eq = (caja, ficha) => page.evaluate(([c, f]) => {
+      const s = window.__game.state, out = [];
+      document.querySelectorAll(`${c} .areat, ${c} ${f}`).forEach((n) => {
+        if (n.matches('.areat')) { out.push({ k: n.dataset.cat, n: n.querySelector('b').textContent, visto: !!n.offsetParent, tipos: [], marcados: 0 }); return; }
+        const i = n.querySelector('input'), e = s.equip.find((x) => x.id === Number(i ? i.dataset.id : n.dataset.eq)), a = out[out.length - 1];
+        a.tipos.push(e.type); a.cats = (a.cats || new Set()).add(window.Game.CATALOG[e.type].cat); if (i && i.checked) a.marcados++;
+      });
+      return out.map((a) => Object.assign(a, { cats: [...a.cats].join() }));
+    }, [caja, ficha]);
+    const nEq = await page.evaluate(() => window.__game.state.equip.length);
+    let g = await eq(E, 'label.pick');
+    bien(g[0].k === 'cam' && g.every((x) => x.cats === x.k && seguidos(x.tipos)) && g.reduce((n, x) => n + x.tipos.length, 0) === nEq, `${donde}: equipos por categoría y los iguales seguidos (${g.map((x) => x.k + ' ' + x.n).join(' · ')})`);
+    bien(g.every((x) => x.n === `${x.marcados}/${x.tipos.length}`), `${donde}: el contador de cada categoría cuadra`);
+    // Qué necesita: desde cero, dos cámaras MFT con un solo lente
+    await page.evaluate((q) => document.querySelectorAll(q + ' input:checked').forEach((x) => x.click()), E);
+    const ids = await page.evaluate(() => { const o = {}; window.__game.state.equip.forEach((e) => (o[e.type] = o[e.type] || []).push(e.id)); return o; });
+    const nec = (id) => page.locator(`${E} [data-nec="${id}"]`).innerText();
+    const [m1, m2] = ids.cam_blackmagia_estudio_4k_g3, lente = ids.lente_kit_mft[0];
+    bien(/lo tienes, falta marcarlo/.test(await nec(m1)), `${donde}: el lente es tuyo y no va → «${(await nec(m1)).replace(/\n/g, ' ')}»`);
+    bien(/te falta/.test(await nec(ids.cam_zony_hdk_3200[0])), `${donde}: lo que no tienes → «${(await nec(ids.cam_zony_hdk_3200[0])).replace(/\n/g, ' ')}»`);
+    await page.evaluate(([a, b]) => { [a, b].forEach((i) => { const x = document.getElementById('eq-' + i); if (!x.checked) x.click(); }); }, [m1, lente]);
+    bien(await page.locator(`${E} [data-nec="${m1}"] .nec-va`).count() >= 1 && !/te falta|lo tienes, falta marcarlo.*lente/i.test(await nec(m1)), `${donde}: con el lente marcado ya va → «${(await nec(m1)).replace(/\n/g, ' ')}»`);
+    bien(/necesitas otro/.test(await nec(m2)), `${donde}: la segunda igual pide otro lente → «${(await nec(m2)).replace(/\n/g, ' ')}»`);
+    await page.evaluate((q) => { const m = document.getElementById('modal'), t = document.querySelector(q + ' .areat'); m.scrollTop += t.getBoundingClientRect().top - document.querySelector('.prep-top').getBoundingClientRect().bottom - 4; }, E);
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(OUT, `funcion_equipos_${donde}.png`) });
+    await page.locator('#modal [data-act="prep-cat"][data-k="audio"]').click();
+    g = await eq(E, 'label.pick');
+    bien(g.filter((x) => x.visto).map((x) => x.k).join() === 'audio', `${donde}: al filtrar una categoría se esconden los otros títulos`);
+    await page.locator('#modal [data-act="prep-cat"][data-k="todo"]').click();
+    await page.locator('#modal [data-act="close"]').first().click();
+    // Bodega
+    await page.evaluate(() => { window.__game.state.equip[0].condition = 20; window.EnVivoIr('bodega', 'equipos'); });
+    await page.waitForSelector('#tab-bodega .areat');
+    g = await eq('#tab-bodega', '[data-eq]');
+    bien(g[0].k === 'reparar' && g[0].tipos.length === 1 && g[1].k === 'cam' && g.slice(1).every((x) => x.cats === x.k && seguidos(x.tipos)), `${donde}: la Bodega también va por categoría, con lo dañado arriba (${g.map((x) => x.k + ' ' + x.n).join(' · ')})`);
+    bien(await page.locator('#tab-bodega .eq-falta').count() >= 1, `${donde}: la Bodega dice lo que falta comprar`);
+    await page.screenshot({ path: path.join(OUT, `funcion_bodega_${donde}.png`), fullPage: true });
     bien(await page.evaluate(() => window.__game.state.staff.map((p) => p.id).join()) === orden, `${donde}: el orden guardado de la partida no cambia`);
     bien(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${donde}: nada se sale de la pantalla`);
     await ctx.close();
