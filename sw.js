@@ -9,7 +9,7 @@
    Al cambiar archivos del juego, sube el número de VERSION (y el de js/api.js, X-EnVivo-Version) para que se actualicen. */
 'use strict';
 
-const VERSION = 'envivo-v84';
+const VERSION = 'envivo-v86';
 const SHELL_CACHE = VERSION + '-shell';
 const FONT_CACHE = VERSION + '-fonts';
 
@@ -66,7 +66,7 @@ const SHELL = [
   './js/guia.js',       // guía "toca aquí" del primer evento
   './js/guias.js',      // guías cortas de cada sección (primera vez)
   './js/escena.js',     // franja animada del evento en vivo (opcional)
-  './js/renta_estudio.js', // rentar tu estudio con tus equipos
+  './js/renta_estudio.js', // tu estudio: juego paralelo con equipos propios
   './js/visitas.js',    // visitar productoras de otros jugadores
   './js/compartir.js',  // compartir por WhatsApp, calificar y novedades (opcional)
   './js/clip_video.js',  // jugada del día en video vertical (opcional)
