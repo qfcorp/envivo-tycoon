@@ -18,7 +18,13 @@
     'desafio.contrato': 'El evento', 'desafio.camaras_pide': 'El cliente pide {n} cámaras', 'desafio.dificultad': 'Dificultad {n}',
     'desafio.exigencia': 'Exigencia de fama {n}', 'desafio.aire_libre': 'Al aire libre', 'desafio.bajo_techo': 'Bajo techo',
     'desafio.maleta': 'Arma tu equipo con la maleta del día', 'desafio.presupuesto': 'Presupuesto', 'desafio.puntos': '{n} pts',
-    'desafio.max_camaras': 'Máximo {n} cámara(s) hoy', 'desafio.personal': 'Personal', 'desafio.equipos': 'Equipos', 'desafio.dueno': 'Tú (siempre vas)',
+    'desafio.explica': 'Cada persona y cada equipo cuesta puntos: es el número azul de la derecha. Los mejores cuestan más.',
+    'desafio.explica2': 'Hoy tienes {n} puntos. No es dinero: no se descuenta nada de tu productora y lo que sobra no se guarda.',
+    'desafio.quedan': 'Te quedan {n} puntos',
+    'desafio.sobran': 'Te pasaste por {n} puntos: quita algo',
+    'desafio.llevas_cam': 'Cámaras que llevas: {n} (máximo {max})',
+    'desafio.estrellas_que': '★ = qué tan bueno es en su trabajo',
+    'desafio.personal': 'Personal', 'desafio.equipos': 'Equipos', 'desafio.dueno': 'Tú (siempre vas)',
     'desafio.estado': 'estado {n} %', 'desafio.gastada': 'Gastada: puede fallar', 'desafio.empezar': 'Empezar el desafío',
     'desafio.empezar_pregunta': '¿Empezar con este equipo?<br><span class="small muted">Usas {n} de tus intentos de hoy. Tienes {min} minutos para terminarlo.</span>',
     'desafio.si_empezar': '¡Al aire!', 'desafio.preparando': 'El servidor está preparando el evento…', 'desafio.pasado': 'Te pasaste del presupuesto.',
@@ -138,11 +144,11 @@
     const personal = M.personal.map((p) => `<div class="df-item"><input type="checkbox" id="dfp-${p.id}" data-df="p" data-id="${p.id}" ${p.fijo || st.sel.personal.has(p.id) ? 'checked' : ''} ${p.fijo || !puede ? 'disabled' : ''}>
         <label for="dfp-${p.id}"><span class="dl-av">${avatar(ctx, p.nombre, p.rol)}</span><span class="grow"><b>${esc(p.fijo ? T('desafio.dueno') : p.nombre)}</b>
         <span class="dl-mini">${esc(nombreRol(ctx, p.rol, D))} · ${'★'.repeat(p.habilidad)}${p.nivel !== 'junior' ? ' · ' + esc(p.nivel.replace('_', ' ')) : ''}</span></span></label>
-        <span class="df-costo">${p.costo}</span></div>`).join('');
+        <span class="df-costo">${esc(T('desafio.puntos', { n: p.costo }))}</span></div>`).join('');
     const equipos = M.equipos.map((e) => `<div class="df-item"><input type="checkbox" id="dfe-${e.id}" data-df="e" data-id="${e.id}" ${st.sel.equipos.has(e.id) ? 'checked' : ''} ${!puede ? 'disabled' : ''}>
         <label for="dfe-${e.id}"><span class="tile ${e.estado < 40 ? 't-red' : 't-blue'}">${A.icon(e.type)}</span><span class="grow"><b>${esc(e.nombre)}</b>
         <span class="dl-mini">${esc(e.estado < 40 ? T('desafio.gastada') : T('desafio.estado', { n: e.estado }))}</span></span></label>
-        <span class="df-costo">${e.costo}</span></div>`).join('');
+        <span class="df-costo">${esc(T('desafio.puntos', { n: e.costo }))}</span></div>`).join('');
     const PE = D.premios.por_estrellas, PP = D.premios.por_puesto;
     return `
       <div class="card df-hero"><div class="row" style="gap:12px;align-items:flex-start"><div class="df-ico">${A.icon(m.icono)}</div>
@@ -160,9 +166,11 @@
           <div class="dl-chips"><span class="tag">${esc(T('desafio.camaras_pide', { n: c.cams }))}</span><span class="tag">${esc(T('desafio.dificultad', { n: c.diff }))}</span>
           <span class="tag">${esc(c.outdoor ? T('desafio.aire_libre') : T('desafio.bajo_techo'))}</span><span class="tag amber">${esc(T('desafio.exigencia', { n: D.contexto.fama }))}</span></div></div></div></div>
       ${puede ? `<div class="sectitle">${esc(T('desafio.maleta'))}</div>
-      <div class="card df-pres"><div class="row between small"><span>${esc(T('desafio.presupuesto'))}</span><b class="num ${pasado ? 'neg' : ''}" id="df-usado">${usado} / ${M.presupuesto}</b></div>
+      <div class="card small df-explica"><p style="margin:0">${esc(T('desafio.explica'))}</p><p style="margin:6px 0 0">${esc(T('desafio.estrellas_que'))}</p><p class="muted" style="margin:6px 0 0">${esc(T('desafio.explica2', { n: M.presupuesto }))}</p></div>
+      <div class="card df-pres"><div class="row between small"><span>${esc(T('desafio.presupuesto'))}</span><b class="num ${pasado ? 'neg' : ''}" id="df-usado">${usado} / ${esc(T('desafio.puntos', { n: M.presupuesto }))}</b></div>
         <div class="df-meter ${pasado ? 'mal' : ''}"><i style="width:${Math.min(100, Math.round(usado / M.presupuesto * 100))}%"></i></div>
-        <div class="dl-mini row" style="margin-top:6px;gap:6px">${esc(T('desafio.max_camaras', { n: M.max_camaras }))} · ${A.icon('cam_basic', 'sm')} <b class="num ${cams > M.max_camaras ? 'neg' : ''}">${cams}</b></div>
+        <div class="dl-mini ${pasado ? 'neg' : ''}" id="df-quedan" style="margin-top:6px">${esc(pasado ? T('desafio.sobran', { n: usado - M.presupuesto }) : T('desafio.quedan', { n: M.presupuesto - usado }))}</div>
+        <div class="dl-mini row ${cams > M.max_camaras ? 'neg' : ''}" id="df-cams" style="margin-top:4px;gap:6px">${A.icon('cam_basic', 'sm')} ${esc(T('desafio.llevas_cam', { n: cams, max: M.max_camaras }))}</div>
         <button class="btn main" data-df="empezar" ${pasado || !cams || cams > M.max_camaras ? 'disabled' : ''}>${A.icon('play', 'sm')} ${esc(T('desafio.empezar'))}</button></div>
       <div class="sectitle">${esc(T('desafio.personal'))}</div><div class="card">${personal}</div>
       <div class="sectitle">${esc(T('desafio.equipos'))}</div><div class="card">${equipos}</div>`

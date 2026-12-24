@@ -4,6 +4,12 @@
 - Prueba: `tests/test_lente_auto.js`.
 - **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
 
+## Desafío del día: se entienden los números (24 dic 2026) — envivo-v75
+- Pedido de Dimitry: «qué son esos números, no se entiende». Son los puntos que cuesta llevar a cada persona o equipo.
+- Ahora dice «4 pts» en vez de «4», explica arriba qué son los puntos, cuántos quedan o por cuántos te pasaste, cuántas cámaras llevas y qué significan las ★. No cambian costos ni reglas.
+- 10 idiomas. Prueba: `tests/test_duelos_desafio.js`.
+- **Falta:** instalarla en el servidor (con el sí de Dimitry).
+
 ## Colocar cámaras más fácil y lo que eliges ya no se borra (24 dic 2026) — envivo-v74
 - Reportado por Dimitry con dos capturas («no puedo colocar la cámara», «cuando ya señalé los operadores luego se borran»).
 - **Error principal:** con un dron en el plan, el juego rechazaba cualquier cambio de cámaras («no va» en todas y el aviso del operador del dron). Arreglado en `js/logic.js`.
