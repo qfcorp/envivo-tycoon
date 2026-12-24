@@ -43,7 +43,7 @@
 - **Mejorar:** en «Equipar por dentro». Recibes el equipo viejo a precio de usado (igual que al vender en la Bodega) y pagas la diferencia. Pide la fama de la tienda. Al vender la móvil, la mejora se paga como usada.
 - **Lo que le falta:** lentes, trípodes, fibra (una por cada 2 cámaras de sistema), generador si la móvil lo pide, micrófonos, internet, energía y lluvia. Se sube de la bodega o se compra ahí mismo.
 - Los duelos, copas y liga en línea no cambian. En los 10 idiomas. Prueba: `tests/test_moviles.js`. Todo se ajusta en `MOVILES` de `js/datos.js`.
-- **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
+- Dimitry aprobó instalarla el 24 dic 2026 (PR #43).
 
 ## Unidades móviles por dentro (24 dic 2026) — envivo-v95
 - Pedido de Dimitry («¿qué saco llevando la móvil? debería tener ya dentro equipo… y poder poner extra equipación»).
