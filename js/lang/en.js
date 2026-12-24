@@ -208,6 +208,10 @@
     "equipo.para_que": "What's it for?",
     "equipo.detalle": "Tech details",
     "equipo.ver": "What {nombre} is for",
+    "puesto.que_hace": "What do they do?",
+    "puesto.detalle": "In more detail",
+    "puesto.si_falta": "If nobody covers this role",
+    "puesto.ver": "What they do: {nombre}",
 
     "tienda.conectando": "Connecting to the shop…",
     "tienda.offline_t": "The shop works at {sitio}",

@@ -23,7 +23,7 @@
                          requiere: [...], acepta: [...], alquiler (bool, se usa en un evento y se va), eventos: [...] }
                        uso = para qué sirve, en una frase corta y sencilla (item.<clave>.uso, máx. 90 caracteres);
                        desc = el detalle técnico (item.<clave>.desc)
-     Game.ROLES[k]     { key, name, desc, siFalta, icon, wageMul, orden }  (14 roles; las claves viejas
+     Game.ROLES[k]     { key, name, uso (qué hace, frase corta), desc, siFalta, icon, wageMul, orden }  (14 roles; las claves viejas
                          cam / dir / audio / stream siguen funcionando como alias ocultos)
      Game.TIERS[k]     { key, name, mul, base, bonus, skill: [min, max] }  junior, semi_senior, senior, internacional
      Game.EVENT_TYPES[k] { name, icon, cams, diff, pay, minRep, crew: { rol: [min, ideal] }, crewReal, positions,
@@ -421,7 +421,7 @@
   function aplicarTextos() {
     ROLE_KEYS.forEach((k) => {
       const r = ROLES[k];
-      r.name = tx('rol.' + k + '.nombre'); r.desc = tx('rol.' + k + '.desc'); r.siFalta = tx('rol.' + k + '.falta');
+      r.name = tx('rol.' + k + '.nombre'); r.desc = tx('rol.' + k + '.desc'); r.siFalta = tx('rol.' + k + '.falta'); r.uso = tx('rol.' + k + '.uso');
     });
     TIER_KEYS.forEach((k) => { TIERS[k].name = tx('nivel.' + k); });
     Object.keys(CATALOG).forEach((k) => {
