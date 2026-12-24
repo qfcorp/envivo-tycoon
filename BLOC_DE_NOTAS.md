@@ -1,3 +1,9 @@
+## El lente se pone solo o el juego dice cuál falta (24 dic 2026) — envivo-v77
+- Pedido de Dimitry: «si es que tengo me debería elegir automático o decirme qué falta».
+- **Hecho:** en la preparación, al marcar una cámara se marcan solos el lente y la fibra que ya tienes. Si no tienes, dice cuál le sirve, si los otros no encajan o si ya lo usa otra cámara, y ofrece comprarlo. Si le quitas el lente a mano, sale el botón «Ponérselo». En los 10 idiomas.
+- Prueba: `tests/test_lente_auto.js`.
+- **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
+
 ## Renta tu estudio con tus equipos (24 dic 2026) — envivo-v76
 - Pedido de Dimitry: rentar nuestro propio estudio, con el equipo que se tiene, para que clientes filmen comerciales, podcasts y eso.
 - **Hecho:** 9 tipos de grabación, equipos elegidos solos (o dice qué falta y por qué), paquete básico o completo, equipos ocupados mientras graban, cobro al terminar. Se abre con el Estudio propio (23 entre personas y equipos). En los 10 idiomas. Detalle: `docs/RENTA_ESTUDIO.md`.
@@ -27,6 +33,7 @@
 - La dificultad quedó como antes (`negPartida` en `js/logic.js`). En los primeros eventos y en Liga, Duelos y Festival no salen retos: el servidor repite esas jugadas.
 - 10 idiomas. Prueba: `tests/test_retos.js`. La analítica guarda qué reto se jugó y cómo salió (`m_reto_vivo`).
 - **Instalada en el servidor** el 24 dic 2026.
+
 ## Personal y bodega al doble (24 dic 2026) — envivo-v70
 - Pedido de Dimitry. El cupo de personal pasa de **18 a 36** para todos los jugadores (`maxStaff` en `js/logic.js`). La escuela de personal de la sede también da el doble: +2 cada 3 mejoras, tope +6 (`js/sede.js`), o sea **42** como máximo. Vale para las partidas ya empezadas, sin hacer nada.
 - **Bodega:** de **80 a 160** equipos (`maxEquip`); la bodega de la sede da +4 cada 3 mejoras, tope +24, o sea **184** como máximo. Lo comprado con diamantes sigue sin ocupar lugar.
