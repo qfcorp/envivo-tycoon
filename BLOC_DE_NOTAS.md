@@ -1,10 +1,18 @@
-## Problemas de producciones reales (24 dic 2026) — envivo-v94
+## Problemas de producciones reales (24 dic 2026) — envivo-v95
 - Pedido de Dimitry: que no llevar algo (por ejemplo, comunicación) traiga problemas, con casos de producciones reales.
 - **Hecho:** 11 problemas nuevos que dependen de lo que llevas, radios portátiles baratas ($180) y el aviso «Lo que te falta llevar» en Preparar evento → Equipos. Tres se resuelven jugando (memorizar cámaras, cortar a tiempo y sostener la cámara). En los 10 idiomas. Casos y fuentes: `docs/PROBLEMAS_REALES.md`.
 - **Dificultad medida:** 400 partidas simuladas antes y después: la historia la terminan 93 % y 92,8 %; quiebra 6,5 % en las dos.
 - Prueba: `tests/test_problemas_reales.js`.
 - Dimitry dio el sí para unirla e instalarla (24 dic 2026).
 - **Falta:** la próxima tanda de casos: al final de `docs/PROBLEMAS_REALES.md`.
+
+## La fama ya no tiene tope (24 dic 2026) — envivo-v94
+- Pedido de Dimitry: «la fama no debería tener tope, debería seguir subiendo».
+- Antes paraba en 100. Ahora un evento de 4 o 5 estrellas siempre suma, y también los premios (temporadas, historia, duelos, Switcher en Vivo y Tu estudio). Un evento malo o pasar días sin trabajar la siguen bajando.
+- Hasta 100 sube al mismo ritmo de antes. Desde 100 cada evento de 4 o 5 estrellas da +1 o +2.
+- El pago por fama y el nivel de los candidatos se quedan en su máximo de 100, para no romper la economía.
+- Los concursos en línea no cambian. El «?» de la fama lo explica en los 10 idiomas. Prueba: `tests/test_fama_sin_tope.js`.
+- Dimitry dio el sí para unir e instalar el 24 dic 2026.
 
 ## Un «?» que explica el porcentaje de cada cámara (24 dic 2026) — envivo-v93
 - Pedido de Dimitry: «explicar qué es ese porcentaje con algún signo de pregunta».

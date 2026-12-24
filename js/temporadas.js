@@ -440,7 +440,7 @@
     if (p.premio) return;
     p.premio = true;
     s.money += pr.dinero || 0;
-    s.rep = Math.min(100, (s.rep || 0) + (pr.fama || 0));
+    s.rep = (s.rep || 0) + (pr.fama || 0);
     T.trofeos.push({ id: a.id, key: a.def.key, anio: a.anio, dia: s.day, fecha: T.fecha });
     if (pr.cosmetico && !T.cosmeticos.includes(pr.cosmetico)) T.cosmeticos.push(pr.cosmetico);
     const par = { temporada: pTemp(a.def.key), monto: G.money(pr.dinero || 0), fama: pr.fama || 0, trofeo: { k: 'temp.' + a.def.key + '.trofeo' } };

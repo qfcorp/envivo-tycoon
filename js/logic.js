@@ -136,6 +136,9 @@
     // Fama por estrellas (× (0,5 + 0,15 × dificultad)): 1★ resta poco (antes -5: con la cámara de inicio se caía a 0),
     // 2★ casi nada, 3★ o más suma. Regla del dueño: el juego debe ser fácil y nunca frustrante.
     starsRep: [0, -1.5, -0.5, 2, 4, 6],
+    // La fama no tiene tope: sigue subiendo siempre. Hasta famaPlena cuesta cada vez más; desde ahí el ritmo ya no baja
+    // y lo que depende de la fama (pago y nivel de los candidatos) se queda en su máximo, para no romper la economía
+    famaPlena: 100,
     famaPiso: 5,                 // las estrellas y el olvido nunca bajan la fama de aquí (la de inicio); duelos e internacionales sí
     diffPenalty: [0, 4, 8, 32, 42, 44], // puntos que resta la dificultad 1..5 del evento
     quality: {
@@ -582,7 +585,7 @@
      con poca fama (menos de la inicial) pagan menos; los eventos grandes pagan más por punto de dificultad */
   function payFactor(s, diff) {
     const P = BALANCE.pay;
-    const rep = s.rep || 0;
+    const rep = Math.min(s.rep || 0, BALANCE.famaPlena);
     const f = rep >= P.repFull ? 1 + (rep - P.repFull) / P.repBonus : P.repMin + (1 - P.repMin) * rep / P.repFull;
     return f * (1 + P.perDiff * Math.max(0, (diff || 1) - 1)) * (badStreak(s) ? BALANCE.trust.payMul : 1)
       * (1 + BALANCE.transporte.cotiza + publicidadFlota(s));
@@ -878,7 +881,7 @@
   /* ---------- Personal ---------- */
   function rollTier(s) {
     const H = BALANCE.hiring;
-    const rep = s.rep;
+    const rep = Math.min(s.rep, BALANCE.famaPlena);
     const pIntl = rep >= H.intlFrom ? H.intlBase + (rep - H.intlFrom) * H.intlPerRep : 0;
     const pSenior = rep >= H.seniorFrom ? (rep - H.seniorFrom) * H.seniorPerRep : 0;
     const pSemi = H.semiBase + rep * H.semiPerRep;
@@ -1181,7 +1184,7 @@
     // Fama: si pasas días sin trabajar, la gente se olvida de ti
     const idle = s.day - (s.lastWorkDay || s.day);
     if (idle > 0 && idle % BALANCE.fameDecay.every === 0 && s.rep > 0 && s.stats.events >= BALANCE.learn.events && s.rep > BALANCE.famaPiso) {   // (protección de principiante: no en los primeros 10 eventos; nunca bajo el piso)
-      s.rep = clamp(s.rep - 1, 0, 100);
+      s.rep = Math.max(0, s.rep - 1);
       aviso(s, 'fama', 'log.olvido', { n: idle });
     }
     // Ofertas que vencen
@@ -3868,8 +3871,8 @@
     const bonoCamaras = Math.round(c.pay * payMult(c, stars, s) * CAMR.librePago * nLibres);
     const pay = Math.round(c.pay * payMult(c, stars, s)) + bonoCamaras;
     const repRaw = STARS_REP[stars] * (0.5 + c.diff * 0.15);
-    // Cuanta más fama tienes, más cuesta seguir subiendo
-    let repDelta = Math.round(repRaw > 0 ? repRaw * (1 - s.rep / 130) : repRaw);
+    // Cuanta más fama tienes, más cuesta seguir subiendo (desde famaPlena ya no cuesta más: nunca deja de subir)
+    let repDelta = Math.round(repRaw > 0 ? repRaw * (1 - Math.min(s.rep, BALANCE.famaPlena) / 130) : repRaw);
     // Imprevistos v2: lo que hicieron tus decisiones con la fama (una disculpa, un cliente molesto, una entrevista...)
     const famaImprevistos = ev.incidents.reduce((a, i) => a + ((i.result && i.result.fama) || 0), 0);
     repDelta += famaImprevistos;
@@ -3905,7 +3908,7 @@
     const transporte = Math.min(tpTotal, topeTransporte(c), Math.max(0, pay - ev.wages - (ev.travelCost || 0)));
     const cubreCliente = tpTotal - transporte;
     s.money += payNow - ev.wages - transporte;
-    s.rep = clamp(s.rep + repDelta, 0, 100);
+    s.rep = Math.max(0, s.rep + repDelta);
     s.lastWorkDay = s.day + 1; // hoy se trabajó (al cerrar el día, el día nuevo cuenta como el siguiente a un día con evento)
     // Desgaste de equipos (más en eventos grandes y en equipos frágiles), experiencia y moral del personal
     const view = evView(s);

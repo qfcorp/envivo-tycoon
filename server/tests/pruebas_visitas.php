@@ -73,6 +73,7 @@ check('Claves exactas (nada más)', ['capitulo', 'cosmeticos', 'decor', 'destaca
     (function () use ($p) { $k = array_keys($p); sort($k); return $k; })());
 check('Nombre de la productora limpio', 'Tukán Producciones', $p['productora']);
 check('Día, fama redondeada, capítulo', [42, 38, 4], [$p['dia'], $p['fama'], $p['capitulo']]);
+check('Fama de más de 100 se muestra completa', 1250, V::desdePartida($partida(['rep' => 1250.4]))['fama']);
 check('Personal (6) y equipos propios (sin el alquilado srv_*: 9)', [6, 9], [$p['personal'], $p['equipos']]);
 check('Etapa: 6 + 9 = 15 → oficina (1)', 1, $p['etapa']);
 check('Sede dibujada: cámaras + unidad móvil, sin tipos desconocidos', ['cam_basic', 'cam_pro', 'cam_pro', 'unidad_movil'], $p['equipo_hq']);

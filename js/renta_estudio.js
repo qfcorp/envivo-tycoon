@@ -2074,7 +2074,7 @@
   function terminar(s, r, a) {
     const pago = a.pago + (a.est >= 5 ? Math.round(a.pago * AJUSTE.propina) : 0);
     s.money += pago; r.total += pago; r.hechas++; r.opiniones++; r.estrellas += a.est; r.prest += prestigio(r, a);
-    if (a.est >= 5 && s.day - r.famaDia >= AJUSTE.famaCada) { r.famaDia = s.day; s.rep = clamp(s.rep + 1, 0, 100); }
+    if (a.est >= 5 && s.day - r.famaDia >= AJUSTE.famaCada) { r.famaDia = s.day; s.rep = (Number(s.rep) || 0) + 1; }
     G.aviso(s, 'renta', PREF + 'log_fin', Object.assign(ref(a), { monto: G.money(pago), n: a.est }));
     if (r.etapa < ETAPAS.length && r.prest >= ETAPAS[r.etapa].pide) {
       r.etapa++;

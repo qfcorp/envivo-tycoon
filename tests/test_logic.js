@@ -10,7 +10,7 @@ function check(cond, msg) { if (!cond) { errors++; if (errors < 30) console.erro
 
 function validState(s, tag) {
   check(Number.isFinite(s.money), `${tag}: dinero inválido ${s.money}`);
-  check(Number.isFinite(s.rep) && s.rep >= 0 && s.rep <= 100, `${tag}: fama inválida ${s.rep}`);
+  check(Number.isFinite(s.rep) && s.rep >= 0, `${tag}: fama inválida ${s.rep}`);
   check(s.staff.some((p) => p.owner), `${tag}: desapareció el dueño`);
   s.equip.forEach((e) => check(G.CATALOG[e.type] && e.condition >= 1 && e.condition <= 100, `${tag}: equipo inválido ${JSON.stringify(e)}`));
   s.staff.forEach((p) => check(p.skill >= 1 && p.skill <= 5 && p.morale >= 0 && p.morale <= 100 && G.ROLE_KEYS.includes(p.role) && G.TIERS[p.tier], `${tag}: personal inválido ${JSON.stringify(p)}`));

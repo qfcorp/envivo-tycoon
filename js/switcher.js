@@ -331,7 +331,7 @@
     if (premiado) {
       const p = premioDe(s, est); dinero$ = p.dinero; fama = p.fama;
       s.money = (Number(s.money) || 0) + dinero$;
-      if (fama) s.rep = clamp((Number(s.rep) || 0) + fama, 0, 100);
+      if (fama) s.rep = (Number(s.rep) || 0) + fama;
     }
     return { premiado, dinero: dinero$, fama, record, quedan: rondasPremioQuedan(s) };
   }
