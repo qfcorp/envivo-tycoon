@@ -3,7 +3,7 @@
 - **Hecho:** no queda nada pendiente (`node tools/pendientes_traduccion.js`). Son 246 textos por idioma: plan de cámaras (elegir lugar, cámaras extra, sin cable, el «?» del porcentaje), premios por constancia, sede con 💎, invitar amigos y ganar VIP, compras del App Store y los avisos de lo que llega a la bodega.
 - **Lo más importante:** la pantalla de Inicio (los cuartos del edificio, los avisos y «qué hacer ahora») salía en español en todos los idiomas. La lista de pendientes no la veía, porque esos textos estaban dentro del código. Ahora están en `js/lang/` (`hub.*`, `mision.*`, `sedehq.dm_*`, `prem.*`, `pe.*`).
 - Se revisó jugando en alemán en un celular simulado y buscando español a la vista.
-- **Falta:** el sí de Dimitry para unirla e instalarla.
+- Dimitry dio el sí. **Instalada en el servidor** el 24 dic 2026 (PR #47).
 
 ## Vender equipos y cambiar los súper especiales (24 dic 2026) — envivo-v100
 - Pedido de Dimitry: un botón para vender los equipos normales, y que los súper especiales se cambien con otros jugadores con un pase de $4 que paga quien recibe.
