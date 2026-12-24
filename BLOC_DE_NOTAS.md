@@ -1,4 +1,4 @@
-## Imprevistos variados y mini retos (24 dic 2026) — envivo-v74
+## Imprevistos variados y mini retos (24 dic 2026) — envivo-v72
 - Pedido de Dimitry: que no salgan siempre los mismos (cable, micrófono) y que sea más interactivo.
 - **16 imprevistos nuevos que se resuelven jugando** (`js/retos.js`), con 11 juegos distintos de 9 a 20 segundos: mezclar el sonido, igualar luces, enfocar, memorizar botones, nombres con su persona, cortar a tiempo, seguir la jugada, encontrar el monitor malo o al colado, limpiar el chat de trolls, aguantar el viento, ordenar el guion, atrapar al perro y reventar globos. Quien no quiera jugar puede dejarlo a su equipo.
 - Un solo intento por reto (recargar no da otro). Perfecto suma calidad, a medias resta poco, fallar resta más.
