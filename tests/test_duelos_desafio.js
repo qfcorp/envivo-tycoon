@@ -274,9 +274,17 @@ function paginaHtml() {
   await page.evaluate(() => { window.I18N = undefined; });
   const pres = () => page.locator('#df-usado').innerText();
   const antes = await pres();
+  const costos = await page.locator('.df-costo').allInnerTexts();
+  ok(costos.length > 20 && costos.every((t) => /^\d+ pts$/.test(t)), 'Cada persona y equipo dice su costo en puntos («4 pts»)');
+  ok(/No es dinero/.test(await page.locator('.df-explica').innerText()), 'La pantalla explica qué son los puntos');
+  const [us, tot] = (await pres()).match(/\d+/g).map(Number);
+  ok((await page.locator('#df-quedan').innerText()).includes('quedan ' + (tot - us) + ' puntos'), 'Dice cuántos puntos quedan');
+  await page.locator('.df-explica').evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 90));
+  await shot('desafio_puntos');
   const casillas = page.locator('input[data-df]:not([disabled])');
   for (let i = 0; i < await casillas.count(); i++) await casillas.nth(i).check();
   ok(await page.locator('button[data-df="empezar"][disabled]').count() === 1 && /neg/.test(await page.locator('#df-usado').getAttribute('class')), `Llevar todo se pasa del presupuesto y bloquea el botón (${await pres()})`);
+  ok(/Te pasaste por \d+ puntos/.test(await page.locator('#df-quedan').innerText()), '…y dice por cuántos puntos se pasó');
   for (let i = 0; i < await casillas.count(); i++) await casillas.nth(i).uncheck();
   ok(await page.locator('button[data-df="empezar"][disabled]').count() === 1, 'Sin cámara tampoco se puede empezar');
   // Un buen equipo que entra en el presupuesto más chico (24) y con una sola cámara (martes)
