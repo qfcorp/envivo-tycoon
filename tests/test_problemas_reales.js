@@ -116,6 +116,15 @@ function logica() {
   bien(ve('real_intercom_mudo', 'o0', { equipos: [inter, radio] }) && !ve('real_intercom_mudo', 'o0', { equipos: [inter] }), 'las radios sirven de respaldo cuando el intercom se queda mudo');
   bien(ve('real_pc_congelada', 'o0', { equipos: ['encoder', 'encoder'] }) && !ve('real_pc_congelada', 'o0', { equipos: ['encoder'] }), 'el segundo encoder abre su opción');
 
+  // Los que se resuelven jugando (js/retos.js) tienen juego y textos de ganar y perder
+  const Retos = require(path.join(RAIZ, 'js/retos.js'));
+  const conReto = claves.filter((k) => G.INCIDENTS[k].reto);
+  bien(conReto.length === 3 && conReto.every((k) => Retos.JUEGOS[G.INCIDENTS[k].reto().tipo] && T[`inc.${k}.rb`] && T[`inc.${k}.rf`]), 'tres se resuelven jugando: ' + conReto.join(', '));
+  const sj = empezar({ imprevistos: ['real_sin_intercom'] });
+  G.empezarReto(sj); const rj = G.resolverReto(sj, 2);
+  bien(rj.ok && rj.k === 'inc.real_sin_intercom.rb' && rj.q > 0, 'jugarlo perfecto suma calidad');
+  bien(!sale('rt_intercom', {}) && sale('rt_intercom', { equipos: [inter] }), 'el reto «El intercom se corta» solo le sale a quien llevó intercom');
+
   // Las radios no son intercom profesional
   const parte = (eq) => { const { s, c } = evento({ type: 'concierto', diff: 4, equipos: eq }); return G.computeQuality(s, c, s.staff, s.equip).parts.map((p) => String(p[0].k || p[0])).join('|'); };
   bien(/[Ss]in.intercom/.test(parte([radio])) && !/[Ss]in.intercom/.test(parte([inter])), 'en un evento grande las radios no reemplazan al intercom');

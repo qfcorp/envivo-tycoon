@@ -20,6 +20,8 @@ sacados de producciones de verdad. Código: `js/problemas_reales.js` · Prueba: 
 De TikTok solo se leyeron los textos de los videos (pidió una verificación al abrirlos); de Instagram, los textos y comentarios.
 
 ## Reglas
+- Tres se pueden resolver jugando con los mini retos de `js/retos.js`: sin comunicación (memorizar el orden de las cámaras), la cámara al aire (cortar a tiempo) y la tribuna que tiembla (sostener la cámara).
+- El reto «El intercom se corta» (`rt_intercom`) ahora solo sale si llevaste intercom.
 - Solo en la partida normal, después de los 3 primeros eventos. En duelos, liga y copas no salen: el servidor repite la jugada solo con `js/logic.js`.
 - **Radios baratas** (`ic_radios_motorala`, $180, sin fama mínima): evitan el problema de comunicación y sirven de respaldo del intercom. En eventos grandes (dificultad 4 o más) y contratos internacionales se sigue pidiendo intercom de verdad.
 - **"Lo que te falta llevar"** (Preparar evento → Equipos): avisa comunicación, internet, energía y lluvia, y dice si ya lo tienes en la bodega.

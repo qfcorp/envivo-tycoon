@@ -9,6 +9,7 @@
      repite la jugada solo con js/logic.js y las dos listas tienen que ser iguales.
    - Tampoco en los 3 primeros eventos (tutorial).
    - Textos: TEXTOS inc.real_* y real.riesgo.* en js/datos.js y en js/lang/juego/<código>.js.
+   Tres se pueden resolver jugando (reto, juegos de js/retos.js; textos .rb = perfecto y .rf = no salió).
    También arma la lista "Lo que te falta llevar" de Preparar evento (ProblemasReales.riesgos, usada por js/ui.js).
    ========================================================= */
 (function (root) {
@@ -44,6 +45,7 @@
     weight: (s, ev) => 2 + camaras(ev) * 1.2,
     when: (s, ev) => camaras(ev) >= 2 && !conComunicacion(ev),
     setup: camAzar, text: conCam('real_sin_intercom'),
+    reto: () => ({ tipo: 'secuencia', var: 'camaras' }), // memorizar el orden de las cámaras (js/retos.js)
     ops: [
       { k: 'o0', p: 0.6, si: { q: -1, r: 'r0' }, no: { q: -7, r: 'r1', sigue: 'real_al_aire' } },
       { k: 'o1', quien: 'runner', si: { q: -2, r: 'r2' }, no: { q: -6, r: 'r3' } },
@@ -56,6 +58,7 @@
     weight: () => 2,
     when: (s, ev) => camaras(ev) >= 2 && !conComunicacion(ev),
     setup: camAzar, text: conCam('real_al_aire'),
+    reto: () => ({ tipo: 'pulso', var: '' }), // cortar a tiempo
     ops: [
       { k: 'o0', quien: 'director', si: { q: 0, r: 'r0' }, no: { q: -5, r: 'r1' } },
       { k: 'o1', p: 0.65, si: { q: 1, r: 'r2' }, no: { q: -6, r: 'r3' } },
@@ -150,6 +153,7 @@
     weight: () => 2.5,
     when: (s, ev) => publicoSalta(ev),
     setup: camAzar, text: conCam('real_tribuna'),
+    reto: () => ({ tipo: 'equilibrio', var: 'camara' }), // sostener la cámara firme
     ops: [
       { k: 'o0', si: { q: -2, r: 'r0' } },
       { k: 'o1', quien: 'camarografo', si: { q: 2, r: 'r1' }, no: { q: -5, r: 'r2' } },
