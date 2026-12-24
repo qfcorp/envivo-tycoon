@@ -35,7 +35,7 @@ function partida(etapa, noche) {
 }
 
 async function abrir(browser, query, o = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale: 'es-EC', reducedMotion: o.quieto ? 'reduce' : 'no-preference' });
+  const ctx = await browser.newContext({ viewport: o.pc ? { width: 1440, height: 800 } : { width: 390, height: 844 }, deviceScaleFactor: o.pc ? 1 : 2, isMobile: !o.pc, hasTouch: !o.pc, serviceWorkers: 'block', locale: 'es-EC', reducedMotion: o.quieto ? 'reduce' : 'no-preference' });
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   await ctx.route(BASE + '/**', (route) => {
     const rel = decodeURIComponent(new URL(route.request().url()).pathname).replace(/^\/+/, '') || 'index.html';
@@ -138,6 +138,25 @@ const tema = (page) => page.evaluate(() => document.documentElement.getAttribute
       await a.page.evaluate(() => { window.__ENVIVO_FECHA = '2027-01-01'; document.dispatchEvent(new Event('visibilitychange')); });
       await a.page.waitForTimeout(300);
       bien(/Feliz Año 2027/.test(await a.page.locator('.navi-saludo').first().textContent()) && await a.page.locator('.hqf-globos').count() === 1, 'y el 1 ene pasa a «¡Feliz Año 2027!» con globos');
+      await a.ctx.close();
+    }
+    // Las luces de la barra no tapan las pestañas de cada sección (arriba y con la página bajada), en celular y en computadora
+    for (const pc of [false, true]) for (const [t, fecha] of [['navidad', '2026-12-24'], ['finanio', '2026-12-28'], ['sanvalentin', '2027-02-10']]) {
+      const a = await abrir(browser, 'fecha=' + fecha, { save: partida(3, true), pc });
+      await cerrarVentanas(a.page);
+      let vistas = 0, peor = 99; const donde = [];
+      for (const tab of ['clientes', 'personal', 'bodega', 'tienda', 'online']) {
+        const btn = a.page.locator(`nav button[data-tab="${tab}"]`); if (!await btn.count()) continue;
+        await btn.click(); await a.page.waitForTimeout(250);
+        for (const y of [0, 300]) {
+          await a.page.evaluate((v) => window.scrollTo(0, v), y); await a.page.waitForTimeout(80);
+          const g = await a.page.evaluate(() => { const x = document.querySelector('main section.on .subnav, main section.on .subbar > *'); return x ? x.getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom : null; });
+          if (g !== null) { vistas++; if (g < peor) peor = g; if (g < 3) donde.push(tab + '@' + y + ':' + g.toFixed(1)); }
+        }
+        if (tab === 'personal') { await a.page.evaluate(() => window.scrollTo(0, 0)); await a.page.waitForTimeout(100); await a.page.screenshot({ path: path.join(OUT, `pestanas_${t}_${pc ? 'pc' : 'celular'}.png`) }); }
+      }
+      bien(vistas >= 4 && !donde.length, `${t} en ${pc ? 'computadora' : 'celular'}: las luces no tapan las pestañas (${vistas} vistas, separación mínima ${peor.toFixed(1)} px) ${donde.join(' ')}`);
+      bien(await a.page.evaluate(() => getComputedStyle(document.body, '::after').zIndex) === '-1', `${t}: lo que cae va detrás del contenido`);
       await a.ctx.close();
     }
     for (const lang of ['es', 'en', 'pt-BR', 'fr', 'de', 'it', 'ru', 'tr', 'id', 'zh-CN']) {

@@ -1024,6 +1024,10 @@
     background:radial-gradient(circle at 10px 7px,#f6f6ef 0 6px,transparent 6.5px) 0 0/20px 7px repeat-x,linear-gradient(#f6f6ef,#f6f6ef) 0 6px/100% 1px no-repeat;opacity:.92}
   html[data-tema="navidad"] nav button[data-tab="tienda"]::after{content:"\1F381";position:absolute;top:1px;inset-inline-start:calc(50% + 7px);font-size:11px;line-height:1;pointer-events:none}
 
+  /* Todos los temas: las luces ocupan el borde de abajo de la barra, así que las pestañas fijas (Mi equipo / Contratar…) van más
+     abajo para que no las tapen. Y lo que cae (nieve, confeti, corazones: body::after) va detrás de tarjetas, textos y botones */
+  html[data-tema] .subnav-w,html[data-tema] .subbar{top:calc(env(safe-area-inset-top,0px) + var(--hdr-h,104px) - 4px);margin-top:-4px}
+
   /* Saludo de fiestas (Inicio y primera ventana) */
   .navi-saludo{display:none}
   html[data-tema="navidad"] .navi-saludo{display:flex;align-items:center;gap:10px;margin:8px 0 12px;padding:10px 12px;border-radius:var(--radius);
@@ -1033,7 +1037,7 @@
   .navi-saludo .navi-x{margin-left:auto;align-self:flex-start;background:none;border:0;color:#ffe9b0;font-size:16px;min-width:44px;min-height:44px;margin:-10px -12px -10px auto;cursor:pointer}
 
   /* Nieve: dos capas fijas, solo con transform (sin JS ni nodos extra). Mosaico de 600px: la caída en 600px se repite sin salto. */
-  html[data-tema="navidad"] body::after{content:"";position:fixed;z-index:7;pointer-events:none;left:-40px;right:-40px;top:-600px;bottom:0;
+  html[data-tema="navidad"] body::after{content:"";position:fixed;z-index:-1;pointer-events:none;left:-40px;right:-40px;top:-600px;bottom:0;
     background-image:radial-gradient(circle,#fff 0 2px,transparent 2.8px),radial-gradient(circle,#ffffffd0 0 1.5px,transparent 2.2px),radial-gradient(circle,#ffffffaa 0 3px,transparent 4px);
     background-size:300px 300px,200px 200px,300px 300px;background-position:20px 40px,90px 10px,190px 170px;
     animation:navi-nieve 14s linear infinite;will-change:transform}
@@ -1064,6 +1068,8 @@
   html[data-tema="finanio"] .chip{background:linear-gradient(160deg,#23255a,var(--panel));border-color:#4a4a80}
   /* Botón principal dorado con letra oscura */
   html[data-tema="finanio"] .btn.main{background:linear-gradient(180deg,#ffdf8a,#e0a52e);border-color:#fff1c4;color:#221600;box-shadow:inset 0 1px 0 #ffffff80,0 0 0 1px #0004}
+  html[data-tema="finanio"] .btn.main small{color:inherit}
+  html[data-tema="finanio"] .btn.green{background:linear-gradient(180deg,#46c07f,#238a56);border-color:#46c07f;color:#04210f}
   html[data-tema="finanio"] .tab-on,html[data-tema="finanio"] nav button.on{color:#fff}
   html[data-tema="finanio"] nav button.on span{color:var(--oro)}
   html[data-tema="finanio"] .story-tag{color:var(--oro)}
@@ -1086,7 +1092,7 @@
     background:linear-gradient(100deg,#3a2f9a,#7a4a12);border:1px solid #ffd36b99;color:#fff;font-family:var(--f-head);font-weight:800;font-size:18px;letter-spacing:.5px}
   html[data-tema="finanio"] .navi-saludo small{display:block;font-family:var(--f-body);font-weight:400;font-size:12.5px;letter-spacing:0;color:#ffe9b0}
   /* Confeti que cae despacio: una capa fija, solo con transform (mosaico de 300px, cae 600px y se repite sin salto) */
-  html[data-tema="finanio"] body::after{content:"";position:fixed;z-index:7;pointer-events:none;left:-40px;right:-40px;top:-600px;bottom:0;opacity:.6;
+  html[data-tema="finanio"] body::after{content:"";position:fixed;z-index:-1;pointer-events:none;left:-40px;right:-40px;top:-600px;bottom:0;opacity:.6;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cg fill='%23ffd36b'%3E%3Crect x='30' y='40' width='4' height='8' transform='rotate(25 32 44)'/%3E%3Crect x='214' y='96' width='4' height='7' transform='rotate(-35 216 100)'/%3E%3Crect x='122' y='226' width='3' height='8' transform='rotate(60 124 230)'/%3E%3C/g%3E%3Cg fill='%23ff5a8a'%3E%3Crect x='96' y='118' width='4' height='7' transform='rotate(-20 98 122)'/%3E%3Crect x='262' y='250' width='3' height='8' transform='rotate(40 264 254)'/%3E%3C/g%3E%3Cg fill='%2380b4ff'%3E%3Crect x='164' y='20' width='3' height='7' transform='rotate(70 166 24)'/%3E%3Crect x='44' y='268' width='4' height='7' transform='rotate(-50 46 272)'/%3E%3C/g%3E%3Ccircle cx='186' cy='176' r='2' fill='%23fff'/%3E%3Ccircle cx='70' cy='190' r='1.6' fill='%23fff'/%3E%3C/svg%3E");
     background-size:300px 300px;animation:fa-confeti 18s linear infinite;will-change:transform}
   @keyframes fa-confeti{to{transform:translate3d(0,600px,0)}}
@@ -1134,7 +1140,7 @@
     background:linear-gradient(100deg,#9b1d4a,#5a1d5f);border:1px solid #ffc2d188;color:#fff;font-family:var(--f-head);font-weight:800;font-size:18px;letter-spacing:.5px}
   html[data-tema="sanvalentin"] .navi-saludo small{display:block;font-family:var(--f-body);font-weight:400;font-size:12.5px;letter-spacing:0;color:#ffd6e0}
   /* Corazones que suben despacio: dos capas fijas, solo con transform (mosaico de 600px) */
-  html[data-tema="sanvalentin"] body::after{content:"";position:fixed;z-index:7;pointer-events:none;left:-40px;right:-40px;top:0;bottom:-600px;opacity:.55;
+  html[data-tema="sanvalentin"] body::after{content:"";position:fixed;z-index:-1;pointer-events:none;left:-40px;right:-40px;top:0;bottom:-600px;opacity:.55;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cg fill='%23ff4d6d'%3E%3Cpath transform='translate(30 40) scale(.5)' d='M12 21C5 15 1 11 1 6.5 1 3.4 3.4 1 6.5 1 8.8 1 10.8 2.3 12 4.2 13.2 2.3 15.2 1 17.5 1 20.6 1 23 3.4 23 6.5 23 11 19 15 12 21z'/%3E%3Cpath transform='translate(190 170) scale(.7)' d='M12 21C5 15 1 11 1 6.5 1 3.4 3.4 1 6.5 1 8.8 1 10.8 2.3 12 4.2 13.2 2.3 15.2 1 17.5 1 20.6 1 23 3.4 23 6.5 23 11 19 15 12 21z'/%3E%3C/g%3E%3Cpath fill='%23ffc2d1' transform='translate(120 250) scale(.4)' d='M12 21C5 15 1 11 1 6.5 1 3.4 3.4 1 6.5 1 8.8 1 10.8 2.3 12 4.2 13.2 2.3 15.2 1 17.5 1 20.6 1 23 3.4 23 6.5 23 11 19 15 12 21z'/%3E%3C/svg%3E");
     background-size:300px 300px;animation:sv-sube 22s linear infinite;will-change:transform}
   @keyframes sv-sube{to{transform:translate3d(-30px,-600px,0)}}
