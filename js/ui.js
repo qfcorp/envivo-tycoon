@@ -1416,6 +1416,23 @@
     const intl = p.eventos_internacionales || 0;
     return `<div class="exp small exp-c" title="${esc(T('personal.nacionales', { n: nac }) + ' · ' + T('personal.internacionales', { n: intl }))}"><span>${I('flag', 'sm')}<b class="num">${N(nac)}</b></span>${intl ? `<span class="intl">${I('globe', 'sm')}${T('personal.internacionales', { n: intl })}</span>` : `<span>${I('globe', 'sm')}<b class="num">0</b></span>`}</div>`;
   }
+  // Personal agrupado por función (solo para mostrar: S.staff no se toca). Dentro de cada área, los del mismo puesto van
+  // seguidos y el más hábil primero. Un puesto nuevo sin área cae en la última.
+  const AREAS = [
+    { k: 'direccion', ic: 'role_director', roles: ['director', 'productor', 'coordinador_piso', 'runner'] },
+    { k: 'camaras', ic: 'role_camarografo', roles: ['camarografo', 'operador_ptz', 'piloto_dron', 'cablero'] },
+    { k: 'sonido', ic: 'role_sonidista', roles: ['sonidista', 'microfonista'] },
+    { k: 'video', ic: 'role_operador_graficos', roles: ['operador_repeticion', 'operador_graficos', 'shader', 'tecnico_transmision'] },
+  ];
+  function porFuncion(lista) {
+    const puesto = (p) => normRole(p.role);
+    return AREAS.map((a, i) => ({
+      k: a.k, ic: a.ic,
+      gente: lista.filter((p) => a.roles.includes(puesto(p)) || (i === AREAS.length - 1 && !AREAS.some((x) => x.roles.includes(puesto(p)))))
+        .sort((x, y) => (y.owner ? 1 : 0) - (x.owner ? 1 : 0) || a.roles.indexOf(puesto(x)) - a.roles.indexOf(puesto(y)) || y.skill - x.skill),
+    })).filter((g) => g.gente.length);
+  }
+  const areaTit = (g, n) => `<div class="sectitle areat" data-area="${g.k}">${I(g.ic, 'sm')}<span>${T('personal.area_' + g.k)}</span><b class="num">${n}</b></div>`;
   function rolLine(p) {
     return `<div class="rolrow"><span class="roleic">${I(roleIcon(p.role), 'sm')}</span><span class="rn">${esc(roleName(normRole(p.role)))}</span></div>`;
   }
@@ -1428,7 +1445,6 @@
     return `<div class="intl-op" style="margin-top:8px"><button class="btn sm" data-act="intl-curso" data-id="${p.id}" ${S.money < costo ? 'disabled' : ''}>${I('globe', 'sm')}${T('intl.curso', { m: M(costo) })}</button>${credBtn('intl-curso-cred', IC().curso, T('intl.curso_cred', { n: N(IC().curso) }), `data-id="${p.id}" data-k="${esc(normRole(p.role))}"`)}</div>`;
   }
   function renderPersonal() {
-    const ord = (p) => (p.owner ? -1 : ((G.ROLES[normRole(p.role)] || {}).orden || 0));
     const max = maxStaff();
     const lleno = S.staff.length >= max;
     const fee = (c) => c.wage * ((BAL().wage && BAL().wage.hireFeeDays) || 2);
@@ -1452,8 +1468,8 @@
       if (f !== 'todo' && !cuenta[f]) f = 'todo';
       const filtro = keys.length > 1 ? chipsFiltro('stFiltro', [{ k: 'todo', t: T('nav2.todos'), n: S.staff.length }]
         .concat(keys.map((k) => ({ k, t: roleName(k), ic: I(roleIcon(k), 'sm'), n: cuenta[k] }))), f) : '';
-      const lista = S.staff.filter((p) => f === 'todo' || normRole(p.role) === f).sort((a, b) => ord(a) - ord(b) || (b.skill - a.skill));
-      const staff = lista.map((p) => `<div class="card staffc sc2 ${p.owner ? 'owner' : ''}">
+      const lista = S.staff.filter((p) => f === 'todo' || normRole(p.role) === f);
+      const ficha = (p) => `<div class="card staffc sc2 ${p.owner ? 'owner' : ''}">
         <div class="sc-top">${avatarOf(p, 48)}<div class="sc-lv">${tierBadge(p)}<span class="skill" aria-label="${esc(T('personal.habilidad'))} ${p.skill}/5">${starsTxt(p.skill)}</span></div>${p.cursoIntl ? `<span class="sc-intl" title="${esc(T('intl.curso_hecho'))}">${I('globe', 'sm')}</span>` : ''}</div>
         <h3>${esc(nmP(p))}${p.premium ? `<span class="badge-p">${T('personal.estrella')}</span>` : ''}</h3>${rolLine(p)}${expCorta(p)}
         <div class="grow2"></div>
@@ -1461,10 +1477,11 @@
         <div class="sc-mor small muted">${T('personal.moral', { n: p.morale })}</div>${condBar(p.morale)}
         <div class="sc-pie"><span class="small">${T('personal.cobra_corto', { m: `<b class="num">${M(p.wage)}</b>` })}</span>
           <button class="btn sm" data-act="fire" data-id="${p.id}">${T('personal.despedir')}</button></div>`}
-      </div>`).join('');
+      </div>`;
+      const staff = porFuncion(lista).map((g) => (f === 'todo' ? areaTit(g, N(g.gente.length)) : '') + g.gente.map(ficha).join('')).join('');
       cuerpo = `<div class="sectitle">${T('personal.tu_equipo', { n: S.staff.length, max })}</div>${filtro}<div class="sgrid">${staff}</div>`;
     } else if (s === 'contratar') {
-      const cands = S.candidates.map((c) => `<div class="card staffc sc2 cand">
+      const cands = porFuncion(S.candidates).flatMap((g) => g.gente).map((c) => `<div class="card staffc sc2 cand">
         <div class="sc-top">${avatarOf(c, 48)}<div class="sc-lv">${tierBadge(c)}<span class="skill" aria-label="${esc(T('personal.habilidad'))} ${c.skill}/5">${starsTxt(c.skill)}</span></div></div>
         <h3>${esc(TL(c.name))}</h3>${rolLine(c)}${expCorta(c)}
         <div class="grow2"></div>
@@ -1487,7 +1504,7 @@
         <p class="small muted" style="margin-top:-4px">${T('personal.pago_inicial')}</p>
         ${cands ? `<div class="sgrid">${cands}</div>` : emptyState('people', T('personal.vacio_t'), T('personal.vacio'))}`;
     } else {
-      const pueden = S.staff.filter(puedeCap);
+      const pueden = porFuncion(S.staff.filter(puedeCap)).flatMap((g) => g.gente);
       const hechos = S.staff.filter((p) => p.cursoIntl);
       const fila = (p) => `<div class="card staffc capc"><div class="person">${avatarOf(p, 44)}
           <div class="grow who"><h3>${esc(nmP(p))}</h3>${rolLine(p)}${expLine(p, true)}</div></div>${cursoHtml(p)}</div>`;
@@ -3314,23 +3331,28 @@
         ${puede ? '' : tip}
         <div class="pp-acc">${sig ? `<button type="button" class="btn pp-sig" data-act="prep-paso" data-k="${sig}">${T('nav2.siguiente', { paso: T('nav2.paso_' + sig) })}</button>` : ''}
         <button class="btn main pp-aire" data-act="go-live" ${puede ? '' : 'disabled aria-describedby="goHint"'}>${I('rec', 'sm')} ${T('prep.al_aire')}</button></div>`;
+    // Personal por función; junto al título de cada área, cuántos llevas de los que tienes
+    const areas = porFuncion(S.staff);
+    const llevas = (g) => `${N(g.gente.filter((p) => prep.staff.has(p.id)).length)}/${N(g.gente.length)}`;
     const CALC_ID = { personal: 'prepCalcP', equipos: 'prepCalcE', mov: 'prepCalcM', camaras: 'prepCalcC', resumen: 'prepCalcR' };
     if (soloCalculo && $('prepPie') && $('prepPasos') && $('prepCalcP')) {
       // Al marcar o desmarcar (o al cambiar de paso): solo se rehace lo que depende de la selección (no toda la ventana)
       $('prepPasos').innerHTML = pasosHtml;
       Object.keys(CALC_ID).forEach((k) => { const n = $(CALC_ID[k]); if (n) n.innerHTML = calcDe[k]; });
       if ($('prepTabla')) $('prepTabla').innerHTML = tablaHtml;
+      areas.forEach((g) => { const n = document.querySelector(`#modal .areat[data-area="${g.k}"] b`); if (n) n.textContent = llevas(g); });
       $('prepPie').innerHTML = pieHtml;
       document.querySelectorAll('#modal .prep-paso').forEach((x) => { x.hidden = x.dataset.paso !== paso; });
       enlazarPlano();
       return;
     }
     // Todos los pasos quedan en la ventana (las casillas siempre están); solo se ve el elegido
-    const staffList = S.staff.map((p) => { const w = wageFor(p, c.diff); return `<label class="pick ${prep.staff.has(p.id) ? 'sel' : ''}">
+    const filaP = (p) => { const w = wageFor(p, c.diff); return `<label class="pick ${prep.staff.has(p.id) ? 'sel' : ''}">
         <input type="checkbox" id="st-${p.id}" data-act="tog-staff" data-id="${p.id}" ${prep.staff.has(p.id) ? 'checked' : ''}>
         ${avatarOf(p, 44)}
         <div class="grow" style="min-width:0"><b>${esc(nmP(p))}</b><div class="small muted pkrol">${I(roleIcon(p.role), 'sm')}<span>${esc(roleName(normRole(p.role)))}</span>${tierBadge(p)}</div></div>
-        <span class="num small" style="text-align:end">${M(w)}${w > p.wage ? `<br><span class="muted" style="font-size:10.5px">+${Math.round((w / p.wage - 1) * 100)}%</span>` : ''}</span></label>`; }).join('');
+        <span class="num small" style="text-align:end">${M(w)}${w > p.wage ? `<br><span class="muted" style="font-size:10.5px">+${Math.round((w / p.wage - 1) * 100)}%</span>` : ''}</span></label>`; };
+    const staffList = areas.map((g) => areaTit(g, llevas(g)) + g.gente.map(filaP).join('')).join('');
     // Equipos: filtro por categoría (solo pantalla: las casillas de las otras categorías siguen en la ventana)
     const catDe = (e) => (G.CATALOG[e.type] || {}).cat || 'otro';
     const cats = categorias().filter((k) => S.equip.some((e) => catDe(e) === k.key));
