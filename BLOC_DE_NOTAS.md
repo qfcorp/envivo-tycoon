@@ -1,3 +1,10 @@
+## La fama ya llega al servidor (24 dic 2026) — solo servidor
+- Error que ya venía de antes: el juego nunca mandaba la fama, así que todos tenían 0 en los rankings, las asociaciones, los duelos y la sede oficial.
+- **Arreglo:** el servidor toma la fama de cada partida que se guarda (`Social::aplicarFama`, desde `Partidas::guardar`). No hay que actualizar el juego.
+- Sigue el máximo contra trampas de +15 por día, ahora contado por cada día que pasó. Las cuentas de antes recuperan su fama al guardar.
+- Prueba: `server/tests/pruebas_partida.php`.
+- Dimitry dio el sí para unir e instalar (tarjeta, 24 dic 2026).
+
 ## La fama ya no tiene tope (24 dic 2026) — envivo-v94
 - Pedido de Dimitry: «la fama no debería tener tope, debería seguir subiendo».
 - Antes paraba en 100. Ahora un evento de 4 o 5 estrellas siempre suma, y también los premios (temporadas, historia, duelos, Switcher en Vivo y Tu estudio). Un evento malo o pasar días sin trabajar la siguen bajando.

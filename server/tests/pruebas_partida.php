@@ -289,6 +289,32 @@ $vj->post('/api/partida', ['datos' => $pc(40, 80, 5)]);
 $r = $vj->post('/api/partida', ['datos' => $pc(28, 50, 4)]);
 check('Juego sin "base" (cuenta que nunca usó el juego nuevo) con menos avance -> también 409 partida_retroceso', [409, 'partida_retroceso', 1], [$vj->http, $r['codigo'] ?? null, (int) $enNube($JVJ)['rev']]);
 
+titulo('La fama de la partida guardada llega a la fama pública (rankings, asociaciones, duelos)');
+[$fa, $JFA] = $cuenta();
+$famaDe = fn(int $j) => (int) Db::valor('SELECT fama_publica FROM jugadores WHERE id = ?', [$j]);
+$famaDia = function (int $j, int $dias): void { Db::q('UPDATE jugadores SET fama_dia = ? WHERE id = ?', [date('Y-m-d', strtotime("-$dias day")), $j]); };
+$revF = 0;
+$guardaF = function (int $dia, mixed $rep) use ($fa, &$revF, $DA): int {
+    $r = $fa->post('/api/partida', ['datos' => json_encode(['day' => $dia, 'rep' => $rep, 'money' => 1, 'chapter' => 1, 'stats' => ['events' => $dia]]), 'base' => $revF, 'dispositivo' => $DA]);
+    if ($fa->http === 200) $revF = (int) $r['rev'];
+    return $fa->http;
+};
+$fa->post('/api/partida/activar', ['base' => 0, 'dispositivo' => $DA]);
+check('Cuenta nueva: guardar con fama 7,6 -> fama pública 7', [200, 7], [$guardaF(1, 7.6), $famaDe($JFA)]);
+check('Fama 90 el mismo día -> máximo +15', [200, 15], [$guardaF(2, 90), $famaDe($JFA)]);
+check('Baja si la partida baja', [200, 4], [$guardaF(3, 4), $famaDe($JFA)]);
+$famaDia($JFA, 1);
+check('Al día siguiente -> 4 + 15', [200, 19], [$guardaF(4, 90), $famaDe($JFA)]);
+$famaDia($JFA, 4);
+check('Cuatro días después -> +15 por cada día (19 + 60)', [200, 79], [$guardaF(5, 200), $famaDe($JFA)]);
+check('…y otro guardado ese día no la baja ni la pasa', [200, 79], [$guardaF(6, 200), $famaDe($JFA)]);
+check('Una partida con la fama mal escrita se guarda y no toca la pública', [200, 79], [$guardaF(7, 'mucha'), $famaDe($JFA)]);
+check('Una partida con menos avance (409) no toca la fama pública', [409, 79], [$guardaF(1, 1), $famaDe($JFA)]);
+[$fb, $JFB] = $cuenta();
+Db::q('UPDATE jugadores SET creado = ? WHERE id = ?', [time() - 22 * 86400, $JFB]);
+$fb->post('/api/partida', ['datos' => $pc(60, 90, 5, 100)]);
+check('Cuenta de hace 22 días que tenía 0 por el error: recupera su fama de 100 al guardar', [200, 100], [$fb->http, $famaDe($JFB)]);
+
 titulo('Más avance con una versión vieja (se jugó sin internet): decide el avance, no la versión');
 [$oa, $JOA] = $cuenta();
 $ob = new Nav($URL, 'ob', $oa);
