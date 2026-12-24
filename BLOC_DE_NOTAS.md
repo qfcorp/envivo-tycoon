@@ -1,3 +1,9 @@
+## Desafío del día: se entienden los números (24 dic 2026) — envivo-v75
+- Pedido de Dimitry: «qué son esos números, no se entiende». Son los puntos que cuesta llevar a cada persona o equipo.
+- Ahora dice «4 pts» en vez de «4», explica arriba qué son los puntos, cuántos quedan o por cuántos te pasaste, cuántas cámaras llevas y qué significan las ★. No cambian costos ni reglas.
+- 10 idiomas. Prueba: `tests/test_duelos_desafio.js`.
+- **Falta:** instalarla en el servidor (con el sí de Dimitry).
+
 ## Imprevistos variados y mini retos (24 dic 2026) — envivo-v72
 - Pedido de Dimitry: que no salgan siempre los mismos (cable, micrófono) y que sea más interactivo.
 - **16 imprevistos nuevos que se resuelven jugando** (`js/retos.js`), con 11 juegos distintos de 9 a 20 segundos: mezclar el sonido, igualar luces, enfocar, memorizar botones, nombres con su persona, cortar a tiempo, seguir la jugada, encontrar el monitor malo o al colado, limpiar el chat de trolls, aguantar el viento, ordenar el guion, atrapar al perro y reventar globos. Quien no quiera jugar puede dejarlo a su equipo.
