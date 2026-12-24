@@ -3441,6 +3441,14 @@
       return `<div class="small camav-t">${T('prep.pieza_tienes', { que: esc(nombresDe(ps)) })}</div>
         <div class="bq-acc"><button class="btn sm camav-b green" data-act="poner-pieza" data-id="${b.equipId}">${I('check', 'sm')}${T('prep.pieza_poner')}</button></div>`;
     }
+    // Le falta quien la maneje: si lo tienes en tu equipo sin marcar, se lleva con un toque; si no, a contratar otro
+    const rol = { sin_piloto: 'piloto_dron', sin_operador_repeticion: 'operador_repeticion' }[b.motivo];
+    const libre = rol && prep ? S.staff.filter((p) => normRole(p.role) === rol && !prep.staff.has(p.id)).sort((x, y) => y.skill - x.skill)[0] : null;
+    if (libre) {
+      return `<div class="small camav-t">${T('prep.persona_libre', { nombre: esc(nmP(libre)) })}</div>
+        <div class="bq-acc"><button class="btn sm camav-b green" data-act="intl-llevar" data-id="${libre.id}">${I('check', 'sm')}${T('prep.persona_llevar', { nombre: esc(nmP(libre)) })}</button></div>`;
+    }
+    if (rol && b.ocupado) return `<div class="bq-acc"><button class="btn sm camav-b" data-act="ir-personal" data-k="${rol}">${I(roleIcon(rol), 'sm')}${T('combo.contratar', { rol: esc(roleName(rol)) })}</button></div>`;
     const falta = arreglo(b.tipo, b.equipId);
     let h = '';
     if (b.motivo === 'sin_lente') {
@@ -3460,7 +3468,11 @@
       try {
         const sel = new Set((equip || []).map((e) => e.id));
         const todo = G.cameraPlan(S, c, S.equip.map((e) => e.id), prep ? [...prep.staff] : undefined);
-        (todo.bloqueados || []).forEach((b) => { if (!sel.has(b.equipId) && !bl.some((x) => x.equipId === b.equipId || (x.tipo === b.tipo && x.motivo === b.motivo))) bl.push(b); });
+        // Ese plan prueba TODAS tus cámaras a la vez y se disputan pilotos, lentes y fibra: la que sola sí funcionaría
+        // (con tu gente y lo de tu bodega) solo está sin elegir, no le falta nada
+        const nada = S.equip.filter((e) => !isCam(e)).map((e) => e.id), gente = S.staff.map((p) => p.id);
+        const sola = (id) => !(G.cameraPlan(S, c, nada.concat(id), gente).bloqueados || []).some((x) => x.equipId === id);
+        (todo.bloqueados || []).forEach((b) => { if (!sel.has(b.equipId) && !sola(b.equipId) && !bl.some((x) => x.equipId === b.equipId || (x.tipo === b.tipo && x.motivo === b.motivo))) bl.push(b); });
       } catch (err) { /* sin plan */ }
     }
     // Otros equipos elegidos a los que les falta algo para funcionar (no cámaras)
@@ -3470,7 +3482,8 @@
     if (!bl.length && !otros.length) return '';
     const fila = (tipo, e, texto, corto, extra, lista) => `<div class="bq">${itemArt(tipo, 40, 'mini')}<div class="grow"><b>${esc(e ? nmE(e) : TL((G.CATALOG[tipo] || {}).name || tipo))}</b>${texto ? `<div class="small muted">${esc(TL(texto))}</div>` : ''}${extra}</div><span class="bqr">${I('lock', 'sm')}${esc(corto)}</span>${lista || ''}</div>`;
     const camHtml = bl.map((b) => {
-      const corto = b.motivo && I18 && I18.T.has('prep.bloq.' + b.motivo) ? T('prep.bloq.' + b.motivo) : (b.motivo || '').replace(/_/g, ' ');
+      const mot = b.ocupado || b.motivo;
+      const corto = mot && I18 && I18.T.has('prep.bloq.' + mot) ? T('prep.bloq.' + mot) : (b.motivo || '').replace(/_/g, ' ');
       const e = S.equip.find((x) => x.id === b.equipId);
       const extra = piezaHtml(b);
       const ops = b.motivo === 'sin_lente' ? lentesDe(b.equipId) : [];

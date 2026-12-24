@@ -517,6 +517,8 @@
     "bloq.sin_lente": "{item}: lens yok, lenssiz işe yaramaz",
     "bloq.sin_fibra": "{item}: SMPTE fiber kablo gerekir",
     "bloq.sin_piloto": "{item}: drone pilotu olmadan uçamaz",
+    "bloq.piloto_ocupado": "Her pilot tek bir drone uçurur. Götürdüğün pilot: {n}, hepsi başka drone uçuruyor. {item} da kullanmak için bir pilot daha götür",
+    "bloq.fibra_ocupada": "Her fiber kablo 2 kameraya yeter. Götürdüğün kablo: {n}, hepsi dolu. {item} da kullanmak için bir kablo daha götür",
     "bloq.sin_generador": "{item}: dizel jeneratör gerekir",
     "bloq.sin_operador_repeticion": "{item}: tekrar operatörü gerekir",
 

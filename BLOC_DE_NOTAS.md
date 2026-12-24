@@ -1,3 +1,10 @@
+## El dron que decía «Sin piloto» teniendo pilotos (24 dic 2026) — envivo-v98
+- Reporte de Dimitry: con dos pilotos marcados, un dron salía en «Cámaras que no se pueden usar» con «Sin piloto».
+- **Causa:** cada piloto vuela un solo dron y él tiene 3 drones con 2 pilotos marcados. El aviso contaba todos los de la bodega, aunque no se hubieran elegido.
+- **Arreglo:** un equipo que no elegiste y que sí podría funcionar ya no sale en esa lista. Si eliges más drones que pilotos, dice «Falta otro piloto», explica por qué y trae el botón para llevar al que está sin marcar (o contratar otro). Lo mismo con la fibra (cada cable sirve para 2 cámaras). En los 10 idiomas.
+- «Elegir lo mejor» ahora lleva un piloto por cada dron que elige.
+- Prueba: `tests/test_dron_piloto.js`.
+
 ## Problemas de producciones reales (24 dic 2026) — envivo-v96
 - Pedido de Dimitry: que no llevar algo (por ejemplo, comunicación) traiga problemas, con casos de producciones reales.
 - **Hecho:** 11 problemas nuevos que dependen de lo que llevas, radios portátiles baratas ($180) y el aviso «Lo que te falta llevar» en Preparar evento → Equipos. Tres se resuelven jugando (memorizar cámaras, cortar a tiempo y sostener la cámara). En los 10 idiomas. Casos y fuentes: `docs/PROBLEMAS_REALES.md`.

@@ -517,6 +517,8 @@
     "bloq.sin_lente": "{item} hat kein Objektiv: ohne geht es nicht",
     "bloq.sin_fibra": "{item} braucht ein SMPTE-Glasfaserkabel",
     "bloq.sin_piloto": "{item} fliegt nicht ohne Drohnenpilot",
+    "bloq.piloto_ocupado": "Jeder Pilot fliegt nur eine Drohne. Piloten dabei: {n}, sie fliegen schon andere Drohnen. Um auch {item} zu nutzen, nimm noch einen Piloten mit",
+    "bloq.fibra_ocupada": "Jedes Glasfaserkabel reicht für 2 Kameras. Kabel dabei: {n}, schon belegt. Um auch {item} zu nutzen, nimm noch ein Kabel mit",
     "bloq.sin_generador": "{item} braucht einen Dieselgenerator",
     "bloq.sin_operador_repeticion": "{item} braucht einen Replay-Operator",
 

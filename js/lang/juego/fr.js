@@ -517,6 +517,8 @@
     "bloq.sin_lente": "{item} n'a pas d'objectif : inutilisable sans",
     "bloq.sin_fibra": "{item} a besoin d'un câble fibre SMPTE",
     "bloq.sin_piloto": "{item} ne peut pas voler sans télépilote",
+    "bloq.piloto_ocupado": "Chaque pilote ne fait voler qu'un drone. Pilotes emmenés : {n}, déjà sur d'autres drones. Pour utiliser aussi {item}, emmène un autre pilote",
+    "bloq.fibra_ocupada": "Chaque câble fibre sert à 2 caméras. Câbles emmenés : {n}, déjà occupés. Pour utiliser aussi {item}, emmène un autre câble",
     "bloq.sin_generador": "{item} a besoin d'un groupe électrogène diesel",
     "bloq.sin_operador_repeticion": "{item} a besoin d'un opérateur ralentis",
 
