@@ -439,6 +439,9 @@
     "log.intl_oferta": "🌎 International offer! {cliente} ({pais}) offers you {monto}. They want crew with international experience.",
     "log.intl_viaje": "✈️ You paid {monto} in flights, per diems and permits for {pais}.",
     "log.intl_ok": "🌎 {cliente} was pleased. Your people now have international experience.",
+    "log.movil_oferta": "🚚 Another country is calling! {cliente} ({ciudad}, {pais}) offers you {monto} to come with your OB van: {dias} days in total, and they advance the trip.",
+    "log.movil_viaje": "🚚 You left for {ciudad} ({pais}) with your OB van: {dias} days. The trip costs {monto} and the client advanced you {adelanto}.",
+    "req.movil_propia": "Your own OB van in good condition (a rented one can't cross the border)",
     "log.intl_fallo": "🌎 The job for {cliente} went badly and word got out abroad: extra fame -{n}.",
     "log.viajando": "✈️ Travel day ({pais}): you can't take other events.",
 

@@ -1255,7 +1255,36 @@
   // Contrato internacional en la tarjeta: requisitos armados de nuevo (en el idioma actual) con todo tu personal y equipo
   function intlVista(c) {
     if (!c || !c.internacional || !G.requisitosInternacional) return c;
-    try { return Object.assign({}, c, { requisitos: G.requisitosInternacional(S, c, S.staff.map((p) => p.id), S.equip.map((e) => e.id)).map((r) => Object.assign({}, r, { texto: TL(r.texto) })) }); } catch (e) { return c; }
+    try { return Object.assign({}, c, c.movilViaje ? { travelCost: null } : null, { requisitos: G.requisitosInternacional(S, c, S.staff.map((p) => p.id), S.equip.map((e) => e.id)).map((r) => Object.assign({}, r, { texto: TL(r.texto) })) }); } catch (e) { return c; }
+  }
+  /* Viaje a otro país con tu unidad móvil: la ruta, los días y cada costo, y si el adelanto del cliente lo cubre.
+     lo: { staffIds, equipIds } que van. abierto = true en la preparación (los costos siempre a la vista). */
+  function viajeMovilHtml(c, lo, abierto) {
+    if (!c || !c.movilViaje || !G.costoViaje || !lo) return '';
+    const v = G.costoViaje(S, c, lo.staffIds, lo.equipIds), queda = (c.anticipo || 0) - v.total;
+    const fila = (ic, k, p, m) => (m > 0 ? `<tr><td>${I(ic, 'sm')} ${T('vm.' + k, p)}</td><td>${M(m)}</td></tr>` : '');
+    const paso = (a, b) => `<span class="vm-p"><b class="num">${a}</b><small>${b}</small></span>`;
+    return `<div class="vm" data-vm="${c.id}">
+      <div class="vm-t">${I('unidad_movil', 'sm')} <b>${T('vm.ruta', { ciudad: esc(c.ciudad), km: N(v.km) })}</b></div>
+      <div class="vm-dias">${paso(v.ida, T('vm.ida'))}<i></i>${paso(1, T('vm.evento'))}<i></i>${paso(v.ida, T('vm.vuelta'))}<span class="vm-tot">${T('vm.dias', { n: v.dias })}</span></div>
+      <div class="vm-ad ${queda >= 0 ? 'ok' : 'mal'}">${T('vm.adelanto', { a: `<b class="num">${M(c.anticipo)}</b>`, m: `<b class="num">${M(v.total)}</b>` })}
+        <b>${queda >= 0 ? T('vm.sobra', { m: M(queda) }) : T('vm.falta', { m: M(-queda) })}</b></div>
+      <details class="vm-det" ${abierto ? 'open' : ''}><summary>${T('vm.costos')}</summary><table>
+        ${fila('unidad_movil', 'combustible', { n: v.vehiculos }, v.combustible)}${fila('calendar', 'hotel', { p: v.personas, n: v.dias - 1 }, v.hotel)}
+        ${fila('people', 'comida', { p: v.personas, n: v.dias }, v.comida)}${fila('flag', 'aduana', { n: v.vehiculos }, v.aduana)}
+        ${fila('people', 'bus', null, v.bus)}${fila('box', 'flete', null, v.flete)}
+        <tr class="vm-sum"><td><b>${T('vm.total')}</b></td><td><b>${M(v.total)}</b></td></tr></table>
+        <p class="small muted">${T('vm.nota')}</p></details></div>`;
+  }
+  // Clientes: cuándo llega el próximo internacional y qué hace falta para que te llamen de otros países
+  function estadoIntlHtml() {
+    if (!G.estadoIntl || !S.stats || S.stats.events < 3) return '';
+    let e = null; try { e = G.estadoIntl(S); } catch (x) { return ''; }
+    const cuando = (o, d) => (o ? T('vm.hay') : d === null ? T('vm.sin_fecha') : T('vm.en_dias', { n: d }));
+    const filas = !e.abierto ? `<div>${I('lock', 'sm')} ${T('vm.cerrado', { f: e.fama, n: N(S.rep) })}</div>`
+      : `<div>${I('globe', 'sm')} <span><b>${T('vm.intl')}</b> ${cuando(e.oferta, e.dias)}</span></div>
+        <div>${I('unidad_movil', 'sm')} <span><b>${T('vm.movil')}</b> ${!e.movil.tienes ? T('vm.sin_movil') : e.movil.taller ? T('vm.taller') : cuando(e.movil.oferta, e.movil.dias)}</span></div>`;
+    return `<div class="vm-est small" id="vmEstado">${filas}</div>`;
   }
   /* Estrellas esperadas de cada oferta con lo que tienes (lo que propone "Elegir lo mejor"), la recomendada y lo que falta
      para hacerla bien (auditoría 13-nov: el jugador nuevo tomaba ofertas imposibles y veía caer su fama). Mismo cálculo que
@@ -1298,7 +1327,7 @@
           <div class="pay">${M(c.pay)}</div></div>
         <div style="margin-top:6px">${reqTags(c)}${todoDia}</div>
         ${ofertaEstHtml(c, e, c.id === rec)}
-        ${PE ? PE.internacional(intlVista(c)) : ''}${c.internacional ? ayudaIntlHtml(c) : ''}
+        ${viajeMovilHtml(c, e)}${PE ? PE.internacional(intlVista(c)) : ''}${c.internacional ? ayudaIntlHtml(c) : ''}
         ${c.rival && typeof c.rivalQuality === 'number' ? `<div class="duel small" style="margin-top:8px"><div class="row between"><span>${I('rival', 'sm')} ${T('clientes.mega_promete')} <b class="num">${c.rivalQuality}</b></span><span class="muted">${T('clientes.superala')}</span></div><div class="bar mega"><i style="width:${c.rivalQuality}%"></i></div></div>` : ''}
         <div class="of-pie">
           <span class="of-meta small"><span>${T('clientes.dificultad')} ${starsTxt(c.diff)}</span>
@@ -1320,7 +1349,7 @@
       <div class="sectitle">${T('clientes.disponibles', { n: S.contracts.length })}</div>
       ${quedanProt > 0 && S.contracts.length ? `<div class="tip-prot small" id="tipProt">${I('tip', 'sm')} ${T('fama.protegida', { n: quedanProt })}</div>` : ''}
       ${tHoy ? `<div class="turnos-hoy tn-strip small"><b>${I('calendar', 'sm')} ${T('clientes.turnos', { n: tHoy.libres })}</b>${AY('dia')}${tHoy.max > 3 ? ` <span class="muted">${T('dia.vip_turnos', { n: tHoy.max })}</span>` : ''}</div>` : ''}
-      ${rentaTira()}${orden}
+      ${rentaTira()}${estadoIntlHtml()}${orden}
       ${cards || emptyState('clients', T('clientes.vacio_t'), T('clientes.vacio'))}`;
   }
 
@@ -3597,13 +3626,17 @@
     let reqs = [];
     if (c.internacional && G.requisitosInternacional) { try { reqs = G.requisitosInternacional(S, c, [...prep.staff], [...prep.equip]); } catch (e) { reqs = []; } }
     const faltaReq = reqs.find((r) => r.obligatorio && !r.ok);
-    const sinViaje = c.internacional && S.money < (c.travelCost || 0);
+    // (con tu móvil: lo que cuesta con lo que llevas, menos el adelanto del cliente)
+    const loPrep = { staffIds: [...prep.staff], equipIds: [...prep.equip] };
+    const costoIntl = c.movilViaje && G.costoViaje ? G.costoViaje(S, c, loPrep.staffIds, loPrep.equipIds).total : c.travelCost || 0;
+    const pideIntl = Math.max(0, costoIntl - (c.anticipo || 0));
+    const sinViaje = c.internacional && S.money < pideIntl;
     // Sin nadie o sin cámara no se puede salir al aire: en vez del consejo, se dice qué falta
     const listo = staff.length > 0 && equip.some(isCam);
     const puede = listo && !faltaReq && !sinViaje;
     const tip = !listo ? `<p class="small hint" id="goHint">${I('tip', 'sm')} ${T('prep.falta_gente')}</p>`
       : faltaReq ? `<p class="small hint" id="goHint">${I('lock', 'sm')} ${T('prep.falta_req', { req: esc(TL(faltaReq.texto)) })}</p>`
-      : sinViaje ? `<p class="small hint" id="goHint">${I('money', 'sm')} ${T('prep.falta_viaje', { m: M(c.travelCost) })}</p>`
+      : sinViaje ? `<p class="small hint" id="goHint">${I('money', 'sm')} ${T('prep.falta_viaje', { m: M(pideIntl) })}</p>`
       : worst ? `<p class="small" style="color:var(--amber);margin:6px 0 0">${I('tip', 'sm')} ${T('prep.resta', { que: esc(TL(worst[0])), n: worst[1] })} ${esPersonal(worst) ? T('prep.contrata') : T('prep.compralo')}</p>` : '';
     // Plan del evento (js/plan_evento.js): plantilla por rol con semáforo y plano de cámaras
     let crew = null, camP = null;
@@ -3615,7 +3648,7 @@
       if (pos.length) camP = { positions: pos.map((p, i) => Object.assign({}, p, { asignado: camsSel[i] ? camsSel[i].id : null })) };
     }
     const reqVista = reqs.map((r) => ({ texto: TL(r.texto), ok: r.ok, detalle: r.ok ? '' : r.obligatorio ? T('prep.obligatorio') : T('prep.req_resta') }));
-    const intlHtml = PE && c.internacional ? PE.internacional(Object.assign({}, c, { requisitos: reqVista })) : PE ? PE.internacional(c) : '';
+    const intlHtml = PE && c.internacional ? PE.internacional(Object.assign({}, c, c.movilViaje ? { travelCost: null } : null, { requisitos: reqVista })) : PE ? PE.internacional(c) : '';
     const tHoy = turnoHoy();
     const avisoDia = !tHoy ? '' : esJornada(c) ? `<p class="small" style="color:var(--amber);margin:6px 0 0">${I('calendar', 'sm')} ${T('prep.jornada')}</p>`
       : tHoy.libres === 1 ? `<p class="small muted" style="margin:6px 0 0">${I('calendar', 'sm')} ${T('prep.ultimo_turno')}</p>` : '';
@@ -3659,10 +3692,10 @@
       mov: window.Movilizacion ? window.Movilizacion.seccionPrep(ctxInicio(), c, [...prep.staff], [...prep.equip]) : '',
       // Lo que no se puede usar (y cómo arreglarlo) va en "Equipos"; aquí el plano, los avisos de cámaras y operadores
       camaras: `${camHtml || avisos || sinOp ? `<div class="planev">${camHtml}${avisos}${sinOp}</div>` : ''}`,
-      resumen: `${resumenSel}${intlHtml}
+      resumen: `${resumenSel}${viajeMovilHtml(c, loPrep, true)}${intlHtml}
         <div class="pronostico">${c.rival && typeof c.rivalQuality === 'number' ? (rg ? duelRango(rg, c.rivalQuality) : duelBars(q.q, c.rivalQuality)) : ''}
           ${puede ? tip : ''}
-          <div class="small muted" style="margin-top:6px">${T('prep.sueldos')} <b class="num">${M(wages)}</b>${c.internacional && c.travelCost ? ` · ${T('prep.viaje', { m: `<b class="num">${M(c.travelCost)}</b>` })}` : ''}${window.Movilizacion ? window.Movilizacion.resumenPrep(S, c, [...prep.staff], [...prep.equip]) : ''} · ${rg ? T('prep.rango_det') : T('prep.imprevistos')}</div>${avisoDia}</div>`,
+          <div class="small muted" style="margin-top:6px">${T('prep.sueldos')} <b class="num">${M(wages)}</b>${c.internacional && costoIntl ? ` · ${T('prep.viaje', { m: `<b class="num">${M(costoIntl)}</b>` })}` : ''}${window.Movilizacion ? window.Movilizacion.resumenPrep(S, c, [...prep.staff], [...prep.equip]) : ''} · ${rg ? T('prep.rango_det') : T('prep.imprevistos')}</div>${avisoDia}</div>`,
     };
     const tablaHtml = `${q.parts.map((p) => `<tr><td>${esc(TL(p[0]))}</td><td class="${p[1] < 0 ? 'down' : ''}">${p[1] > 0 ? '+' : ''}${p[1]}</td></tr>`).join('')}
           ${rg ? `<tr><td>${T('prep.imprevistos_esperados', { n: rg.imprevistos != null ? N(rg.imprevistos) : '?' })}</td><td class="down">${rg.esperado - q.q}</td></tr>
@@ -4077,7 +4110,8 @@
       <table>
         <tr><td>${T('res.pago_cliente')}${r.bonoCamaras ? `<div class="small muted" id="resBonoCam" style="font-size:11.5px">${T('res.bono_camaras', { n: r.camarasExtra, m: M(r.bonoCamaras) })}</div>` : ''}</td><td class="up">+${M(r.pay)}</td></tr>
         <tr><td>${T('res.sueldos')}</td><td class="down">-${M(r.wages)}</td></tr>
-        ${r.travelCost ? `<tr><td>${T('res.viaje')}</td><td class="down">-${M(r.travelCost)}</td></tr>` : ''}
+        ${r.anticipo ? `<tr id="resAdelanto"><td>${T('vm.res_adelanto')}</td><td class="up">+${M(r.anticipo)}</td></tr>` : ''}
+        ${r.travelCost ? `<tr><td>${T(r.viaje ? 'vm.res_viaje' : 'res.viaje')}</td><td class="down">-${M(r.travelCost)}</td></tr>` : ''}
         ${window.Movilizacion ? window.Movilizacion.filaResultado(r, M) : ''}
         ${gastoDia !== null && !dd ? `<tr><td>${T('res.gastos_dia')}${AY('gastos')}${gastoDesg ? `<div class="small muted" style="font-size:11.5px">${gastoDesg}</div>` : ''}</td><td class="down">-${M(gastoDia)}</td></tr>` : ''}
         <tr><td><b>${T('res.ganancia')}</b>${AY('ganancia')}</td><td class="${tono}"><b>${M(neto)}</b></td></tr>

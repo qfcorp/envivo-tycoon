@@ -1,3 +1,13 @@
+## Eventos internacionales más seguidos y viajes con tu móvil (24 dic 2026) — envivo-v99
+- Pedido de Dimitry: «eventos internacionales más seguidos, no han salido hasta ahora» e ir a otro país con la móvil, con días, costos y un contrato que los cubra.
+- **Por qué no salían:** se abrían en el capítulo 4 y la primera tardaba 10 a 20 días más; además, con 7 ofertas en la lista la internacional no entraba.
+- **Hecho:** la primera llega en 2 a 5 días y las demás cada 6 a 10. También se abren antes del capítulo 4 con 50 de fama. Con la lista llena, sale la oferta normal que vence primero. Clientes dice en cuántos días llega la próxima.
+- **Viajes con tu móvil:** si tienes una unidad móvil propia te llaman cada 9 a 14 días de Pasto, Cali, Medellín, Bogotá, Piura o Lima (boxeo, concierto, autos y partido). Son 3, 5 o 7 días en total. Se ve cada costo: combustible y peajes, hotel, comida, aduana, bus y flete.
+- **Contrato:** el cliente adelanta el viaje y los gastos fijos de esos días, y el pago crece con los días que ocupa.
+- **Dificultad medida (180 partidas antes y después):** el final de la historia llega casi el mismo día (78 y 83 antes, 81 y 86 ahora). Para compensar, el nivel Internacional ahora pide 6 eventos afuera (antes 3).
+- Los km son aproximados, por carretera desde Quito. Prueba: `tests/test_viaje_movil.js`. En los 10 idiomas.
+- Dimitry dio el sí para unirla e instalarla (tarjeta, 24 dic 2026).
+
 ## El dron que decía «Sin piloto» teniendo pilotos (24 dic 2026) — envivo-v98
 - Reporte de Dimitry: con dos pilotos marcados, un dron salía en «Cámaras que no se pueden usar» con «Sin piloto».
 - **Causa:** cada piloto vuela un solo dron y él tiene 3 drones con 2 pilotos marcados. El aviso contaba todos los de la bodega, aunque no se hubieran elegido.

@@ -436,6 +436,9 @@
     "log.intl_oferta": "🌎 Uluslararası teklif! {cliente} ({pais}) sana {monto} öneriyor. Uluslararası deneyimli ekip istiyor.",
     "log.intl_viaje": "✈️ Bilet, harcırah ve izinler için {monto} ödedin ({pais}).",
     "log.intl_ok": "🌎 {cliente} memnun kaldı. Ekibin artık uluslararası deneyim sahibi.",
+    "log.movil_oferta": "🚚 Başka bir ülkeden arıyorlar! {cliente} ({ciudad}, {pais}) yayın aracınla gelmen için {monto} öneriyor: toplam {dias} gün, yolculuk avansı da veriyor.",
+    "log.movil_viaje": "🚚 Yayın aracınla yola çıktın ({ciudad}, {pais}): {dias} gün. Yolculuk {monto} tutuyor, müşteri {adelanto} avans verdi.",
+    "req.movil_propia": "Kendi yayın aracın, iyi durumda (kiralık araç sınırı geçemez)",
     "log.intl_fallo": "🌎 {cliente} için yapılan iş kötü geçti ve yurt dışında duyuldu: ün ekstra -{n}.",
     "log.viajando": "✈️ Yolculuk günü ({pais}): başka etkinlik alamazsın.",
 
