@@ -1,4 +1,4 @@
-## Equipo caro de regalo al entrar 7 días (24 dic 2026) — envivo-v77
+## Equipo caro de regalo al entrar 7 días (24 dic 2026) — envivo-v79
 - Pedido de Dimitry: un equipo bueno y normalmente caro a los 7 días de entrar, siempre.
 - Va dentro del **Premio diario** que ya existía (`js/diario.js`, `server/src/Diario.php`): el día 7, además del dinero y los materiales, da un equipo de $5.450 a $12.500. Se ve desde el día 1 («Día 7: … vale $7.650»).
 - Uno distinto cada semana: switcher Rozz Carbonita, mochila LiveYou LU900, cámara robótica Panasonika UV170, consola Yamaka KL5, intercom ClearKom, furgón de carga, consola Kalrek Brío y furgoneta Sprinto. Al acabar la lista vuelve a empezar (`EQUIPOS`, igual en los dos archivos).
@@ -7,6 +7,18 @@
 - Dificultad con el bot (60 partidas, el regalo el día 5 del juego): termina la historia 58 contra 59 sin regalo; mediana 78 días contra 80.
 - Pruebas: `tests/test_diario.js` y `server/tests/pruebas_diario.php`. En los 10 idiomas.
 - **Falta:** instalarla en el servidor (con el sí de Dimitry).
+## Renta tu estudio con tus equipos (24 dic 2026) — envivo-v76
+- Pedido de Dimitry: rentar nuestro propio estudio, con el equipo que se tiene, para que clientes filmen comerciales, podcasts y eso.
+- **Hecho:** 9 tipos de grabación, equipos elegidos solos (o dice qué falta y por qué), paquete básico o completo, equipos ocupados mientras graban, cobro al terminar. Se abre con el Estudio propio (23 entre personas y equipos). En los 10 idiomas. Detalle: `docs/RENTA_ESTUDIO.md`.
+- Medido con el bot: con un juego sencillo de equipos para el estudio, la caja sube 6 % al día 120 y la historia tarda lo mismo.
+- Prueba: `tests/test_renta_estudio.js`.
+- Dimitry aprobó instalarla el 24 dic 2026.
+
+## Desafío del día: se entienden los números (24 dic 2026) — envivo-v75
+- Pedido de Dimitry: «qué son esos números, no se entiende». Son los puntos que cuesta llevar a cada persona o equipo.
+- Ahora dice «4 pts» en vez de «4», explica arriba qué son los puntos, cuántos quedan o por cuántos te pasaste, cuántas cámaras llevas y qué significan las ★. No cambian costos ni reglas.
+- 10 idiomas. Prueba: `tests/test_duelos_desafio.js`.
+- **Instalada en el servidor** el 24 dic 2026.
 
 ## Colocar cámaras más fácil y lo que eliges ya no se borra (24 dic 2026) — envivo-v74
 - Reportado por Dimitry con dos capturas («no puedo colocar la cámara», «cuando ya señalé los operadores luego se borran»).
@@ -14,7 +26,7 @@
 - **Más amigable:** al elegir una cámara el plano sube solo a la vista; debajo sale un panel con las tomas donde puede ir («Mejor lugar» primero), flechas para moverla y, donde no va, el motivo. En el celular las cámaras del plano se arrastran con el dedo.
 - **Lo elegido se recuerda:** personas, equipos y plan de cámaras siguen al cerrar, ir a contratar, ir a la Bodega o recargar (en ese aparato). «Elegir lo mejor» solo cambia el paso donde se toca. Si quitas a un camarógrafo, su cámara ya no vuelve a la marca.
 - Prueba: `tests/test_colocar_facil.js` (computadora y celular).
-- **Falta:** traducir los textos nuevos (`pe.ed.q_*`, `pe.ed.no_*`) e instalarla en el servidor (con el sí de Dimitry).
+- **Falta:** traducir los textos nuevos (`pe.ed.q_*`, `pe.ed.no_*`). Instalada en el servidor el 24 dic 2026.
 
 ## Imprevistos variados y mini retos (24 dic 2026) — envivo-v72
 - Pedido de Dimitry: que no salgan siempre los mismos (cable, micrófono) y que sea más interactivo.
@@ -23,7 +35,7 @@
 - **Memoria:** el juego recuerda los últimos 14 imprevistos y evita repetirlos. En partidas simuladas, cable + micrófono + batería bajaron de 36 % a 9 % y los repetidos del evento anterior de 12 % a menos de 1 %.
 - La dificultad quedó como antes (`negPartida` en `js/logic.js`). En los primeros eventos y en Liga, Duelos y Festival no salen retos: el servidor repite esas jugadas.
 - 10 idiomas. Prueba: `tests/test_retos.js`. La analítica guarda qué reto se jugó y cómo salió (`m_reto_vivo`).
-- **Falta:** instalarla en el servidor (con el sí de Dimitry).
+- **Instalada en el servidor** el 24 dic 2026.
 ## Personal y bodega al doble (24 dic 2026) — envivo-v70
 - Pedido de Dimitry. El cupo de personal pasa de **18 a 36** para todos los jugadores (`maxStaff` en `js/logic.js`). La escuela de personal de la sede también da el doble: +2 cada 3 mejoras, tope +6 (`js/sede.js`), o sea **42** como máximo. Vale para las partidas ya empezadas, sin hacer nada.
 - **Bodega:** de **80 a 160** equipos (`maxEquip`); la bodega de la sede da +4 cada 3 mejoras, tope +24, o sea **184** como máximo. Lo comprado con diamantes sigue sin ocupar lugar.
@@ -58,7 +70,7 @@ Dimitry eligió hacer todo en orden. Listo:
 - Pedido de Dimitry. Centro de Control → **Analítica** → «Cuánto jugó cada uno»: tiempo por jugador (7, 30 o 90 días), por dónde entra (Google Play, iPhone o Web), veces, días, país y última vez; y un resumen por plataforma.
 - **Arreglo:** la app de iPhone se contaba como Web. Ahora sale aparte, y los aparatos viejos se corrigen solos al volver a abrir el juego.
 - **Límite:** los eventos se guardan 90 días; el navegador de un celular cuenta como Web.
-- **Falta:** instalarla en el servidor (con el sí de Dimitry).
+- **Instalada en el servidor** el 24 dic 2026.
 
 ## Imprevistos propios de la Final Continental (21 dic 2026) — envivo-v66
 - Pedido de Dimitry («pon esa mejora»). 4 imprevistos nuevos en `js/temporadas.js`: el satélite pierde fuerza (`cont_satelite`, técnico de transmisión), relatos cruzados entre países (`cont_audios`, sonidista), la final se va a penales y los canales quieren cortar (`cont_penales`, productor) y los fotógrafos tapan la copa (`cont_trofeo`, director).

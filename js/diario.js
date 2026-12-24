@@ -426,7 +426,7 @@
       <h2>${esc(t('recibiste', { n: p.dia }))}</h2>
       ${eq ? `<div class="dr-meta">${eq.arte}<div><b>${esc(eq.nombre)}</b><span>${esc(t('vale', { m: eq.precio }))}</span></div></div>
       <p class="small muted" style="margin:0">${esc(t('en_bodega'))}</p>` : ''}
-      <ul>${partes(ctx, p, { creditos: conCred }).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      <ul>${partes(ctx, Object.assign({}, p, { equipo: null }), { creditos: conCred }).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
       <button class="btn main dr-btn" data-act="close">${esc(t('genial'))}</button></div>`;
   }
 
