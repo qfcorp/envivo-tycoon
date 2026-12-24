@@ -714,7 +714,7 @@ final class Buzon
         }
         $compras = Db::todas("SELECT p.etiqueta, COUNT(DISTINCT k.jugador_id) AS compradores, COUNT(k.id) AS compras, COALESCE(SUM(k.total), 0) AS ingresos
                               FROM (SELECT etiqueta, jugador_id, MIN(creado) AS desde FROM buzon_canjes GROUP BY etiqueta, jugador_id) p
-                              JOIN compras k ON k.jugador_id = p.jugador_id AND k.estado = 'pagado' AND COALESCE(k.pagado_en, k.creado) >= p.desde
+                              JOIN compras k ON k.jugador_id = p.jugador_id AND k.estado = 'pagado' AND COALESCE(k.pagado_en, k.creado) >= p.desde AND " . Compras::sqlReal('k') . "
                               GROUP BY p.etiqueta");
         foreach ($compras as $f) {
             $k = (string) $f['etiqueta'];

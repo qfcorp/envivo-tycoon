@@ -973,7 +973,7 @@ if (cam3.length >= 20) {
   ['barrial', 'ligapro', 'final', 'internacional_host'].forEach((t) => {
     const c = { type: t, cams: G.EVENT_TYPES[t].cams[0] };
     const pl = G.cameraPlan(s, c, eqIds2, stIds2);
-    const am = pl.positions.filter((p) => p.aMano);
+    const am = pl.positions.filter((p) => p.aMano && !p.libre);
     check(am.map((p) => p.key).join() === 'var,bancos,mini_arco_izq,mini_arco_der' && am.every((p) => p.opcional && !p.asignado && p.nota),
       `tomas a mano: ${t} debería tener contracampo, bancos y minicámaras (sin llenar en el automático)`);
   });

@@ -67,6 +67,7 @@
 
     // Posiciones de cámara
     'pos.extra': 'Cámara extra {n}', 'pos.extra.ideal': 'Cualquier cámara en trípode',
+    'pos.libre': 'Tu cámara extra {n}', 'pos.libre.ideal': 'Cualquier cámara con quien la maneje',
     'pos.misa.fondo': 'Fija al fondo de la nave: plano general del altar', 'pos.misa.fondo.ideal': 'Cámara en trípode o PTZ',
     'pos.misa.ptz_lateral': 'Lateral para lectores y consagración', 'pos.misa.ptz_lateral.ideal': 'Cámara robótica PTZ',
     'pos.misa.coro': 'Coro y feligreses', 'pos.misa.coro.ideal': 'Cámara en trípode',
@@ -370,6 +371,7 @@
     'cam.r.corto_cancha': 'Lente corto: no llega a la cancha', 'cam.r.corto': 'Lente corto: no llega tan lejos',
     'cam.r.zoom_corto': 'Zoom corto: el plano queda lejano',
     'cam.r.principal_larga': 'Principal alta con lente largo', 'cam.r.ptz_reaccion': 'Robótica: no sigue las reacciones de cerca',
+    'cam.r.sin_cable': 'Sin cable: se mueve libre y nadie tropieza',
     'cam.r.inalambrica': 'Inalámbrica: llega a festejos y esquinas sin cable',
     'cam.r.dron_afuera': 'Dron al aire libre: apertura de lujo', 'cam.r.dron_adentro': 'Dron bajo techo: casi no puede volar',
     'cam.r.lenta_repe': 'Combo: súper lenta + repeticiones', 'cam.r.lenta_fuera': 'Súper lenta fuera de su sitio: se desperdicia',
@@ -401,6 +403,8 @@
     'msg.col.camara_repetida': '{item} está en dos posiciones a la vez.',
     'msg.col.imposible': '{item} no se puede poner en «{pos}».',
     'msg.col.operador': 'El operador elegido para {item} no puede manejarla (o ya maneja otra).',
+    'msg.col.transmisor': 'No te queda un transmisor inalámbrico para {item}. Lleva otro en Equipos o deja una cámara con cable.',
+    'msg.col.sin_tx': '{item} no se puede poner sin cable.',
     'msg.col.punto': '{item} no puede ir en {zona}.',
     'msg.col.grua_alto': 'La grúa no cabe en {zona}: necesita piso firme y espacio para el brazo.',
 
@@ -421,16 +425,18 @@
     'toma.mini_arco_izq': 'Detrás del arco izquierdo (minicámara)', 'toma.mini_arco_der': 'Detrás del arco derecho (minicámara)',
     'cam.n.contrario': 'Lado contrario: solo para repeticiones/VAR o bancos, no para el juego en vivo.',
     'cam.n.mini': 'Minicámara fija en la red (de acción o POV): no necesita operador y da el gol desde adentro del arco.',
+    'cam.n.libre': 'Cámara tuya, además de las que pide el evento: ponla donde quieras, lejos de las otras, para dar un ángulo nuevo.',
     'cam.n.comprar': 'No llevas una minicámara. Hay en la Bodega: {item}.',
     'cam.r.var': 'Contracampo + repeticiones: otro ángulo para el VAR y las jugadas dudosas',
     'cam.r.var_solo': 'Contracampo sin operador de repeticiones: se usa poco',
+    'cam.r.libre': 'Tus cámaras extra: más ángulos',
     'cam.r.bancos': 'Bancos y cambios: técnicos, cuarto árbitro y tablero de cambios',
     'cam.r.mini_arco': 'Minicámara en el arco: el gol desde la red',
     'cam.z.red': 'el arco (ahí solo va una minicámara)',
     'inc.toma_combo.t.gol': '⚽ ¡Gol! La minicámara en la red lo capta desde adentro del arco.',
     'cam.o.pilar': 'un pilar', 'cam.o.columna': 'una columna', 'cam.o.torre': 'la torre de sonido', 'cam.o.parlante': 'un parlante', 'cam.o.bancas': 'las bancas',
     // Qué falta en una toma clave (la lista de tomas del plano)
-    'cam.p.sin_cam': 'Falta una cámara', 'cam.p.lente': 'Acércate o usa lente largo', 'cam.p.tapada': 'Algo tapa la vista: muévela',
+    'cam.p.sin_cam': 'Falta una cámara', 'cam.p.repetida': 'Está pegada a otra cámara: aléjala para dar otro ángulo', 'cam.p.lente': 'Acércate o usa lente largo', 'cam.p.tapada': 'Algo tapa la vista: muévela',
     'cam.p.angulo': 'Desde ahí no se ve bien: ponla de frente a la toma', 'cam.p.cerca': 'Aléjala para que entre todo',
     'cam.p.eje': 'Pásala al lado de la principal', 'cam.p.operador': 'Nadie la maneja', 'cam.p.tipo': 'No es la cámara ideal: {ideal}',
     'cam.p.bajo': 'Súbela a una zona alta', 'cam.p.publico': 'Súbela a la torre o usa una de mano',
@@ -988,8 +994,8 @@
     'item.enc_liveyou_solo_pro.nombre': "LiveYou Solo PRO (bonding)", 'item.enc_liveyou_solo_pro.desc': "Bonding de 6 conexiones en 4K. Necesita suscripción mensual.",
     'item.enc_liveyou_lu900.nombre': "LiveYou LU900 (8 módems, 4 cámaras)", 'item.enc_liveyou_lu900.desc': "8 módems 5G y hasta 4 cámaras a la vez por celular. Calidad de canal de TV.",
     'item.router4g.nombre': "Hotspot 5G NetGir M7", 'item.router4g.desc': "Internet de respaldo por chip celular de otra operadora.",
-    'item.tx_hollyband_marte_4k.nombre': "Hollyband Marte 4K (video inalámbrico)", 'item.tx_hollyband_marte_4k.desc': "La cámara se mueve sin cable hasta 135 m. Retraso de 0,06 s.",
-    'item.tx_terradek_rayo_6.nombre': "Terradek Rayo 6 LT 750", 'item.tx_terradek_rayo_6.desc': "Video inalámbrico sin retraso (<1 ms) hasta 230 m. Para estabilizador corporal y cámara de ring.",
+    'item.tx_hollyband_marte_4k.nombre': "Hollyband Marte 4K (video inalámbrico)", 'item.tx_hollyband_marte_4k.desc': "La cámara se mueve sin cable hasta 135 m. Retraso de 0,06 s. Lleva uno por cámara y actívalo en Cámaras: toca la cámara y elige «Sin cable».",
+    'item.tx_terradek_rayo_6.nombre': "Terradek Rayo 6 LT 750", 'item.tx_terradek_rayo_6.desc': "Video inalámbrico sin retraso (<1 ms) hasta 230 m. Para estabilizador corporal y cámara de ring. Uno por cámara: actívalo en Cámaras con «Sin cable».",
     'item.fib_conversor_sdi_fibra.nombre': "Par de conversores SDI-fibra", 'item.fib_conversor_sdi_fibra.desc': "Lleva la señal SDI kilómetros por fibra: cámaras lejos del control.",
     'item.fib_cable_smpte_100m.nombre': "Cable híbrido de fibra SMPTE 100 m", 'item.fib_cable_smpte_100m.desc': "Lleva video, energía e intercom a la cámara de sistema. Si se pisa o se dobla, adiós cámara.",
     'item.ups.nombre': "APZ VoltGuard 1500 VA", 'item.ups.desc': "Unos 10-20 minutos para switcher y encoder si se va la luz.",
@@ -1938,6 +1944,7 @@
     grua:     fila([0.2, 0.1, 0.1, 0.2, 0.35, 0.4, 0.45, 0.5, 0.45, 0.5, 0.45, 0.3, 0.2, 0.6, 1, 0.8, 0.5]),
     pov:      fila([0.4, 0.5, 0.9, 0.7, 0.3, 0.3, 0.4, 0.3, 0.3, 0.7, 0.2, 0.2, 1, 0, 0.1, 0.1, 0.1]),
     movil:    fila([0.7, 1, 0.8, 1, 0.55, 0.5, 0.1, 0.5, 0.35, 0, 0.1, 0.1, 0.5, 0, 0, 0, 0]),
+    libre:    fila([0.8, 0.65, 0.65, 0.7, 0.9, 1, 1, 1, 1, 1, 1, 0.8, 0.65, 0, 0.9, 0, 0.8]),
     riel:     fila([0.25, 0.2, 0.2, 0.3, 0.45, 0.5, 0.4, 0.55, 0.5, 0.4, 0.45, 0.3, 0.3, 0.2, 0.6, 0.5, 1]),
   };
 
@@ -1952,6 +1959,8 @@
      (deportes): las cámaras de la toma principal y las cerradas deben quedar del mismo lado. */
   const AIRE = ['dron', 'aerea'];
   const DE_MANO = ['mano', 'bolsillo', 'mini', 'dron', 'aerea'];
+  // Zonas donde estorba o no llega un cable: entran las cámaras que se llevan en la mano y van sin cable (transmisor)
+  const SIN_CABLE = ['mano', 'bolsillo', 'cine'];
   const EN_ESCENA = ['mano', 'bolsillo', 'mini', 'ptz', 'cine', 'dron', 'aerea'];
   // Fútbol (28-oct, el dueño: "hay cómo poner las mini atrás del arco"): la red de cada arco. Ahí solo va una minicámara
   // (de acción o POV, fija y sin operador) o algo que vuela; `abre` = dentro de esta zona no cuenta el bloqueo de la cancha.
@@ -1972,14 +1981,14 @@
       boxeo: { centro: [180, 124], eje: 'h', libres: [[100, 236], [260, 236], [24, 124], [336, 124], [100, 18], [260, 18], [24, 236], [24, 18]], zonas: [
         { k: 'ring', t: 'bloqueo', r: [122, 66, 116, 116], deja: ['mini', 'dron', 'aerea'] },
         { k: 'mesa', t: 'bloqueo', r: [128, 190, 104, 9], deja: ['mini', 'dron', 'aerea'] },
-        { k: 'pasillo', t: 'bloqueo', s: [330, 22, 240, 70, 6], deja: DE_MANO },
+        { k: 'pasillo', t: 'bloqueo', inal: SIN_CABLE, s: [330, 22, 240, 70, 6], deja: DE_MANO },
         { k: 'tribuna', t: 'alto', r: [70, 4, 220, 30] }, { k: 'tribuna', t: 'alto', r: [70, 214, 220, 44] },
         { k: 'tribuna', t: 'alto', r: [4, 44, 54, 160] }, { k: 'tribuna', t: 'alto', r: [302, 44, 54, 160] }] },
       lucha: { centro: [180, 124], eje: 'h', libres: [[100, 236], [260, 236], [24, 124], [336, 124], [100, 18], [260, 18], [24, 236], [24, 18]], zonas: [
         { k: 'ring', t: 'bloqueo', r: [122, 66, 116, 116], deja: ['mini', 'dron', 'aerea'] },
         { k: 'mesa', t: 'bloqueo', r: [128, 190, 104, 9], deja: ['mini', 'dron', 'aerea'] },
         { k: 'escenario', t: 'bloqueo', r: [150, 4, 60, 22], deja: EN_ESCENA },
-        { k: 'pasillo', t: 'bloqueo', r: [172, 26, 16, 40], deja: DE_MANO },
+        { k: 'pasillo', t: 'bloqueo', inal: SIN_CABLE, r: [172, 26, 16, 40], deja: DE_MANO },
         { k: 'tribuna', t: 'alto', r: [70, 4, 78, 30] }, { k: 'tribuna', t: 'alto', r: [212, 4, 78, 30] }, { k: 'tribuna', t: 'alto', r: [70, 214, 220, 44] },
         { k: 'tribuna', t: 'alto', r: [4, 44, 54, 160] }, { k: 'tribuna', t: 'alto', r: [302, 44, 54, 160] }] },
       concierto: { centro: [180, 72], libres: [[140, 200], [220, 200], [60, 150], [300, 200], [40, 110], [320, 96]], zonas: [
@@ -1988,32 +1997,32 @@
         { k: 'foh', t: 'alto', r: [156, 180, 48, 32] }, { k: 'foh', t: 'obstaculo', o: 'torre', r: [160, 184, 40, 26] },
         { k: 'publico', t: 'gente', r: [14, 100, 332, 160] }] },
       misa: { centro: [180, 40], libres: [[100, 200], [260, 200], [100, 150], [266, 50], [96, 52]], zonas: [
-        { k: 'fuera', t: 'bloqueo', r: [0, 0, 84, 264], deja: ['dron'] }, { k: 'fuera', t: 'bloqueo', r: [276, 0, 84, 264], deja: ['dron'] },
+        { k: 'fuera', t: 'bloqueo', inal: SIN_CABLE, r: [0, 0, 84, 264], deja: ['dron'] }, { k: 'fuera', t: 'bloqueo', inal: SIN_CABLE, r: [276, 0, 84, 264], deja: ['dron'] },
         { k: 'presbiterio', t: 'bloqueo', r: [140, 8, 80, 40], deja: ['ptz', 'mini', 'dron'] },
-        { k: 'pasillo', t: 'bloqueo', r: [170, 66, 20, 168], deja: DE_MANO },
+        { k: 'pasillo', t: 'bloqueo', inal: SIN_CABLE, r: [170, 66, 20, 168], deja: DE_MANO },
         { k: 'coro', t: 'alto', r: [86, 236, 188, 20] },
         { k: 'pilar', t: 'obstaculo', o: 'pilar', c: [91, 112, 5] }, { k: 'pilar', t: 'obstaculo', o: 'pilar', c: [91, 172, 5] },
         { k: 'pilar', t: 'obstaculo', o: 'pilar', c: [269, 112, 5] }, { k: 'pilar', t: 'obstaculo', o: 'pilar', c: [269, 172, 5] }] },
       boda: { centro: [180, 54], libres: [[40, 230], [320, 240], [40, 60], [320, 140], [100, 246], [260, 246]], zonas: [
-        { k: 'novios', t: 'bloqueo', r: [158, 36, 44, 26], deja: ['mini', 'mano', 'bolsillo', 'dron', 'aerea'] },
-        { k: 'pasillo', t: 'bloqueo', r: [170, 66, 20, 186], deja: DE_MANO }] },
+        { k: 'novios', t: 'bloqueo', inal: SIN_CABLE, r: [158, 36, 44, 26], deja: ['mini', 'mano', 'bolsillo', 'dron', 'aerea'] },
+        { k: 'pasillo', t: 'bloqueo', inal: SIN_CABLE, r: [170, 66, 20, 186], deja: DE_MANO }] },
       graduacion: { centro: [180, 36], libres: [[40, 230], [320, 240], [40, 60], [320, 140], [100, 246], [260, 246]], zonas: [
         { k: 'escenario', t: 'bloqueo', r: [64, 8, 232, 52], deja: EN_ESCENA },
-        { k: 'pasillo', t: 'bloqueo', r: [172, 66, 16, 124], deja: DE_MANO }, { k: 'pasillo', t: 'bloqueo', r: [172, 218, 16, 38], deja: DE_MANO },
+        { k: 'pasillo', t: 'bloqueo', inal: SIN_CABLE, r: [172, 66, 16, 124], deja: DE_MANO }, { k: 'pasillo', t: 'bloqueo', inal: SIN_CABLE, r: [172, 218, 16, 38], deja: DE_MANO },
         { k: 'tarima', t: 'alto', r: [156, 192, 48, 24] },
         { k: 'columna', t: 'obstaculo', o: 'columna', c: [72, 112, 6] }, { k: 'columna', t: 'obstaculo', o: 'columna', c: [288, 112, 6] }] },
       prensa: { centro: [180, 30], libres: [[40, 230], [320, 240], [40, 60], [320, 140], [100, 246], [260, 246]], zonas: [
         { k: 'mesa', t: 'bloqueo', r: [100, 18, 160, 22], deja: ['mini', 'ptz'] },
-        { k: 'pasillo', t: 'bloqueo', r: [168, 66, 24, 120], deja: DE_MANO },
+        { k: 'pasillo', t: 'bloqueo', inal: SIN_CABLE, r: [168, 66, 24, 120], deja: DE_MANO },
         { k: 'tarima', t: 'alto', r: [96, 192, 168, 44] }] },
       marca: { centro: [180, 58], libres: [[300, 240], [60, 244], [300, 110], [20, 120], [110, 160]], zonas: [
         { k: 'escenario', t: 'bloqueo', r: [48, 8, 264, 88], deja: EN_ESCENA }] },
       autos: { centro: [180, 58], libres: [[300, 240], [60, 244], [300, 110], [20, 120], [110, 160]], zonas: [
         { k: 'auto', t: 'bloqueo', c: [180, 56, 30], deja: ['mini', 'dron', 'aerea'] },
         { k: 'escenario', t: 'bloqueo', r: [48, 8, 264, 88], deja: EN_ESCENA },
-        { k: 'pista', t: 'bloqueo', r: [316, 6, 38, 252], deja: AIRE }] },
+        { k: 'pista', t: 'bloqueo', inal: SIN_CABLE, r: [316, 6, 38, 252], deja: AIRE }] },
       calle: { centro: [154, 90], libres: [[60, 112], [250, 156], [300, 92], [40, 172], [200, 178]], zonas: [
-        { k: 'edificio', t: 'bloqueo', r: [6, 6, 348, 72], deja: ['dron'] }, { k: 'edificio', t: 'bloqueo', r: [6, 186, 348, 72], deja: ['dron'] }] },
+        { k: 'edificio', t: 'bloqueo', inal: SIN_CABLE, r: [6, 6, 348, 72], deja: ['dron'] }, { k: 'edificio', t: 'bloqueo', inal: SIN_CABLE, r: [6, 186, 348, 72], deja: ['dron'] }] },
     },
     // Lugar (dibujo) de cada evento y las marcas de piso de sus tomas
     eventos: {

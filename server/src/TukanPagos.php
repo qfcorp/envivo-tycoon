@@ -69,6 +69,15 @@ final class TukanPagos
     }
 
     /**
+     * ¿Tukán Pagos dice AHORA que está en sandbox? Para marcar la compra como de prueba. Se pregunta sin caché y, si no contesta,
+     * es false: ante la duda la compra cuenta como venta (nunca se esconde dinero de verdad).
+     */
+    private static function enPruebas(): bool
+    {
+        try { return (self::pedir('GET', '/api/v1/planes', null, 4)['plux'] ?? '') === 'sandbox'; } catch (\Throwable) { return false; }
+    }
+
+    /**
      * Crea (o reutiliza: misma referencia y mismo monto = mismo cobro) el cobro de la compra y devuelve la url de pago.
      * $comprador: nombre, correo, documento (opcional). Lanza Fallo 502 si Tukán Pagos no responde.
      */
@@ -130,6 +139,7 @@ final class TukanPagos
             }
             if ($c['estado'] === 'pagado') return 'ya_pagado';
             $resp = 'Tukán Pagos: cobro ' . (int) ($cobro['id'] ?? 0) . ' aprobado' . (isset($cobro['plux_transaccion']) ? ' · Plux ' . mb_substr((string) $cobro['plux_transaccion'], 0, 60) : '');
+            if (self::enPruebas()) $quien = 'Tukán Pagos (PRUEBAS)' . mb_substr($quien, mb_strlen('Tukán Pagos'));
             return Compras::aprobar($id, $quien, $tx, $resp) ? 'pagado' : 'ya_pagado';
         }
         if ($estado === 'rechazado') {

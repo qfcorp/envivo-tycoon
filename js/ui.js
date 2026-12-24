@@ -1248,7 +1248,7 @@
   // Contrato internacional en la tarjeta: requisitos armados de nuevo (en el idioma actual) con todo tu personal y equipo
   function intlVista(c) {
     if (!c || !c.internacional || !G.requisitosInternacional) return c;
-    try { return Object.assign({}, c, { requisitos: G.requisitosInternacional(S, c, S.staff.map((p) => p.id), S.equip.filter((e) => !G.equipoOcupado(S, e, c)).map((e) => e.id)).map((r) => Object.assign({}, r, { texto: TL(r.texto) })) }); } catch (e) { return c; }
+    try { return Object.assign({}, c, { requisitos: G.requisitosInternacional(S, c, S.staff.map((p) => p.id), S.equip.map((e) => e.id)).map((r) => Object.assign({}, r, { texto: TL(r.texto) })) }); } catch (e) { return c; }
   }
   /* Estrellas esperadas de cada oferta con lo que tienes (lo que propone "Elegir lo mejor"), la recomendada y lo que falta
      para hacerla bien (auditoría 13-nov: el jugador nuevo tomaba ofertas imposibles y veía caer su fama). Mismo cálculo que
@@ -1268,7 +1268,7 @@
     return `<div class="of-est small" data-of-est="${e.stars}">${rec ? `<span class="tag green of-rec">${I('check', 'sm')}${T('of.recomendado')}</span>` : ''}
       <span class="of-esp">${T('of.esperado')} ${estrellasHtml(e.stars)}</span>${!e.puede ? `<span class="of-no-t">${T('of.no_puedes')}</span>` : ''}${falta}</div>`;
   }
-  // Clientes que quieren rentar tu estudio (js/renta_estudio.js)
+  // Clientes que quieren grabar en tu estudio (js/renta_estudio.js)
   const rentaTira = () => { try { return window.RentaEstudio ? window.RentaEstudio.tira(ctxInicio()) : ''; } catch (e) { return ''; } };
   function renderClientes() {
     const tHoy = turnoHoy();
@@ -1749,7 +1749,6 @@
   }
 
   // Tarjeta de un equipo tuyo (Bodega → Mis equipos)
-  const enEstudioTag = (cls) => ` <span class="rent ${cls || ''}">${I('rec', 'sm')}${esc(window.RentaEstudio ? window.RentaEstudio.t('chip') : '')}</span>`;
   function miEquipoCard(e) {
     const it = G.CATALOG[e.type] || { name: e.type, desc: '' };
     const r = rar(e.type);
@@ -1765,16 +1764,16 @@
       <button class="btn sm" data-act="sell" data-id="${e.id}">${T('bodega.cancelar_alquiler', { m: M(G.sellPrice(e)) })}</button></div>`;
     }
     const delSrv = !!(Pm && Pm.exclusivoDelServidor && Pm.exclusivoDelServidor(e));
-    const rgo = enRiesgo(e), oc = G.equipoOcupado(S, e);
+    const rgo = enRiesgo(e);
     return `<div class="card gear rf r-${r.key} ${it.exclusivo ? 'exq-mia' : ''} ${rgo ? 'worn' + (e.condition < 25 ? ' dn-rojo' : '') : ''}" data-eq="${e.id}">
       <div class="row between">${rtag(e.type)}<span class="row" style="gap:0">${e.serie ? `<span class="num small muted">#${String(e.serie).padStart(4, '0')}</span>` : ''}${infoBtn(e.type)}</span></div>
-      <div class="art">${itemArt(e.type, 110)}${rgo ? `<span class="dn-chip">${I('wrench', 'sm')}${T('danos.chip')}</span>` : ''}${oc ? enEstudioTag('rentov') : ''}</div>
+      <div class="art">${itemArt(e.type, 110)}${rgo ? `<span class="dn-chip">${I('wrench', 'sm')}${T('danos.chip')}</span>` : ''}</div>
       <div class="nm">${esc(nmE(e))}</div>${usoHtml(e.type)}
       <div class="grow2"></div>
       <div class="cond"><span>${T('bodega.estado')}</span><b class="num ${e.condition < 40 ? 'neg' : ''}">${e.condition}%</b></div>${condBar(e.condition)}
       <div class="row2">
         <button class="btn sm ${rgo ? 'dn-rep' : ''}" data-act="repair" data-id="${e.id}" ${rc <= 0 ? 'disabled' : ''}>${I('wrench', 'sm')}${rc > 0 ? M(rc) : T('bodega.nuevo')}</button>
-        ${it.premium || delSrv ? `<button class="btn sm" disabled>${delSrv ? T('bodega.ex_mercado') : T('bodega.no_se_vende')}</button>` : `<button class="btn sm" data-act="sell" data-id="${e.id}" ${oc ? 'disabled' : ''}>${T('bodega.vender', { m: M(G.sellPrice(e)) })}</button>`}</div></div>`;
+        ${it.premium || delSrv || e.regalo ? `<button class="btn sm" disabled>${delSrv ? T('bodega.ex_mercado') : T('bodega.no_se_vende')}</button>` : `<button class="btn sm" data-act="sell" data-id="${e.id}">${T('bodega.vender', { m: M(G.sellPrice(e)) })}</button>`}</div></div>`;
   }
   // Tienda de equipos: lo que se ve con la categoría, la búsqueda y el orden elegidos
   function shopHtml(cats, llena, maxEq) {
@@ -2746,7 +2745,7 @@
     if (prep && Array.isArray(prep.col)) prep.tocada = true;
     if (!prep || !prep.tocada) return;
     const d = leerPreps();
-    d[c.id] = { f: firmaPrep(c), t: Date.now(), staff: [...prep.staff], equip: [...prep.equip], staffV: S.staff.map((p) => p.id), equipV: S.equip.filter((e) => !G.equipoOcupado(S, e, c)).map((e) => e.id), col: prep.col, paso: prep.paso, cat: prep.cat };
+    d[c.id] = { f: firmaPrep(c), t: Date.now(), staff: [...prep.staff], equip: [...prep.equip], staffV: S.staff.map((p) => p.id), equipV: S.equip.map((e) => e.id), col: prep.col, paso: prep.paso, cat: prep.cat };
     Object.keys(d).sort((a, b) => (d[b].t || 0) - (d[a].t || 0)).slice(12).forEach((k) => { delete d[k]; });
     lsSet(LS_PREP, d);
   }
@@ -2774,7 +2773,7 @@
       const m = new Set(marcados), v = new Set(vistos), g = new Set(sugeridos);
       return new Set(lista.filter((x) => (v.has(x.id) ? m.has(x.id) : g.has(x.id))).map((x) => x.id));
     };
-    prep = { id: contractId, staff: elegir(S.staff, antes.staff, antes.staffV, sug.staffIds), equip: elegir(S.equip.filter((e) => !G.equipoOcupado(S, e, c)), antes.equip, antes.equipV, sug.equipIds),
+    prep = { id: contractId, staff: elegir(S.staff, antes.staff, antes.staffV, sug.staffIds), equip: elegir(S.equip, antes.equip, antes.equipV, sug.equipIds),
       paso: antes.paso, cat: antes.cat, tocada: !!antes.staff,
       // col: plan de cámaras a mano ([{ p, e, o }]) o null = automático; selCam / selPos: lo que está tocado en el plano
       col: antes.col || null, selCam: null, selPos: null };
@@ -2795,6 +2794,13 @@
     let listas;
     try { listas = new Set(G.cameraPlan(S, c, [...prep.equip], [...prep.staff]).camaras.map((x) => x.equipId)); } catch (e) { return null; }
     prep.col = prep.col.filter((x) => listas.has(x.e)).map((x) => (x.o > 0 && !prep.staff.has(x.o) ? Object.assign({}, x, { o: undefined }) : x));   // la cámara sigue donde la pusiste; la maneja otra persona
+    // Si ya no llevas tantos transmisores, las que sobran vuelven al cable (y a su marca, si ahí solo se podía sin cable)
+    let tx = S.equip.filter((q) => prep.equip.has(q.id) && G.CATALOG[q.type] && G.CATALOG[q.type].subtipo === 'tx_video').length;
+    prep.col.forEach((x, i) => {
+      if (x.w !== 1 || tx-- > 0) return;
+      const z = Object.assign({}, x); delete z.w; prep.col[i] = z;
+      if (!colValida(c, [z]).ok) sinXY(z);
+    });
     return prep.col;
   }
   const colValida = (c, col) => (G.validarColocacion ? G.validarColocacion(S, c, [...prep.equip], [...prep.staff], col) : { ok: true });
@@ -2816,6 +2822,11 @@
   }
   /* Cámaras libres: mover la cámara e al sitio (x, y)% del plano. Si ya tiene toma, la conserva; si viene de la bandeja,
      toma la toma libre donde más rinde desde ahí. Devuelve la colocación o { error } con el motivo (sitio prohibido...) */
+  // El mismo plan con la cámara e sin cable (si queda un transmisor y con eso el sitio sirve); null si no
+  function colSinCable(c, col, e) {
+    const k = col.map((z) => (z.e === e ? Object.assign({}, z, { w: 1 }) : z));
+    return col.some((z) => z.e === e && z.w !== 1) && colValida(c, k).ok ? k : null;
+  }
   function colMover(c, e, x, y) {
     const base = (Array.isArray(prep.col) ? prep.col : autoCol(c)).map((z) => Object.assign({}, z));
     const g = G.camGeo ? G.camGeo(c) : null;
@@ -2825,20 +2836,21 @@
       const m = marca(yo.p);
       if (m && m.nx === x && m.ny === y) sinXY(yo); else { yo.x = x; yo.y = y; }
       const v = colValida(c, base);
-      return v.ok ? base : { error: v.msg };
+      return v.ok ? base : colSinCable(c, base, e) || { error: v.msg };
     }
     const ocupadas = new Set(base.map((z) => z.p));
     let pos = [];
     try { pos = G.cameraPlan(S, c, [...prep.equip], [...prep.staff], base).positions.filter((p) => !ocupadas.has(p.key)); } catch (err) { pos = []; }
+    { const l1 = pos.find((p) => p.libre); pos = pos.filter((p) => !p.libre || p === l1); }   // las cámaras propias vacías son iguales: basta probar una
     if (!pos.length) return { error: PE ? PE.T('pe.ed.lleno') : '' };
     const staff = S.staff.filter((p) => prep.staff.has(p.id)), equip = S.equip.filter((q) => prep.equip.has(q.id));
     let mejor = null, mq = -Infinity, error = null;
     pos.forEach((p) => {
       const m = marca(p.key);
-      const k = base.concat([m && m.nx === x && m.ny === y ? { p: p.key, e } : { p: p.key, e, x, y }]);
+      let k = base.concat([m && m.nx === x && m.ny === y ? { p: p.key, e } : { p: p.key, e, x, y }]);
       const v = colValida(c, k);
-      if (!v.ok) { if (!error) error = v.msg; return; }
-      const q = crudoQ(G.computeQuality(S, c, staff, equip, k)) - (p.opcional ? 0.5 : 0);
+      if (!v.ok) { k = colSinCable(c, k, e); if (!k) { if (!error) error = v.msg; return; } }
+      const q = crudoQ(G.computeQuality(S, c, staff, equip, k)) - (p.libre ? 0.3 : p.opcional ? 0.5 : 0);   // a igual calidad, tu cámara extra (además la paga el cliente)
       if (q > mq) { mq = q; mejor = k; }
     });
     return mejor || { error };
@@ -2856,10 +2868,12 @@
     return { x: r(q.x, vb.width), y: r(q.y, vb.height) };
   }
   function camMoverA(c, e, x, y) {
+    const teniaW = (Array.isArray(prep.col) ? prep.col : []).some((z) => z.e === e && z.w === 1);
     const r = colMover(c, e, x, y);
     if (Array.isArray(r)) {
       prep.col = r;
       const yo = r.find((z) => z.e === e);
+      if (yo && yo.w === 1 && !teniaW && PE) toast(PE.T('pe.w.sola'));
       prep.selCam = null; prep.selPos = yo ? yo.p : null;
       snd.play('tap');
       return true;
@@ -3005,6 +3019,14 @@
       yo.o = id > 0 ? id : 0;
       if (camAplicar(c, col)) snd.play('tap');
       foco = `[data-pe-act="op"][data-k="${k}"][data-id="${id}"]`;
+    } else if (a === 'inal') {
+      const col = (Array.isArray(prep.col) ? prep.col : autoCol(c)).map((x) => Object.assign({}, x));
+      const yo = col.find((x) => x.p === k);
+      if (!yo) return;
+      yo.w = id ? 1 : 0;
+      if (!id && !colValida(c, col).ok) sinXY(yo);   // con cable no puede quedarse en ese sitio: vuelve a su marca
+      if (camAplicar(c, col)) { prep.selCam = null; prep.selPos = k; snd.play('tap'); }
+      foco = `[data-pe-act="inal"][data-id="${id}"]`;
     } else if (a === 'cerrar') {
       prep.selPos = null; prep.selCam = null;
     }
@@ -3206,9 +3228,7 @@
       const sirven = rq ? G.opcionesDependencia(rq) : [];
       const lentes = S.equip.filter((e) => /^lente_/.test((G.CATALOG[e.type] || {}).subtipo || ''));
       if (sirven.length > 1 || (sirven.length && !falta)) h += `<div class="small camav-t">${T('prep.lente_sirven', { que: sirven.map((k) => esc(itemName(k))).join(', ') })}</div>`;
-      const enRenta = lentes.find((e) => sirven.includes(e.type) && G.equipoOcupado(S, e, contratoPrep()));
-      if (enRenta) h += `<div class="small muted">${esc(window.RentaEstudio ? window.RentaEstudio.t('ocupado_msg', { item: nmE(enRenta) }) : T('prep.lente_ocupado'))}</div>`;
-      else if (lentes.some((e) => sirven.includes(e.type))) h += `<div class="small muted">${T('prep.lente_ocupado')}</div>`;
+      if (lentes.some((e) => sirven.includes(e.type))) h += `<div class="small muted">${T('prep.lente_ocupado')}</div>`;
       else if (lentes.length) h += `<div class="small muted">${T('prep.lente_otros')}</div>`;
     }
     return falta + h;
@@ -3219,7 +3239,7 @@
     if (c && G.cameraPlan) {
       try {
         const sel = new Set((equip || []).map((e) => e.id));
-        const todo = G.cameraPlan(S, c, S.equip.filter((e) => !G.equipoOcupado(S, e, c)).map((e) => e.id), prep ? [...prep.staff] : undefined);
+        const todo = G.cameraPlan(S, c, S.equip.map((e) => e.id), prep ? [...prep.staff] : undefined);
         (todo.bloqueados || []).forEach((b) => { if (!sel.has(b.equipId) && !bl.some((x) => x.equipId === b.equipId || (x.tipo === b.tipo && x.motivo === b.motivo))) bl.push(b); });
       } catch (err) { /* sin plan */ }
     }
@@ -3446,11 +3466,10 @@
       return `<button type="button" class="catchip ${k.key === f ? 'on' : ''}" aria-pressed="${k.key === f}" data-act="prep-cat" data-k="${esc(k.key)}">${k.icon ? I(k.icon, 'sm') : ''}<span>${esc(k.key === 'todo' ? k.nombre : TL(k.nombre || k.name || k.key))}</span><b>${N(n)}</b></button>`; }).join('')}</div>` : '';
     const equipList = S.equip.map((e) => {
       const it = G.CATALOG[e.type] || { name: e.type };
-      const oc = G.equipoOcupado(S, e, c);   // rentado en tu estudio (js/renta_estudio.js)
-      return `<label class="pick ${prep.equip.has(e.id) ? 'sel' : ''} ${oc ? 'ocupado' : ''}" data-cat="${esc(catDe(e))}" ${f !== 'todo' && catDe(e) !== f ? 'hidden' : ''}>
-        <input type="checkbox" id="eq-${e.id}" data-act="tog-equip" data-id="${e.id}" ${prep.equip.has(e.id) ? 'checked' : ''} ${oc ? 'disabled' : ''}>
+      return `<label class="pick ${prep.equip.has(e.id) ? 'sel' : ''}" data-cat="${esc(catDe(e))}" ${f !== 'todo' && catDe(e) !== f ? 'hidden' : ''}>
+        <input type="checkbox" id="eq-${e.id}" data-act="tog-equip" data-id="${e.id}" ${prep.equip.has(e.id) ? 'checked' : ''}>
         ${itemArt(e.type, 44, 'mini')}
-        <div class="grow" style="min-width:0"><b>${esc(nmE(e))}</b> ${rtag(e.type)}${oc ? enEstudioTag() : ''}${it.alquiler ? ` <span class="rent">${T('bodega.alquiler')}</span>` : ''}${infoBtn(e.type)}${usoHtml(e.type, 'pkuso')}${it.alquiler ? '' : condBar(e.condition) + prepDano(e)}</div>
+        <div class="grow" style="min-width:0"><b>${esc(nmE(e))}</b> ${rtag(e.type)}${it.alquiler ? ` <span class="rent">${T('bodega.alquiler')}</span>` : ''}${infoBtn(e.type)}${usoHtml(e.type, 'pkuso')}${it.alquiler ? '' : condBar(e.condition) + prepDano(e)}</div>
         <span class="num small ${e.condition < 40 ? 'neg' : 'muted'}">${it.alquiler ? '' : e.condition + '%'}</span></label>`;
     }).join('');
     const auto = `<button class="btn sm pp-auto" data-act="auto">${I('sparkle', 'sm')}${T('prep.auto')}</button>`;
@@ -3808,7 +3827,7 @@
       ${dd ? fijosRes(r, dd, gastoDesg, sgn) : ''}
       <details class="res-cuentas" id="resCuentas"><summary>${T('res.ver_cuentas')}</summary>
       <table>
-        <tr><td>${T('res.pago_cliente')}</td><td class="up">+${M(r.pay)}</td></tr>
+        <tr><td>${T('res.pago_cliente')}${r.bonoCamaras ? `<div class="small muted" id="resBonoCam" style="font-size:11.5px">${T('res.bono_camaras', { n: r.camarasExtra, m: M(r.bonoCamaras) })}</div>` : ''}</td><td class="up">+${M(r.pay)}</td></tr>
         <tr><td>${T('res.sueldos')}</td><td class="down">-${M(r.wages)}</td></tr>
         ${r.travelCost ? `<tr><td>${T('res.viaje')}</td><td class="down">-${M(r.travelCost)}</td></tr>` : ''}
         ${window.Movilizacion ? window.Movilizacion.filaResultado(r, M) : ''}

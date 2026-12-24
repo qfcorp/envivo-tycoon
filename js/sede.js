@@ -778,7 +778,7 @@
     const R = AJUSTE.reciclar;
     return s.equip.filter((e) => {
       const it = G.CATALOG[e.type];
-      if (!it || it.alquiler || it.premium || e.starter || G.equipoOcupado(s, e)) return false;
+      if (!it || it.alquiler || it.premium || e.starter) return false;
       return e.condition <= R.gastado || (it.q || 3) <= 2;
     }).map((e) => ({ e, bolsa: botinReciclar(e) }));
   }

@@ -156,6 +156,7 @@ check('Aviso cobro.aprobado firmado y con el monto exacto: se entrega', [200, 'p
 $cA1 = $creditos($jarA);
 check('… créditos entregados (700 o más con bono)', true, $cA1 - $cA0 >= 700);
 check('… quién y transacción en la compra', ['tkp-1', true], [Compras::porId($idCA)['plux_transaccion'], str_contains((string) Compras::porId($idCA)['pagado_por'], 'Tukán Pagos')]);
+check('… en sandbox queda marcada como de prueba (no cuenta como venta)', [true, true], [str_starts_with((string) Compras::porId($idCA)['pagado_por'], 'Tukán Pagos (PRUEBAS) (aviso'), Compras::esPrueba(Compras::porId($idCA))]);
 check('El mismo aviso otra vez (Tukán Pagos reintenta): ya_pagado, sin entregar de nuevo', ['ya_pagado', $cA1], [$aviso($evA)[1]['resultado'] ?? null, $creditos($jarA)]);
 $estadoFalso($idCA, 'aprobado');
 check('Y el regreso después: al juego (?compra=ok) sin entregar de nuevo', ['/?compra=ok', $cA1], [pedir('GET', $APP . '/api/tukanpagos/volver?o=' . $tokA, null, $jarA, [], false)[2], $creditos($jarA)]);

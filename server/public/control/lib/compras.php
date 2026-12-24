@@ -4,7 +4,7 @@ declare(strict_types=1);
 // Pestaña "Compras": filtros, detalle, exportar CSV para la facturación del SRI y reembolso / contracargo.
 defined('ENVIVO_CONTROL') || exit;
 
-use EnVivo\{Auditoria, Catalogo, Control, Db, Fallo};
+use EnVivo\{Auditoria, Catalogo, Compras, Control, Db, Fallo};
 
 const CC_ESTADOS_COMPRA = ['todas' => 'Todas', 'pagado' => 'Pagadas', 'pendiente' => 'Pendientes', 'rechazado' => 'Rechazadas', 'revertido' => 'Revertidas'];
 
@@ -56,8 +56,9 @@ function cc_t_compras(): string
        . '<div class="botones"><button class="btn" type="submit">Filtrar</button><a class="btn btn-sec" id="csv-sri" href="' . e(cc_url(['t' => 'compras', 'csv' => '1'] + $f)) . '">Exportar CSV para el SRI</a></div></form>';
     $filas = cc_compras_consulta($f, 300);
     $sum = ['t' => 0.0, 's' => 0.0, 'i' => 0.0];
-    foreach ($filas as $c) { $sum['t'] += (float) $c['total']; $sum['s'] += (float) $c['subtotal']; $sum['i'] += (float) $c['iva']; }
-    $h .= '<p class="tenue">' . count($filas) . ' compra(s)' . (count($filas) === 300 ? ' (se muestran las 300 más recientes; el CSV trae todas)' : '') . ' · total ' . cc_dinero($sum['t']) . ' · subtotal ' . cc_dinero($sum['s']) . ' · IVA ' . cc_dinero($sum['i']) . '</p>';
+    $pruebas = count(array_filter($filas, Compras::esPrueba(...)));   // se ven en la lista, pero no son ventas: no se suman
+    foreach ($filas as $c) { if (Compras::esPrueba($c)) continue; $sum['t'] += (float) $c['total']; $sum['s'] += (float) $c['subtotal']; $sum['i'] += (float) $c['iva']; }
+    $h .= '<p class="tenue">' . count($filas) . ' compra(s)' . (count($filas) === 300 ? ' (se muestran las 300 más recientes; el CSV trae todas menos las de prueba)' : '') . ' · total ' . cc_dinero($sum['t']) . ' · subtotal ' . cc_dinero($sum['s']) . ' · IVA ' . cc_dinero($sum['i']) . ($pruebas ? ' · ' . $pruebas . ' de prueba sin sumar' : '') . '</p>';
     $h .= cc_tabla(['N°', 'Fecha', 'Estado', 'Producto', 'Total', 'Comprador', 'Cuenta'], array_map(fn($c) => [
         '<a href="' . e(cc_url(['t' => 'compras', 'id' => $c['id']])) . '"><b>' . (int) $c['id'] . '</b></a>', e(cc_fecha($c['pagado_en'] ?? $c['creado'])), cc_estado_compra((string) $c['estado']),
         e(Catalogo::productoCompra((string) $c['producto'])['nombre'] ?? $c['producto']) . cc_chip_canal($c),
@@ -72,7 +73,7 @@ function cc_compra_detalle(int $id): string
     $h = '<p><a href="' . e(cc_url(['t' => 'compras'])) . '">← Compras</a></p>';
     if (!$c) return $h . cc_no_disponible('Compra N° ' . $id, 'No existe.');
     $p = Catalogo::productoCompra((string) $c['producto']);
-    $h .= '<h1 id="detalle-compra">Compra N° ' . $id . ' ' . cc_estado_compra((string) $c['estado']) . '</h1>';
+    $h .= '<h1 id="detalle-compra">Compra N° ' . $id . ' ' . cc_estado_compra((string) $c['estado']) . (Compras::esPrueba($c) ? ' ' . cc_chip('PRUEBA', 'aviso') : '') . '</h1>';
     $datos = [
         'Producto' => ($p['nombre'] ?? $c['producto']) . ' (' . $c['producto'] . ')', 'Total con IVA' => cc_dinero($c['total']), 'Subtotal' => cc_dinero($c['subtotal']), 'IVA' => cc_dinero($c['iva']),
         'Creada' => cc_fecha($c['creado']), 'Pagada' => cc_fecha($c['pagado_en']), 'Pagada por' => $c['pagado_por'] ?? '—', 'Canal' => $c['canal'] ?? 'web_plux',
@@ -150,6 +151,7 @@ function cc_compras_csv(): never
     fwrite($o, "\xEF\xBB\xBF");
     fputcsv($o, ['N° compra', 'Fecha de pago', 'Cédula/RUC comprador', 'Nombre comprador', 'Correo comprador', 'Celular', 'Producto', 'Subtotal', 'IVA', 'Total', 'Estado', 'Canal', 'Transacción', 'Cuenta del jugador'], ';', '"', '');
     foreach (cc_compras_consulta($f, 0) as $c) {
+        if (Compras::esPrueba($c)) continue;   // nadie cobró: no se factura
         $p = Catalogo::productoCompra((string) $c['producto']);
         fputcsv($o, array_map('cc_csv_seguro', [$c['id'], $c['pagado_en'] ? date('Y-m-d H:i', (int) $c['pagado_en']) : '', $c['comprador_cedula'], $c['comprador_nombre'], $c['comprador_email'], $c['comprador_telefono'],
             $p['nombre'] ?? $c['producto'], number_format((float) $c['subtotal'], 2, '.', ''), number_format((float) $c['iva'], 2, '.', ''), number_format((float) $c['total'], 2, '.', ''),
