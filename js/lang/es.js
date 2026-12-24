@@ -194,6 +194,19 @@
     'intl.junior': '{nombre} es Junior: el curso es desde Semi-senior.',
     'intl.faltan_cred': 'Te faltan {n} 💎',
     'intl.curso_hecho': 'Capacitación internacional',
+    // Viajes a otro país con tu unidad móvil
+    'vm.ruta': 'Viaje por tierra a {ciudad} · {km} km de ida', 'vm.ida': 'Ida', 'vm.evento': 'Evento', 'vm.vuelta': 'Vuelta',
+    'vm.dias': '{n} días en total', 'vm.adelanto': 'El cliente te adelanta {a} para el viaje, que cuesta {m}.',
+    'vm.sobra': 'Te quedan {m} para los gastos fijos de esos días.', 'vm.falta': 'Tú pones {m}.', 'vm.costos': 'Ver cada costo del viaje',
+    'vm.combustible': 'Combustible y peajes (vehículos: {n})', 'vm.hotel': 'Hotel (personas: {p}, noches: {n})',
+    'vm.comida': 'Comida (personas: {p}, días: {n})', 'vm.aduana': 'Papeles de aduana y seguro (vehículos: {n})',
+    'vm.bus': 'Bus para quienes no entran en tus vehículos', 'vm.flete': 'Flete de la carga que no entra', 'vm.total': 'Total del viaje',
+    'vm.nota': 'El pago del evento va aparte. El adelanto también cuenta los gastos fijos de los días que estás fuera. Mientras viajas no tomas otros eventos, y la ruta gasta un poco tu móvil.',
+    'vm.intl': 'Internacionales:', 'vm.movil': 'Viajes con tu móvil:', 'vm.hay': 'tienes una oferta en la lista.',
+    'vm.en_dias': 'la próxima oferta llega en unos {n} días.', 'vm.sin_fecha': 'te llamarán cuando tengas más fama.',
+    'vm.cerrado': 'Los eventos internacionales se abren en el capítulo 4 o con {f} de fama (tienes {n}).',
+    'vm.sin_movil': 'compra una unidad móvil en la Tienda y te llamarán de otros países.', 'vm.taller': 'repara tu unidad móvil para que te llamen de otros países.',
+    'vm.res_adelanto': 'Adelanto del viaje', 'vm.res_viaje': 'Viaje con tu unidad móvil',
 
     // Bodega
     'bodega.guardado_vip': 'Equipo VIP: funciona siempre',

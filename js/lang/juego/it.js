@@ -436,6 +436,9 @@
     "log.intl_oferta": "🌎 Offerta internazionale! {cliente} ({pais}) ti offre {monto}. Chiede personale con esperienza internazionale.",
     "log.intl_viaje": "✈️ Hai pagato {monto} tra voli, diarie e permessi per {pais}.",
     "log.intl_ok": "🌎 {cliente} è rimasto soddisfatto. La tua gente ora ha esperienza internazionale.",
+    "log.movil_oferta": "🚚 Ti chiamano da un altro paese! {cliente} ({ciudad}, {pais}) ti offre {monto} per andare con la tua regia mobile: {dias} giorni in totale, e ti anticipa il viaggio.",
+    "log.movil_viaje": "🚚 Sei in viaggio per {ciudad} ({pais}) con la tua regia mobile: {dias} giorni. Il viaggio costa {monto} e il cliente ti ha anticipato {adelanto}.",
+    "req.movil_propia": "La tua regia mobile, in buono stato (quella a noleggio non passa il confine)",
     "log.intl_fallo": "🌎 Il lavoro per {cliente} è andato male e si è saputo all'estero: fama -{n} extra.",
     "log.viajando": "✈️ Giorno di viaggio ({pais}): non puoi prendere altri eventi.",
 

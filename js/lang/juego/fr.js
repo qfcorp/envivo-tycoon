@@ -436,6 +436,9 @@
     "log.intl_oferta": "🌎 Offre internationale ! {cliente} ({pais}) te propose {monto}. Il faut du personnel avec de l'expérience internationale.",
     "log.intl_viaje": "✈️ Tu as payé {monto} de billets, défraiements et autorisations pour {pais}.",
     "log.intl_ok": "🌎 {cliente} est satisfait. Tes gars ont maintenant de l'expérience internationale.",
+    "log.movil_oferta": "🚚 Un autre pays t'appelle ! {cliente} ({ciudad}, {pais}) t'offre {monto} pour venir avec ton car-régie : {dias} jours au total, voyage avancé.",
+    "log.movil_viaje": "🚚 Tu es parti à {ciudad} ({pais}) avec ton car-régie : {dias} jours. Le voyage coûte {monto} et le client t'a avancé {adelanto}.",
+    "req.movil_propia": "Ton propre car-régie en bon état (un car loué ne passe pas la frontière)",
     "log.intl_fallo": "🌎 Le travail pour {cliente} a mal tourné et ça s'est su à l'étranger : renommée -{n} en plus.",
     "log.viajando": "✈️ Jour de voyage ({pais}) : tu ne peux pas prendre d'autres événements.",
 
