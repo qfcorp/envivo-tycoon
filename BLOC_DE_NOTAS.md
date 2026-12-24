@@ -1,3 +1,9 @@
+## Personal y bodega al doble (24 dic 2026) — envivo-v70
+- Pedido de Dimitry. El cupo de personal pasa de **18 a 36** para todos los jugadores (`maxStaff` en `js/logic.js`). La escuela de personal de la sede también da el doble: +2 cada 3 mejoras, tope +6 (`js/sede.js`), o sea **42** como máximo. Vale para las partidas ya empezadas, sin hacer nada.
+- **Bodega:** de **80 a 160** equipos (`maxEquip`); la bodega de la sede da +4 cada 3 mejoras, tope +24, o sea **184** como máximo. Lo comprado con diamantes sigue sin ocupar lugar.
+- No cambian los topes de los modos en línea (Liga y Duelos 12, Copas y Festival 8): los valida el servidor y son iguales para todos.
+- Prueba: `tests/test_cupo_personal.js`.
+
 ## Discord en un solo comando (24 dic 2026)
 - Hecho: `sudo bash /var/www/envivo/discord/instalar.sh` arma el servidor (22 canales para arrancar) y lo conecta con el juego. Solo pide el token del bot. Guía corta: `docs/DISCORD_RAPIDO.md`.
 - **Hecho el 24 dic 2026:** servidor «EN VIVO Tycoon · Oficial» y «EN VIVO Bot» (privado) creados; Dimitry corrió el instalador: 22 canales, roles, mensajes, ícono, invitación y comandos.
@@ -62,7 +68,7 @@ Dimitry eligió hacer todo en orden. Listo:
 - Al 19 dic 2026 había 6 cuentas (3 nuevas en 30 días), 48 instalaciones en 30 días y 0 invitaciones.
 
 
-## Temática de Fin de Año (24 dic 2026) — envivo-v69
+## Temática de Fin de Año (24 dic 2026) — envivo-v73
 - **Qué es:** del **27 de diciembre al 6 de enero** el juego cambia solo de Navidad a Fin de Año: noche azul y dorada, fuegos artificiales, luces, confeti, el letrero «2027» y el año viejo en la vereda. Desde el 1 de enero el saludo dice «¡Feliz Año 2027!» y salen globos. El 7 de enero vuelve el diseño normal. Se repite cada año.
 - Navidad ahora termina el 26 de diciembre. Los eventos especiales de Fin de Año y Reyes no cambian.
 - El jugador la puede apagar en Inicio → ⋯. Está en los 10 idiomas.

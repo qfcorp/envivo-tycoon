@@ -45555,8 +45555,8 @@
       pocas: 2,                  // "pocas ofertas": menos que esto
       llamada: { si: 2, chance: 0.5 }, // al terminar un evento (sin cerrar el día) y con menos de `si` ofertas: a veces llama un cliente
     },
-    maxStaff: 18,                // personas en la productora (contándote a ti)
-    maxEquip: 80,                // equipos en la bodega
+    maxStaff: 36,                // personas en la productora (contándote a ti); 18 hasta envivo-v67
+    maxEquip: 160,               // equipos en la bodega; 80 hasta envivo-v67
     candidates: 5,
     // Gastos fijos de cada día (ver dailyCost)
     daily: {
@@ -50541,8 +50541,8 @@
       topeCalidad: (n) => (n <= 10 ? Math.floor(0.6 * n) : Math.floor(6 + (n - 10) * 0.3)), // +6 al nivel 10, +12 al 30
       gastos: 0.008, gastosMax: 0.15,             // bodega: −0,8 % de gastos fijos por mejora (tope −15 %)
       pago: 0.004, pagoMax: 0.08,                 // oficina comercial: +0,4 % de pago por mejora (tope +8 %)
-      staffCada: 3, staffMax: 3,                  // escuela: +1 lugar de personal cada 3 mejoras
-      equipCada: 3, equipPor: 2, equipMax: 12,    // bodega: +2 lugares de bodega cada 3 mejoras
+      staffCada: 3, staffPor: 2, staffMax: 6,     // escuela: +2 lugares de personal cada 3 mejoras
+      equipCada: 3, equipPor: 4, equipMax: 24,    // bodega: +4 lugares de bodega cada 3 mejoras
       tallerCada: 3, tallerMax: 4, tallerEquipos: 3, // taller: +1 % de estado cada 3 mejoras a los 3 equipos más gastados
     },
   };
@@ -51313,7 +51313,7 @@
       tope: B.topeCalidad(d.nivel),
       gastos: Math.min(B.gastosMax, nv('bodega') * B.gastos),
       pago: Math.min(B.pagoMax, nv('comercial') * B.pago),
-      staff: Math.min(B.staffMax, Math.floor(nv('escuela') / B.staffCada)),
+      staff: Math.min(B.staffMax, Math.floor(nv('escuela') / B.staffCada) * B.staffPor),
       equip: Math.min(B.equipMax, Math.floor(nv('bodega') / B.equipCada) * B.equipPor),
       taller: Math.min(B.tallerMax, Math.floor(nv('bodega') / B.tallerCada)),
     };
@@ -56356,7 +56356,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     try {
       const r = await fetch(ruta, {
         method,
-        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v69', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
+        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v73', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
           canalIOS()),   // app de iPhone (también con ?origen=ios): el servidor rechaza los pagos con dinero real
         credentials: 'same-origin',
         cache: 'no-store',
@@ -57416,9 +57416,9 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
 
   /* ---------- Límites (de la lógica si los exporta) ---------- */
   const BAL = () => G.BALANCE || {};
-  const maxStaff = () => { try { if (G.maxStaff && S) return G.maxStaff(S); } catch (e) { /* abajo */ } return BAL().maxStaff || 18; };
+  const maxStaff = () => { try { if (G.maxStaff && S) return G.maxStaff(S); } catch (e) { /* abajo */ } return BAL().maxStaff || 36; };
   const enBodega = () => { try { if (G.cuentaBodega && S) return G.cuentaBodega(S); } catch (e) { /* abajo */ } return S ? S.equip.length : 0; };
-  const maxEquip = () => { try { if (G.maxEquip && S) return G.maxEquip(S); } catch (e) { /* abajo */ } return BAL().maxEquip || 80; };
+  const maxEquip = () => { try { if (G.maxEquip && S) return G.maxEquip(S); } catch (e) { /* abajo */ } return BAL().maxEquip || 160; };
   // Límite de quiebra: crece con los gastos diarios (G.bankruptLimit); con una lógica vieja, el fijo
   const bankruptAt = () => { try { if (G.bankruptLimit && S) return G.bankruptLimit(S); } catch (e) { /* abajo */ } return typeof BAL().bankruptAt === 'number' ? BAL().bankruptAt : -300; };
   const bkInfo = () => { try { return G.bankruptInfo && S ? G.bankruptInfo(S) : null; } catch (e) { return null; } };
