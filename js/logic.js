@@ -114,7 +114,7 @@
             perDiff: 0.18 },     // en eventos grandes el personal cobra más: +18% por punto de dificultad sobre 1 (jornadas largas, viáticos)
     skillUp: [0, 4, 7, 11, 16],  // eventos para pasar del nivel 1 al 2, del 2 al 3, etc.
     // Ascensos de nivel: eventos trabajados y habilidad mínima
-    promote: { semi_senior: { events: 15, skill: 2 }, senior: { events: 45, skill: 3 }, internacional: { intl: 3, skill: 4 }, wageShare: 0.35 },
+    promote: { semi_senior: { events: 15, skill: 2 }, senior: { events: 45, skill: 3 }, internacional: { intl: 6, skill: 4 }, wageShare: 0.35 },
     // Candidatos: probabilidad de cada nivel según la fama
     hiring: { semiBase: 0.15, semiPerRep: 1 / 120, seniorFrom: 18, seniorPerRep: 1 / 110, intlFrom: 45, intlBase: 0.04, intlPerRep: 1 / 600 },
     // Ánimo del equipo: los eventos grandes cansan (por punto de dificultad sobre 2); descansar un día lo recupera
@@ -242,7 +242,16 @@
       repairFactor: 0.12,        // reparar un vehículo (mecánico) cuesta menos que un equipo de video
     },
     chapter4Earn: 6000,          // capítulo 4: ganancia neta de eventos durante el capítulo
-    intl: { fromChapter: 3, first: [10, 20], every: [18, 30], daysLeft: 5, latePayDays: 10 },
+    // (desde el capítulo 4 o, antes, con `fama` de fama). Pedido del dueño, dic. 2026: "más seguidos, no han salido hasta ahora":
+    // la primera llega en 2-5 días (antes 10-20) y las demás cada 6-10 (antes 18-30).
+    intl: { fromChapter: 3, fama: 50, famaExtra: 20, first: [2, 5], every: [6, 10], daysLeft: 5, latePayDays: 10 },
+    /* Viajes a otro país con tu unidad móvil (INTERNACIONALES con movil: true; ver costoViaje). Solo te llaman si tienes una
+       unidad móvil propia. Costos en USD: combustible (FLOTA) y peajes por km, hotel por noche y comida por día de cada
+       persona, papeles de aduana y seguro por vehículo, bus para quien no entra y flete para la carga que no entra.
+       El cliente adelanta el viaje: lo que cuesta con el equipo recomendado + un margen + los gastos fijos de los días que
+       pasas fuera. Pago = evento parecido de aquí × (días que ocupa todo el viaje) × porDia. */
+    viajeMovil: { first: [1, 3], every: [9, 14], kmDia: 650, hotel: 35, comida: 20, peajeKm: 0.05, aduana: 280, busKm: 0.06, fleteKm: 0.8,
+      margen: 1.1, porDia: 1.1, daysLeft: 6, desgasteKm: 250 },
     /* Personal internacional (reporte del dueño, oct. 2026: "¿cómo consigo personal internacional? estoy estancado"):
        - Capacitación internacional: un Semi-senior o Senior (o tú) hace un curso afuera y queda con experiencia internacional
          (1 evento internacional en su hoja de vida; el nivel Internacional sigue saliendo solo de eventos de verdad).
@@ -768,6 +777,7 @@
       hoy: { dia: 1, n: 0, pagos: 0, ganancia: 0, eventos: [] }, // turnos de hoy (varios eventos por día)
       resumenDia: null, // resumen del último día cerrado (Game.takeResumenDia)
       intlNext: 0, // día de la próxima oferta internacional (0 = todavía no se programa)
+      movilNext: 0, // lo mismo para los viajes a otro país con tu unidad móvil
       log: [],
     };
     s.staff.push({ id: nextId(s), name: tx('persona.duenio'), role: 'camarografo', tier: 'semi_senior', skill: 2, wage: 0, morale: 100, events: 0,
@@ -864,19 +874,52 @@
   }
 
   /* ---------- Contratos internacionales ---------- */
-  function intlEligible(s) {
+  // ¿Ya te pueden llamar de otro país? Desde el capítulo 4 o, antes, con mucha fama
+  function intlAbierto(s) { return !!s.storyDone || s.chapter >= BALANCE.intl.fromChapter || s.rep >= BALANCE.intl.fama; }
+  function intlEligible(s, movil) {
     const ch = s.storyDone ? CHAPTERS.length : s.chapter;
     return Object.keys(INTL_KINDS).filter((k) => {
       const K = INTL_KINDS[k];
+      if (!!K.movil !== !!movil) return false;
       if (K.storyDone && !s.storyDone) return false;
-      return ch >= K.fromChapter && s.rep >= K.minRep;
+      return s.rep >= K.minRep && (ch >= K.fromChapter || s.rep >= Math.max(BALANCE.intl.fama, K.minRep + BALANCE.intl.famaExtra));
     });
+  }
+  // Unidades móviles tuyas que pueden viajar (ni alquiladas ni en el taller)
+  const puedeViajar = (e) => !!e && !!CATALOG[e.type] && itemOf(e).cat === 'vehicle' && /^ob/.test(itemOf(e).subtipo) && !itemOf(e).alquiler && e.condition >= BALANCE.transporte.taller;
+  const movilesViaje = (s) => (s.equip || []).filter(puedeViajar);
+  // Hace espacio quitando la oferta normal que vence primero (nunca de la historia, internacionales, Temporada 2 ni de temporada)
+  function espacioOferta(s) {
+    if (s.contracts.length < BALANCE.maxContracts) return true;
+    const normal = s.contracts.filter((c) => !c.story && !c.internacional && !c.saga2 && !c.temporada).sort((a, b) => a.daysLeft - b.daysLeft)[0];
+    if (!normal) return false;
+    s.contracts = s.contracts.filter((c) => c !== normal);
+    return true;
+  }
+  /* Lo que cuesta un viaje con tu móvil para ese personal y esos equipos:
+     { km (solo ida), ida (días), dias (ida + evento + vuelta), personas, vehiculos, combustible, hotel, comida, aduana, bus, flete, total } */
+  function costoViaje(s, c, staffIds, equipIds) {
+    const V = BALANCE.viajeMovil, km = c.kmViaje, ida = Math.max(1, Math.ceil(km / V.kmDia)), dias = ida * 2 + 1;
+    const personas = staffOf(s, staffIds).length;
+    const eq = equipOf(s, equipIds);
+    const vs = eq.filter(esVehiculoFlota).map((e) => flotaDe(itemOf(e)));
+    const asientos = vs.reduce((a, f) => a + f.asientos, 0), carga = vs.reduce((a, f) => a + f.carga, 0);
+    const bultos = eq.reduce((a, e) => a + (vaMontado(s, e, equipIds) ? 0 : bultosDe(itemOf(e))), 0);
+    const sobra = Math.max(0, bultos - carga);
+    const o = { km, ida, dias, personas, vehiculos: vs.length,
+      combustible: Math.round(vs.reduce((a, f) => a + f.km + V.peajeKm, 0) * km * 2),
+      hotel: personas * V.hotel * (dias - 1), comida: personas * V.comida * dias,
+      aduana: V.aduana * vs.length,
+      bus: Math.round(Math.max(0, personas - asientos) * V.busKm * km * 2),
+      flete: Math.round(Math.ceil(sobra / BALANCE.transporte.app.carga.carga) * V.fleteKm * km * 2) };
+    o.total = o.combustible + o.hotel + o.comida + o.aduana + o.bus + o.flete;
+    return o;
   }
   function addIntlContract(s, kindKey) {
     if (s.contracts.length >= BALANCE.maxContracts) return null;
-    const keys = kindKey ? [kindKey] : intlEligible(s);
+    const keys = Array.isArray(kindKey) ? kindKey : kindKey ? [kindKey] : intlEligible(s);
     if (!keys.length) return null;
-    if (!kindKey) {
+    if (!kindKey || Array.isArray(kindKey)) {
       const ws = keys.map((k) => INTL_KINDS[k].peso);
       let r = rnd(s) * ws.reduce((a, b) => a + b, 0);
       kindKey = keys[keys.length - 1];
@@ -908,23 +951,52 @@
       repRisk: K.repRisk,
       payLaterShare: K.payLater || 0,
     };
+    if (K.movil) {
+      const V = BALANCE.viajeMovil;
+      Object.assign(c, { movilViaje: true, ciudad: opt[2], kmViaje: opt[3], daysLeft: V.daysLeft });
+      c.travelDays = Math.max(1, Math.ceil(c.kmViaje / V.kmDia)) * 2;
+      c.mult = Math.round((c.travelDays + 1) * V.porDia * K.mult * 10) / 10;
+      c.pay = Math.round(c.pay / K.mult * c.mult / 10) * 10;
+    }
     const fpi = extMult(s, 'multPago', c);
     if (fpi !== 1) c.pay = Math.round(c.pay * fpi / 10) * 10;
-    c.travelCost = Math.round(c.pay * K.travelShare / 10) * 10;
+    c.travelCost = Math.round(c.pay * (K.travelShare || 0) / 10) * 10;
     c.requisitos = requisitosInternacional(s, c, s.staff.map((p) => p.id), s.equip.map((e) => e.id));
     s.contracts.push(c);
+    if (K.movil) {
+      // El adelanto del cliente: el viaje con el equipo recomendado (con margen) y tus gastos fijos mientras estás fuera
+      const lo = suggestLoadout(s, c.id);
+      c.travelCost = costoViaje(s, c, lo.staffIds, lo.equipIds).total;
+      c.anticipo = Math.ceil((c.travelCost * BALANCE.viajeMovil.margen + dailyCost(s) * c.travelDays) / 50) * 50;
+      aviso(s, 'internacional', 'log.movil_oferta', { cliente: c.client, ciudad: c.ciudad, pais: paisP(c), monto: money(c.pay), dias: c.travelDays + 1 });
+      return c;
+    }
     aviso(s, 'internacional', 'log.intl_oferta', { cliente: c.client, pais: paisP(c), monto: money(c.pay) });
     return c;
   }
+  // Dos relojes: los internacionales de siempre (intlNext) y los viajes con tu móvil (movilNext, solo si tienes una)
   function intlTick(s) {
-    const I = BALANCE.intl;
-    const ch = s.storyDone ? CHAPTERS.length : s.chapter;
-    if (ch < I.fromChapter) return;
-    if (!s.intlNext) { s.intlNext = s.day + randInt(s, I.first[0], I.first[1]); return; }
-    if (s.day < s.intlNext) return;
-    if (s.contracts.some((c) => c.internacional)) return;
-    const c = addIntlContract(s);
-    if (c) s.intlNext = s.day + randInt(s, I.every[0], I.every[1]);
+    if (!intlAbierto(s)) return;
+    const reloj = (campo, B, movil) => {
+      // Sin fecha, o una fecha de antes (cuando tardaban hasta 30 días): se pone una cercana
+      if (!s[campo] || s[campo] > s.day + B.every[1]) { s[campo] = s.day + randInt(s, B.first[0], B.first[1]); return; }
+      if (s.day < s[campo] || s.contracts.some((c) => c.internacional && !!c.movilViaje === movil)) return;
+      const keys = intlEligible(s, movil);
+      // Con la lista llena (7 ofertas) antes no entraba nunca: ahora le deja el lugar una oferta normal
+      if (!keys.length || !espacioOferta(s)) return;
+      if (addIntlContract(s, keys)) s[campo] = s.day + randInt(s, B.every[0], B.every[1]);
+    };
+    reloj('intlNext', BALANCE.intl, false);
+    if (movilesViaje(s).length) reloj('movilNext', BALANCE.viajeMovil, true);
+  }
+  /* Para la pantalla de Clientes: { abierto, fama (la que lo abre antes del capítulo 4), oferta, dias (para la próxima; null si
+     todavía no hay fecha), movil: { tienes, taller, oferta, dias } } */
+  function estadoIntl(s) {
+    const hay = (m) => s.contracts.some((c) => c.internacional && !!c.movilViaje === m);
+    const dias = (campo, B, m) => (hay(m) || !intlEligible(s, m).length ? null : !s[campo] || s[campo] > s.day + B.every[1] ? B.first[1] + 1 : Math.max(1, s[campo] - s.day));
+    const mias = (s.equip || []).filter((e) => CATALOG[e.type] && itemOf(e).cat === 'vehicle' && /^ob/.test(itemOf(e).subtipo));
+    return { abierto: intlAbierto(s), fama: BALANCE.intl.fama, oferta: hay(false), dias: dias('intlNext', BALANCE.intl, false),
+      movil: { tienes: mias.length > 0, taller: mias.length > 0 && !movilesViaje(s).length, oferta: hay(true), dias: dias('movilNext', BALANCE.viajeMovil, true) } };
   }
 
   /* Requisitos de un contrato internacional con ese personal y esos equipos */
@@ -953,6 +1025,7 @@
     sistema3: { ok: (x) => eqOf(x, (it) => it.cat === 'cam' && CLASE[it.subtipo] === 'sistema').length >= 3 },
     box2: { ok: (x) => eqOf(x, (it) => it.cat === 'lens' && it.subtipo === 'lente_box').length >= 2 },
     replay5: { ok: (x) => eqOf(x, (it) => it.cat === 'replay' && it.q >= 5).length >= 1 },
+    movil_propia: { obligatorio: true, ok: (x) => x.equip.some(puedeViajar) },
     ob: { ok: (x) => eqOf(x, (it) => (it.cat === 'vehicle' && /^ob/.test(it.subtipo)) || it.subtipo === 'ob_alquiler').length >= 1 },
     generador: { ok: (x) => eqOf(x, (it) => it.subtipo === 'generador_diesel').length >= 1 },
     enlace: { ok: (x) => eqOf(x, (it) => (it.cat === 'encoder' && it.q >= 5) || it.subtipo === 'satelite').length >= 1 },
@@ -1084,7 +1157,7 @@
   /* ---------- Personal internacional (capacitación y búsqueda) ---------- */
   // Desde el capítulo 4 (o si ya te llegó una oferta internacional)
   function intlPersonalDisponible(s) {
-    return !!(s.storyDone || s.chapter >= BALANCE.intl.fromChapter || (s.contracts || []).some((c) => c.internacional));
+    return !!(intlAbierto(s) || (s.contracts || []).some((c) => c.internacional));
   }
   const round10 = (x) => Math.round(x / 10) * 10;
   function cursoIntlCosto(p) {
@@ -1540,8 +1613,9 @@
     const lenses = pool((it) => it.cat === 'lens' && it.subtipo !== 'adaptador_lente_box');
     let adapters = pool((it) => it.subtipo === 'adaptador_lente_box').length;
     let heavy = pool((it) => it.subtipo === 'soporte_pesado').length;
-    let fiberCap = pool((it) => it.subtipo === 'cable_fibra_smpte').length * 2; // un cable híbrido atiende 2 cámaras
-    let pilots = roleCount(staff, 'piloto_dron');
+    const fibras = pool((it) => it.subtipo === 'cable_fibra_smpte').length, pilotos = roleCount(staff, 'piloto_dron');
+    let fiberCap = fibras * 2; // un cable híbrido atiende 2 cámaras
+    let pilots = pilotos;      // cada piloto vuela un solo dron
     const hasReplay = equip.some((e) => itemOf(e).cat === 'replay');
     const hasRepOp = roleCount(staff, 'operador_repeticion') > 0;
     const hasGen = equip.some((e) => itemOf(e).subtipo === 'generador_diesel');
@@ -1574,7 +1648,9 @@
       if (!motivo && rq.includes('servidor_repeticion') && !hasReplay) clase = 'sistema'; // sin servidor la súper lenta es una cámara de sistema normal
       if (motivo) {
         if (lens) usedLens.delete(lens.id);
-        blocked.push({ equipId: e.id, tipo: e.type, motivo, texto: tx('bloq.' + motivo, { item: it.name }) });
+        // Llevas pilotos (o fibra), pero ya los usan otras cámaras: se dice eso y no "sin piloto"
+        const ocupado = motivo === 'sin_piloto' && pilotos ? 'piloto_ocupado' : motivo === 'sin_fibra' && fibras ? 'fibra_ocupada' : null;
+        blocked.push({ equipId: e.id, tipo: e.type, motivo, ocupado, texto: tx('bloq.' + (ocupado || motivo), { item: it.name, n: ocupado === 'piloto_ocupado' ? pilotos : fibras }) });
         return;
       }
       const effQ = lens ? Math.min(it.q, itemOf(lens).q + 1) : it.q;
@@ -2594,7 +2670,7 @@
     const req0 = crewReq(c, []);
     const staffAll = s.staff.slice();
     // La unidad móvil (eventos medianos y grandes) va con lo que trae adentro: eso no hace falta llevarlo aparte
-    const movil = c.diff >= 3 ? avail.filter((e) => isOB(itemOf(e))).sort((a, b) => (itemOf(b).q * 100 + b.condition) - (itemOf(a).q * 100 + a.condition))[0] || null : null;
+    const movil = c.diff >= 3 ? avail.filter((e) => isOB(itemOf(e)) && (!c.movilViaje || puedeViajar(e))).sort((a, b) => (itemOf(b).q * 100 + b.condition) - (itemOf(a).q * 100 + a.condition))[0] || null : null;
     const dentro = movil && !esIntento(s) ? fijosDe(movil, staffAll) : [];
     const plan = planCams(c, avail.concat(dentro), staffAll);
     const equipIds = plan.usados.slice();
@@ -2652,7 +2728,8 @@
     const owner = s.staff.find((p) => p.owner);
     if (owner) staffIds.push(owner.id);
     ROLE_KEYS.forEach((role) => {
-      const need = (req[role] || [0, 0])[1];
+      // Cada dron elegido lleva su piloto (si no, el automático dejaría uno en tierra)
+      const need = Math.max((req[role] || [0, 0])[1], role === 'piloto_dron' ? cams.filter((e) => (itemOf(e).requiere || []).includes('piloto_dron')).length : 0);
       if (!need) return;
       const already = staffIds.filter((id) => normRole(s.staff.find((p) => p.id === id).role) === role).length;
       // En un contrato internacional va primero quien tiene experiencia internacional (es requisito)
@@ -3743,7 +3820,10 @@
       const reqs = requisitosInternacional(s, contract, staffIds, equipIds);
       const falta = reqs.find((r) => r.obligatorio && !r.ok);
       if (falta) return { ok: false, msg: tx('msg.intl_falta', { req: falta.texto }) };
-      if (s.money < (contract.travelCost || 0)) return { ok: false, msg: tx('msg.intl_viaje', { monto: money(contract.travelCost) }) };
+      if (contract.movilViaje) {
+        const v = costoViaje(s, contract, staffIds, equipIds), pide = v.total - (contract.anticipo || 0);
+        if (s.money < pide) return { ok: false, msg: tx('msg.intl_viaje', { monto: money(pide) }) };
+      } else if (s.money < (contract.travelCost || 0)) return { ok: false, msg: tx('msg.intl_viaje', { monto: money(contract.travelCost) }) };
     }
     // Plan de cámaras a mano (o null = automático): todo lo que se coloca tiene que ser posible
     const col = colocacion === undefined || colocacion === null ? null : colocacion;
@@ -3777,7 +3857,12 @@
     };
     // Movilización (se cobra al terminar). Los intentos en línea no la tienen: el servidor los repite sin ella.
     if (!esIntento(s)) ev.transporte = planTransporte(s, contract, ev.staffIds, ev.equipIds);
-    if (contract.internacional && contract.travelCost) {
+    if (contract.movilViaje) {
+      ev.viaje = costoViaje(s, contract, ev.staffIds, ev.equipIds);
+      ev.travelCost = ev.viaje.total; ev.anticipo = contract.anticipo || 0;
+      s.money += ev.anticipo - ev.travelCost;
+      log(s, 'log.movil_viaje', { ciudad: contract.ciudad, pais: paisP(contract), dias: ev.viaje.dias, monto: money(ev.travelCost), adelanto: money(ev.anticipo) });
+    } else if (contract.internacional && contract.travelCost) {
       s.money -= contract.travelCost;
       ev.travelCost = contract.travelCost;
       log(s, 'log.intl_viaje', { monto: money(contract.travelCost), pais: paisP(contract) });
@@ -4098,6 +4183,8 @@
       const k = BALANCE.wearByDurability[clamp(it.durabilidad || 3, 1, 5)] * (typeof it.desgaste === 'number' ? clamp(it.desgaste, 0.1, 1) : 1);
       e.condition = clamp(Math.round(e.condition - randInt(s, W.min + c.diff * W.perDiffMin, W.max + c.diff * W.perDiffMax) * k), 1, 100);
     });
+    // La ruta hasta otro país también gasta los vehículos que llevaste
+    if (ev.viaje) view.equip.filter(esVehiculoFlota).forEach((e) => { e.condition = clamp(e.condition - Math.round(ev.viaje.km * 2 / BALANCE.viajeMovil.desgasteKm), 1, 100); });
     // Los alquileres por evento se devuelven
     const rented = view.equip.filter((e) => itemOf(e).alquiler);
     if (rented.length) s.equip = s.equip.filter((e) => !rented.includes(e));
@@ -4137,11 +4224,11 @@
     s.chapterStats = s.chapterStats || { good: {}, duels: 0 };
     if (stars >= 4) s.chapterStats.good[c.type] = (s.chapterStats.good[c.type] || 0) + 1;
     if (duel === 'won') s.chapterStats.duels++;
-    s.chapterStats.earned = (s.chapterStats.earned || 0) + pay - ev.wages - (ev.travelCost || 0) - transporte;
+    s.chapterStats.earned = (s.chapterStats.earned || 0) + pay - ev.wages - (ev.travelCost || 0) + (ev.anticipo || 0) - transporte;
     const title = tx('res.titulo', { icon: t.icon, evento: t.name, cliente: c.client });
     const result = {
       title, type: c.type,
-      quality, stars, pay, bonoCamaras, camarasExtra: nLibres, wages: ev.wages, net: pay - ev.wages - (ev.travelCost || 0) - transporte, repDelta, ups,
+      quality, stars, pay, bonoCamaras, camarasExtra: nLibres, wages: ev.wages, net: pay - ev.wages - (ev.travelCost || 0) + (ev.anticipo || 0) - transporte, repDelta, ups,
       protegido, // la fama habría bajado, pero la protección de principiante la dejó igual (el resultado lo explica)
       protegidoQuedan: Math.max(0, BALANCE.learn.events - s.stats.events), // eventos que quedan con la protección
       // Movilización: { total, app, combustible, eleccion ('economico' | 'xl' | 'carga' | null), km, personas, bultos,
@@ -4155,7 +4242,7 @@
       incidents: ev.incidents.map((i) => { const tt = textOf(INCIDENTS[i.key], view, i.x); return { key: i.key, text: tt.text, k: tt.k, p: tt.p, result: i.result, cadena: i.cadena || null, bueno: !!INCIDENTS[i.key].bueno }; }),
       famaImprevistos, // fama que sumaron o restaron las decisiones (ya va dentro de repDelta)
       crewPlan: ev.crewPlan || null, cameraPlan: ev.cameraPlan || null,
-      internacional: !!c.internacional, travelCost: ev.travelCost || 0, travelDays: c.internacional ? (c.travelDays || 0) : 0, intlFail,
+      internacional: !!c.internacional, travelCost: ev.travelCost || 0, anticipo: ev.anticipo || 0, viaje: ev.viaje || null, travelDays: c.internacional ? (c.travelDays || 0) : 0, intlFail,
     };
     log(s, 'log.resultado', { estrellas: '⭐'.repeat(stars), evento: { k: 'ev.' + c.type }, cliente: c.client, monto: money(payNow),
       despues: payLater ? { k: 'log.resultado_despues', p: { monto: money(payLater), n: laterDays } } : '', sueldos: money(ev.wages), fama: (repDelta >= 0 ? '+' : '') + repDelta });
@@ -4190,6 +4277,8 @@
         nextDay(s);
         // Días de viaje: no puedes tomar otros contratos (los días pasan solos)
         for (let i = 0; i < result.travelDays && !s.gameOver; i++) { log(s, 'log.viajando', { pais: paisP(c) }); nextDay(s, { travel: true }); }
+        // Al volver de otro país las ofertas de antes ya vencieron: te esperan algunas nuevas
+        if (c.movilViaje && !s.gameOver) while (s.contracts.length < 3 && addContract(s)) { /* hasta 3 */ }
         // Lo que se cobró de verdad al cerrar (con los días de viaje, todos esos días)
         if (s.resumenDia) { result.dia.gastos = s.resumenDia.gastos; result.dia.dias = s.resumenDia.dias || 1; }
       } else {
@@ -4329,6 +4418,7 @@
       if (typeof s.redDays !== 'number') s.redDays = 0;
       if (!Array.isArray(s.recentStars)) s.recentStars = [];
       if (typeof s.intlNext !== 'number') s.intlNext = 0;
+      if (typeof s.movilNext !== 'number') s.movilNext = 0;
       if (!Array.isArray(s.avisos)) s.avisos = [];
       if (!Array.isArray(s.capCompletados)) s.capCompletados = [];
     });
@@ -4383,7 +4473,8 @@
     if (req.some((p) => !p.asignado)) falta.push('camaras');
     cq.parts.forEach((x) => { const f = FALTA_PARTE[x[2]]; if (f && x[1] < 0 && !falta.includes(f)) falta.push(f); });
     if (c.internacional && requisitosInternacional(s, c, lo.staffIds, lo.equipIds).some((r) => r.obligatorio && !r.ok) && !falta.includes('personal')) falta.push('personal');
-    const net = Math.round(c.pay * payMult(c, stars, s) - staff.reduce((a, p) => a + eventWage(p, c.diff), 0) - (c.travelCost || 0));
+    const net = Math.round(c.pay * payMult(c, stars, s) - staff.reduce((a, p) => a + eventWage(p, c.diff), 0)
+      - (c.movilViaje ? costoViaje(s, c, lo.staffIds, lo.equipIds).total - (c.anticipo || 0) : c.travelCost || 0));
     return { stars, esperado, net, staffIds: lo.staffIds, equipIds: lo.equipIds, falta, puede: !(stars <= 1 && falta.some((k) => FALTA_GRAVE.includes(k))) };
   }
   // La oferta recomendada: la que más rinde entre las que se pueden hacer con 2★ o más (la historia y los duelos que se
@@ -4515,7 +4606,7 @@
   const API = {
     ROLES, CATALOG, CONSUMABLES, EVENT_TYPES, CHAPTERS, INCIDENTS, CATEGORIAS, TIERS, INTL_KINDS, TEXTOS,
     ROLE_ALIAS, ROLE_KEYS, TIER_KEYS,
-    newGame, addContract, addIntlContract, marketing, refreshCandidates, hire, fire, searchStaff,
+    newGame, addContract, addIntlContract, costoViaje, estadoIntl, marketing, refreshCandidates, hire, fire, searchStaff,
     // Personal internacional
     cursoIntl, cursoIntlCosto, puedeCursoIntl, darCursoIntl, searchStaffIntl, ayudaIntl, intlPersonalDisponible, isIntlExp, nuevoNombre: staffName, INTL_CREDITOS: D.INTL_CREDITOS,
     buy, buyConsumable, repair, sell, repairCost, sellPrice, nextDay, shopByCategory, enVenta, novedades,

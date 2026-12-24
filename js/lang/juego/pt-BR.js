@@ -436,6 +436,9 @@
     "log.intl_oferta": "🌎 Oferta internacional! {cliente} ({pais}) te oferece {monto}. Exige equipe com experiência internacional.",
     "log.intl_viaje": "✈️ Você pagou {monto} em passagens, diárias e autorizações para {pais}.",
     "log.intl_ok": "🌎 {cliente} ficou satisfeito. Seu pessoal agora tem experiência internacional.",
+    "log.movil_oferta": "🚚 Estão te chamando de outro país! {cliente} ({ciudad}, {pais}) te oferece {monto} para ir com sua unidade móvel: {dias} dias no total, e adianta a viagem.",
+    "log.movil_viaje": "🚚 Você saiu para {ciudad} ({pais}) com sua unidade móvel: {dias} dias. A viagem custa {monto} e o cliente te adiantou {adelanto}.",
+    "req.movil_propia": "Sua própria unidade móvel, em bom estado (a alugada não cruza a fronteira)",
     "log.intl_fallo": "🌎 O trabalho para {cliente} deu errado e a notícia correu lá fora: fama -{n} extra.",
     "log.viajando": "✈️ Dia de viagem ({pais}): você não pode pegar outros eventos.",
 
@@ -517,6 +520,8 @@
     "bloq.sin_lente": "{item} está sem lente: não serve sem uma",
     "bloq.sin_fibra": "{item} precisa de cabo de fibra SMPTE",
     "bloq.sin_piloto": "{item} não voa sem piloto de drone",
+    "bloq.piloto_ocupado": "Cada piloto voa um só drone. Pilotos que você leva: {n}, e já voam outros drones. Para usar também {item}, leve outro piloto",
+    "bloq.fibra_ocupada": "Cada cabo de fibra atende 2 câmeras. Cabos que você leva: {n}, e já estão ocupados. Para usar também {item}, leve outro cabo",
     "bloq.sin_generador": "{item} precisa de um gerador a diesel",
     "bloq.sin_operador_repeticion": "{item} precisa de um operador de replay",
 

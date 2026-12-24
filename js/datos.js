@@ -312,6 +312,8 @@
     'log.intl_oferta': '🌎 ¡Oferta internacional! {cliente} ({pais}) te ofrece {monto}. Pide personal con experiencia internacional.',
     'log.transporte': '🚐 Movilización a {cliente} (ida y vuelta, {km} km): {monto}.',
     'log.intl_viaje': '✈️ Pagaste {monto} en pasajes, viáticos y permisos para {pais}.',
+    'log.movil_oferta': '🚚 ¡Te llaman de otro país! {cliente} ({ciudad}, {pais}) te ofrece {monto} por ir con tu unidad móvil: {dias} días en total y te adelanta el viaje.',
+    'log.movil_viaje': '🚚 Saliste a {ciudad} ({pais}) con tu unidad móvil: {dias} días. El viaje cuesta {monto} y el cliente te adelantó {adelanto}.',
     'log.intl_ok': '🌎 {cliente} quedó contento. Tu gente ya tiene experiencia internacional.',
     'log.intl_fallo': '🌎 El trabajo para {cliente} salió mal y se supo afuera: fama -{n} extra.',
     'log.viajando': '✈️ Día de viaje ({pais}): no puedes tomar otros eventos.',
@@ -359,6 +361,7 @@
     'req.sistema3': '3 cámaras de sistema con fibra',
     'req.box2': '2 lentes box',
     'req.replay5': 'Servidor de repeticiones broadcast (calidad 5 o más)',
+    'req.movil_propia': 'Tu propia unidad móvil, en buen estado (la alquilada no cruza la frontera)',
     'req.ob': 'Unidad móvil propia o alquilada',
     'req.generador': 'Generador diésel',
     'req.enlace': 'Enlace propio: bonding de 8 módems o satélite',
@@ -377,6 +380,8 @@
     'bloq.sin_lente': '{item} no tiene lente: no sirve sin uno',
     'bloq.sin_fibra': '{item} necesita cable de fibra SMPTE',
     'bloq.sin_piloto': '{item} no puede volar sin piloto de dron',
+    "bloq.piloto_ocupado": "Cada piloto vuela un solo dron. Pilotos que llevas: {n}, y ya vuelan otros drones. Para usar también {item}, lleva otro piloto",
+    "bloq.fibra_ocupada": "Cada cable de fibra sirve para 2 cámaras. Cables que llevas: {n}, y ya están ocupados. Para usar también {item}, lleva otro cable",
     'bloq.sin_generador': '{item} necesita un generador diésel',
     'bloq.sin_operador_repeticion': '{item} necesita un operador de repeticiones',
     'bloq.sin_vip': '{item} es un equipo VIP: funciona siempre, con o sin el Pase VIP',
@@ -2270,6 +2275,7 @@
   // type: plantilla y cámaras · ref: evento nacional parecido (su pago × mult) · fromChapter (0 = cap. 1; 6 = historia terminada)
   // travelDays: días de viaje (no puedes tomar otros eventos) · travelShare: gastos de viaje (parte del pago)
   // repRisk: fama que pierdes si sale mal (2 estrellas o menos) · intlExtra: personas con experiencia internacional además del realizador
+  // movil: true = viaje por tierra con tu unidad móvil (al final de la lista)
   // payLater: parte del pago que llega después · peso: qué tan seguido aparece entre los que puedes recibir
   const INTERNACIONALES = {
     boxeo_ext: { type: 'boxeo', ref: 'boxeo', mult: 2, minRep: 35, fromChapter: 3, travelDays: 0, travelShare: 0.03, repRisk: 8, intlExtra: 0, peso: 1,
@@ -2290,6 +2296,21 @@
     host: { type: 'internacional_host', ref: 'final', mult: 5, minRep: 80, fromChapter: 6, storyDone: true, travelDays: 1, travelShare: 0.08, repRisk: 20, intlExtra: 3, peso: 0.25,
       requisitos: ['dir_intl', 'equipo_intl', 'sistema3', 'box2', 'replay5', 'ob', 'generador', 'satelite'],
       clientes: [['Confederación Continental de Fútbol', 'Sudamérica']] },
+    // ----- Viajes por tierra con tu unidad móvil (movil: true) -----
+    // clientes: [cliente, país, ciudad, km de ida por carretera desde Quito (aproximados)]. Los días, los costos, el adelanto
+    // y el pago salen de los km (BALANCE.viajeMovil). mult: ajuste del pago (1 = lo normal).
+    movil_boxeo: { movil: true, type: 'boxeo', ref: 'boxeo', mult: 1.3, minRep: 30, fromChapter: 3, repRisk: 8, intlExtra: 0, peso: 1,
+      requisitos: ['movil_propia', 'dir_intl', 'intercom'],
+      clientes: [['Guantes del Galeras', 'Colombia', 'Pasto', 320], ['Noche de Campeones del Valle', 'Colombia', 'Cali', 710]] },
+    movil_concierto: { movil: true, type: 'concierto', ref: 'concierto', mult: 1, minRep: 35, fromChapter: 3, repRisk: 10, intlExtra: 0, peso: 1,
+      requisitos: ['movil_propia', 'dir_intl', 'intercom', 'cams3'],
+      clientes: [['Carnaval Sonoro del Sur', 'Colombia', 'Pasto', 320], ['Festival Salsa y Río', 'Colombia', 'Cali', 710], ['Festival Costa Norte', 'Perú', 'Piura', 890]] },
+    movil_autos: { movil: true, type: 'lanzamiento_autos', ref: 'lanzamiento_autos', mult: 1, minRep: 45, fromChapter: 3, repRisk: 12, intlExtra: 1, peso: 1,
+      requisitos: ['movil_propia', 'dir_intl', 'equipo_intl', 'cams3'],
+      clientes: [['Autoshow de la Montaña', 'Colombia', 'Medellín', 1130], ['Motor Fest Sabana', 'Colombia', 'Bogotá', 1170], ['Salón Motor del Pacífico', 'Perú', 'Lima', 1870]] },
+    movil_partido: { movil: true, type: 'internacional_host', ref: 'final', mult: 1, minRep: 70, fromChapter: 4, repRisk: 15, intlExtra: 2, peso: 0.8,
+      requisitos: ['movil_propia', 'dir_intl', 'equipo_intl', 'sistema3', 'replay5'],
+      clientes: [['Copa de Clubes del Norte', 'Colombia', 'Bogotá', 1170], ['Copa de Clubes del Pacífico', 'Perú', 'Lima', 1870]] },
   };
 
   const NOMBRES = ['Kevin', 'Andrea', 'Luis', 'María José', 'Bryan', 'Gaby', 'Carlos', 'Daniela', 'Jonathan', 'Paola',

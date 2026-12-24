@@ -436,6 +436,9 @@
     "log.intl_oferta": "🌎 国际委托！{cliente}（{pais}）出价 {monto}。要求有国际经验的团队。",
     "log.intl_viaje": "✈️ 你为 {pais} 之行支付了 {monto} 的机票、差旅补贴和许可费用。",
     "log.intl_ok": "🌎 {cliente} 很满意。你的团队现在有国际经验了。",
+    "log.movil_oferta": "🚚 其他国家找你了！{cliente}（{ciudad}，{pais}）出价 {monto}，请你开转播车过去：共 {dias} 天，并预付差旅费。",
+    "log.movil_viaje": "🚚 你开着转播车前往 {ciudad}（{pais}）：{dias} 天。行程花费 {monto}，客户预付了 {adelanto}。",
+    "req.movil_propia": "你自己的转播车，车况良好（租来的不能过境）",
     "log.intl_fallo": "🌎 给 {cliente} 的活儿搞砸了，消息传到了国外：名气额外 -{n}。",
     "log.viajando": "✈️ 出行日（{pais}）：不能接其他活动。",
 
@@ -517,6 +520,8 @@
     "bloq.sin_lente": "{item} 没有镜头：不装镜头用不了",
     "bloq.sin_fibra": "{item} 需要 SMPTE 光纤线",
     "bloq.sin_piloto": "{item} 没有无人机飞手飞不了",
+    "bloq.piloto_ocupado": "每名飞手只能飞一架无人机。你带的飞手：{n} 名，都在飞别的无人机。要同时使用 {item}，请再带一名飞手",
+    "bloq.fibra_ocupada": "每根光纤线可供 2 台摄像机使用。你带的光纤线：{n} 根，都已占用。要同时使用 {item}，请再带一根",
     "bloq.sin_generador": "{item} 需要柴油发电机",
     "bloq.sin_operador_repeticion": "{item} 需要回放操作员",
 

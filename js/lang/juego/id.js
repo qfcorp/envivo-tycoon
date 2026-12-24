@@ -436,6 +436,9 @@
     "log.intl_oferta": "🌎 Tawaran internasional! {cliente} ({pais}) menawarkan {monto}. Butuh kru berpengalaman internasional.",
     "log.intl_viaje": "✈️ Kamu membayar {monto} untuk tiket, uang harian, dan izin ke {pais}.",
     "log.intl_ok": "🌎 {cliente} puas. Krumu kini punya pengalaman internasional.",
+    "log.movil_oferta": "🚚 Negara lain memanggilmu! {cliente} ({ciudad}, {pais}) menawarkan {monto} agar kamu datang dengan mobil OBmu: total {dias} hari, biaya perjalanan dibayar di muka.",
+    "log.movil_viaje": "🚚 Kamu berangkat ke {ciudad} ({pais}) dengan mobil OBmu: {dias} hari. Perjalanan berbiaya {monto} dan klien memberi uang muka {adelanto}.",
+    "req.movil_propia": "Mobil OB milikmu sendiri, kondisi baik (yang disewa tidak bisa lewat perbatasan)",
     "log.intl_fallo": "🌎 Pekerjaan untuk {cliente} gagal dan beritanya tersebar ke luar negeri: ketenaran -{n} ekstra.",
     "log.viajando": "✈️ Hari perjalanan ({pais}): kamu tidak bisa mengambil acara lain.",
 
@@ -517,6 +520,8 @@
     "bloq.sin_lente": "{item} tidak punya lensa: tak berguna tanpa lensa",
     "bloq.sin_fibra": "{item} butuh kabel fiber SMPTE",
     "bloq.sin_piloto": "{item} tidak bisa terbang tanpa pilot drone",
+    "bloq.piloto_ocupado": "Tiap pilot hanya menerbangkan satu drone. Pilot yang kamu bawa: {n}, semuanya sudah menerbangkan drone lain. Untuk memakai {item} juga, bawa pilot lagi",
+    "bloq.fibra_ocupada": "Tiap kabel fiber melayani 2 kamera. Kabel yang kamu bawa: {n}, semuanya sudah terpakai. Untuk memakai {item} juga, bawa kabel lagi",
     "bloq.sin_generador": "{item} butuh genset diesel",
     "bloq.sin_operador_repeticion": "{item} butuh operator replay",
 

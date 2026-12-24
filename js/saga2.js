@@ -148,9 +148,9 @@
     const P = Z.prog, i = Z.cap;
     if (s.day < P.prox) return;
     if (i === 0) {
-      // Internacionales más seguido (los de siempre llegan cada 18 a 30 días); nunca el "host" de la historia terminada
+      // Internacionales más seguido (los de siempre llegan cada 6 a 10 días); nunca el "host" de la historia terminada
       if (s.contracts.some((c) => c.internacional) || !espacio(s)) return;
-      const kinds = Object.keys(G.INTL_KINDS).filter((x) => !G.INTL_KINDS[x].storyDone && s.rep >= G.INTL_KINDS[x].minRep);
+      const kinds = Object.keys(G.INTL_KINDS).filter((x) => !G.INTL_KINDS[x].storyDone && !G.INTL_KINDS[x].movil && s.rep >= G.INTL_KINDS[x].minRep);
       if (!kinds.length) return;
       const c = G.addIntlContract(s, kinds[(s.day * 7 + P.n) % kinds.length]);
       if (c) P.prox = s.day + AJ.exterior.cada;

@@ -1008,6 +1008,18 @@
   .ofc.of-no{opacity:.72}
   .of-no-t{color:var(--amber)}
   .of-falta{display:flex;align-items:center;gap:4px;width:100%;color:var(--muted)}
+  .vm{margin-top:10px;padding:10px 12px;border:1px solid #1c3d66;border-radius:12px;background:#0f1c30}
+  .vm-t{display:flex;gap:6px;align-items:center;font-size:14.5px}
+  .vm-dias{display:flex;align-items:center;gap:6px;margin:8px 0;flex-wrap:wrap}
+  .vm-dias i{flex:0 0 14px;height:2px;background:var(--line)}
+  .vm-p{display:inline-flex;flex-direction:column;align-items:center;min-width:46px;padding:3px 6px;border-radius:8px;background:var(--panel2)}
+  .vm-p small{font-size:11px;color:var(--muted)}
+  .vm-tot{margin-left:auto;font-weight:700;color:var(--amber);font-size:13px}
+  .vm-ad{font-size:13px;line-height:1.4}.vm-ad.ok>b:last-child{color:var(--green)}.vm-ad.mal>b:last-child{color:var(--red)}
+  .vm-det{margin-top:6px}.vm-det summary{font-size:13px}.vm-det table{width:100%;font-size:13px}.vm-det p{margin:6px 0 0}
+  .vm-sum td{border-top:1px solid var(--line)}
+  .vm-est{display:grid;gap:6px;margin:0 0 8px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}
+  .vm-est>div{display:flex;gap:6px;align-items:flex-start}.vm-est b{color:var(--text)}
   .tip-prot{display:flex;gap:6px;align-items:flex-start;margin:0 0 8px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}
   #resProt{margin-top:8px}
   .rep-lista{margin:0 0 10px}
@@ -1406,6 +1418,33 @@
     "intl.junior": "{nombre} is Junior: the course starts at Mid-level.",
     "intl.faltan_cred": "You need {n} more 💎",
     "intl.curso_hecho": "International training",
+    "vm.ruta": "Road trip to {ciudad} · {km} km each way",
+    "vm.ida": "Out",
+    "vm.evento": "Event",
+    "vm.vuelta": "Back",
+    "vm.dias": "{n} days in total",
+    "vm.adelanto": "The client advances you {a} for the trip, which costs {m}.",
+    "vm.sobra": "You keep {m} for the fixed costs of those days.",
+    "vm.falta": "You put in {m}.",
+    "vm.costos": "See each travel cost",
+    "vm.combustible": "Fuel and tolls (vehicles: {n})",
+    "vm.hotel": "Hotel (people: {p}, nights: {n})",
+    "vm.comida": "Food (people: {p}, days: {n})",
+    "vm.aduana": "Customs papers and insurance (vehicles: {n})",
+    "vm.bus": "Bus for those who don't fit in your vehicles",
+    "vm.flete": "Freight for the gear that doesn't fit",
+    "vm.total": "Trip total",
+    "vm.nota": "The event pay is separate. The advance also counts the fixed costs of the days you're away. While traveling you can't take other events, and the road wears your OB van a little.",
+    "vm.intl": "International:",
+    "vm.movil": "Trips with your OB van:",
+    "vm.hay": "you have an offer on the list.",
+    "vm.en_dias": "the next offer arrives in about {n} days.",
+    "vm.sin_fecha": "they'll call you when you have more fame.",
+    "vm.cerrado": "International events open in chapter 4 or with {f} fame (you have {n}).",
+    "vm.sin_movil": "buy an OB van in the Shop and other countries will call you.",
+    "vm.taller": "repair your OB van so other countries call you.",
+    "vm.res_adelanto": "Travel advance",
+    "vm.res_viaje": "Trip with your OB van",
 
     "bodega.guardado_vip": "Stored: needs active VIP",
     "bodega.estado": "Condition",
@@ -2499,6 +2538,10 @@
     "bodega.lente_bloq": "{cam} can't shoot without {lente}, and that lens unlocks at {n} fame. Until then you won't be able to use it.",
     "prep.bloq.sin_fibra": "No fiber",
     "prep.bloq.sin_piloto": "No pilot",
+    "prep.bloq.piloto_ocupado": "Needs another pilot",
+    "prep.bloq.fibra_ocupada": "Needs another fiber",
+    "prep.persona_libre": "{nombre} is on your staff but not selected for this event.",
+    "prep.persona_llevar": "Bring {nombre}",
     "prep.bloq.sin_generador": "No generator",
     "prep.bloq.sin_operador_repeticion": "No operator",
     "prep.bloq.sin_vip": "No VIP Pass",
@@ -4180,6 +4223,9 @@
     "log.intl_oferta": "🌎 International offer! {cliente} ({pais}) offers you {monto}. They want crew with international experience.",
     "log.intl_viaje": "✈️ You paid {monto} in flights, per diems and permits for {pais}.",
     "log.intl_ok": "🌎 {cliente} was pleased. Your people now have international experience.",
+    "log.movil_oferta": "🚚 Another country is calling! {cliente} ({ciudad}, {pais}) offers you {monto} to come with your OB van: {dias} days in total, and they advance the trip.",
+    "log.movil_viaje": "🚚 You left for {ciudad} ({pais}) with your OB van: {dias} days. The trip costs {monto} and the client advanced you {adelanto}.",
+    "req.movil_propia": "Your own OB van in good condition (a rented one can't cross the border)",
     "log.intl_fallo": "🌎 The job for {cliente} went badly and word got out abroad: extra fame -{n}.",
     "log.viajando": "✈️ Travel day ({pais}): you can't take other events.",
 
@@ -4268,6 +4314,8 @@
     "bloq.sin_lente": "{item} has no lens: useless without one",
     "bloq.sin_fibra": "{item} needs an SMPTE fiber cable",
     "bloq.sin_piloto": "{item} can't fly without a drone pilot",
+    "bloq.piloto_ocupado": "Each pilot flies only one drone. Pilots you're bringing: {n}, already flying other drones. To use {item} too, bring another pilot",
+    "bloq.fibra_ocupada": "Each fiber cable serves 2 cameras. Cables you're bringing: {n}, already in use. To use {item} too, bring another cable",
     "bloq.sin_generador": "{item} needs a diesel generator",
     "bloq.sin_operador_repeticion": "{item} needs a replay operator",
     "bloq.sin_vip": "{item} is VIP gear: it always works, with or without the VIP Pass",
@@ -7245,6 +7293,10 @@
     "prep.bloq.sin_lente": "Sem lente",
     "prep.bloq.sin_fibra": "Sem fibra",
     "prep.bloq.sin_piloto": "Sem piloto",
+    "prep.bloq.piloto_ocupado": "Falta outro piloto",
+    "prep.bloq.fibra_ocupada": "Falta outra fibra",
+    "prep.persona_libre": "{nombre} está na sua equipe, mas não foi marcado para este evento.",
+    "prep.persona_llevar": "Levar {nombre}",
     "prep.bloq.sin_generador": "Sem gerador",
     "prep.bloq.sin_operador_repeticion": "Sem operador",
     "prep.sin_operador": {"one":"{n} câmera sem operador: rende a metade.","other":"{n} câmeras sem operador: rendem a metade."},
@@ -7735,6 +7787,33 @@
     "intl.junior": "{nombre} é Júnior: o curso é a partir de Pleno.",
     "intl.faltan_cred": "Faltam {n} 💎",
     "intl.curso_hecho": "Capacitação internacional",
+    "vm.ruta": "Viagem por terra até {ciudad} · {km} km de ida",
+    "vm.ida": "Ida",
+    "vm.evento": "Evento",
+    "vm.vuelta": "Volta",
+    "vm.dias": "{n} dias no total",
+    "vm.adelanto": "O cliente te adianta {a} para a viagem, que custa {m}.",
+    "vm.sobra": "Sobram {m} para os gastos fixos desses dias.",
+    "vm.falta": "Você coloca {m}.",
+    "vm.costos": "Ver cada custo da viagem",
+    "vm.combustible": "Combustível e pedágios (veículos: {n})",
+    "vm.hotel": "Hotel (pessoas: {p}, noites: {n})",
+    "vm.comida": "Comida (pessoas: {p}, dias: {n})",
+    "vm.aduana": "Documentos de alfândega e seguro (veículos: {n})",
+    "vm.bus": "Ônibus para quem não cabe nos seus veículos",
+    "vm.flete": "Frete da carga que não cabe",
+    "vm.total": "Total da viagem",
+    "vm.nota": "O pagamento do evento é à parte. O adiantamento também conta os gastos fixos dos dias que você está fora. Durante a viagem você não pega outros eventos, e a estrada gasta um pouco sua unidade móvel.",
+    "vm.intl": "Internacionais:",
+    "vm.movil": "Viagens com sua unidade móvel:",
+    "vm.hay": "você tem uma oferta na lista.",
+    "vm.en_dias": "a próxima oferta chega em uns {n} dias.",
+    "vm.sin_fecha": "vão te chamar quando você tiver mais fama.",
+    "vm.cerrado": "Os eventos internacionais abrem no capítulo 4 ou com {f} de fama (você tem {n}).",
+    "vm.sin_movil": "compre uma unidade móvel na Loja e vão te chamar de outros países.",
+    "vm.taller": "conserte sua unidade móvel para te chamarem de outros países.",
+    "vm.res_adelanto": "Adiantamento da viagem",
+    "vm.res_viaje": "Viagem com sua unidade móvel",
     "bodega.rep_todo_t": "{n} equipamentos com desgaste",
     "bodega.rep_todo_det": "Deixar todos em 100 % custa {m}.",
     "equipo.para_que": "Para que serve?",
@@ -9038,6 +9117,9 @@
     "log.intl_oferta": "🌎 Oferta internacional! {cliente} ({pais}) te oferece {monto}. Exige equipe com experiência internacional.",
     "log.intl_viaje": "✈️ Você pagou {monto} em passagens, diárias e autorizações para {pais}.",
     "log.intl_ok": "🌎 {cliente} ficou satisfeito. Seu pessoal agora tem experiência internacional.",
+    "log.movil_oferta": "🚚 Estão te chamando de outro país! {cliente} ({ciudad}, {pais}) te oferece {monto} para ir com sua unidade móvel: {dias} dias no total, e adianta a viagem.",
+    "log.movil_viaje": "🚚 Você saiu para {ciudad} ({pais}) com sua unidade móvel: {dias} dias. A viagem custa {monto} e o cliente te adiantou {adelanto}.",
+    "req.movil_propia": "Sua própria unidade móvel, em bom estado (a alugada não cruza a fronteira)",
     "log.intl_fallo": "🌎 O trabalho para {cliente} deu errado e a notícia correu lá fora: fama -{n} extra.",
     "log.viajando": "✈️ Dia de viagem ({pais}): você não pode pegar outros eventos.",
 
@@ -9119,6 +9201,8 @@
     "bloq.sin_lente": "{item} está sem lente: não serve sem uma",
     "bloq.sin_fibra": "{item} precisa de cabo de fibra SMPTE",
     "bloq.sin_piloto": "{item} não voa sem piloto de drone",
+    "bloq.piloto_ocupado": "Cada piloto voa um só drone. Pilotos que você leva: {n}, e já voam outros drones. Para usar também {item}, leve outro piloto",
+    "bloq.fibra_ocupada": "Cada cabo de fibra atende 2 câmeras. Cabos que você leva: {n}, e já estão ocupados. Para usar também {item}, leve outro cabo",
     "bloq.sin_generador": "{item} precisa de um gerador a diesel",
     "bloq.sin_operador_repeticion": "{item} precisa de um operador de replay",
 
@@ -12107,6 +12191,10 @@
     "prep.bloq.sin_lente": "Sans objectif",
     "prep.bloq.sin_fibra": "Sans fibre",
     "prep.bloq.sin_piloto": "Sans pilote",
+    "prep.bloq.piloto_ocupado": "Il manque un pilote",
+    "prep.bloq.fibra_ocupada": "Il manque une fibre",
+    "prep.persona_libre": "{nombre} fait partie de ton équipe, mais n'est pas coché pour cet événement.",
+    "prep.persona_llevar": "Emmener {nombre}",
     "prep.bloq.sin_generador": "Sans groupe",
     "prep.bloq.sin_operador_repeticion": "Sans opérateur",
     "prep.sin_operador": {"one":"{n} caméra sans opérateur : rendement divisé par deux.","other":"{n} caméras sans opérateur : rendement divisé par deux."},
@@ -12597,6 +12685,33 @@
     "intl.junior": "{nombre} est Junior : la formation commence au niveau Confirmé.",
     "intl.faltan_cred": "Il te manque {n} 💎",
     "intl.curso_hecho": "Formation internationale",
+    "vm.ruta": "Voyage par la route à {ciudad} · {km} km aller",
+    "vm.ida": "Aller",
+    "vm.evento": "Événement",
+    "vm.vuelta": "Retour",
+    "vm.dias": "{n} jours au total",
+    "vm.adelanto": "Le client t'avance {a} pour le voyage, qui coûte {m}.",
+    "vm.sobra": "Il te reste {m} pour les frais fixes de ces jours.",
+    "vm.falta": "Tu ajoutes {m}.",
+    "vm.costos": "Voir chaque coût du voyage",
+    "vm.combustible": "Carburant et péages (véhicules : {n})",
+    "vm.hotel": "Hôtel (personnes : {p}, nuits : {n})",
+    "vm.comida": "Repas (personnes : {p}, jours : {n})",
+    "vm.aduana": "Papiers de douane et assurance (véhicules : {n})",
+    "vm.bus": "Bus pour ceux qui ne tiennent pas dans tes véhicules",
+    "vm.flete": "Transport du matériel qui ne tient pas",
+    "vm.total": "Total du voyage",
+    "vm.nota": "Le paiement de l'événement est à part. L'avance compte aussi les frais fixes des jours d'absence. Pendant le voyage tu ne prends pas d'autres événements, et la route use un peu ton car-régie.",
+    "vm.intl": "Internationaux :",
+    "vm.movil": "Voyages avec ton car-régie :",
+    "vm.hay": "tu as une offre dans la liste.",
+    "vm.en_dias": "la prochaine offre arrive dans environ {n} jours.",
+    "vm.sin_fecha": "on t'appellera quand tu auras plus de renommée.",
+    "vm.cerrado": "Les événements internationaux s'ouvrent au chapitre 4 ou avec {f} de renommée (tu as {n}).",
+    "vm.sin_movil": "achète un car-régie dans la Boutique et d'autres pays t'appelleront.",
+    "vm.taller": "répare ton car-régie pour que d'autres pays t'appellent.",
+    "vm.res_adelanto": "Avance du voyage",
+    "vm.res_viaje": "Voyage avec ton car-régie",
     "bodega.rep_todo_t": "{n} équipements usés",
     "bodega.rep_todo_det": "Tout remettre à 100 % coûte {m}.",
     "equipo.para_que": "À quoi ça sert ?",
@@ -13900,6 +14015,9 @@
     "log.intl_oferta": "🌎 Offre internationale ! {cliente} ({pais}) te propose {monto}. Il faut du personnel avec de l'expérience internationale.",
     "log.intl_viaje": "✈️ Tu as payé {monto} de billets, défraiements et autorisations pour {pais}.",
     "log.intl_ok": "🌎 {cliente} est satisfait. Tes gars ont maintenant de l'expérience internationale.",
+    "log.movil_oferta": "🚚 Un autre pays t'appelle ! {cliente} ({ciudad}, {pais}) t'offre {monto} pour venir avec ton car-régie : {dias} jours au total, voyage avancé.",
+    "log.movil_viaje": "🚚 Tu es parti à {ciudad} ({pais}) avec ton car-régie : {dias} jours. Le voyage coûte {monto} et le client t'a avancé {adelanto}.",
+    "req.movil_propia": "Ton propre car-régie en bon état (un car loué ne passe pas la frontière)",
     "log.intl_fallo": "🌎 Le travail pour {cliente} a mal tourné et ça s'est su à l'étranger : renommée -{n} en plus.",
     "log.viajando": "✈️ Jour de voyage ({pais}) : tu ne peux pas prendre d'autres événements.",
 
@@ -13981,6 +14099,8 @@
     "bloq.sin_lente": "{item} n'a pas d'objectif : inutilisable sans",
     "bloq.sin_fibra": "{item} a besoin d'un câble fibre SMPTE",
     "bloq.sin_piloto": "{item} ne peut pas voler sans télépilote",
+    "bloq.piloto_ocupado": "Chaque pilote ne fait voler qu'un drone. Pilotes emmenés : {n}, déjà sur d'autres drones. Pour utiliser aussi {item}, emmène un autre pilote",
+    "bloq.fibra_ocupada": "Chaque câble fibre sert à 2 caméras. Câbles emmenés : {n}, déjà occupés. Pour utiliser aussi {item}, emmène un autre câble",
     "bloq.sin_generador": "{item} a besoin d'un groupe électrogène diesel",
     "bloq.sin_operador_repeticion": "{item} a besoin d'un opérateur ralentis",
 
@@ -16969,6 +17089,10 @@
     "prep.bloq.sin_lente": "Kein Objektiv",
     "prep.bloq.sin_fibra": "Keine Faser",
     "prep.bloq.sin_piloto": "Kein Pilot",
+    "prep.bloq.piloto_ocupado": "Noch ein Pilot nötig",
+    "prep.bloq.fibra_ocupada": "Noch eine Faser nötig",
+    "prep.persona_libre": "{nombre} gehört zu deinem Team, ist aber für dieses Event nicht ausgewählt.",
+    "prep.persona_llevar": "{nombre} mitnehmen",
     "prep.bloq.sin_generador": "Kein Generator",
     "prep.bloq.sin_operador_repeticion": "Kein Operator",
     "prep.sin_operador": {"one":"{n} Kamera ohne Bediener: halbe Leistung.","other":"{n} Kameras ohne Bediener: halbe Leistung."},
@@ -17459,6 +17583,33 @@
     "intl.junior": "{nombre} ist Junior: Der Kurs geht erst ab Semi-Senior.",
     "intl.faltan_cred": "Dir fehlen {n} 💎",
     "intl.curso_hecho": "Internationale Schulung",
+    "vm.ruta": "Fahrt nach {ciudad} · {km} km einfach",
+    "vm.ida": "Hin",
+    "vm.evento": "Event",
+    "vm.vuelta": "Zurück",
+    "vm.dias": "{n} Tage insgesamt",
+    "vm.adelanto": "Der Kunde schießt dir {a} für die Reise vor, sie kostet {m}.",
+    "vm.sobra": "Dir bleiben {m} für die Fixkosten dieser Tage.",
+    "vm.falta": "Du zahlst {m} dazu.",
+    "vm.costos": "Alle Reisekosten ansehen",
+    "vm.combustible": "Sprit und Maut (Fahrzeuge: {n})",
+    "vm.hotel": "Hotel (Personen: {p}, Nächte: {n})",
+    "vm.comida": "Essen (Personen: {p}, Tage: {n})",
+    "vm.aduana": "Zollpapiere und Versicherung (Fahrzeuge: {n})",
+    "vm.bus": "Bus für alle, die nicht in deine Fahrzeuge passen",
+    "vm.flete": "Fracht für Technik, die nicht hineinpasst",
+    "vm.total": "Reise gesamt",
+    "vm.nota": "Die Event-Bezahlung kommt extra. Der Vorschuss deckt auch die Fixkosten der Tage, an denen du weg bist. Unterwegs nimmst du keine anderen Events an, und die Straße nutzt deinen Ü-Wagen etwas ab.",
+    "vm.intl": "International:",
+    "vm.movil": "Reisen mit deinem Ü-Wagen:",
+    "vm.hay": "du hast ein Angebot in der Liste.",
+    "vm.en_dias": "das nächste Angebot kommt in etwa {n} Tagen.",
+    "vm.sin_fecha": "man ruft dich an, wenn du mehr Ruhm hast.",
+    "vm.cerrado": "Internationale Events öffnen in Kapitel 4 oder mit {f} Ruhm (du hast {n}).",
+    "vm.sin_movil": "kauf einen Ü-Wagen im Shop, dann rufen andere Länder an.",
+    "vm.taller": "reparier deinen Ü-Wagen, damit andere Länder anrufen.",
+    "vm.res_adelanto": "Reisevorschuss",
+    "vm.res_viaje": "Reise mit deinem Ü-Wagen",
     "bodega.rep_todo_t": "{n} Geräte mit Verschleiß",
     "bodega.rep_todo_det": "Alle auf 100 % zu bringen kostet {m}.",
     "equipo.para_que": "Wofür ist das?",
@@ -18763,6 +18914,9 @@
     "log.intl_oferta": "🌎 Internationales Angebot! {cliente} ({pais}) bietet dir {monto}. Gefragt ist Personal mit internationaler Erfahrung.",
     "log.intl_viaje": "✈️ Du hast {monto} für Flüge, Spesen und Genehmigungen für {pais} bezahlt.",
     "log.intl_ok": "🌎 {cliente} war zufrieden. Deine Leute haben jetzt internationale Erfahrung.",
+    "log.movil_oferta": "🚚 Ein anderes Land ruft an! {cliente} ({ciudad}, {pais}) bietet dir {monto}, wenn du mit deinem Ü-Wagen kommst: {dias} Tage insgesamt, die Reise wird vorgeschossen.",
+    "log.movil_viaje": "🚚 Du bist mit deinem Ü-Wagen nach {ciudad} ({pais}) aufgebrochen: {dias} Tage. Die Reise kostet {monto}, der Kunde hat dir {adelanto} vorgeschossen.",
+    "req.movil_propia": "Dein eigener Ü-Wagen in gutem Zustand (ein gemieteter darf nicht über die Grenze)",
     "log.intl_fallo": "🌎 Der Job für {cliente} ging schief und hat sich im Ausland herumgesprochen: Ruhm -{n} extra.",
     "log.viajando": "✈️ Reisetag ({pais}): Du kannst keine anderen Events annehmen.",
 
@@ -18844,6 +18998,8 @@
     "bloq.sin_lente": "{item} hat kein Objektiv: ohne geht es nicht",
     "bloq.sin_fibra": "{item} braucht ein SMPTE-Glasfaserkabel",
     "bloq.sin_piloto": "{item} fliegt nicht ohne Drohnenpilot",
+    "bloq.piloto_ocupado": "Jeder Pilot fliegt nur eine Drohne. Piloten dabei: {n}, sie fliegen schon andere Drohnen. Um auch {item} zu nutzen, nimm noch einen Piloten mit",
+    "bloq.fibra_ocupada": "Jedes Glasfaserkabel reicht für 2 Kameras. Kabel dabei: {n}, schon belegt. Um auch {item} zu nutzen, nimm noch ein Kabel mit",
     "bloq.sin_generador": "{item} braucht einen Dieselgenerator",
     "bloq.sin_operador_repeticion": "{item} braucht einen Replay-Operator",
 
@@ -21832,6 +21988,10 @@
     "prep.bloq.sin_lente": "Senza obiettivo",
     "prep.bloq.sin_fibra": "Senza fibra",
     "prep.bloq.sin_piloto": "Senza pilota",
+    "prep.bloq.piloto_ocupado": "Serve un altro pilota",
+    "prep.bloq.fibra_ocupada": "Serve un'altra fibra",
+    "prep.persona_libre": "{nombre} è nel tuo personale, ma non è selezionato per questo evento.",
+    "prep.persona_llevar": "Porta {nombre}",
     "prep.bloq.sin_generador": "Senza generatore",
     "prep.bloq.sin_operador_repeticion": "Senza operatore",
     "prep.sin_operador": {"one":"{n} camera senza operatore: rende la metà.","other":"{n} camere senza operatore: rendono la metà."},
@@ -22322,6 +22482,33 @@
     "intl.junior": "{nombre} è Junior: il corso è da Intermedio in su.",
     "intl.faltan_cred": "Ti mancano {n} 💎",
     "intl.curso_hecho": "Corso internazionale",
+    "vm.ruta": "Viaggio su strada a {ciudad} · {km} km di andata",
+    "vm.ida": "Andata",
+    "vm.evento": "Evento",
+    "vm.vuelta": "Ritorno",
+    "vm.dias": "{n} giorni in totale",
+    "vm.adelanto": "Il cliente ti anticipa {a} per il viaggio, che costa {m}.",
+    "vm.sobra": "Ti restano {m} per le spese fisse di quei giorni.",
+    "vm.falta": "Tu metti {m}.",
+    "vm.costos": "Vedi ogni costo del viaggio",
+    "vm.combustible": "Carburante e pedaggi (veicoli: {n})",
+    "vm.hotel": "Hotel (persone: {p}, notti: {n})",
+    "vm.comida": "Pasti (persone: {p}, giorni: {n})",
+    "vm.aduana": "Documenti doganali e assicurazione (veicoli: {n})",
+    "vm.bus": "Autobus per chi non entra nei tuoi veicoli",
+    "vm.flete": "Trasporto del materiale che non entra",
+    "vm.total": "Totale del viaggio",
+    "vm.nota": "Il pagamento dell'evento è a parte. L'anticipo conta anche le spese fisse dei giorni in cui sei via. In viaggio non prendi altri eventi, e la strada consuma un po' la tua regia mobile.",
+    "vm.intl": "Internazionali:",
+    "vm.movil": "Viaggi con la tua regia mobile:",
+    "vm.hay": "hai un'offerta nella lista.",
+    "vm.en_dias": "la prossima offerta arriva tra circa {n} giorni.",
+    "vm.sin_fecha": "ti chiameranno quando avrai più fama.",
+    "vm.cerrado": "Gli eventi internazionali si aprono al capitolo 4 o con {f} di fama (hai {n}).",
+    "vm.sin_movil": "compra una regia mobile nel Negozio e ti chiameranno da altri paesi.",
+    "vm.taller": "ripara la tua regia mobile per farti chiamare da altri paesi.",
+    "vm.res_adelanto": "Anticipo del viaggio",
+    "vm.res_viaje": "Viaggio con la tua regia mobile",
     "bodega.rep_todo_t": "{n} attrezzature usurate",
     "bodega.rep_todo_det": "Riportarle tutte al 100 % costa {m}.",
     "equipo.para_que": "A cosa serve?",
@@ -23625,6 +23812,9 @@
     "log.intl_oferta": "🌎 Offerta internazionale! {cliente} ({pais}) ti offre {monto}. Chiede personale con esperienza internazionale.",
     "log.intl_viaje": "✈️ Hai pagato {monto} tra voli, diarie e permessi per {pais}.",
     "log.intl_ok": "🌎 {cliente} è rimasto soddisfatto. La tua gente ora ha esperienza internazionale.",
+    "log.movil_oferta": "🚚 Ti chiamano da un altro paese! {cliente} ({ciudad}, {pais}) ti offre {monto} per andare con la tua regia mobile: {dias} giorni in totale, e ti anticipa il viaggio.",
+    "log.movil_viaje": "🚚 Sei in viaggio per {ciudad} ({pais}) con la tua regia mobile: {dias} giorni. Il viaggio costa {monto} e il cliente ti ha anticipato {adelanto}.",
+    "req.movil_propia": "La tua regia mobile, in buono stato (quella a noleggio non passa il confine)",
     "log.intl_fallo": "🌎 Il lavoro per {cliente} è andato male e si è saputo all'estero: fama -{n} extra.",
     "log.viajando": "✈️ Giorno di viaggio ({pais}): non puoi prendere altri eventi.",
 
@@ -23706,6 +23896,8 @@
     "bloq.sin_lente": "{item} non ha obiettivo: senza non serve",
     "bloq.sin_fibra": "{item} richiede un cavo in fibra SMPTE",
     "bloq.sin_piloto": "{item} non può volare senza pilota di drone",
+    "bloq.piloto_ocupado": "Ogni pilota fa volare un solo drone. Piloti che porti: {n}, già impegnati con altri droni. Per usare anche {item}, porta un altro pilota",
+    "bloq.fibra_ocupada": "Ogni cavo in fibra serve 2 camere. Cavi che porti: {n}, già occupati. Per usare anche {item}, porta un altro cavo",
     "bloq.sin_generador": "{item} richiede un generatore diesel",
     "bloq.sin_operador_repeticion": "{item} richiede un operatore replay",
 
@@ -26694,6 +26886,10 @@
     "prep.bloq.sin_lente": "Нет объектива",
     "prep.bloq.sin_fibra": "Нет оптики",
     "prep.bloq.sin_piloto": "Нет пилота",
+    "prep.bloq.piloto_ocupado": "Нужен ещё пилот",
+    "prep.bloq.fibra_ocupada": "Нужна ещё оптика",
+    "prep.persona_libre": "{nombre} есть в твоей команде, но не отмечен(а) для этого события.",
+    "prep.persona_llevar": "Взять: {nombre}",
     "prep.bloq.sin_generador": "Нет генератора",
     "prep.bloq.sin_operador_repeticion": "Нет оператора",
     "prep.sin_operador": {"one":"{n} камера без оператора: вдвое хуже.","few":"{n} камеры без оператора: вдвое хуже.","many":"{n} камер без оператора: вдвое хуже.","other":"{n} камеры без оператора: вдвое хуже."},
@@ -27184,6 +27380,33 @@
     "intl.junior": "{nombre} — Junior: курс доступен с уровня Semi-senior.",
     "intl.faltan_cred": "Не хватает {n} 💎",
     "intl.curso_hecho": "Международное обучение",
+    "vm.ruta": "Поездка в {ciudad} · {km} км в одну сторону",
+    "vm.ida": "Туда",
+    "vm.evento": "Событие",
+    "vm.vuelta": "Обратно",
+    "vm.dias": "Всего дней: {n}",
+    "vm.adelanto": "Клиент даёт аванс {a} на поездку, она стоит {m}.",
+    "vm.sobra": "Остаётся {m} на постоянные расходы за эти дни.",
+    "vm.falta": "Ты доплачиваешь {m}.",
+    "vm.costos": "Все расходы на поездку",
+    "vm.combustible": "Топливо и дороги (машин: {n})",
+    "vm.hotel": "Отель (человек: {p}, ночей: {n})",
+    "vm.comida": "Еда (человек: {p}, дней: {n})",
+    "vm.aduana": "Таможня и страховка (машин: {n})",
+    "vm.bus": "Автобус для тех, кто не поместился в машины",
+    "vm.flete": "Доставка груза, который не поместился",
+    "vm.total": "Итого за поездку",
+    "vm.nota": "Оплата события — отдельно. Аванс учитывает и постоянные расходы за дни в отъезде. В поездке нельзя брать другие события, а дорога немного изнашивает твою ПТС.",
+    "vm.intl": "Международные:",
+    "vm.movil": "Поездки с твоей ПТС:",
+    "vm.hay": "есть предложение в списке.",
+    "vm.en_dias": "следующее предложение примерно через {n} дн.",
+    "vm.sin_fecha": "тебе позвонят, когда будет больше славы.",
+    "vm.cerrado": "Международные события открываются в главе 4 или при славе {f} (у тебя {n}).",
+    "vm.sin_movil": "купи ПТС в магазине, и тебя позовут в другие страны.",
+    "vm.taller": "почини свою ПТС, чтобы тебя звали в другие страны.",
+    "vm.res_adelanto": "Аванс на поездку",
+    "vm.res_viaje": "Поездка с твоей ПТС",
     "bodega.rep_todo_t": "Изношенной техники: {n}",
     "bodega.rep_todo_det": "Починить всё до 100 % стоит {m}.",
     "equipo.para_que": "Для чего это?",
@@ -28487,6 +28710,9 @@
     "log.intl_oferta": "🌎 Международный заказ! {cliente} ({pais}) предлагает {monto}. Нужны люди с международным опытом.",
     "log.intl_viaje": "✈️ Поездка ({pais}): перелёт, суточные и разрешения — {monto}.",
     "log.intl_ok": "🌎 {cliente}: клиент доволен. Теперь у твоих людей есть международный опыт.",
+    "log.movil_oferta": "🚚 Тебя зовут в другую страну! {cliente} ({ciudad}, {pais}) предлагает {monto} за приезд с твоей ПТС: всего дней — {dias}, поездку оплачивают авансом.",
+    "log.movil_viaje": "🚚 Ты едешь в {ciudad} ({pais}) со своей ПТС, дней: {dias}. Поездка стоит {monto}, аванс клиента — {adelanto}.",
+    "req.movil_propia": "Своя ПТС в хорошем состоянии (арендованную через границу не пустят)",
     "log.intl_fallo": "🌎 Работа для {cliente} провалилась, и об этом узнали за рубежом: ещё -{n} славы.",
     "log.viajando": "✈️ День в дороге ({pais}): другие мероприятия брать нельзя.",
 
@@ -28568,6 +28794,8 @@
     "bloq.sin_lente": "{item}: нет объектива, без него бесполезна",
     "bloq.sin_fibra": "{item}: нужен оптический кабель SMPTE",
     "bloq.sin_piloto": "{item}: без пилота дрона не полетит",
+    "bloq.piloto_ocupado": "Каждый пилот управляет только одним дроном. Пилотов с тобой: {n}, и они уже заняты другими дронами. Чтобы использовать и {item}, возьми ещё одного пилота",
+    "bloq.fibra_ocupada": "Один оптический кабель обслуживает 2 камеры. Кабелей с тобой: {n}, и они уже заняты. Чтобы использовать и {item}, возьми ещё один кабель",
     "bloq.sin_generador": "{item}: нужен дизельный генератор",
     "bloq.sin_operador_repeticion": "{item}: нужен оператор повторов",
 
@@ -31556,6 +31784,10 @@
     "prep.bloq.sin_lente": "Lens yok",
     "prep.bloq.sin_fibra": "Fiber yok",
     "prep.bloq.sin_piloto": "Pilot yok",
+    "prep.bloq.piloto_ocupado": "Bir pilot daha gerek",
+    "prep.bloq.fibra_ocupada": "Bir fiber daha gerek",
+    "prep.persona_libre": "{nombre} ekibinde ama bu etkinlik için seçilmedi.",
+    "prep.persona_llevar": "Götür: {nombre}",
     "prep.bloq.sin_generador": "Jeneratör yok",
     "prep.bloq.sin_operador_repeticion": "Operatör yok",
     "prep.sin_operador": {"one":"{n} kamera operatörsüz: verim yarıya iner.","other":"{n} kamera operatörsüz: verim yarıya iner."},
@@ -32046,6 +32278,33 @@
     "intl.junior": "{nombre} henüz Junior: kurs Semi-senior seviyesinden itibaren.",
     "intl.faltan_cred": "{n} 💎 eksiğin var",
     "intl.curso_hecho": "Uluslararası eğitim",
+    "vm.ruta": "{ciudad} karayolu yolculuğu · gidiş {km} km",
+    "vm.ida": "Gidiş",
+    "vm.evento": "Etkinlik",
+    "vm.vuelta": "Dönüş",
+    "vm.dias": "Toplam {n} gün",
+    "vm.adelanto": "Müşteri yolculuk için {a} avans veriyor, yolculuk {m} tutuyor.",
+    "vm.sobra": "O günlerin sabit giderleri için sana {m} kalıyor.",
+    "vm.falta": "Sen {m} ekliyorsun.",
+    "vm.costos": "Yolculuğun tüm giderleri",
+    "vm.combustible": "Yakıt ve geçiş ücretleri (araç: {n})",
+    "vm.hotel": "Otel (kişi: {p}, gece: {n})",
+    "vm.comida": "Yemek (kişi: {p}, gün: {n})",
+    "vm.aduana": "Gümrük belgeleri ve sigorta (araç: {n})",
+    "vm.bus": "Araçlarına sığmayanlar için otobüs",
+    "vm.flete": "Sığmayan yük için nakliye",
+    "vm.total": "Yolculuk toplamı",
+    "vm.nota": "Etkinlik ödemesi ayrıdır. Avans, uzakta olduğun günlerin sabit giderlerini de kapsar. Yoldayken başka etkinlik alamazsın ve yol yayın aracını biraz yıpratır.",
+    "vm.intl": "Uluslararası:",
+    "vm.movil": "Yayın aracınla yolculuklar:",
+    "vm.hay": "listede bir teklifin var.",
+    "vm.en_dias": "sıradaki teklif yaklaşık {n} gün içinde gelir.",
+    "vm.sin_fecha": "daha çok ünün olunca seni arayacaklar.",
+    "vm.cerrado": "Uluslararası etkinlikler 4. bölümde veya {f} ünle açılır (sende {n}).",
+    "vm.sin_movil": "Mağazadan yayın aracı al, başka ülkelerden arasınlar.",
+    "vm.taller": "başka ülkelerden aranmak için yayın aracını onar.",
+    "vm.res_adelanto": "Yolculuk avansı",
+    "vm.res_viaje": "Yayın aracınla yolculuk",
     "bodega.rep_todo_t": "{n} ekipman yıpranmış",
     "bodega.rep_todo_det": "Hepsini %100'e getirmek {m} tutar.",
     "equipo.para_que": "Ne işe yarar?",
@@ -33350,6 +33609,9 @@
     "log.intl_oferta": "🌎 Uluslararası teklif! {cliente} ({pais}) sana {monto} öneriyor. Uluslararası deneyimli ekip istiyor.",
     "log.intl_viaje": "✈️ Bilet, harcırah ve izinler için {monto} ödedin ({pais}).",
     "log.intl_ok": "🌎 {cliente} memnun kaldı. Ekibin artık uluslararası deneyim sahibi.",
+    "log.movil_oferta": "🚚 Başka bir ülkeden arıyorlar! {cliente} ({ciudad}, {pais}) yayın aracınla gelmen için {monto} öneriyor: toplam {dias} gün, yolculuk avansı da veriyor.",
+    "log.movil_viaje": "🚚 Yayın aracınla yola çıktın ({ciudad}, {pais}): {dias} gün. Yolculuk {monto} tutuyor, müşteri {adelanto} avans verdi.",
+    "req.movil_propia": "Kendi yayın aracın, iyi durumda (kiralık araç sınırı geçemez)",
     "log.intl_fallo": "🌎 {cliente} için yapılan iş kötü geçti ve yurt dışında duyuldu: ün ekstra -{n}.",
     "log.viajando": "✈️ Yolculuk günü ({pais}): başka etkinlik alamazsın.",
 
@@ -33431,6 +33693,8 @@
     "bloq.sin_lente": "{item}: lens yok, lenssiz işe yaramaz",
     "bloq.sin_fibra": "{item}: SMPTE fiber kablo gerekir",
     "bloq.sin_piloto": "{item}: drone pilotu olmadan uçamaz",
+    "bloq.piloto_ocupado": "Her pilot tek bir drone uçurur. Götürdüğün pilot: {n}, hepsi başka drone uçuruyor. {item} da kullanmak için bir pilot daha götür",
+    "bloq.fibra_ocupada": "Her fiber kablo 2 kameraya yeter. Götürdüğün kablo: {n}, hepsi dolu. {item} da kullanmak için bir kablo daha götür",
     "bloq.sin_generador": "{item}: dizel jeneratör gerekir",
     "bloq.sin_operador_repeticion": "{item}: tekrar operatörü gerekir",
 
@@ -36420,6 +36684,10 @@
     "prep.bloq.sin_lente": "Tanpa lensa",
     "prep.bloq.sin_fibra": "Tanpa fiber",
     "prep.bloq.sin_piloto": "Tanpa pilot",
+    "prep.bloq.piloto_ocupado": "Perlu pilot lagi",
+    "prep.bloq.fibra_ocupada": "Perlu fiber lagi",
+    "prep.persona_libre": "{nombre} ada di timmu, tapi belum dipilih untuk acara ini.",
+    "prep.persona_llevar": "Bawa {nombre}",
     "prep.bloq.sin_generador": "Tanpa generator",
     "prep.bloq.sin_operador_repeticion": "Tanpa operator",
     "prep.sin_operador": "{n} kamera tanpa operator: hasilnya separuh.",
@@ -36910,6 +37178,33 @@
     "intl.junior": "{nombre} masih Junior: kursus mulai dari Semi-senior.",
     "intl.faltan_cred": "Kamu kurang {n} 💎",
     "intl.curso_hecho": "Pelatihan internasional",
+    "vm.ruta": "Perjalanan darat ke {ciudad} · {km} km sekali jalan",
+    "vm.ida": "Pergi",
+    "vm.evento": "Acara",
+    "vm.vuelta": "Pulang",
+    "vm.dias": "Total {n} hari",
+    "vm.adelanto": "Klien memberi uang muka {a} untuk perjalanan, biayanya {m}.",
+    "vm.sobra": "Sisa {m} untuk biaya tetap hari-hari itu.",
+    "vm.falta": "Kamu menambah {m}.",
+    "vm.costos": "Lihat semua biaya perjalanan",
+    "vm.combustible": "Bensin dan tol (kendaraan: {n})",
+    "vm.hotel": "Hotel (orang: {p}, malam: {n})",
+    "vm.comida": "Makan (orang: {p}, hari: {n})",
+    "vm.aduana": "Dokumen bea cukai dan asuransi (kendaraan: {n})",
+    "vm.bus": "Bus untuk yang tidak muat di kendaraanmu",
+    "vm.flete": "Angkutan barang yang tidak muat",
+    "vm.total": "Total perjalanan",
+    "vm.nota": "Bayaran acara terpisah. Uang muka juga menghitung biaya tetap selama kamu pergi. Saat bepergian kamu tidak bisa mengambil acara lain, dan jalan membuat mobil OBmu sedikit aus.",
+    "vm.intl": "Internasional:",
+    "vm.movil": "Perjalanan dengan mobil OBmu:",
+    "vm.hay": "ada tawaran di daftar.",
+    "vm.en_dias": "tawaran berikutnya datang sekitar {n} hari lagi.",
+    "vm.sin_fecha": "kamu akan ditelepon saat lebih terkenal.",
+    "vm.cerrado": "Acara internasional terbuka di bab 4 atau dengan {f} ketenaran (kamu punya {n}).",
+    "vm.sin_movil": "beli mobil OB di Toko dan negara lain akan meneleponmu.",
+    "vm.taller": "perbaiki mobil OBmu agar negara lain meneleponmu.",
+    "vm.res_adelanto": "Uang muka perjalanan",
+    "vm.res_viaje": "Perjalanan dengan mobil OBmu",
     "bodega.rep_todo_t": "{n} alat aus",
     "bodega.rep_todo_det": "Memperbaiki semuanya ke 100 % biayanya {m}.",
     "equipo.para_que": "Gunanya untuk apa?",
@@ -38214,6 +38509,9 @@
     "log.intl_oferta": "🌎 Tawaran internasional! {cliente} ({pais}) menawarkan {monto}. Butuh kru berpengalaman internasional.",
     "log.intl_viaje": "✈️ Kamu membayar {monto} untuk tiket, uang harian, dan izin ke {pais}.",
     "log.intl_ok": "🌎 {cliente} puas. Krumu kini punya pengalaman internasional.",
+    "log.movil_oferta": "🚚 Negara lain memanggilmu! {cliente} ({ciudad}, {pais}) menawarkan {monto} agar kamu datang dengan mobil OBmu: total {dias} hari, biaya perjalanan dibayar di muka.",
+    "log.movil_viaje": "🚚 Kamu berangkat ke {ciudad} ({pais}) dengan mobil OBmu: {dias} hari. Perjalanan berbiaya {monto} dan klien memberi uang muka {adelanto}.",
+    "req.movil_propia": "Mobil OB milikmu sendiri, kondisi baik (yang disewa tidak bisa lewat perbatasan)",
     "log.intl_fallo": "🌎 Pekerjaan untuk {cliente} gagal dan beritanya tersebar ke luar negeri: ketenaran -{n} ekstra.",
     "log.viajando": "✈️ Hari perjalanan ({pais}): kamu tidak bisa mengambil acara lain.",
 
@@ -38295,6 +38593,8 @@
     "bloq.sin_lente": "{item} tidak punya lensa: tak berguna tanpa lensa",
     "bloq.sin_fibra": "{item} butuh kabel fiber SMPTE",
     "bloq.sin_piloto": "{item} tidak bisa terbang tanpa pilot drone",
+    "bloq.piloto_ocupado": "Tiap pilot hanya menerbangkan satu drone. Pilot yang kamu bawa: {n}, semuanya sudah menerbangkan drone lain. Untuk memakai {item} juga, bawa pilot lagi",
+    "bloq.fibra_ocupada": "Tiap kabel fiber melayani 2 kamera. Kabel yang kamu bawa: {n}, semuanya sudah terpakai. Untuk memakai {item} juga, bawa kabel lagi",
     "bloq.sin_generador": "{item} butuh genset diesel",
     "bloq.sin_operador_repeticion": "{item} butuh operator replay",
 
@@ -41283,6 +41583,10 @@
     "prep.bloq.sin_lente": "缺镜头",
     "prep.bloq.sin_fibra": "缺光纤",
     "prep.bloq.sin_piloto": "缺飞手",
+    "prep.bloq.piloto_ocupado": "还缺一名飞手",
+    "prep.bloq.fibra_ocupada": "还缺一根光纤",
+    "prep.persona_libre": "{nombre} 是你的员工，但这次活动没有选上。",
+    "prep.persona_llevar": "带上 {nombre}",
     "prep.bloq.sin_generador": "缺发电机",
     "prep.bloq.sin_operador_repeticion": "缺操作员",
     "prep.sin_operador": "{n} 台摄像机无人操作：效果减半。",
@@ -41773,6 +42077,33 @@
     "intl.junior": "{nombre} 还是初级：培训要中级起才能上。",
     "intl.faltan_cred": "还差 {n} 💎",
     "intl.curso_hecho": "国际培训",
+    "vm.ruta": "陆路前往 {ciudad} · 单程 {km} 公里",
+    "vm.ida": "去程",
+    "vm.evento": "活动",
+    "vm.vuelta": "回程",
+    "vm.dias": "共 {n} 天",
+    "vm.adelanto": "客户预付 {a} 差旅费，行程花费 {m}。",
+    "vm.sobra": "剩下 {m} 用来付这几天的固定开销。",
+    "vm.falta": "你要自己出 {m}。",
+    "vm.costos": "查看每项差旅费用",
+    "vm.combustible": "油费和过路费（车辆：{n}）",
+    "vm.hotel": "酒店（人数：{p}，晚数：{n}）",
+    "vm.comida": "餐费（人数：{p}，天数：{n}）",
+    "vm.aduana": "海关文件和保险（车辆：{n}）",
+    "vm.bus": "车上坐不下的人乘大巴",
+    "vm.flete": "装不下的器材走货运",
+    "vm.total": "行程合计",
+    "vm.nota": "活动报酬另算。预付款也包括你外出期间的固定开销。出行时不能接其他活动，长途也会让转播车有些磨损。",
+    "vm.intl": "国际活动：",
+    "vm.movil": "转播车出行：",
+    "vm.hay": "列表里有一个邀约。",
+    "vm.en_dias": "下一个邀约大约 {n} 天后到。",
+    "vm.sin_fecha": "名气更高时就会有人找你。",
+    "vm.cerrado": "国际活动在第 4 章或名气达到 {f} 时开放（你有 {n}）。",
+    "vm.sin_movil": "在商店买一辆转播车，其他国家就会找你。",
+    "vm.taller": "修好转播车，其他国家才会找你。",
+    "vm.res_adelanto": "差旅预付款",
+    "vm.res_viaje": "转播车出行",
     "bodega.rep_todo_t": "{n} 件设备有磨损",
     "bodega.rep_todo_det": "全部修到 100% 需要 {m}。",
     "equipo.para_que": "有什么用？",
@@ -43076,6 +43407,9 @@
     "log.intl_oferta": "🌎 国际委托！{cliente}（{pais}）出价 {monto}。要求有国际经验的团队。",
     "log.intl_viaje": "✈️ 你为 {pais} 之行支付了 {monto} 的机票、差旅补贴和许可费用。",
     "log.intl_ok": "🌎 {cliente} 很满意。你的团队现在有国际经验了。",
+    "log.movil_oferta": "🚚 其他国家找你了！{cliente}（{ciudad}，{pais}）出价 {monto}，请你开转播车过去：共 {dias} 天，并预付差旅费。",
+    "log.movil_viaje": "🚚 你开着转播车前往 {ciudad}（{pais}）：{dias} 天。行程花费 {monto}，客户预付了 {adelanto}。",
+    "req.movil_propia": "你自己的转播车，车况良好（租来的不能过境）",
     "log.intl_fallo": "🌎 给 {cliente} 的活儿搞砸了，消息传到了国外：名气额外 -{n}。",
     "log.viajando": "✈️ 出行日（{pais}）：不能接其他活动。",
 
@@ -43157,6 +43491,8 @@
     "bloq.sin_lente": "{item} 没有镜头：不装镜头用不了",
     "bloq.sin_fibra": "{item} 需要 SMPTE 光纤线",
     "bloq.sin_piloto": "{item} 没有无人机飞手飞不了",
+    "bloq.piloto_ocupado": "每名飞手只能飞一架无人机。你带的飞手：{n} 名，都在飞别的无人机。要同时使用 {item}，请再带一名飞手",
+    "bloq.fibra_ocupada": "每根光纤线可供 2 台摄像机使用。你带的光纤线：{n} 根，都已占用。要同时使用 {item}，请再带一根",
     "bloq.sin_generador": "{item} 需要柴油发电机",
     "bloq.sin_operador_repeticion": "{item} 需要回放操作员",
 
@@ -45523,6 +45859,19 @@
     'intl.junior': '{nombre} es Junior: el curso es desde Semi-senior.',
     'intl.faltan_cred': 'Te faltan {n} 💎',
     'intl.curso_hecho': 'Capacitación internacional',
+    // Viajes a otro país con tu unidad móvil
+    'vm.ruta': 'Viaje por tierra a {ciudad} · {km} km de ida', 'vm.ida': 'Ida', 'vm.evento': 'Evento', 'vm.vuelta': 'Vuelta',
+    'vm.dias': '{n} días en total', 'vm.adelanto': 'El cliente te adelanta {a} para el viaje, que cuesta {m}.',
+    'vm.sobra': 'Te quedan {m} para los gastos fijos de esos días.', 'vm.falta': 'Tú pones {m}.', 'vm.costos': 'Ver cada costo del viaje',
+    'vm.combustible': 'Combustible y peajes (vehículos: {n})', 'vm.hotel': 'Hotel (personas: {p}, noches: {n})',
+    'vm.comida': 'Comida (personas: {p}, días: {n})', 'vm.aduana': 'Papeles de aduana y seguro (vehículos: {n})',
+    'vm.bus': 'Bus para quienes no entran en tus vehículos', 'vm.flete': 'Flete de la carga que no entra', 'vm.total': 'Total del viaje',
+    'vm.nota': 'El pago del evento va aparte. El adelanto también cuenta los gastos fijos de los días que estás fuera. Mientras viajas no tomas otros eventos, y la ruta gasta un poco tu móvil.',
+    'vm.intl': 'Internacionales:', 'vm.movil': 'Viajes con tu móvil:', 'vm.hay': 'tienes una oferta en la lista.',
+    'vm.en_dias': 'la próxima oferta llega en unos {n} días.', 'vm.sin_fecha': 'te llamarán cuando tengas más fama.',
+    'vm.cerrado': 'Los eventos internacionales se abren en el capítulo 4 o con {f} de fama (tienes {n}).',
+    'vm.sin_movil': 'compra una unidad móvil en la Tienda y te llamarán de otros países.', 'vm.taller': 'repara tu unidad móvil para que te llamen de otros países.',
+    'vm.res_adelanto': 'Adelanto del viaje', 'vm.res_viaje': 'Viaje con tu unidad móvil',
 
     // Bodega
     'bodega.guardado_vip': 'Equipo VIP: funciona siempre',
@@ -46669,6 +47018,10 @@
     "bodega.lente_bloq": "{cam} no graba sin {lente}, y ese lente se desbloquea con {n} de fama. Hasta entonces no la vas a poder usar.",
     "prep.bloq.sin_fibra": "Sin fibra",
     "prep.bloq.sin_piloto": "Sin piloto",
+    "prep.bloq.piloto_ocupado": "Falta otro piloto",
+    "prep.bloq.fibra_ocupada": "Falta otra fibra",
+    "prep.persona_libre": "Tienes a {nombre} en tu personal, sin marcar para este evento.",
+    "prep.persona_llevar": "Llevar a {nombre}",
     "prep.bloq.sin_generador": "Sin generador",
     "prep.bloq.sin_operador_repeticion": "Sin operador",
     "prep.bloq.sin_vip": "Sin Pase VIP",
@@ -48206,6 +48559,8 @@
     'log.intl_oferta': '🌎 ¡Oferta internacional! {cliente} ({pais}) te ofrece {monto}. Pide personal con experiencia internacional.',
     'log.transporte': '🚐 Movilización a {cliente} (ida y vuelta, {km} km): {monto}.',
     'log.intl_viaje': '✈️ Pagaste {monto} en pasajes, viáticos y permisos para {pais}.',
+    'log.movil_oferta': '🚚 ¡Te llaman de otro país! {cliente} ({ciudad}, {pais}) te ofrece {monto} por ir con tu unidad móvil: {dias} días en total y te adelanta el viaje.',
+    'log.movil_viaje': '🚚 Saliste a {ciudad} ({pais}) con tu unidad móvil: {dias} días. El viaje cuesta {monto} y el cliente te adelantó {adelanto}.',
     'log.intl_ok': '🌎 {cliente} quedó contento. Tu gente ya tiene experiencia internacional.',
     'log.intl_fallo': '🌎 El trabajo para {cliente} salió mal y se supo afuera: fama -{n} extra.',
     'log.viajando': '✈️ Día de viaje ({pais}): no puedes tomar otros eventos.',
@@ -48253,6 +48608,7 @@
     'req.sistema3': '3 cámaras de sistema con fibra',
     'req.box2': '2 lentes box',
     'req.replay5': 'Servidor de repeticiones broadcast (calidad 5 o más)',
+    'req.movil_propia': 'Tu propia unidad móvil, en buen estado (la alquilada no cruza la frontera)',
     'req.ob': 'Unidad móvil propia o alquilada',
     'req.generador': 'Generador diésel',
     'req.enlace': 'Enlace propio: bonding de 8 módems o satélite',
@@ -48271,6 +48627,8 @@
     'bloq.sin_lente': '{item} no tiene lente: no sirve sin uno',
     'bloq.sin_fibra': '{item} necesita cable de fibra SMPTE',
     'bloq.sin_piloto': '{item} no puede volar sin piloto de dron',
+    "bloq.piloto_ocupado": "Cada piloto vuela un solo dron. Pilotos que llevas: {n}, y ya vuelan otros drones. Para usar también {item}, lleva otro piloto",
+    "bloq.fibra_ocupada": "Cada cable de fibra sirve para 2 cámaras. Cables que llevas: {n}, y ya están ocupados. Para usar también {item}, lleva otro cable",
     'bloq.sin_generador': '{item} necesita un generador diésel',
     'bloq.sin_operador_repeticion': '{item} necesita un operador de repeticiones',
     'bloq.sin_vip': '{item} es un equipo VIP: funciona siempre, con o sin el Pase VIP',
@@ -50164,6 +50522,7 @@
   // type: plantilla y cámaras · ref: evento nacional parecido (su pago × mult) · fromChapter (0 = cap. 1; 6 = historia terminada)
   // travelDays: días de viaje (no puedes tomar otros eventos) · travelShare: gastos de viaje (parte del pago)
   // repRisk: fama que pierdes si sale mal (2 estrellas o menos) · intlExtra: personas con experiencia internacional además del realizador
+  // movil: true = viaje por tierra con tu unidad móvil (al final de la lista)
   // payLater: parte del pago que llega después · peso: qué tan seguido aparece entre los que puedes recibir
   const INTERNACIONALES = {
     boxeo_ext: { type: 'boxeo', ref: 'boxeo', mult: 2, minRep: 35, fromChapter: 3, travelDays: 0, travelShare: 0.03, repRisk: 8, intlExtra: 0, peso: 1,
@@ -50184,6 +50543,21 @@
     host: { type: 'internacional_host', ref: 'final', mult: 5, minRep: 80, fromChapter: 6, storyDone: true, travelDays: 1, travelShare: 0.08, repRisk: 20, intlExtra: 3, peso: 0.25,
       requisitos: ['dir_intl', 'equipo_intl', 'sistema3', 'box2', 'replay5', 'ob', 'generador', 'satelite'],
       clientes: [['Confederación Continental de Fútbol', 'Sudamérica']] },
+    // ----- Viajes por tierra con tu unidad móvil (movil: true) -----
+    // clientes: [cliente, país, ciudad, km de ida por carretera desde Quito (aproximados)]. Los días, los costos, el adelanto
+    // y el pago salen de los km (BALANCE.viajeMovil). mult: ajuste del pago (1 = lo normal).
+    movil_boxeo: { movil: true, type: 'boxeo', ref: 'boxeo', mult: 1.3, minRep: 30, fromChapter: 3, repRisk: 8, intlExtra: 0, peso: 1,
+      requisitos: ['movil_propia', 'dir_intl', 'intercom'],
+      clientes: [['Guantes del Galeras', 'Colombia', 'Pasto', 320], ['Noche de Campeones del Valle', 'Colombia', 'Cali', 710]] },
+    movil_concierto: { movil: true, type: 'concierto', ref: 'concierto', mult: 1, minRep: 35, fromChapter: 3, repRisk: 10, intlExtra: 0, peso: 1,
+      requisitos: ['movil_propia', 'dir_intl', 'intercom', 'cams3'],
+      clientes: [['Carnaval Sonoro del Sur', 'Colombia', 'Pasto', 320], ['Festival Salsa y Río', 'Colombia', 'Cali', 710], ['Festival Costa Norte', 'Perú', 'Piura', 890]] },
+    movil_autos: { movil: true, type: 'lanzamiento_autos', ref: 'lanzamiento_autos', mult: 1, minRep: 45, fromChapter: 3, repRisk: 12, intlExtra: 1, peso: 1,
+      requisitos: ['movil_propia', 'dir_intl', 'equipo_intl', 'cams3'],
+      clientes: [['Autoshow de la Montaña', 'Colombia', 'Medellín', 1130], ['Motor Fest Sabana', 'Colombia', 'Bogotá', 1170], ['Salón Motor del Pacífico', 'Perú', 'Lima', 1870]] },
+    movil_partido: { movil: true, type: 'internacional_host', ref: 'final', mult: 1, minRep: 70, fromChapter: 4, repRisk: 15, intlExtra: 2, peso: 0.8,
+      requisitos: ['movil_propia', 'dir_intl', 'equipo_intl', 'sistema3', 'replay5'],
+      clientes: [['Copa de Clubes del Norte', 'Colombia', 'Bogotá', 1170], ['Copa de Clubes del Pacífico', 'Perú', 'Lima', 1870]] },
   };
 
   const NOMBRES = ['Kevin', 'Andrea', 'Luis', 'María José', 'Bryan', 'Gaby', 'Carlos', 'Daniela', 'Jonathan', 'Paola',
@@ -50339,7 +50713,7 @@
             perDiff: 0.18 },     // en eventos grandes el personal cobra más: +18% por punto de dificultad sobre 1 (jornadas largas, viáticos)
     skillUp: [0, 4, 7, 11, 16],  // eventos para pasar del nivel 1 al 2, del 2 al 3, etc.
     // Ascensos de nivel: eventos trabajados y habilidad mínima
-    promote: { semi_senior: { events: 15, skill: 2 }, senior: { events: 45, skill: 3 }, internacional: { intl: 3, skill: 4 }, wageShare: 0.35 },
+    promote: { semi_senior: { events: 15, skill: 2 }, senior: { events: 45, skill: 3 }, internacional: { intl: 6, skill: 4 }, wageShare: 0.35 },
     // Candidatos: probabilidad de cada nivel según la fama
     hiring: { semiBase: 0.15, semiPerRep: 1 / 120, seniorFrom: 18, seniorPerRep: 1 / 110, intlFrom: 45, intlBase: 0.04, intlPerRep: 1 / 600 },
     // Ánimo del equipo: los eventos grandes cansan (por punto de dificultad sobre 2); descansar un día lo recupera
@@ -50467,7 +50841,16 @@
       repairFactor: 0.12,        // reparar un vehículo (mecánico) cuesta menos que un equipo de video
     },
     chapter4Earn: 6000,          // capítulo 4: ganancia neta de eventos durante el capítulo
-    intl: { fromChapter: 3, first: [10, 20], every: [18, 30], daysLeft: 5, latePayDays: 10 },
+    // (desde el capítulo 4 o, antes, con `fama` de fama). Pedido del dueño, dic. 2026: "más seguidos, no han salido hasta ahora":
+    // la primera llega en 2-5 días (antes 10-20) y las demás cada 6-10 (antes 18-30).
+    intl: { fromChapter: 3, fama: 50, famaExtra: 20, first: [2, 5], every: [6, 10], daysLeft: 5, latePayDays: 10 },
+    /* Viajes a otro país con tu unidad móvil (INTERNACIONALES con movil: true; ver costoViaje). Solo te llaman si tienes una
+       unidad móvil propia. Costos en USD: combustible (FLOTA) y peajes por km, hotel por noche y comida por día de cada
+       persona, papeles de aduana y seguro por vehículo, bus para quien no entra y flete para la carga que no entra.
+       El cliente adelanta el viaje: lo que cuesta con el equipo recomendado + un margen + los gastos fijos de los días que
+       pasas fuera. Pago = evento parecido de aquí × (días que ocupa todo el viaje) × porDia. */
+    viajeMovil: { first: [1, 3], every: [9, 14], kmDia: 650, hotel: 35, comida: 20, peajeKm: 0.05, aduana: 280, busKm: 0.06, fleteKm: 0.8,
+      margen: 1.1, porDia: 1.1, daysLeft: 6, desgasteKm: 250 },
     /* Personal internacional (reporte del dueño, oct. 2026: "¿cómo consigo personal internacional? estoy estancado"):
        - Capacitación internacional: un Semi-senior o Senior (o tú) hace un curso afuera y queda con experiencia internacional
          (1 evento internacional en su hoja de vida; el nivel Internacional sigue saliendo solo de eventos de verdad).
@@ -50993,6 +51376,7 @@
       hoy: { dia: 1, n: 0, pagos: 0, ganancia: 0, eventos: [] }, // turnos de hoy (varios eventos por día)
       resumenDia: null, // resumen del último día cerrado (Game.takeResumenDia)
       intlNext: 0, // día de la próxima oferta internacional (0 = todavía no se programa)
+      movilNext: 0, // lo mismo para los viajes a otro país con tu unidad móvil
       log: [],
     };
     s.staff.push({ id: nextId(s), name: tx('persona.duenio'), role: 'camarografo', tier: 'semi_senior', skill: 2, wage: 0, morale: 100, events: 0,
@@ -51089,19 +51473,52 @@
   }
 
   /* ---------- Contratos internacionales ---------- */
-  function intlEligible(s) {
+  // ¿Ya te pueden llamar de otro país? Desde el capítulo 4 o, antes, con mucha fama
+  function intlAbierto(s) { return !!s.storyDone || s.chapter >= BALANCE.intl.fromChapter || s.rep >= BALANCE.intl.fama; }
+  function intlEligible(s, movil) {
     const ch = s.storyDone ? CHAPTERS.length : s.chapter;
     return Object.keys(INTL_KINDS).filter((k) => {
       const K = INTL_KINDS[k];
+      if (!!K.movil !== !!movil) return false;
       if (K.storyDone && !s.storyDone) return false;
-      return ch >= K.fromChapter && s.rep >= K.minRep;
+      return s.rep >= K.minRep && (ch >= K.fromChapter || s.rep >= Math.max(BALANCE.intl.fama, K.minRep + BALANCE.intl.famaExtra));
     });
+  }
+  // Unidades móviles tuyas que pueden viajar (ni alquiladas ni en el taller)
+  const puedeViajar = (e) => !!e && !!CATALOG[e.type] && itemOf(e).cat === 'vehicle' && /^ob/.test(itemOf(e).subtipo) && !itemOf(e).alquiler && e.condition >= BALANCE.transporte.taller;
+  const movilesViaje = (s) => (s.equip || []).filter(puedeViajar);
+  // Hace espacio quitando la oferta normal que vence primero (nunca de la historia, internacionales, Temporada 2 ni de temporada)
+  function espacioOferta(s) {
+    if (s.contracts.length < BALANCE.maxContracts) return true;
+    const normal = s.contracts.filter((c) => !c.story && !c.internacional && !c.saga2 && !c.temporada).sort((a, b) => a.daysLeft - b.daysLeft)[0];
+    if (!normal) return false;
+    s.contracts = s.contracts.filter((c) => c !== normal);
+    return true;
+  }
+  /* Lo que cuesta un viaje con tu móvil para ese personal y esos equipos:
+     { km (solo ida), ida (días), dias (ida + evento + vuelta), personas, vehiculos, combustible, hotel, comida, aduana, bus, flete, total } */
+  function costoViaje(s, c, staffIds, equipIds) {
+    const V = BALANCE.viajeMovil, km = c.kmViaje, ida = Math.max(1, Math.ceil(km / V.kmDia)), dias = ida * 2 + 1;
+    const personas = staffOf(s, staffIds).length;
+    const eq = equipOf(s, equipIds);
+    const vs = eq.filter(esVehiculoFlota).map((e) => flotaDe(itemOf(e)));
+    const asientos = vs.reduce((a, f) => a + f.asientos, 0), carga = vs.reduce((a, f) => a + f.carga, 0);
+    const bultos = eq.reduce((a, e) => a + (vaMontado(s, e, equipIds) ? 0 : bultosDe(itemOf(e))), 0);
+    const sobra = Math.max(0, bultos - carga);
+    const o = { km, ida, dias, personas, vehiculos: vs.length,
+      combustible: Math.round(vs.reduce((a, f) => a + f.km + V.peajeKm, 0) * km * 2),
+      hotel: personas * V.hotel * (dias - 1), comida: personas * V.comida * dias,
+      aduana: V.aduana * vs.length,
+      bus: Math.round(Math.max(0, personas - asientos) * V.busKm * km * 2),
+      flete: Math.round(Math.ceil(sobra / BALANCE.transporte.app.carga.carga) * V.fleteKm * km * 2) };
+    o.total = o.combustible + o.hotel + o.comida + o.aduana + o.bus + o.flete;
+    return o;
   }
   function addIntlContract(s, kindKey) {
     if (s.contracts.length >= BALANCE.maxContracts) return null;
-    const keys = kindKey ? [kindKey] : intlEligible(s);
+    const keys = Array.isArray(kindKey) ? kindKey : kindKey ? [kindKey] : intlEligible(s);
     if (!keys.length) return null;
-    if (!kindKey) {
+    if (!kindKey || Array.isArray(kindKey)) {
       const ws = keys.map((k) => INTL_KINDS[k].peso);
       let r = rnd(s) * ws.reduce((a, b) => a + b, 0);
       kindKey = keys[keys.length - 1];
@@ -51133,23 +51550,52 @@
       repRisk: K.repRisk,
       payLaterShare: K.payLater || 0,
     };
+    if (K.movil) {
+      const V = BALANCE.viajeMovil;
+      Object.assign(c, { movilViaje: true, ciudad: opt[2], kmViaje: opt[3], daysLeft: V.daysLeft });
+      c.travelDays = Math.max(1, Math.ceil(c.kmViaje / V.kmDia)) * 2;
+      c.mult = Math.round((c.travelDays + 1) * V.porDia * K.mult * 10) / 10;
+      c.pay = Math.round(c.pay / K.mult * c.mult / 10) * 10;
+    }
     const fpi = extMult(s, 'multPago', c);
     if (fpi !== 1) c.pay = Math.round(c.pay * fpi / 10) * 10;
-    c.travelCost = Math.round(c.pay * K.travelShare / 10) * 10;
+    c.travelCost = Math.round(c.pay * (K.travelShare || 0) / 10) * 10;
     c.requisitos = requisitosInternacional(s, c, s.staff.map((p) => p.id), s.equip.map((e) => e.id));
     s.contracts.push(c);
+    if (K.movil) {
+      // El adelanto del cliente: el viaje con el equipo recomendado (con margen) y tus gastos fijos mientras estás fuera
+      const lo = suggestLoadout(s, c.id);
+      c.travelCost = costoViaje(s, c, lo.staffIds, lo.equipIds).total;
+      c.anticipo = Math.ceil((c.travelCost * BALANCE.viajeMovil.margen + dailyCost(s) * c.travelDays) / 50) * 50;
+      aviso(s, 'internacional', 'log.movil_oferta', { cliente: c.client, ciudad: c.ciudad, pais: paisP(c), monto: money(c.pay), dias: c.travelDays + 1 });
+      return c;
+    }
     aviso(s, 'internacional', 'log.intl_oferta', { cliente: c.client, pais: paisP(c), monto: money(c.pay) });
     return c;
   }
+  // Dos relojes: los internacionales de siempre (intlNext) y los viajes con tu móvil (movilNext, solo si tienes una)
   function intlTick(s) {
-    const I = BALANCE.intl;
-    const ch = s.storyDone ? CHAPTERS.length : s.chapter;
-    if (ch < I.fromChapter) return;
-    if (!s.intlNext) { s.intlNext = s.day + randInt(s, I.first[0], I.first[1]); return; }
-    if (s.day < s.intlNext) return;
-    if (s.contracts.some((c) => c.internacional)) return;
-    const c = addIntlContract(s);
-    if (c) s.intlNext = s.day + randInt(s, I.every[0], I.every[1]);
+    if (!intlAbierto(s)) return;
+    const reloj = (campo, B, movil) => {
+      // Sin fecha, o una fecha de antes (cuando tardaban hasta 30 días): se pone una cercana
+      if (!s[campo] || s[campo] > s.day + B.every[1]) { s[campo] = s.day + randInt(s, B.first[0], B.first[1]); return; }
+      if (s.day < s[campo] || s.contracts.some((c) => c.internacional && !!c.movilViaje === movil)) return;
+      const keys = intlEligible(s, movil);
+      // Con la lista llena (7 ofertas) antes no entraba nunca: ahora le deja el lugar una oferta normal
+      if (!keys.length || !espacioOferta(s)) return;
+      if (addIntlContract(s, keys)) s[campo] = s.day + randInt(s, B.every[0], B.every[1]);
+    };
+    reloj('intlNext', BALANCE.intl, false);
+    if (movilesViaje(s).length) reloj('movilNext', BALANCE.viajeMovil, true);
+  }
+  /* Para la pantalla de Clientes: { abierto, fama (la que lo abre antes del capítulo 4), oferta, dias (para la próxima; null si
+     todavía no hay fecha), movil: { tienes, taller, oferta, dias } } */
+  function estadoIntl(s) {
+    const hay = (m) => s.contracts.some((c) => c.internacional && !!c.movilViaje === m);
+    const dias = (campo, B, m) => (hay(m) || !intlEligible(s, m).length ? null : !s[campo] || s[campo] > s.day + B.every[1] ? B.first[1] + 1 : Math.max(1, s[campo] - s.day));
+    const mias = (s.equip || []).filter((e) => CATALOG[e.type] && itemOf(e).cat === 'vehicle' && /^ob/.test(itemOf(e).subtipo));
+    return { abierto: intlAbierto(s), fama: BALANCE.intl.fama, oferta: hay(false), dias: dias('intlNext', BALANCE.intl, false),
+      movil: { tienes: mias.length > 0, taller: mias.length > 0 && !movilesViaje(s).length, oferta: hay(true), dias: dias('movilNext', BALANCE.viajeMovil, true) } };
   }
 
   /* Requisitos de un contrato internacional con ese personal y esos equipos */
@@ -51178,6 +51624,7 @@
     sistema3: { ok: (x) => eqOf(x, (it) => it.cat === 'cam' && CLASE[it.subtipo] === 'sistema').length >= 3 },
     box2: { ok: (x) => eqOf(x, (it) => it.cat === 'lens' && it.subtipo === 'lente_box').length >= 2 },
     replay5: { ok: (x) => eqOf(x, (it) => it.cat === 'replay' && it.q >= 5).length >= 1 },
+    movil_propia: { obligatorio: true, ok: (x) => x.equip.some(puedeViajar) },
     ob: { ok: (x) => eqOf(x, (it) => (it.cat === 'vehicle' && /^ob/.test(it.subtipo)) || it.subtipo === 'ob_alquiler').length >= 1 },
     generador: { ok: (x) => eqOf(x, (it) => it.subtipo === 'generador_diesel').length >= 1 },
     enlace: { ok: (x) => eqOf(x, (it) => (it.cat === 'encoder' && it.q >= 5) || it.subtipo === 'satelite').length >= 1 },
@@ -51309,7 +51756,7 @@
   /* ---------- Personal internacional (capacitación y búsqueda) ---------- */
   // Desde el capítulo 4 (o si ya te llegó una oferta internacional)
   function intlPersonalDisponible(s) {
-    return !!(s.storyDone || s.chapter >= BALANCE.intl.fromChapter || (s.contracts || []).some((c) => c.internacional));
+    return !!(intlAbierto(s) || (s.contracts || []).some((c) => c.internacional));
   }
   const round10 = (x) => Math.round(x / 10) * 10;
   function cursoIntlCosto(p) {
@@ -51765,8 +52212,9 @@
     const lenses = pool((it) => it.cat === 'lens' && it.subtipo !== 'adaptador_lente_box');
     let adapters = pool((it) => it.subtipo === 'adaptador_lente_box').length;
     let heavy = pool((it) => it.subtipo === 'soporte_pesado').length;
-    let fiberCap = pool((it) => it.subtipo === 'cable_fibra_smpte').length * 2; // un cable híbrido atiende 2 cámaras
-    let pilots = roleCount(staff, 'piloto_dron');
+    const fibras = pool((it) => it.subtipo === 'cable_fibra_smpte').length, pilotos = roleCount(staff, 'piloto_dron');
+    let fiberCap = fibras * 2; // un cable híbrido atiende 2 cámaras
+    let pilots = pilotos;      // cada piloto vuela un solo dron
     const hasReplay = equip.some((e) => itemOf(e).cat === 'replay');
     const hasRepOp = roleCount(staff, 'operador_repeticion') > 0;
     const hasGen = equip.some((e) => itemOf(e).subtipo === 'generador_diesel');
@@ -51799,7 +52247,9 @@
       if (!motivo && rq.includes('servidor_repeticion') && !hasReplay) clase = 'sistema'; // sin servidor la súper lenta es una cámara de sistema normal
       if (motivo) {
         if (lens) usedLens.delete(lens.id);
-        blocked.push({ equipId: e.id, tipo: e.type, motivo, texto: tx('bloq.' + motivo, { item: it.name }) });
+        // Llevas pilotos (o fibra), pero ya los usan otras cámaras: se dice eso y no "sin piloto"
+        const ocupado = motivo === 'sin_piloto' && pilotos ? 'piloto_ocupado' : motivo === 'sin_fibra' && fibras ? 'fibra_ocupada' : null;
+        blocked.push({ equipId: e.id, tipo: e.type, motivo, ocupado, texto: tx('bloq.' + (ocupado || motivo), { item: it.name, n: ocupado === 'piloto_ocupado' ? pilotos : fibras }) });
         return;
       }
       const effQ = lens ? Math.min(it.q, itemOf(lens).q + 1) : it.q;
@@ -52819,7 +53269,7 @@
     const req0 = crewReq(c, []);
     const staffAll = s.staff.slice();
     // La unidad móvil (eventos medianos y grandes) va con lo que trae adentro: eso no hace falta llevarlo aparte
-    const movil = c.diff >= 3 ? avail.filter((e) => isOB(itemOf(e))).sort((a, b) => (itemOf(b).q * 100 + b.condition) - (itemOf(a).q * 100 + a.condition))[0] || null : null;
+    const movil = c.diff >= 3 ? avail.filter((e) => isOB(itemOf(e)) && (!c.movilViaje || puedeViajar(e))).sort((a, b) => (itemOf(b).q * 100 + b.condition) - (itemOf(a).q * 100 + a.condition))[0] || null : null;
     const dentro = movil && !esIntento(s) ? fijosDe(movil, staffAll) : [];
     const plan = planCams(c, avail.concat(dentro), staffAll);
     const equipIds = plan.usados.slice();
@@ -52877,7 +53327,8 @@
     const owner = s.staff.find((p) => p.owner);
     if (owner) staffIds.push(owner.id);
     ROLE_KEYS.forEach((role) => {
-      const need = (req[role] || [0, 0])[1];
+      // Cada dron elegido lleva su piloto (si no, el automático dejaría uno en tierra)
+      const need = Math.max((req[role] || [0, 0])[1], role === 'piloto_dron' ? cams.filter((e) => (itemOf(e).requiere || []).includes('piloto_dron')).length : 0);
       if (!need) return;
       const already = staffIds.filter((id) => normRole(s.staff.find((p) => p.id === id).role) === role).length;
       // En un contrato internacional va primero quien tiene experiencia internacional (es requisito)
@@ -53968,7 +54419,10 @@
       const reqs = requisitosInternacional(s, contract, staffIds, equipIds);
       const falta = reqs.find((r) => r.obligatorio && !r.ok);
       if (falta) return { ok: false, msg: tx('msg.intl_falta', { req: falta.texto }) };
-      if (s.money < (contract.travelCost || 0)) return { ok: false, msg: tx('msg.intl_viaje', { monto: money(contract.travelCost) }) };
+      if (contract.movilViaje) {
+        const v = costoViaje(s, contract, staffIds, equipIds), pide = v.total - (contract.anticipo || 0);
+        if (s.money < pide) return { ok: false, msg: tx('msg.intl_viaje', { monto: money(pide) }) };
+      } else if (s.money < (contract.travelCost || 0)) return { ok: false, msg: tx('msg.intl_viaje', { monto: money(contract.travelCost) }) };
     }
     // Plan de cámaras a mano (o null = automático): todo lo que se coloca tiene que ser posible
     const col = colocacion === undefined || colocacion === null ? null : colocacion;
@@ -54002,7 +54456,12 @@
     };
     // Movilización (se cobra al terminar). Los intentos en línea no la tienen: el servidor los repite sin ella.
     if (!esIntento(s)) ev.transporte = planTransporte(s, contract, ev.staffIds, ev.equipIds);
-    if (contract.internacional && contract.travelCost) {
+    if (contract.movilViaje) {
+      ev.viaje = costoViaje(s, contract, ev.staffIds, ev.equipIds);
+      ev.travelCost = ev.viaje.total; ev.anticipo = contract.anticipo || 0;
+      s.money += ev.anticipo - ev.travelCost;
+      log(s, 'log.movil_viaje', { ciudad: contract.ciudad, pais: paisP(contract), dias: ev.viaje.dias, monto: money(ev.travelCost), adelanto: money(ev.anticipo) });
+    } else if (contract.internacional && contract.travelCost) {
       s.money -= contract.travelCost;
       ev.travelCost = contract.travelCost;
       log(s, 'log.intl_viaje', { monto: money(contract.travelCost), pais: paisP(contract) });
@@ -54323,6 +54782,8 @@
       const k = BALANCE.wearByDurability[clamp(it.durabilidad || 3, 1, 5)] * (typeof it.desgaste === 'number' ? clamp(it.desgaste, 0.1, 1) : 1);
       e.condition = clamp(Math.round(e.condition - randInt(s, W.min + c.diff * W.perDiffMin, W.max + c.diff * W.perDiffMax) * k), 1, 100);
     });
+    // La ruta hasta otro país también gasta los vehículos que llevaste
+    if (ev.viaje) view.equip.filter(esVehiculoFlota).forEach((e) => { e.condition = clamp(e.condition - Math.round(ev.viaje.km * 2 / BALANCE.viajeMovil.desgasteKm), 1, 100); });
     // Los alquileres por evento se devuelven
     const rented = view.equip.filter((e) => itemOf(e).alquiler);
     if (rented.length) s.equip = s.equip.filter((e) => !rented.includes(e));
@@ -54362,11 +54823,11 @@
     s.chapterStats = s.chapterStats || { good: {}, duels: 0 };
     if (stars >= 4) s.chapterStats.good[c.type] = (s.chapterStats.good[c.type] || 0) + 1;
     if (duel === 'won') s.chapterStats.duels++;
-    s.chapterStats.earned = (s.chapterStats.earned || 0) + pay - ev.wages - (ev.travelCost || 0) - transporte;
+    s.chapterStats.earned = (s.chapterStats.earned || 0) + pay - ev.wages - (ev.travelCost || 0) + (ev.anticipo || 0) - transporte;
     const title = tx('res.titulo', { icon: t.icon, evento: t.name, cliente: c.client });
     const result = {
       title, type: c.type,
-      quality, stars, pay, bonoCamaras, camarasExtra: nLibres, wages: ev.wages, net: pay - ev.wages - (ev.travelCost || 0) - transporte, repDelta, ups,
+      quality, stars, pay, bonoCamaras, camarasExtra: nLibres, wages: ev.wages, net: pay - ev.wages - (ev.travelCost || 0) + (ev.anticipo || 0) - transporte, repDelta, ups,
       protegido, // la fama habría bajado, pero la protección de principiante la dejó igual (el resultado lo explica)
       protegidoQuedan: Math.max(0, BALANCE.learn.events - s.stats.events), // eventos que quedan con la protección
       // Movilización: { total, app, combustible, eleccion ('economico' | 'xl' | 'carga' | null), km, personas, bultos,
@@ -54380,7 +54841,7 @@
       incidents: ev.incidents.map((i) => { const tt = textOf(INCIDENTS[i.key], view, i.x); return { key: i.key, text: tt.text, k: tt.k, p: tt.p, result: i.result, cadena: i.cadena || null, bueno: !!INCIDENTS[i.key].bueno }; }),
       famaImprevistos, // fama que sumaron o restaron las decisiones (ya va dentro de repDelta)
       crewPlan: ev.crewPlan || null, cameraPlan: ev.cameraPlan || null,
-      internacional: !!c.internacional, travelCost: ev.travelCost || 0, travelDays: c.internacional ? (c.travelDays || 0) : 0, intlFail,
+      internacional: !!c.internacional, travelCost: ev.travelCost || 0, anticipo: ev.anticipo || 0, viaje: ev.viaje || null, travelDays: c.internacional ? (c.travelDays || 0) : 0, intlFail,
     };
     log(s, 'log.resultado', { estrellas: '⭐'.repeat(stars), evento: { k: 'ev.' + c.type }, cliente: c.client, monto: money(payNow),
       despues: payLater ? { k: 'log.resultado_despues', p: { monto: money(payLater), n: laterDays } } : '', sueldos: money(ev.wages), fama: (repDelta >= 0 ? '+' : '') + repDelta });
@@ -54415,6 +54876,8 @@
         nextDay(s);
         // Días de viaje: no puedes tomar otros contratos (los días pasan solos)
         for (let i = 0; i < result.travelDays && !s.gameOver; i++) { log(s, 'log.viajando', { pais: paisP(c) }); nextDay(s, { travel: true }); }
+        // Al volver de otro país las ofertas de antes ya vencieron: te esperan algunas nuevas
+        if (c.movilViaje && !s.gameOver) while (s.contracts.length < 3 && addContract(s)) { /* hasta 3 */ }
         // Lo que se cobró de verdad al cerrar (con los días de viaje, todos esos días)
         if (s.resumenDia) { result.dia.gastos = s.resumenDia.gastos; result.dia.dias = s.resumenDia.dias || 1; }
       } else {
@@ -54554,6 +55017,7 @@
       if (typeof s.redDays !== 'number') s.redDays = 0;
       if (!Array.isArray(s.recentStars)) s.recentStars = [];
       if (typeof s.intlNext !== 'number') s.intlNext = 0;
+      if (typeof s.movilNext !== 'number') s.movilNext = 0;
       if (!Array.isArray(s.avisos)) s.avisos = [];
       if (!Array.isArray(s.capCompletados)) s.capCompletados = [];
     });
@@ -54608,7 +55072,8 @@
     if (req.some((p) => !p.asignado)) falta.push('camaras');
     cq.parts.forEach((x) => { const f = FALTA_PARTE[x[2]]; if (f && x[1] < 0 && !falta.includes(f)) falta.push(f); });
     if (c.internacional && requisitosInternacional(s, c, lo.staffIds, lo.equipIds).some((r) => r.obligatorio && !r.ok) && !falta.includes('personal')) falta.push('personal');
-    const net = Math.round(c.pay * payMult(c, stars, s) - staff.reduce((a, p) => a + eventWage(p, c.diff), 0) - (c.travelCost || 0));
+    const net = Math.round(c.pay * payMult(c, stars, s) - staff.reduce((a, p) => a + eventWage(p, c.diff), 0)
+      - (c.movilViaje ? costoViaje(s, c, lo.staffIds, lo.equipIds).total - (c.anticipo || 0) : c.travelCost || 0));
     return { stars, esperado, net, staffIds: lo.staffIds, equipIds: lo.equipIds, falta, puede: !(stars <= 1 && falta.some((k) => FALTA_GRAVE.includes(k))) };
   }
   // La oferta recomendada: la que más rinde entre las que se pueden hacer con 2★ o más (la historia y los duelos que se
@@ -54740,7 +55205,7 @@
   const API = {
     ROLES, CATALOG, CONSUMABLES, EVENT_TYPES, CHAPTERS, INCIDENTS, CATEGORIAS, TIERS, INTL_KINDS, TEXTOS,
     ROLE_ALIAS, ROLE_KEYS, TIER_KEYS,
-    newGame, addContract, addIntlContract, marketing, refreshCandidates, hire, fire, searchStaff,
+    newGame, addContract, addIntlContract, costoViaje, estadoIntl, marketing, refreshCandidates, hire, fire, searchStaff,
     // Personal internacional
     cursoIntl, cursoIntlCosto, puedeCursoIntl, darCursoIntl, searchStaffIntl, ayudaIntl, intlPersonalDisponible, isIntlExp, nuevoNombre: staffName, INTL_CREDITOS: D.INTL_CREDITOS,
     buy, buyConsumable, repair, sell, repairCost, sellPrice, nextDay, shopByCategory, enVenta, novedades,
@@ -55572,9 +56037,9 @@
     const P = Z.prog, i = Z.cap;
     if (s.day < P.prox) return;
     if (i === 0) {
-      // Internacionales más seguido (los de siempre llegan cada 18 a 30 días); nunca el "host" de la historia terminada
+      // Internacionales más seguido (los de siempre llegan cada 6 a 10 días); nunca el "host" de la historia terminada
       if (s.contracts.some((c) => c.internacional) || !espacio(s)) return;
-      const kinds = Object.keys(G.INTL_KINDS).filter((x) => !G.INTL_KINDS[x].storyDone && s.rep >= G.INTL_KINDS[x].minRep);
+      const kinds = Object.keys(G.INTL_KINDS).filter((x) => !G.INTL_KINDS[x].storyDone && !G.INTL_KINDS[x].movil && s.rep >= G.INTL_KINDS[x].minRep);
       if (!kinds.length) return;
       const c = G.addIntlContract(s, kinds[(s.day * 7 + P.n) % kinds.length]);
       if (c) P.prox = s.day + AJ.exterior.cada;
@@ -62355,7 +62820,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     try {
       const r = await fetch(ruta, {
         method,
-        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v97', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
+        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v99', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
           canalIOS()),   // app de iPhone (también con ?origen=ios): el servidor rechaza los pagos con dinero real
         credentials: 'same-origin',
         cache: 'no-store',
@@ -64602,7 +65067,36 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   // Contrato internacional en la tarjeta: requisitos armados de nuevo (en el idioma actual) con todo tu personal y equipo
   function intlVista(c) {
     if (!c || !c.internacional || !G.requisitosInternacional) return c;
-    try { return Object.assign({}, c, { requisitos: G.requisitosInternacional(S, c, S.staff.map((p) => p.id), S.equip.map((e) => e.id)).map((r) => Object.assign({}, r, { texto: TL(r.texto) })) }); } catch (e) { return c; }
+    try { return Object.assign({}, c, c.movilViaje ? { travelCost: null } : null, { requisitos: G.requisitosInternacional(S, c, S.staff.map((p) => p.id), S.equip.map((e) => e.id)).map((r) => Object.assign({}, r, { texto: TL(r.texto) })) }); } catch (e) { return c; }
+  }
+  /* Viaje a otro país con tu unidad móvil: la ruta, los días y cada costo, y si el adelanto del cliente lo cubre.
+     lo: { staffIds, equipIds } que van. abierto = true en la preparación (los costos siempre a la vista). */
+  function viajeMovilHtml(c, lo, abierto) {
+    if (!c || !c.movilViaje || !G.costoViaje || !lo) return '';
+    const v = G.costoViaje(S, c, lo.staffIds, lo.equipIds), queda = (c.anticipo || 0) - v.total;
+    const fila = (ic, k, p, m) => (m > 0 ? `<tr><td>${I(ic, 'sm')} ${T('vm.' + k, p)}</td><td>${M(m)}</td></tr>` : '');
+    const paso = (a, b) => `<span class="vm-p"><b class="num">${a}</b><small>${b}</small></span>`;
+    return `<div class="vm" data-vm="${c.id}">
+      <div class="vm-t">${I('unidad_movil', 'sm')} <b>${T('vm.ruta', { ciudad: esc(c.ciudad), km: N(v.km) })}</b></div>
+      <div class="vm-dias">${paso(v.ida, T('vm.ida'))}<i></i>${paso(1, T('vm.evento'))}<i></i>${paso(v.ida, T('vm.vuelta'))}<span class="vm-tot">${T('vm.dias', { n: v.dias })}</span></div>
+      <div class="vm-ad ${queda >= 0 ? 'ok' : 'mal'}">${T('vm.adelanto', { a: `<b class="num">${M(c.anticipo)}</b>`, m: `<b class="num">${M(v.total)}</b>` })}
+        <b>${queda >= 0 ? T('vm.sobra', { m: M(queda) }) : T('vm.falta', { m: M(-queda) })}</b></div>
+      <details class="vm-det" ${abierto ? 'open' : ''}><summary>${T('vm.costos')}</summary><table>
+        ${fila('unidad_movil', 'combustible', { n: v.vehiculos }, v.combustible)}${fila('calendar', 'hotel', { p: v.personas, n: v.dias - 1 }, v.hotel)}
+        ${fila('people', 'comida', { p: v.personas, n: v.dias }, v.comida)}${fila('flag', 'aduana', { n: v.vehiculos }, v.aduana)}
+        ${fila('people', 'bus', null, v.bus)}${fila('box', 'flete', null, v.flete)}
+        <tr class="vm-sum"><td><b>${T('vm.total')}</b></td><td><b>${M(v.total)}</b></td></tr></table>
+        <p class="small muted">${T('vm.nota')}</p></details></div>`;
+  }
+  // Clientes: cuándo llega el próximo internacional y qué hace falta para que te llamen de otros países
+  function estadoIntlHtml() {
+    if (!G.estadoIntl || !S.stats || S.stats.events < 3) return '';
+    let e = null; try { e = G.estadoIntl(S); } catch (x) { return ''; }
+    const cuando = (o, d) => (o ? T('vm.hay') : d === null ? T('vm.sin_fecha') : T('vm.en_dias', { n: d }));
+    const filas = !e.abierto ? `<div>${I('lock', 'sm')} ${T('vm.cerrado', { f: e.fama, n: N(S.rep) })}</div>`
+      : `<div>${I('globe', 'sm')} <span><b>${T('vm.intl')}</b> ${cuando(e.oferta, e.dias)}</span></div>
+        <div>${I('unidad_movil', 'sm')} <span><b>${T('vm.movil')}</b> ${!e.movil.tienes ? T('vm.sin_movil') : e.movil.taller ? T('vm.taller') : cuando(e.movil.oferta, e.movil.dias)}</span></div>`;
+    return `<div class="vm-est small" id="vmEstado">${filas}</div>`;
   }
   /* Estrellas esperadas de cada oferta con lo que tienes (lo que propone "Elegir lo mejor"), la recomendada y lo que falta
      para hacerla bien (auditoría 13-nov: el jugador nuevo tomaba ofertas imposibles y veía caer su fama). Mismo cálculo que
@@ -64645,7 +65139,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
           <div class="pay">${M(c.pay)}</div></div>
         <div style="margin-top:6px">${reqTags(c)}${todoDia}</div>
         ${ofertaEstHtml(c, e, c.id === rec)}
-        ${PE ? PE.internacional(intlVista(c)) : ''}${c.internacional ? ayudaIntlHtml(c) : ''}
+        ${viajeMovilHtml(c, e)}${PE ? PE.internacional(intlVista(c)) : ''}${c.internacional ? ayudaIntlHtml(c) : ''}
         ${c.rival && typeof c.rivalQuality === 'number' ? `<div class="duel small" style="margin-top:8px"><div class="row between"><span>${I('rival', 'sm')} ${T('clientes.mega_promete')} <b class="num">${c.rivalQuality}</b></span><span class="muted">${T('clientes.superala')}</span></div><div class="bar mega"><i style="width:${c.rivalQuality}%"></i></div></div>` : ''}
         <div class="of-pie">
           <span class="of-meta small"><span>${T('clientes.dificultad')} ${starsTxt(c.diff)}</span>
@@ -64667,7 +65161,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       <div class="sectitle">${T('clientes.disponibles', { n: S.contracts.length })}</div>
       ${quedanProt > 0 && S.contracts.length ? `<div class="tip-prot small" id="tipProt">${I('tip', 'sm')} ${T('fama.protegida', { n: quedanProt })}</div>` : ''}
       ${tHoy ? `<div class="turnos-hoy tn-strip small"><b>${I('calendar', 'sm')} ${T('clientes.turnos', { n: tHoy.libres })}</b>${AY('dia')}${tHoy.max > 3 ? ` <span class="muted">${T('dia.vip_turnos', { n: tHoy.max })}</span>` : ''}</div>` : ''}
-      ${rentaTira()}${orden}
+      ${rentaTira()}${estadoIntlHtml()}${orden}
       ${cards || emptyState('clients', T('clientes.vacio_t'), T('clientes.vacio'))}`;
   }
 
@@ -66788,6 +67282,14 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       return `<div class="small camav-t">${T('prep.pieza_tienes', { que: esc(nombresDe(ps)) })}</div>
         <div class="bq-acc"><button class="btn sm camav-b green" data-act="poner-pieza" data-id="${b.equipId}">${I('check', 'sm')}${T('prep.pieza_poner')}</button></div>`;
     }
+    // Le falta quien la maneje: si lo tienes en tu equipo sin marcar, se lleva con un toque; si no, a contratar otro
+    const rol = { sin_piloto: 'piloto_dron', sin_operador_repeticion: 'operador_repeticion' }[b.motivo];
+    const libre = rol && prep ? S.staff.filter((p) => normRole(p.role) === rol && !prep.staff.has(p.id)).sort((x, y) => y.skill - x.skill)[0] : null;
+    if (libre) {
+      return `<div class="small camav-t">${T('prep.persona_libre', { nombre: esc(nmP(libre)) })}</div>
+        <div class="bq-acc"><button class="btn sm camav-b green" data-act="intl-llevar" data-id="${libre.id}">${I('check', 'sm')}${T('prep.persona_llevar', { nombre: esc(nmP(libre)) })}</button></div>`;
+    }
+    if (rol && b.ocupado) return `<div class="bq-acc"><button class="btn sm camav-b" data-act="ir-personal" data-k="${rol}">${I(roleIcon(rol), 'sm')}${T('combo.contratar', { rol: esc(roleName(rol)) })}</button></div>`;
     const falta = arreglo(b.tipo, b.equipId);
     let h = '';
     if (b.motivo === 'sin_lente') {
@@ -66807,7 +67309,11 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       try {
         const sel = new Set((equip || []).map((e) => e.id));
         const todo = G.cameraPlan(S, c, S.equip.map((e) => e.id), prep ? [...prep.staff] : undefined);
-        (todo.bloqueados || []).forEach((b) => { if (!sel.has(b.equipId) && !bl.some((x) => x.equipId === b.equipId || (x.tipo === b.tipo && x.motivo === b.motivo))) bl.push(b); });
+        // Ese plan prueba TODAS tus cámaras a la vez y se disputan pilotos, lentes y fibra: la que sola sí funcionaría
+        // (con tu gente y lo de tu bodega) solo está sin elegir, no le falta nada
+        const nada = S.equip.filter((e) => !isCam(e)).map((e) => e.id), gente = S.staff.map((p) => p.id);
+        const sola = (id) => !(G.cameraPlan(S, c, nada.concat(id), gente).bloqueados || []).some((x) => x.equipId === id);
+        (todo.bloqueados || []).forEach((b) => { if (!sel.has(b.equipId) && !sola(b.equipId) && !bl.some((x) => x.equipId === b.equipId || (x.tipo === b.tipo && x.motivo === b.motivo))) bl.push(b); });
       } catch (err) { /* sin plan */ }
     }
     // Otros equipos elegidos a los que les falta algo para funcionar (no cámaras)
@@ -66817,7 +67323,8 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     if (!bl.length && !otros.length) return '';
     const fila = (tipo, e, texto, corto, extra, lista) => `<div class="bq">${itemArt(tipo, 40, 'mini')}<div class="grow"><b>${esc(e ? nmE(e) : TL((G.CATALOG[tipo] || {}).name || tipo))}</b>${texto ? `<div class="small muted">${esc(TL(texto))}</div>` : ''}${extra}</div><span class="bqr">${I('lock', 'sm')}${esc(corto)}</span>${lista || ''}</div>`;
     const camHtml = bl.map((b) => {
-      const corto = b.motivo && I18 && I18.T.has('prep.bloq.' + b.motivo) ? T('prep.bloq.' + b.motivo) : (b.motivo || '').replace(/_/g, ' ');
+      const mot = b.ocupado || b.motivo;
+      const corto = mot && I18 && I18.T.has('prep.bloq.' + mot) ? T('prep.bloq.' + mot) : (b.motivo || '').replace(/_/g, ' ');
       const e = S.equip.find((x) => x.id === b.equipId);
       const extra = piezaHtml(b);
       const ops = b.motivo === 'sin_lente' ? lentesDe(b.equipId) : [];
@@ -66931,13 +67438,17 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     let reqs = [];
     if (c.internacional && G.requisitosInternacional) { try { reqs = G.requisitosInternacional(S, c, [...prep.staff], [...prep.equip]); } catch (e) { reqs = []; } }
     const faltaReq = reqs.find((r) => r.obligatorio && !r.ok);
-    const sinViaje = c.internacional && S.money < (c.travelCost || 0);
+    // (con tu móvil: lo que cuesta con lo que llevas, menos el adelanto del cliente)
+    const loPrep = { staffIds: [...prep.staff], equipIds: [...prep.equip] };
+    const costoIntl = c.movilViaje && G.costoViaje ? G.costoViaje(S, c, loPrep.staffIds, loPrep.equipIds).total : c.travelCost || 0;
+    const pideIntl = Math.max(0, costoIntl - (c.anticipo || 0));
+    const sinViaje = c.internacional && S.money < pideIntl;
     // Sin nadie o sin cámara no se puede salir al aire: en vez del consejo, se dice qué falta
     const listo = staff.length > 0 && equip.some(isCam);
     const puede = listo && !faltaReq && !sinViaje;
     const tip = !listo ? `<p class="small hint" id="goHint">${I('tip', 'sm')} ${T('prep.falta_gente')}</p>`
       : faltaReq ? `<p class="small hint" id="goHint">${I('lock', 'sm')} ${T('prep.falta_req', { req: esc(TL(faltaReq.texto)) })}</p>`
-      : sinViaje ? `<p class="small hint" id="goHint">${I('money', 'sm')} ${T('prep.falta_viaje', { m: M(c.travelCost) })}</p>`
+      : sinViaje ? `<p class="small hint" id="goHint">${I('money', 'sm')} ${T('prep.falta_viaje', { m: M(pideIntl) })}</p>`
       : worst ? `<p class="small" style="color:var(--amber);margin:6px 0 0">${I('tip', 'sm')} ${T('prep.resta', { que: esc(TL(worst[0])), n: worst[1] })} ${esPersonal(worst) ? T('prep.contrata') : T('prep.compralo')}</p>` : '';
     // Plan del evento (js/plan_evento.js): plantilla por rol con semáforo y plano de cámaras
     let crew = null, camP = null;
@@ -66949,7 +67460,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       if (pos.length) camP = { positions: pos.map((p, i) => Object.assign({}, p, { asignado: camsSel[i] ? camsSel[i].id : null })) };
     }
     const reqVista = reqs.map((r) => ({ texto: TL(r.texto), ok: r.ok, detalle: r.ok ? '' : r.obligatorio ? T('prep.obligatorio') : T('prep.req_resta') }));
-    const intlHtml = PE && c.internacional ? PE.internacional(Object.assign({}, c, { requisitos: reqVista })) : PE ? PE.internacional(c) : '';
+    const intlHtml = PE && c.internacional ? PE.internacional(Object.assign({}, c, c.movilViaje ? { travelCost: null } : null, { requisitos: reqVista })) : PE ? PE.internacional(c) : '';
     const tHoy = turnoHoy();
     const avisoDia = !tHoy ? '' : esJornada(c) ? `<p class="small" style="color:var(--amber);margin:6px 0 0">${I('calendar', 'sm')} ${T('prep.jornada')}</p>`
       : tHoy.libres === 1 ? `<p class="small muted" style="margin:6px 0 0">${I('calendar', 'sm')} ${T('prep.ultimo_turno')}</p>` : '';
@@ -66993,10 +67504,10 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       mov: window.Movilizacion ? window.Movilizacion.seccionPrep(ctxInicio(), c, [...prep.staff], [...prep.equip]) : '',
       // Lo que no se puede usar (y cómo arreglarlo) va en "Equipos"; aquí el plano, los avisos de cámaras y operadores
       camaras: `${camHtml || avisos || sinOp ? `<div class="planev">${camHtml}${avisos}${sinOp}</div>` : ''}`,
-      resumen: `${resumenSel}${intlHtml}
+      resumen: `${resumenSel}${viajeMovilHtml(c, loPrep, true)}${intlHtml}
         <div class="pronostico">${c.rival && typeof c.rivalQuality === 'number' ? (rg ? duelRango(rg, c.rivalQuality) : duelBars(q.q, c.rivalQuality)) : ''}
           ${puede ? tip : ''}
-          <div class="small muted" style="margin-top:6px">${T('prep.sueldos')} <b class="num">${M(wages)}</b>${c.internacional && c.travelCost ? ` · ${T('prep.viaje', { m: `<b class="num">${M(c.travelCost)}</b>` })}` : ''}${window.Movilizacion ? window.Movilizacion.resumenPrep(S, c, [...prep.staff], [...prep.equip]) : ''} · ${rg ? T('prep.rango_det') : T('prep.imprevistos')}</div>${avisoDia}</div>`,
+          <div class="small muted" style="margin-top:6px">${T('prep.sueldos')} <b class="num">${M(wages)}</b>${c.internacional && costoIntl ? ` · ${T('prep.viaje', { m: `<b class="num">${M(costoIntl)}</b>` })}` : ''}${window.Movilizacion ? window.Movilizacion.resumenPrep(S, c, [...prep.staff], [...prep.equip]) : ''} · ${rg ? T('prep.rango_det') : T('prep.imprevistos')}</div>${avisoDia}</div>`,
     };
     const tablaHtml = `${q.parts.map((p) => `<tr><td>${esc(TL(p[0]))}</td><td class="${p[1] < 0 ? 'down' : ''}">${p[1] > 0 ? '+' : ''}${p[1]}</td></tr>`).join('')}
           ${rg ? `<tr><td>${T('prep.imprevistos_esperados', { n: rg.imprevistos != null ? N(rg.imprevistos) : '?' })}</td><td class="down">${rg.esperado - q.q}</td></tr>
@@ -67411,7 +67922,8 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       <table>
         <tr><td>${T('res.pago_cliente')}${r.bonoCamaras ? `<div class="small muted" id="resBonoCam" style="font-size:11.5px">${T('res.bono_camaras', { n: r.camarasExtra, m: M(r.bonoCamaras) })}</div>` : ''}</td><td class="up">+${M(r.pay)}</td></tr>
         <tr><td>${T('res.sueldos')}</td><td class="down">-${M(r.wages)}</td></tr>
-        ${r.travelCost ? `<tr><td>${T('res.viaje')}</td><td class="down">-${M(r.travelCost)}</td></tr>` : ''}
+        ${r.anticipo ? `<tr id="resAdelanto"><td>${T('vm.res_adelanto')}</td><td class="up">+${M(r.anticipo)}</td></tr>` : ''}
+        ${r.travelCost ? `<tr><td>${T(r.viaje ? 'vm.res_viaje' : 'res.viaje')}</td><td class="down">-${M(r.travelCost)}</td></tr>` : ''}
         ${window.Movilizacion ? window.Movilizacion.filaResultado(r, M) : ''}
         ${gastoDia !== null && !dd ? `<tr><td>${T('res.gastos_dia')}${AY('gastos')}${gastoDesg ? `<div class="small muted" style="font-size:11.5px">${gastoDesg}</div>` : ''}</td><td class="down">-${M(gastoDia)}</td></tr>` : ''}
         <tr><td><b>${T('res.ganancia')}</b>${AY('ganancia')}</td><td class="${tono}"><b>${M(neto)}</b></td></tr>

@@ -436,6 +436,9 @@
     "log.intl_oferta": "🌎 Offerta internazionale! {cliente} ({pais}) ti offre {monto}. Chiede personale con esperienza internazionale.",
     "log.intl_viaje": "✈️ Hai pagato {monto} tra voli, diarie e permessi per {pais}.",
     "log.intl_ok": "🌎 {cliente} è rimasto soddisfatto. La tua gente ora ha esperienza internazionale.",
+    "log.movil_oferta": "🚚 Ti chiamano da un altro paese! {cliente} ({ciudad}, {pais}) ti offre {monto} per andare con la tua regia mobile: {dias} giorni in totale, e ti anticipa il viaggio.",
+    "log.movil_viaje": "🚚 Sei in viaggio per {ciudad} ({pais}) con la tua regia mobile: {dias} giorni. Il viaggio costa {monto} e il cliente ti ha anticipato {adelanto}.",
+    "req.movil_propia": "La tua regia mobile, in buono stato (quella a noleggio non passa il confine)",
     "log.intl_fallo": "🌎 Il lavoro per {cliente} è andato male e si è saputo all'estero: fama -{n} extra.",
     "log.viajando": "✈️ Giorno di viaggio ({pais}): non puoi prendere altri eventi.",
 
@@ -517,6 +520,8 @@
     "bloq.sin_lente": "{item} non ha obiettivo: senza non serve",
     "bloq.sin_fibra": "{item} richiede un cavo in fibra SMPTE",
     "bloq.sin_piloto": "{item} non può volare senza pilota di drone",
+    "bloq.piloto_ocupado": "Ogni pilota fa volare un solo drone. Piloti che porti: {n}, già impegnati con altri droni. Per usare anche {item}, porta un altro pilota",
+    "bloq.fibra_ocupada": "Ogni cavo in fibra serve 2 camere. Cavi che porti: {n}, già occupati. Per usare anche {item}, porta un altro cavo",
     "bloq.sin_generador": "{item} richiede un generatore diesel",
     "bloq.sin_operador_repeticion": "{item} richiede un operatore replay",
 

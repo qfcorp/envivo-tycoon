@@ -436,6 +436,9 @@
     "log.intl_oferta": "🌎 Internationales Angebot! {cliente} ({pais}) bietet dir {monto}. Gefragt ist Personal mit internationaler Erfahrung.",
     "log.intl_viaje": "✈️ Du hast {monto} für Flüge, Spesen und Genehmigungen für {pais} bezahlt.",
     "log.intl_ok": "🌎 {cliente} war zufrieden. Deine Leute haben jetzt internationale Erfahrung.",
+    "log.movil_oferta": "🚚 Ein anderes Land ruft an! {cliente} ({ciudad}, {pais}) bietet dir {monto}, wenn du mit deinem Ü-Wagen kommst: {dias} Tage insgesamt, die Reise wird vorgeschossen.",
+    "log.movil_viaje": "🚚 Du bist mit deinem Ü-Wagen nach {ciudad} ({pais}) aufgebrochen: {dias} Tage. Die Reise kostet {monto}, der Kunde hat dir {adelanto} vorgeschossen.",
+    "req.movil_propia": "Dein eigener Ü-Wagen in gutem Zustand (ein gemieteter darf nicht über die Grenze)",
     "log.intl_fallo": "🌎 Der Job für {cliente} ging schief und hat sich im Ausland herumgesprochen: Ruhm -{n} extra.",
     "log.viajando": "✈️ Reisetag ({pais}): Du kannst keine anderen Events annehmen.",
 
@@ -517,6 +520,8 @@
     "bloq.sin_lente": "{item} hat kein Objektiv: ohne geht es nicht",
     "bloq.sin_fibra": "{item} braucht ein SMPTE-Glasfaserkabel",
     "bloq.sin_piloto": "{item} fliegt nicht ohne Drohnenpilot",
+    "bloq.piloto_ocupado": "Jeder Pilot fliegt nur eine Drohne. Piloten dabei: {n}, sie fliegen schon andere Drohnen. Um auch {item} zu nutzen, nimm noch einen Piloten mit",
+    "bloq.fibra_ocupada": "Jedes Glasfaserkabel reicht für 2 Kameras. Kabel dabei: {n}, schon belegt. Um auch {item} zu nutzen, nimm noch ein Kabel mit",
     "bloq.sin_generador": "{item} braucht einen Dieselgenerator",
     "bloq.sin_operador_repeticion": "{item} braucht einen Replay-Operator",
 

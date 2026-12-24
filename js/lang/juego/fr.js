@@ -436,6 +436,9 @@
     "log.intl_oferta": "🌎 Offre internationale ! {cliente} ({pais}) te propose {monto}. Il faut du personnel avec de l'expérience internationale.",
     "log.intl_viaje": "✈️ Tu as payé {monto} de billets, défraiements et autorisations pour {pais}.",
     "log.intl_ok": "🌎 {cliente} est satisfait. Tes gars ont maintenant de l'expérience internationale.",
+    "log.movil_oferta": "🚚 Un autre pays t'appelle ! {cliente} ({ciudad}, {pais}) t'offre {monto} pour venir avec ton car-régie : {dias} jours au total, voyage avancé.",
+    "log.movil_viaje": "🚚 Tu es parti à {ciudad} ({pais}) avec ton car-régie : {dias} jours. Le voyage coûte {monto} et le client t'a avancé {adelanto}.",
+    "req.movil_propia": "Ton propre car-régie en bon état (un car loué ne passe pas la frontière)",
     "log.intl_fallo": "🌎 Le travail pour {cliente} a mal tourné et ça s'est su à l'étranger : renommée -{n} en plus.",
     "log.viajando": "✈️ Jour de voyage ({pais}) : tu ne peux pas prendre d'autres événements.",
 
@@ -517,6 +520,8 @@
     "bloq.sin_lente": "{item} n'a pas d'objectif : inutilisable sans",
     "bloq.sin_fibra": "{item} a besoin d'un câble fibre SMPTE",
     "bloq.sin_piloto": "{item} ne peut pas voler sans télépilote",
+    "bloq.piloto_ocupado": "Chaque pilote ne fait voler qu'un drone. Pilotes emmenés : {n}, déjà sur d'autres drones. Pour utiliser aussi {item}, emmène un autre pilote",
+    "bloq.fibra_ocupada": "Chaque câble fibre sert à 2 caméras. Câbles emmenés : {n}, déjà occupés. Pour utiliser aussi {item}, emmène un autre câble",
     "bloq.sin_generador": "{item} a besoin d'un groupe électrogène diesel",
     "bloq.sin_operador_repeticion": "{item} a besoin d'un opérateur ralentis",
 
