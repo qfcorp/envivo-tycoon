@@ -1586,6 +1586,17 @@
     "bodega.ex_cuenta": "Özel ürünleri krediyle almak için hesabını oluştur: deponda ve hesabında kayıtlı kalır.",
     "bodega.ex_mercado": "Pazarda yeniden satılır",
     "bodega.ex_vip": "Aktif VIP ile alınır.",
+    // Equipos nuevos cada 15 días (docs/EQUIPOS_NUEVOS.md)
+    "novedades.chip": "Yeni",
+    "novedades.titulo": "Yeni ekipmanlar",
+    "novedades.det": "Her 15 günde bir yeni ekipman gelir: bazıları oyun parasıyla, bazıları yalnızca 💎 kredisiyle alınır.",
+    "novedades.banner": "{n} yeni ekipman geldi!",
+    "novedades.ver": "Ekipmanları gör",
+    "novedades.nuevo": "Yeni",
+    "novedades.proxima": "Sıradaki ekipmanlar: {fecha} ({n} gün)",
+    "novedades.proxima_manana": "Sıradaki ekipmanlar: yarın",
+    "novedades.platino": "Platin Sürüm",
+    "novedades.solo_diamantes": "Yalnızca 💎 kredisiyle",
     // fin de tienda v2
     // Pendientes traducidos (tr)
     "intl.curso": "Uluslararası eğitim ({m})",

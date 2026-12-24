@@ -1586,6 +1586,17 @@
     "bodega.ex_cuenta": "Buat akunmu untuk menukar barang eksklusif dengan kredit: tersimpan di gudang dan akunmu.",
     "bodega.ex_mercado": "Dijual lagi di pasar",
     "bodega.ex_vip": "Ditukar dengan VIP aktif.",
+    // Equipos nuevos cada 15 días (docs/EQUIPOS_NUEVOS.md)
+    "novedades.chip": "Baru",
+    "novedades.titulo": "Peralatan baru",
+    "novedades.det": "Setiap 15 hari ada peralatan baru: sebagian dibeli dengan uang game, sebagian hanya dengan kredit 💎.",
+    "novedades.banner": "{n} peralatan baru sudah tiba!",
+    "novedades.ver": "Lihat peralatan",
+    "novedades.nuevo": "Baru",
+    "novedades.proxima": "Peralatan berikutnya: {fecha} ({n} hari)",
+    "novedades.proxima_manana": "Peralatan berikutnya: besok",
+    "novedades.platino": "Edisi Platinum",
+    "novedades.solo_diamantes": "Hanya dengan kredit 💎",
     // fin de tienda v2
     // Traducción final (pendientes de tools/pendientes_traduccion.js)
     "intl.curso": "Pelatihan internasional ({m})",

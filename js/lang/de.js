@@ -1586,6 +1586,17 @@
     "bodega.ex_cuenta": "Erstelle dein Konto, um Exklusives mit Credits einzulösen: Es bleibt in deinem Lager und in deinem Konto gespeichert.",
     "bodega.ex_mercado": "Auf dem Markt weiterverkaufen",
     "bodega.ex_vip": "Einlösbar mit aktivem VIP.",
+    // Equipos nuevos cada 15 días (docs/EQUIPOS_NUEVOS.md)
+    "novedades.chip": "Neu",
+    "novedades.titulo": "Neue Ausrüstung",
+    "novedades.det": "Alle 15 Tage kommt neue Ausrüstung: manche kaufst du mit Spielgeld, andere nur mit 💎 Credits.",
+    "novedades.banner": "{n} neue Geräte sind da!",
+    "novedades.ver": "Ausrüstung ansehen",
+    "novedades.nuevo": "Neu",
+    "novedades.proxima": "Nächste Ausrüstung: {fecha} ({n} Tage)",
+    "novedades.proxima_manana": "Nächste Ausrüstung: morgen",
+    "novedades.platino": "Platin-Edition",
+    "novedades.solo_diamantes": "Nur mit 💎 Credits",
     // fin de tienda v2
     // Lote de traducción: intl, cuenta, nube, día/turnos, combo, nav2, Black Friday
     "intl.curso": "Internationale Schulung ({m})",

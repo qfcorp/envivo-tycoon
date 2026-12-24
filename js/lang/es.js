@@ -1923,6 +1923,17 @@
     "bodega.ex_cuenta": "Crea tu cuenta para canjear exclusivos con créditos: quedan guardados en tu bodega y en tu cuenta.",
     "bodega.ex_mercado": "Se revende en el mercado",
     "bodega.ex_vip": "Se canjea con el Pase VIP activo y después es tuyo: funciona siempre, con o sin el Pase.",
+    // Equipos nuevos cada 15 días (docs/EQUIPOS_NUEVOS.md)
+    "novedades.chip": "Nuevos",
+    "novedades.titulo": "Equipos nuevos",
+    "novedades.det": "Cada 15 días llegan equipos nuevos: unos se compran con dinero del juego y otros solo con créditos 💎.",
+    "novedades.banner": "¡Llegaron {n} equipos nuevos!",
+    "novedades.ver": "Ver equipos",
+    "novedades.nuevo": "Nuevo",
+    "novedades.proxima": "Próximos equipos: {fecha} ({n} días)",
+    "novedades.proxima_manana": "Próximos equipos: mañana",
+    "novedades.platino": "Edición Platino",
+    "novedades.solo_diamantes": "Solo con créditos 💎",
     // fin de tienda v2
     // Navegación v2: sub-pestañas, filtros y pasos de la preparación
     'nav2.secciones': 'Secciones',

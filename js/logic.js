@@ -1045,17 +1045,38 @@
   }
 
   /* ---------- Tienda / bodega ---------- */
+  /* Equipos nuevos cada 15 días (docs/EQUIPOS_NUEVOS.md): los del catálogo con "sale" llegan ese día. La fecha es la de la
+     partida (s.temporada.fecha, la pone la pantalla); sin fecha todavía no han llegado. */
+  const NOVEDAD_DIAS = 15;
+  const fechaDe = (s) => (s && s.temporada && typeof s.temporada.fecha === 'string' ? s.temporada.fecha : null);
+  const diasEntre = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+  function enVenta(s, key) {
+    const it = CATALOG[key];
+    if (!it || !it.sale) return !!it;
+    const f = fechaDe(s);
+    return !!f && it.sale <= f;
+  }
+  // { fecha, items } de la entrega de los últimos 15 días (o fecha null) y proxima { fecha, dias } (o null)
+  function novedades(s) {
+    const f = fechaDe(s), out = { fecha: null, items: [], proxima: null };
+    if (!f) return out;
+    const fechas = [...new Set(Object.keys(CATALOG).map((k) => CATALOG[k].sale).filter(Boolean))].sort();
+    const ult = fechas.filter((x) => x <= f).pop(), prox = fechas.find((x) => x > f);
+    if (ult && diasEntre(ult, f) < NOVEDAD_DIAS) { out.fecha = ult; out.items = Object.keys(CATALOG).filter((k) => CATALOG[k].sale === ult); }
+    if (prox) out.proxima = { fecha: prox, dias: diasEntre(f, prox) };
+    return out;
+  }
   function shopByCategory(s) {
     return CATEGORIAS.map((c) => ({
       key: c.key, nombre: c.nombre, icon: c.icon,
-      items: Object.keys(CATALOG).filter((k) => CATALOG[k].cat === c.key && !CATALOG[k].premium)
+      items: Object.keys(CATALOG).filter((k) => CATALOG[k].cat === c.key && !CATALOG[k].premium && enVenta(s, k))
         .sort((a, b) => CATALOG[a].price - CATALOG[b].price)
         .map((k) => Object.assign({}, CATALOG[k], { key: k, locked: CATALOG[k].minRep > s.rep, owned: s.equip.filter((e) => e.type === k).length })),
     })).filter((c) => c.items.length);
   }
   function buy(s, type) {
     const it = CATALOG[type];
-    if (!it) return { ok: false, msg: tx('msg.no_existe') };
+    if (!it || !enVenta(s, type)) return { ok: false, msg: tx('msg.no_existe') };
     if (it.minRep > s.rep) return { ok: false, msg: tx('msg.fama_para_comprar', { n: it.minRep }) };
     if (s.money < it.price) return { ok: false, msg: tx('msg.falta_dinero', { monto: money(it.price) }) };
     if (cuentaBodega(s) >= maxEquip(s)) return { ok: false, msg: tx('msg.bodega_llena') };
@@ -2026,7 +2047,7 @@
     const lentes = s.equip.filter((e) => CATALOG[e.type] && CATALOG[e.type].subtipo === sub).length;
     const camaras = s.equip.filter((e) => { const c = CATALOG[e.type]; return c && !c.incluyeLente && (c.requiere || []).includes(rq); }).length + (extra || 0);
     if (lentes >= camaras) return null;
-    const ops = Object.keys(CATALOG).filter((k) => enTienda(k) && CATALOG[k].subtipo === sub)
+    const ops = Object.keys(CATALOG).filter((k) => enTienda(k) && enVenta(s, k) && CATALOG[k].subtipo === sub)
       .sort((a, b) => ((CATALOG[a].minRep > s.rep) - (CATALOG[b].minRep > s.rep)) || CATALOG[a].price - CATALOG[b].price);
     const key = ops[0] || null;
     return { subtipo: sub, key, bloqueado: key ? CATALOG[key].minRep > s.rep : true, precio: key ? CATALOG[key].price : 0, minRep: key ? CATALOG[key].minRep : 0 };
@@ -2067,7 +2088,7 @@
     return have >= need;
   }
   // Lo que cubre un requisito en la tienda: primero lo que ya desbloqueaste y lo más barato
-  const masBarato = (s, d) => Object.keys(CATALOG).filter((k) => enTienda(k) && d.da(CATALOG[k]))
+  const masBarato = (s, d) => Object.keys(CATALOG).filter((k) => enTienda(k) && enVenta(s, k) && d.da(CATALOG[k]))
     .sort((a, b) => ((CATALOG[a].minRep > s.rep) - (CATALOG[b].minRep > s.rep)) || CATALOG[a].price - CATALOG[b].price);
   function dependencias(s, type, extra) {
     const it0 = CATALOG[type];
@@ -2086,7 +2107,7 @@
       if (cubreReq(req, it0, mios, mios)) return;
       const ops = masBarato(s, d);
       const key = ops[0] || null;
-      const creditos = Object.keys(CATALOG).filter((k) => { const x = CATALOG[k]; return (x.premium || x.exclusivo) && !x.vip && Number(x.creditos) > 0 && d.da(x); });
+      const creditos = Object.keys(CATALOG).filter((k) => { const x = CATALOG[k]; return enVenta(s, k) && (x.premium || x.exclusivo) && !x.vip && Number(x.creditos) > 0 && d.da(x); });
       out.push({ req, tipo: 'equipo', key, precio: key ? CATALOG[key].price : 0, minRep: key ? CATALOG[key].minRep : 0,
         bloqueado: key ? CATALOG[key].minRep > s.rep : true, cat: key ? CATALOG[key].cat : (creditos[0] ? CATALOG[creditos[0]].cat : null), creditos });
     });
@@ -2225,7 +2246,7 @@
   function camaraParaPerfil(s, perfil, minFit) {
     const row = FIT[perfil] || FIT.fija;
     let best = null, bf = typeof minFit === 'number' ? minFit : 0;
-    Object.keys(CATALOG).filter((k) => enTienda(k) && CATALOG[k].cat === 'cam' && CATALOG[k].minRep <= s.rep && !(CATALOG[k].requiere || []).length)
+    Object.keys(CATALOG).filter((k) => enTienda(k) && enVenta(s, k) && CATALOG[k].cat === 'cam' && CATALOG[k].minRep <= s.rep && !(CATALOG[k].requiere || []).length)
       .sort((a, b) => CATALOG[a].price - CATALOG[b].price)
       .forEach((k) => { const f = row[CLASE[CATALOG[k].subtipo]] || 0; if (f > bf + 1e-9) { bf = f; best = k; } });
     return best ? { key: best, fit: bf, precio: CATALOG[best].price } : null;
@@ -4315,7 +4336,7 @@
     newGame, addContract, addIntlContract, marketing, refreshCandidates, hire, fire, searchStaff,
     // Personal internacional
     cursoIntl, cursoIntlCosto, puedeCursoIntl, darCursoIntl, searchStaffIntl, ayudaIntl, intlPersonalDisponible, isIntlExp, nuevoNombre: staffName, INTL_CREDITOS: D.INTL_CREDITOS,
-    buy, buyConsumable, repair, sell, repairCost, sellPrice, nextDay, shopByCategory,
+    buy, buyConsumable, repair, sell, repairCost, sellPrice, nextDay, shopByCategory, enVenta, novedades,
     computeQuality, camGeo, suggestLoadout, estimarOferta, ofertaRecomendada, estrellasDe, lenteFaltante, dependencias, necesidades, opcionesDependencia, piezasParaCamara, opcionesLente, comboDe, creditosJuego, COMBO_CREDITOS: D.COMBO_CREDITOS, camaraParaPerfil, startEvent, currentIncident, resolveIncident, finishEvent,
     empezarReto, resolverReto, // mini retos (js/retos.js)
     elegirOpcion, // imprevistos v2: la opción razonable (bot de pruebas y fantasma de los duelos)

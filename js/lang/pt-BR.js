@@ -1586,6 +1586,17 @@
     "bodega.ex_cuenta": "Crie sua conta para resgatar exclusivos com créditos: ficam salvos no seu depósito e na sua conta.",
     "bodega.ex_mercado": "Revenda no mercado",
     "bodega.ex_vip": "Resgata-se com VIP ativo.",
+    // Equipos nuevos cada 15 días (docs/EQUIPOS_NUEVOS.md)
+    "novedades.chip": "Novos",
+    "novedades.titulo": "Equipamentos novos",
+    "novedades.det": "A cada 15 dias chegam equipamentos novos: uns se compram com dinheiro do jogo e outros só com créditos 💎.",
+    "novedades.banner": "Chegaram {n} equipamentos novos!",
+    "novedades.ver": "Ver equipamentos",
+    "novedades.nuevo": "Novo",
+    "novedades.proxima": "Próximos equipamentos: {fecha} ({n} dias)",
+    "novedades.proxima_manana": "Próximos equipamentos: amanhã",
+    "novedades.platino": "Edição Platina",
+    "novedades.solo_diamantes": "Só com créditos 💎",
     // fin de tienda v2
     // Traducción pt-BR de textos nuevos
     "intl.curso": "Capacitação internacional ({m})",
