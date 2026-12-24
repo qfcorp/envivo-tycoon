@@ -3193,6 +3193,9 @@
       yo.o = id > 0 ? id : 0;
       if (camAplicar(c, col)) snd.play('tap');
       foco = `[data-pe-act="op"][data-k="${k}"][data-id="${id}"]`;
+    } else if (a === 'porque') {
+      prep.porque = prep.porque === k ? null : k; snd.play('tap');
+      foco = `.pe-qm-b[data-k="${k}"]`;
     } else if (a === 'inal') {
       const col = (Array.isArray(prep.col) ? prep.col : autoCol(c)).map((x) => Object.assign({}, x));
       const yo = col.find((x) => x.p === k);
@@ -3557,7 +3560,7 @@
     const bloqHtml = bloqueadosHtml(camP, c, equip) + lentesHtml(camP);
     const camOpts = { nombreEquipo: eqName };
     if (camP && Array.isArray(camP.camaras) && G.validarColocacion) {
-      Object.assign(camOpts, { editable: true, tutorial: camTutorial(), modo: col ? 'manual' : 'auto', delta: camDelta, selCam: prep.selCam, selPos: prep.selPos,
+      Object.assign(camOpts, { editable: true, tutorial: camTutorial(), modo: col ? 'manual' : 'auto', delta: camDelta, selCam: prep.selCam, selPos: prep.selPos, porque: prep.porque || null,
         preview: camPreview(c, staff, equip, crudoQ(q)), arte: (t) => itemArt(t, 34, 'mini'), operadores: camOperadores(),
         geo: G.camGeo ? G.camGeo(c) : null, malPunto: prep.malPunto || null });
     }
