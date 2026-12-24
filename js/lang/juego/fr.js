@@ -2374,6 +2374,14 @@
     "inc.real_sin_comer.r1": "{nombre} a organisé les tours et aucune caméra n'est restée seule.",
     "inc.real_sin_comer.r2": "{nombre} a envoyé tout le monde manger en même temps.",
     "inc.real_sin_comer.r3": "Avec la faim et la fatigue, les erreurs ont commencé à passer à l'antenne.",
+    "pos.libre": "Ta caméra en plus {n}",
+    "pos.libre.ideal": "N'importe quelle caméra avec un opérateur",
+    "cam.r.sin_cable": "Sans fil : elle bouge librement et personne ne trébuche",
+    "msg.col.transmisor": "Il ne te reste pas d'émetteur sans fil pour {item}. Emportes-en un autre dans ton matériel ou laisse une caméra avec câble.",
+    "msg.col.sin_tx": "{item} ne peut pas passer sans fil.",
+    "cam.n.libre": "Caméra à toi, en plus de celles que demande l'événement : mets-la où tu veux, loin des autres, pour offrir un nouvel angle.",
+    "cam.r.libre": "Tes caméras en plus : plus d'angles",
+    "cam.p.repetida": "Collée à une autre caméra : éloigne-la pour offrir un autre angle"
   };
   if (root.I18N && typeof root.I18N.registrarJuego === 'function') root.I18N.registrarJuego("fr", D);
   else { root.I18N_JUEGO = root.I18N_JUEGO || {}; root.I18N_JUEGO["fr"] = D; }

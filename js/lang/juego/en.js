@@ -2373,6 +2373,14 @@
     "inc.real_sin_comer.r1": "{nombre} set up the shifts and no camera was left alone.",
     "inc.real_sin_comer.r2": "{nombre} sent everyone to eat at the same time.",
     "inc.real_sin_comer.r3": "Hungry and tired, the mistakes started going out on air.",
+    "pos.libre": "Your extra camera {n}",
+    "pos.libre.ideal": "Any camera with someone to run it",
+    "cam.r.sin_cable": "Wireless: moves freely and nobody trips",
+    "msg.col.transmisor": "You have no wireless transmitter left for {item}. Bring another one in Gear or leave one camera cabled.",
+    "msg.col.sin_tx": "{item} can't go wireless.",
+    "cam.n.libre": "Your own camera, on top of the ones the event asks for: put it wherever you like, away from the others, to get a new angle.",
+    "cam.r.libre": "Your extra cameras: more angles",
+    "cam.p.repetida": "It's right next to another camera: move it away to get a different angle"
   };
   if (root.I18N && typeof root.I18N.registrarJuego === 'function') root.I18N.registrarJuego("en", D);
   else { root.I18N_JUEGO = root.I18N_JUEGO || {}; root.I18N_JUEGO["en"] = D; }

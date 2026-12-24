@@ -2374,6 +2374,14 @@
     "inc.real_sin_comer.r1": "{nombre} mengatur giliran dan tak satu pun kamera ditinggal.",
     "inc.real_sin_comer.r2": "{nombre} menyuruh semua makan pada saat yang sama.",
     "inc.real_sin_comer.r3": "Karena lapar dan lelah, kesalahan mulai muncul di siaran.",
+    "pos.libre": "Kamera tambahanmu {n}",
+    "pos.libre.ideal": "Kamera apa pun yang ada operatornya",
+    "cam.r.sin_cable": "Nirkabel: bebas bergerak dan tak ada yang tersandung",
+    "msg.col.transmisor": "Tidak ada transmitter nirkabel tersisa untuk {item}. Bawa satu lagi di Alat atau biarkan satu kamera pakai kabel.",
+    "msg.col.sin_tx": "{item} tidak bisa dibuat nirkabel.",
+    "cam.n.libre": "Kameramu sendiri, di luar yang diminta acara: taruh di mana saja, jauh dari yang lain, untuk dapat sudut baru.",
+    "cam.r.libre": "Kamera tambahanmu: lebih banyak sudut",
+    "cam.p.repetida": "Terlalu dekat dengan kamera lain: jauhkan untuk dapat sudut lain"
   };
   if (root.I18N && typeof root.I18N.registrarJuego === 'function') root.I18N.registrarJuego("id", D);
   else { root.I18N_JUEGO = root.I18N_JUEGO || {}; root.I18N_JUEGO["id"] = D; }

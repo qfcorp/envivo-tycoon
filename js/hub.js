@@ -10,7 +10,7 @@
    - Un módulo nuevo elige su lugar con { hub: 'misiones' | 'sala' | ... } al registrarse; si no, va a "Más".
    - Avisos en cada lugar: número (ofertas, equipos por reparar), "!" cuando hay algo para reclamar y un punto
      cuando cambió algo desde la última vez que lo abriste. Lugares sin abrir: "En obra" y dicen por qué.
-   Textos solo en español (regla del dueño).
+   Textos: TX es el español; los demás idiomas están en js/lang/<código>.js con el prefijo «hub.».
    ========================================================= */
 (function (root) {
   'use strict';
@@ -35,7 +35,11 @@
     ahora_buzon: 'Tienes regalos en el buzón', ahora_temporada: 'Evento especial: mira la oferta en la pizarra',
     cap: 'Capítulo {n}', cap_libre: 'Modo libre',
   };
-  const t = (k, p) => String(TX[k] || k).replace(/\{(\w+)\}/g, (m, x) => (p && p[x] != null ? String(p[x]) : m));
+  const t = (k, p) => {
+    try { if (root.I18N && root.I18N.T && root.I18N.T.has('hub.' + k)) return root.I18N.T('hub.' + k, p); } catch (e) { /* español */ }
+    return enEspanol(k, p);
+  };
+  const enEspanol = (k, p) => String(TX[k] || k).replace(/\{(\w+)\}/g, (m, x) => (p && p[x] != null ? String(p[x]) : m));
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const K = () => (root.Art && root.Art._k) || null;
   const U = (k) => `url(#am-${k})`;

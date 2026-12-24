@@ -2374,6 +2374,14 @@
     "inc.real_sin_comer.r1": "{nombre} 排好了班，没有一台机位无人值守。",
     "inc.real_sin_comer.r2": "{nombre} 让所有人同时去吃饭了。",
     "inc.real_sin_comer.r3": "又饿又累，失误开始在直播里冒出来。",
+    "pos.libre": "你的额外摄像机 {n}",
+    "pos.libre.ideal": "任意有人操作的摄像机",
+    "cam.r.sin_cable": "无线：移动自如，没人会被绊倒",
+    "msg.col.transmisor": "没有多余的无线发射器给 {item} 用了。在“设备”里再带一个，或让一台摄像机改用有线。",
+    "msg.col.sin_tx": "{item} 不能改成无线。",
+    "cam.n.libre": "这是你在活动要求之外多带的摄像机：放在哪里都行，离其他摄像机远一点，就能拍出新角度。",
+    "cam.r.libre": "你的额外摄像机：更多角度",
+    "cam.p.repetida": "离另一台摄像机太近：挪远点，换个角度"
   };
   if (root.I18N && typeof root.I18N.registrarJuego === 'function') root.I18N.registrarJuego("zh-CN", D);
   else { root.I18N_JUEGO = root.I18N_JUEGO || {}; root.I18N_JUEGO["zh-CN"] = D; }
