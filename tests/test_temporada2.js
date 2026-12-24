@@ -14,6 +14,8 @@ const fs = require('fs');
 const G = require('../js/logic.js');
 const S2 = require('../js/saga2.js');
 const B = require('./lib_bot.js');
+require('../js/problemas_reales.js'); // lo que ve un jugador de verdad: sin estos dos, la dificultad se mide más fácil de lo que es
+require('../js/retos.js');
 
 const RAIZ = path.resolve(__dirname, '..');
 const OUT = process.env.T2_SHOTS || '/home/claude/shots/temporada2';

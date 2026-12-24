@@ -1,9 +1,29 @@
-## Problemas de producciones reales (24 dic 2026) — envivo-v73
+## Problemas de producciones reales (24 dic 2026) — envivo-v77
 - Pedido de Dimitry: que no llevar algo (por ejemplo, comunicación) traiga problemas, con casos de producciones reales.
 - **Hecho:** 11 problemas nuevos que dependen de lo que llevas, radios portátiles baratas ($180) y el aviso «Lo que te falta llevar» en Preparar evento → Equipos. Tres se resuelven jugando (memorizar cámaras, cortar a tiempo y sostener la cámara). En los 10 idiomas. Casos y fuentes: `docs/PROBLEMAS_REALES.md`.
-- **Dificultad medida:** 400 partidas simuladas antes y después: 97,8 % y 98,3 % terminan la historia, quiebra 1,8 % en las dos.
+- **Dificultad medida:** 400 partidas simuladas antes y después: la historia la terminan 93 % y 92,8 %; quiebra 6,5 % en las dos.
 - Prueba: `tests/test_problemas_reales.js`.
 - **Falta:** unirla e instalarla en el servidor (con el sí de Dimitry). Próxima tanda de casos: al final de `docs/PROBLEMAS_REALES.md`.
+## Renta tu estudio con tus equipos (24 dic 2026) — envivo-v76
+- Pedido de Dimitry: rentar nuestro propio estudio, con el equipo que se tiene, para que clientes filmen comerciales, podcasts y eso.
+- **Hecho:** 9 tipos de grabación, equipos elegidos solos (o dice qué falta y por qué), paquete básico o completo, equipos ocupados mientras graban, cobro al terminar. Se abre con el Estudio propio (23 entre personas y equipos). En los 10 idiomas. Detalle: `docs/RENTA_ESTUDIO.md`.
+- Medido con el bot: con un juego sencillo de equipos para el estudio, la caja sube 6 % al día 120 y la historia tarda lo mismo.
+- Prueba: `tests/test_renta_estudio.js`.
+- Dimitry aprobó instalarla el 24 dic 2026.
+
+## Desafío del día: se entienden los números (24 dic 2026) — envivo-v75
+- Pedido de Dimitry: «qué son esos números, no se entiende». Son los puntos que cuesta llevar a cada persona o equipo.
+- Ahora dice «4 pts» en vez de «4», explica arriba qué son los puntos, cuántos quedan o por cuántos te pasaste, cuántas cámaras llevas y qué significan las ★. No cambian costos ni reglas.
+- 10 idiomas. Prueba: `tests/test_duelos_desafio.js`.
+- **Instalada en el servidor** el 24 dic 2026.
+
+## Colocar cámaras más fácil y lo que eliges ya no se borra (24 dic 2026) — envivo-v74
+- Reportado por Dimitry con dos capturas («no puedo colocar la cámara», «cuando ya señalé los operadores luego se borran»).
+- **Error principal:** con un dron en el plan, el juego rechazaba cualquier cambio de cámaras («no va» en todas y el aviso del operador del dron). Arreglado en `js/logic.js`.
+- **Más amigable:** al elegir una cámara el plano sube solo a la vista; debajo sale un panel con las tomas donde puede ir («Mejor lugar» primero), flechas para moverla y, donde no va, el motivo. En el celular las cámaras del plano se arrastran con el dedo.
+- **Lo elegido se recuerda:** personas, equipos y plan de cámaras siguen al cerrar, ir a contratar, ir a la Bodega o recargar (en ese aparato). «Elegir lo mejor» solo cambia el paso donde se toca. Si quitas a un camarógrafo, su cámara ya no vuelve a la marca.
+- Prueba: `tests/test_colocar_facil.js` (computadora y celular).
+- **Falta:** traducir los textos nuevos (`pe.ed.q_*`, `pe.ed.no_*`). Instalada en el servidor el 24 dic 2026.
 
 ## Imprevistos variados y mini retos (24 dic 2026) — envivo-v72
 - Pedido de Dimitry: que no salgan siempre los mismos (cable, micrófono) y que sea más interactivo.
@@ -47,7 +67,7 @@ Dimitry eligió hacer todo en orden. Listo:
 - Pedido de Dimitry. Centro de Control → **Analítica** → «Cuánto jugó cada uno»: tiempo por jugador (7, 30 o 90 días), por dónde entra (Google Play, iPhone o Web), veces, días, país y última vez; y un resumen por plataforma.
 - **Arreglo:** la app de iPhone se contaba como Web. Ahora sale aparte, y los aparatos viejos se corrigen solos al volver a abrir el juego.
 - **Límite:** los eventos se guardan 90 días; el navegador de un celular cuenta como Web.
-- **Falta:** instalarla en el servidor (con el sí de Dimitry).
+- **Instalada en el servidor** el 24 dic 2026.
 
 ## Imprevistos propios de la Final Continental (21 dic 2026) — envivo-v66
 - Pedido de Dimitry («pon esa mejora»). 4 imprevistos nuevos en `js/temporadas.js`: el satélite pierde fuerza (`cont_satelite`, técnico de transmisión), relatos cruzados entre países (`cont_audios`, sonidista), la final se va a penales y los canales quieren cortar (`cont_penales`, productor) y los fotógrafos tapan la copa (`cont_trofeo`, director).
