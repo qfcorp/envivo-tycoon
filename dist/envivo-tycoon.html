@@ -703,6 +703,14 @@
   .areat[hidden]{display:none}
   .nec{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;line-height:1.35;margin:4px 0}
   .nec:empty{display:none}
+  /* Unidades móviles por dentro */
+  .mv-trae{line-height:1.4} .mv-p{margin:-4px 0 8px} .mv-arte{display:flex;justify-content:center;margin:4px 0}
+  .mv-btn{width:100%;margin-top:8px;white-space:normal;height:auto}
+  .mv-dentro{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+  .mv-pz,.mv-fila{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);min-width:0}
+  .mv-pz b,.mv-pz small{display:block} .mv-pz small{color:var(--muted);font-size:12px;line-height:1.3}
+  .mv-fila{margin-bottom:6px} .mv-fila .btn{width:auto;flex:none}
+  .mv-banner{display:flex;align-items:center;gap:10px;padding:10px;margin:8px 0;border:1px solid var(--amber);border-radius:12px;background:var(--panel2);font-size:14px} .mv-banner .btn{width:auto;flex:none}
   .nec>span{display:inline-flex;align-items:flex-start;gap:4px}
   .nec .ico{width:13px;height:13px;margin:1px 0 0;flex:none}
   .nec-t{color:var(--muted)} .nec-va{color:var(--green)} .nec-tienes{color:var(--amber)} .nec-falta,.nec-ocupado{color:#ff8a8a}
@@ -2495,6 +2503,27 @@
     "prep.ir_pase_vip": "Activate VIP Pass",
     "prep.falta_t": "Missing something to work",
     "prep.falta_n": { "one": "{n} item", "other": "{n} items" },
+    "movil.dentro": "Built in:",
+    "movil.espacios": "Slots for extra gear:",
+    "movil.va_en": "Mounted in {movil}",
+    "movil.suelto": "Mounted in {movil}. Without it, this travels as cargo",
+    "movil.falta_rol": "{que}: needs {rol}",
+    "movil.extra_n": "Extra gear: {n} of {max}",
+    "movil.dentro_t": "What it has inside",
+    "movil.dentro_det": "It counts on its own when you take the van. It wears out and gets repaired with it. No cameras included: mount your own.",
+    "movil.extra_t": "Extra gear",
+    "movil.extra_det": "Whatever you mount travels with the van: it takes no warehouse space, adds no cargo and is selected automatically when you take it.",
+    "movil.bajar": "Remove",
+    "movil.subir": "Mount",
+    "movil.vacia": "Nothing mounted yet.",
+    "movil.comprar": "Buy gear for this van",
+    "movil.llena": "No free slots left",
+    "movil.de_bodega": "Mount something from your warehouse",
+    "movil.nada_bodega": "You have no loose gear to mount.",
+    "movil.comprando": "What you buy goes straight into {movil}. Free slots: {n}",
+    "movil.comprando_llena": "{movil} is full. What you buy will go to the warehouse.",
+    "movil.listo": "Done",
+    "movil.equipar": "Equip the inside",
     "prep.nec_t": "Needs:",
     "prep.nec_va": "included",
     "prep.nec_tienes": "{que}: you own it, just select it",
@@ -4176,6 +4205,9 @@
     "msg.como_nuevo": "It's as good as new.",
     "msg.reparar_cuesta": "Repairing costs {monto}.",
     "msg.quedo_nuevo": "Good as new.",
+    "msg.movil_llena": "{movil} has no free slots. Remove something first.",
+    "msg.movil_subio": "{item} is now mounted in {movil}.",
+    "msg.movil_bajo": "{item} is back in the warehouse.",
     "msg.vendido": "Sold for {monto}.",
     "msg.evento_en_curso": "An event is already underway.",
     "msg.juego_terminado": "Game over.",
@@ -7666,6 +7698,27 @@
     "prep.ir_pase_vip": "Ativar o Passe VIP",
     "prep.falta_t": "Falta algo para funcionarem",
     "prep.falta_n": { "one": "{n} equipamento", "other": "{n} equipamentos" },
+    "movil.dentro": "Já traz:",
+    "movil.espacios": "Espaços para equipamento extra:",
+    "movil.va_en": "Montado em {movil}",
+    "movil.suelto": "Montado em {movil}. Sem ela, viaja como volume",
+    "movil.falta_rol": "{que}: falta {rol}",
+    "movil.extra_n": "Equipamento extra: {n} de {max}",
+    "movil.dentro_t": "O que ela traz dentro",
+    "movil.dentro_det": "Conta sozinho quando você leva a unidade móvel. Gasta e é consertado junto com ela. Não traz câmeras: monte as suas.",
+    "movil.extra_t": "Equipamento extra",
+    "movil.extra_det": "O que você montar viaja com a unidade móvel: não ocupa o depósito, não soma volumes e é marcado sozinho ao levá-la.",
+    "movil.bajar": "Tirar",
+    "movil.subir": "Montar",
+    "movil.vacia": "Nada montado ainda.",
+    "movil.comprar": "Comprar equipamento para esta unidade",
+    "movil.llena": "Não há mais espaços livres",
+    "movil.de_bodega": "Montar algo do seu depósito",
+    "movil.nada_bodega": "Você não tem equipamentos soltos para montar.",
+    "movil.comprando": "O que você comprar vai direto para {movil}. Espaços livres: {n}",
+    "movil.comprando_llena": "{movil} já está cheia. O que você comprar irá para o depósito.",
+    "movil.listo": "Pronto",
+    "movil.equipar": "Equipar por dentro",
     "prep.nec_t": "Precisa de:",
     "prep.nec_va": "já vai",
     "prep.nec_tienes": "{que}: você tem, falta marcar",
@@ -8855,6 +8908,9 @@
     "msg.como_nuevo": "Está novinho.",
     "msg.reparar_cuesta": "O conserto custa {monto}.",
     "msg.quedo_nuevo": "Ficou novinho.",
+    "msg.movil_llena": "{movil} não tem espaços livres. Tire algo primeiro.",
+    "msg.movil_subio": "{item} já está montado em {movil}.",
+    "msg.movil_bajo": "{item} voltou para o depósito.",
     "msg.vendido": "Vendido: {monto}.",
     "msg.evento_en_curso": "Já tem um evento rolando.",
     "msg.juego_terminado": "Fim de jogo.",
@@ -12356,6 +12412,27 @@
     "prep.ir_pase_vip": "Activer le Pass VIP",
     "prep.falta_t": "Il leur manque quelque chose pour fonctionner",
     "prep.falta_n": { "one": "{n} équipement", "other": "{n} équipements"},
+    "movil.dentro": "À bord :",
+    "movil.espacios": "Emplacements pour matériel en plus :",
+    "movil.va_en": "Monté dans {movil}",
+    "movil.suelto": "Monté dans {movil}. Sans lui, il voyage comme bagage",
+    "movil.falta_rol": "{que} : il manque {rol}",
+    "movil.extra_n": "Matériel en plus : {n} sur {max}",
+    "movil.dentro_t": "Ce qu’il y a à bord",
+    "movil.dentro_det": "Compte tout seul quand tu emmènes le car régie. S’use et se répare avec lui. Sans caméras : monte les tiennes.",
+    "movil.extra_t": "Matériel en plus",
+    "movil.extra_det": "Ce que tu montes voyage avec le car régie : pas de place prise à l’entrepôt, pas de bagages en plus, et c’est coché tout seul quand tu l’emmènes.",
+    "movil.bajar": "Retirer",
+    "movil.subir": "Monter",
+    "movil.vacia": "Rien de monté pour l’instant.",
+    "movil.comprar": "Acheter du matériel pour ce car régie",
+    "movil.llena": "Plus d’emplacement libre",
+    "movil.de_bodega": "Monter du matériel de ton entrepôt",
+    "movil.nada_bodega": "Tu n’as pas de matériel libre à monter.",
+    "movil.comprando": "Tes achats vont directement dans {movil}. Emplacements libres : {n}",
+    "movil.comprando_llena": "{movil} est plein. Tes achats iront à l’entrepôt.",
+    "movil.listo": "Terminé",
+    "movil.equipar": "Équiper l’intérieur",
     "prep.nec_t": "Il faut :",
     "prep.nec_va": "inclus",
     "prep.nec_tienes": "{que} : tu l’as, il reste à le cocher",
@@ -13545,6 +13622,9 @@
     "msg.como_nuevo": "Il est comme neuf.",
     "msg.reparar_cuesta": "La réparation coûte {monto}.",
     "msg.quedo_nuevo": "Comme neuf.",
+    "msg.movil_llena": "{movil} n’a plus d’emplacement libre. Retire d’abord quelque chose.",
+    "msg.movil_subio": "{item} est monté dans {movil}.",
+    "msg.movil_bajo": "{item} est de retour à l’entrepôt.",
     "msg.vendido": "Vendu pour {monto}.",
     "msg.evento_en_curso": "Un événement est déjà en cours.",
     "msg.juego_terminado": "Partie terminée.",
@@ -17046,6 +17126,27 @@
     "prep.ir_pase_vip": "VIP-Pass aktivieren",
     "prep.falta_t": "Hier fehlt noch was, damit es läuft",
     "prep.falta_n": { "one": "{n} Gerät", "other": "{n} Geräte" },
+    "movil.dentro": "Eingebaut:",
+    "movil.espacios": "Plätze für Zusatzgeräte:",
+    "movil.va_en": "Eingebaut in {movil}",
+    "movil.suelto": "Eingebaut in {movil}. Ohne ihn reist es als Gepäck",
+    "movil.falta_rol": "{que}: {rol} fehlt",
+    "movil.extra_n": "Zusatzgeräte: {n} von {max}",
+    "movil.dentro_t": "Das ist schon drin",
+    "movil.dentro_det": "Zählt automatisch, wenn du den Ü-Wagen mitnimmst. Nutzt sich mit ihm ab und wird mit ihm repariert. Kameras sind nicht dabei: Bau deine eigenen ein.",
+    "movil.extra_t": "Zusatzgeräte",
+    "movil.extra_det": "Was du einbaust, fährt im Ü-Wagen mit: Es braucht keinen Lagerplatz, zählt nicht als Gepäck und wird automatisch ausgewählt.",
+    "movil.bajar": "Ausbauen",
+    "movil.subir": "Einbauen",
+    "movil.vacia": "Noch nichts eingebaut.",
+    "movil.comprar": "Geräte für diesen Ü-Wagen kaufen",
+    "movil.llena": "Keine freien Plätze mehr",
+    "movil.de_bodega": "Etwas aus deinem Lager einbauen",
+    "movil.nada_bodega": "Du hast keine freien Geräte zum Einbauen.",
+    "movil.comprando": "Deine Käufe gehen direkt in {movil}. Freie Plätze: {n}",
+    "movil.comprando_llena": "{movil} ist voll. Deine Käufe gehen ins Lager.",
+    "movil.listo": "Fertig",
+    "movil.equipar": "Innen ausrüsten",
     "prep.nec_t": "Braucht:",
     "prep.nec_va": "dabei",
     "prep.nec_tienes": "{que}: vorhanden, nur noch auswählen",
@@ -18236,6 +18337,9 @@
     "msg.como_nuevo": "Ist wie neu.",
     "msg.reparar_cuesta": "Reparieren kostet {monto}.",
     "msg.quedo_nuevo": "Wieder wie neu.",
+    "msg.movil_llena": "{movil} hat keine freien Plätze. Bau zuerst etwas aus.",
+    "msg.movil_subio": "{item} ist jetzt in {movil} eingebaut.",
+    "msg.movil_bajo": "{item} ist wieder im Lager.",
     "msg.vendido": "Für {monto} verkauft.",
     "msg.evento_en_curso": "Es läuft schon ein Event.",
     "msg.juego_terminado": "Spiel vorbei.",
@@ -21737,6 +21841,27 @@
     "prep.ir_pase_vip": "Attiva il Pass VIP",
     "prep.falta_t": "Gli manca qualcosa per funzionare",
     "prep.falta_n": {"one":"{n} attrezzatura","other":"{n} attrezzature"},
+    "movil.dentro": "A bordo:",
+    "movil.espacios": "Posti per attrezzatura extra:",
+    "movil.va_en": "Montato in {movil}",
+    "movil.suelto": "Montato in {movil}. Senza, viaggia come collo",
+    "movil.falta_rol": "{que}: manca {rol}",
+    "movil.extra_n": "Attrezzatura extra: {n} di {max}",
+    "movil.dentro_t": "Cosa c’è a bordo",
+    "movil.dentro_det": "Conta da solo quando porti la regia mobile. Si usura e si ripara con lei. Non ha telecamere: monta le tue.",
+    "movil.extra_t": "Attrezzatura extra",
+    "movil.extra_det": "Ciò che monti viaggia con la regia mobile: non occupa il magazzino, non aggiunge colli e si seleziona da solo quando la porti.",
+    "movil.bajar": "Togli",
+    "movil.subir": "Monta",
+    "movil.vacia": "Non hai ancora montato nulla.",
+    "movil.comprar": "Compra attrezzatura per questa regia",
+    "movil.llena": "Nessun posto libero",
+    "movil.de_bodega": "Monta qualcosa dal magazzino",
+    "movil.nada_bodega": "Non hai attrezzatura libera da montare.",
+    "movil.comprando": "Ciò che compri va direttamente in {movil}. Posti liberi: {n}",
+    "movil.comprando_llena": "{movil} è piena. Ciò che compri andrà in magazzino.",
+    "movil.listo": "Fatto",
+    "movil.equipar": "Attrezza l’interno",
     "prep.nec_t": "Serve:",
     "prep.nec_va": "incluso",
     "prep.nec_tienes": "{que}: ce l’hai, devi solo selezionarlo",
@@ -22926,6 +23051,9 @@
     "msg.como_nuevo": "È come nuovo.",
     "msg.reparar_cuesta": "La riparazione costa {monto}.",
     "msg.quedo_nuevo": "Tornato come nuovo.",
+    "msg.movil_llena": "{movil} non ha posti liberi. Togli prima qualcosa.",
+    "msg.movil_subio": "{item} è montato in {movil}.",
+    "msg.movil_bajo": "{item} è tornato in magazzino.",
     "msg.vendido": "Venduto per {monto}.",
     "msg.evento_en_curso": "C'è già un evento in corso.",
     "msg.juego_terminado": "Partita finita.",
@@ -26427,6 +26555,27 @@
     "prep.ir_pase_vip": "Активировать VIP-пропуск",
     "prep.falta_t": "Чего-то не хватает для работы",
     "prep.falta_n": { "one": "{n} единица техники", "few": "{n} единицы техники", "many": "{n} единиц техники", "other": "{n} единицы техники"},
+    "movil.dentro": "Внутри есть:",
+    "movil.espacios": "Места для доп. техники:",
+    "movil.va_en": "Установлено: {movil}",
+    "movil.suelto": "Установлено: {movil}. Без неё едет как груз",
+    "movil.falta_rol": "{que}: нужен {rol}",
+    "movil.extra_n": "Доп. техника: {n} из {max}",
+    "movil.dentro_t": "Что внутри",
+    "movil.dentro_det": "Считается само, когда ты берёшь ПТС. Изнашивается и чинится вместе с ней. Камер внутри нет: установи свои.",
+    "movil.extra_t": "Дополнительная техника",
+    "movil.extra_det": "Всё установленное едет в ПТС: не занимает склад, не добавляет груза и отмечается само, когда ты её берёшь.",
+    "movil.bajar": "Снять",
+    "movil.subir": "Установить",
+    "movil.vacia": "Пока ничего не установлено.",
+    "movil.comprar": "Купить технику для этой ПТС",
+    "movil.llena": "Свободных мест нет",
+    "movil.de_bodega": "Установить что-то со склада",
+    "movil.nada_bodega": "Нет свободной техники для установки.",
+    "movil.comprando": "Покупки сразу попадут сюда: {movil}. Свободных мест: {n}",
+    "movil.comprando_llena": "{movil}: мест нет. Покупки попадут на склад.",
+    "movil.listo": "Готово",
+    "movil.equipar": "Оснастить внутри",
     "prep.nec_t": "Нужно:",
     "prep.nec_va": "уже выбрано",
     "prep.nec_tienes": "{que}: есть у тебя, осталось отметить",
@@ -27616,6 +27765,9 @@
     "msg.como_nuevo": "Как новое.",
     "msg.reparar_cuesta": "Ремонт стоит {monto}.",
     "msg.quedo_nuevo": "Теперь как новое.",
+    "msg.movil_llena": "{movil}: свободных мест нет. Сначала сними что-нибудь.",
+    "msg.movil_subio": "{item} теперь здесь: {movil}.",
+    "msg.movil_bajo": "{item} снова на складе.",
     "msg.vendido": "Продано за {monto}.",
     "msg.evento_en_curso": "Мероприятие уже идёт.",
     "msg.juego_terminado": "Игра окончена.",
@@ -31117,6 +31269,27 @@
     "prep.ir_pase_vip": "VIP Kart'ı etkinleştir",
     "prep.falta_t": "Çalışmaları için bir şey eksik",
     "prep.falta_n": {"one": "{n} ekipman", "other": "{n} ekipman"},
+    "movil.dentro": "İçinde gelenler:",
+    "movil.espacios": "Ek ekipman yeri:",
+    "movil.va_en": "{movil} içinde takılı",
+    "movil.suelto": "{movil} içinde takılı. O gelmezse yük olarak taşınır",
+    "movil.falta_rol": "{que}: {rol} eksik",
+    "movil.extra_n": "Ek ekipman: {n}/{max}",
+    "movil.dentro_t": "İçinde ne var",
+    "movil.dentro_det": "Yayın aracını götürdüğünde kendiliğinden sayılır. Onunla birlikte yıpranır ve onarılır. Kamera içermez: kendininkileri tak.",
+    "movil.extra_t": "Ek ekipman",
+    "movil.extra_det": "Taktığın her şey araçla gider: depoda yer kaplamaz, yük eklemez ve aracı götürdüğünde kendiliğinden seçilir.",
+    "movil.bajar": "Çıkar",
+    "movil.subir": "Tak",
+    "movil.vacia": "Henüz bir şey takmadın.",
+    "movil.comprar": "Bu araç için ekipman al",
+    "movil.llena": "Boş yer kalmadı",
+    "movil.de_bodega": "Depondan bir şey tak",
+    "movil.nada_bodega": "Takılacak boşta ekipmanın yok.",
+    "movil.comprando": "Aldıkların doğrudan {movil} içine gider. Boş yer: {n}",
+    "movil.comprando_llena": "{movil} dolu. Aldıkların depoya gidecek.",
+    "movil.listo": "Tamam",
+    "movil.equipar": "İçini donat",
     "prep.nec_t": "Gerekli:",
     "prep.nec_va": "seçildi",
     "prep.nec_tienes": "{que}: sende var, seçmen yeterli",
@@ -32307,6 +32480,9 @@
     "msg.como_nuevo": "Yeni gibi.",
     "msg.reparar_cuesta": "Tamiri {monto}.",
     "msg.quedo_nuevo": "Yeni gibi oldu.",
+    "msg.movil_llena": "{movil} içinde boş yer yok. Önce bir şey çıkar.",
+    "msg.movil_subio": "{item} artık {movil} içinde takılı.",
+    "msg.movil_bajo": "{item} depoya döndü.",
     "msg.vendido": "{monto} karşılığında satıldı.",
     "msg.evento_en_curso": "Zaten süren bir etkinlik var.",
     "msg.juego_terminado": "Oyun bitti.",
@@ -35809,6 +35985,27 @@
     "prep.ir_pase_vip": "Aktifkan VIP Pass",
     "prep.falta_t": "Masih ada yang kurang supaya berfungsi",
     "prep.falta_n": "{n} alat",
+    "movil.dentro": "Sudah ada di dalam:",
+    "movil.espacios": "Slot alat tambahan:",
+    "movil.va_en": "Terpasang di {movil}",
+    "movil.suelto": "Terpasang di {movil}. Tanpa mobil itu, dibawa sebagai barang",
+    "movil.falta_rol": "{que}: butuh {rol}",
+    "movil.extra_n": "Alat tambahan: {n} dari {max}",
+    "movil.dentro_t": "Isi di dalamnya",
+    "movil.dentro_det": "Langsung dihitung saat mobil OB dibawa. Aus dan diperbaiki bersama mobilnya. Tidak termasuk kamera: pasang milikmu.",
+    "movil.extra_t": "Alat tambahan",
+    "movil.extra_det": "Yang kamu pasang ikut bersama mobil: tidak memakai tempat gudang, tidak menambah barang, dan terpilih otomatis saat mobil dibawa.",
+    "movil.bajar": "Lepas",
+    "movil.subir": "Pasang",
+    "movil.vacia": "Belum ada yang dipasang.",
+    "movil.comprar": "Beli alat untuk mobil ini",
+    "movil.llena": "Slot sudah penuh",
+    "movil.de_bodega": "Pasang sesuatu dari gudangmu",
+    "movil.nada_bodega": "Tidak ada alat lepas untuk dipasang.",
+    "movil.comprando": "Yang kamu beli langsung masuk ke {movil}. Slot kosong: {n}",
+    "movil.comprando_llena": "{movil} sudah penuh. Yang kamu beli masuk ke gudang.",
+    "movil.listo": "Selesai",
+    "movil.equipar": "Lengkapi bagian dalam",
     "prep.nec_t": "Butuh:",
     "prep.nec_va": "sudah dibawa",
     "prep.nec_tienes": "{que}: kamu punya, tinggal dipilih",
@@ -36999,6 +37196,9 @@
     "msg.como_nuevo": "Masih seperti baru.",
     "msg.reparar_cuesta": "Biaya perbaikan {monto}.",
     "msg.quedo_nuevo": "Kembali seperti baru.",
+    "msg.movil_llena": "{movil} tidak punya slot kosong. Lepas sesuatu dulu.",
+    "msg.movil_subio": "{item} sudah terpasang di {movil}.",
+    "msg.movil_bajo": "{item} kembali ke gudang.",
     "msg.vendido": "Terjual seharga {monto}.",
     "msg.evento_en_curso": "Sudah ada acara yang berjalan.",
     "msg.juego_terminado": "Permainan selesai.",
@@ -40500,6 +40700,27 @@
     "prep.ir_pase_vip": "激活 VIP 通行证",
     "prep.falta_t": "还缺东西才能运作",
     "prep.falta_n": "{n} 件设备",
+    "movil.dentro": "车内自带：",
+    "movil.espacios": "额外设备位：",
+    "movil.va_en": "已装在{movil}里",
+    "movil.suelto": "已装在{movil}里。不带车时按行李运输",
+    "movil.falta_rol": "{que}：缺{rol}",
+    "movil.extra_n": "额外设备：{n}/{max}",
+    "movil.dentro_t": "车内自带设备",
+    "movil.dentro_det": "带上转播车就自动生效，和车一起磨损、一起维修。不含摄像机：请装上你自己的。",
+    "movil.extra_t": "额外设备",
+    "movil.extra_det": "装上的设备随车走：不占仓库、不算行李，带车时自动选中。",
+    "movil.bajar": "卸下",
+    "movil.subir": "装上",
+    "movil.vacia": "还没有装任何设备。",
+    "movil.comprar": "为这辆车购买设备",
+    "movil.llena": "没有空位了",
+    "movil.de_bodega": "从仓库装设备",
+    "movil.nada_bodega": "没有可以装的闲置设备。",
+    "movil.comprando": "购买的设备会直接装进{movil}。空位：{n}",
+    "movil.comprando_llena": "{movil}已装满，购买的设备会放进仓库。",
+    "movil.listo": "完成",
+    "movil.equipar": "改装车内",
     "prep.nec_t": "需要：",
     "prep.nec_va": "已带上",
     "prep.nec_tienes": "{que}：你已拥有，勾选即可",
@@ -41689,6 +41910,9 @@
     "msg.como_nuevo": "跟新的一样。",
     "msg.reparar_cuesta": "修理费 {monto}。",
     "msg.quedo_nuevo": "修好了，跟新的一样。",
+    "msg.movil_llena": "{movil}没有空位了，请先卸下一些设备。",
+    "msg.movil_subio": "{item}已装进{movil}。",
+    "msg.movil_bajo": "{item}已放回仓库。",
     "msg.vendido": "以 {monto} 售出。",
     "msg.evento_en_curso": "已经有活动在进行中。",
     "msg.juego_terminado": "游戏结束。",
@@ -45117,6 +45341,27 @@
     "prep.ir_pase_vip": "Activar el Pase VIP",
     "prep.falta_t": "Les falta algo para funcionar",
     "prep.falta_n": {"one":"{n} equipo","other":"{n} equipos"},
+    "movil.dentro": "Trae adentro:",
+    "movil.espacios": "Espacios para equipo extra:",
+    "movil.va_en": "Va montado en {movil}",
+    "movil.suelto": "Montado en {movil}. Si ella no va, viaja como bulto",
+    "movil.falta_rol": "{que}: falta {rol}",
+    "movil.extra_n": "Equipo extra: {n} de {max}",
+    "movil.dentro_t": "Lo que trae adentro",
+    "movil.dentro_det": "Cuenta solo cuando llevas la móvil. Se gasta y se repara con ella. No trae cámaras: móntale las tuyas.",
+    "movil.extra_t": "Equipo extra",
+    "movil.extra_det": "Lo que montes viaja con la móvil: no ocupa la bodega, no suma bultos y se marca solo al llevarla.",
+    "movil.bajar": "Bajar",
+    "movil.subir": "Subir",
+    "movil.vacia": "Todavía no le montas nada.",
+    "movil.comprar": "Comprar equipo para esta móvil",
+    "movil.llena": "Ya no hay espacios libres",
+    "movil.de_bodega": "Subir algo de tu bodega",
+    "movil.nada_bodega": "No tienes equipos sueltos para subir.",
+    "movil.comprando": "Lo que compres va directo a {movil}. Espacios libres: {n}",
+    "movil.comprando_llena": "{movil} ya está llena. Lo que compres irá a la bodega.",
+    "movil.listo": "Listo",
+    "movil.equipar": "Equipar por dentro",
     "prep.nec_t": "Necesita:",
     "prep.nec_va": "ya va",
     "prep.nec_tienes": "{que}: lo tienes, falta marcarlo",
@@ -46640,6 +46885,7 @@
     'msg.falta_dinero': 'Te falta dinero ({monto}).', 'msg.bodega_llena': 'Tu bodega está llena.',
     'msg.compraste': 'Compraste {item}.', 'msg.alquilaste': 'Reservaste {item} para tu próximo evento.', 'msg.compraste_n': 'Compraste {n} × {item}.',
     'msg.como_nuevo': 'Está como nuevo.', 'msg.reparar_cuesta': 'Reparar cuesta {monto}.', 'msg.quedo_nuevo': 'Quedó como nuevo.',
+    'msg.movil_llena': '{movil} ya no tiene espacios libres. Baja algo primero.', 'msg.movil_subio': '{item} ya va montado en {movil}.', 'msg.movil_bajo': '{item} volvió a la bodega.',
     'msg.vendido': 'Vendido por {monto}.', 'msg.evento_en_curso': 'Ya hay un evento en curso.', 'msg.juego_terminado': 'Juego terminado.',
     'msg.oferta_no_existe': 'Esa oferta ya no existe.', 'msg.lleva_persona': 'Lleva al menos una persona.', 'msg.lleva_camara': 'Lleva al menos una cámara.',
     'msg.intl_falta': 'El cliente extranjero exige: {req}.', 'msg.intl_viaje': 'Necesitas {monto} para pasajes y viáticos.',
@@ -48140,6 +48386,16 @@
     cam_marchall_cv568_pov: { sale: '2027-03-12', icon: 'cam_basic', cat: 'cam', subtipo: 'pov', q: 3, price: 1300, minRep: 12, rareza: 'profesional', durabilidad: 4, eventos: ['boxeo','lucha_libre','concierto','lanzamiento_autos','ligapro'] },
     pw_apz_smart_2200: { sale: '2027-03-12', icon: 'ups', cat: 'power', subtipo: 'ups', q: 3, price: 1400, minRep: 12, rareza: 'profesional', durabilidad: 4, eventos: ['misa','graduacion','prensa','boda','barrial','concierto'] },
   };
+  /* Unidades móviles por dentro: el equipo que cada una trae instalado (cuenta solo cuando la llevas, ver conDentro en
+     js/logic.js) y cuántos espacios tiene para equipo extra tuyo. No traen cámaras: para eso son los espacios. */
+  const MOVILES = {
+    veh_sprinto_ob_usada: { extras: 4, dentro: ['sw_blackmagia_atom_tv_estudio_hd9_iso', 'audio_pro', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'enc_kilovista_p3'] },
+    unidad_movil: { extras: 6, dentro: ['switch_pro', 'au_behringa_x33_rack', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'enc_liveyou_solo_pro', 'rep_vmax_repeticion', 'gfx_kasparcg_pc'] },
+    nv_unidad_4k: { extras: 8, dentro: ['sw_rosco_carbonita_ultra', 'au_mydas_m33_live', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'enc_liveyou_lu900', 'rep_trikaster_3jugadas', 'gfx_rosco_xpresion_go', 'fib_cable_smpte_100m'] },
+    veh_trailer_ob_hd12: { extras: 12, dentro: ['sw_rosco_carbonita_ultra', 'au_mydas_m33_live', 'ic_clearkom_freehabla_3', 'mon_blackmagia_multivista_16', 'mon_referencia_shader', 'enc_liveyou_lu900', 'rep_trikaster_3jugadas', 'gfx_rosco_xpresion_go', 'fib_cable_smpte_100m', 'fib_cable_smpte_100m'] },
+    veh_trailer_ob_uhd20: { extras: 20, dentro: ['sw_glass_valley_kayena', 'au_kalrek_brio_37', 'ic_clearkom_freehabla_3', 'mon_blackmagia_multivista_16', 'mon_referencia_shader', 'enc_liveyou_lu900', 'rep_evx_xt_via', 'gfx_vizart_ar', 'fib_cable_smpte_100m', 'fib_cable_smpte_100m', 'fib_cable_smpte_100m', 'fib_cable_smpte_100m'] },
+    srv_unidad_movil_4cam: { extras: 0, dentro: ['switch_pro', 'au_behringa_x33_rack', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'rep_trikaster_3jugadas'] },
+  };
   const ITEM_ALIAS = {}; // claves de equipos que cambiaron de nombre (vieja → nueva)
 
   const CATEGORIAS = [
@@ -48471,7 +48727,7 @@
     return Math.max(COMBO_CREDITOS.minimo, Math.ceil(COMBO_CREDITOS.porRaiz * Math.sqrt(p) / 10) * 10);
   }
 
-  const Datos = { TEXTOS, ROLES_DATA, ROLE_ALIAS, TIERS_DATA, CATALOGO, ITEM_ALIAS, CATEGORIAS, CONSUMIBLES, CLASE_CAMARA, AJUSTE, CAM_GEO,
+  const Datos = { TEXTOS, ROLES_DATA, ROLE_ALIAS, TIERS_DATA, CATALOGO, MOVILES, ITEM_ALIAS, CATEGORIAS, CONSUMIBLES, CLASE_CAMARA, AJUSTE, CAM_GEO,
     EVENTOS, INTERNACIONALES, NOMBRES, APELLIDOS, TAUNTS, FLOTA, COMBO_CREDITOS, INTL_CREDITOS, creditosJuego };
   if (typeof module !== 'undefined' && module.exports) module.exports = Datos;
   else root.Datos = Datos;
@@ -48790,7 +49046,64 @@
   function maxEquip(s) { return BALANCE.maxEquip + extLimite(s, 'equip'); }
   /* Lo que ocupa lugar en la bodega: lo comprado con diamantes (exclusivos, VIP, premium) NO cuenta para el tope (decisión de Dimitry) */
   function esDeDiamantes(e) { const it = CATALOG[e && e.type]; return !!(it && (it.premium || it.vip || it.exclusivo)); }
-  function cuentaBodega(s) { return (s && Array.isArray(s.equip) ? s.equip : []).filter((e) => !esDeDiamantes(e) && !e.regalo).length; }
+  // (lo que está montado en una unidad móvil tampoco: ocupa un espacio de la móvil)
+  function cuentaBodega(s) { return (s && Array.isArray(s.equip) ? s.equip : []).filter((e) => !esDeDiamantes(e) && !e.regalo && !montadoEn(s, e)).length; }
+
+  /* ---------- Unidades móviles por dentro (js/datos.js MOVILES) ----------
+     Cada móvil trae su equipo instalado (dentro) y espacios para equipo extra (extras).
+     - Lo de adentro no está en s.equip: se suma al calcular un evento al que va la móvil (conDentro), como piezas { fijo: true,
+       movil: id }. No se vende, no pesa y se gasta y repara con la móvil. Repeticiones y gráficos solo cuentan si va su
+       operador (sin él se quedan apagados y no restan).
+     - Un equipo extra es un equipo tuyo de siempre con e.movil = id de la móvil: no ocupa la bodega y, si va la móvil, no
+       suma bultos. Si la móvil ya no está (se vendió), vuelve solo a contar en la bodega.
+     Los intentos en línea no usan nada de esto: el servidor los repite igual que siempre. */
+  const movilDe = (type) => (D.MOVILES || {})[type] || null;
+  const DENTRO_ROL = { replay: 'operador_repeticion', graphics: 'operador_graficos' };
+  function montadoEn(s, e) {
+    if (!e || !e.movil) return null;
+    return (s.equip || []).find((v) => v.id === e.movil && movilDe(v.type) && movilDe(v.type).extras > 0) || null;
+  }
+  const extrasDe = (s, vanId) => (s.equip || []).filter((e) => e.movil === vanId && montadoEn(s, e));
+  const espaciosMovil = (s, van) => { const m = van && movilDe(van.type); return m ? Math.max(0, m.extras - extrasDe(s, van.id).length) : 0; };
+  const sePuedeMontar = (it) => !!it && !it.alquiler && it.cat !== 'vehicle' && it.cat !== 'service';
+  // Las piezas de adentro de una móvil que funcionan con ese personal
+  function fijosDe(van, staff) {
+    const m = van && movilDe(van.type);
+    if (!m) return [];
+    const va = (rol) => (staff || []).some((p) => normRole(p.role) === rol);
+    return m.dentro.map((type, i) => ({ id: `m${van.id}-${i}`, type, condition: van.condition, movil: van.id, fijo: true, sinGfx: !va('operador_graficos') }))
+      .filter((e) => { const it = CATALOG[e.type]; return it && (!DENTRO_ROL[it.cat] || va(DENTRO_ROL[it.cat])); });
+  }
+  function conDentro(s, equip, staff) {
+    if (esIntento(s) || equip.some((e) => e.fijo)) return equip;
+    const f = [];
+    equip.forEach((e) => { if (movilDe(e.type)) f.push(...fijosDe(e, staff)); });
+    return f.length ? equip.concat(f) : equip;
+  }
+  /* Para la pantalla: qué trae adentro una móvil. staff (opcional): el personal que va, para saber si alguien lo maneja.
+     [{ type, rol (quién lo maneja o null), listo }] */
+  function dentroDe(type, staff) {
+    const m = movilDe(type);
+    return (m ? m.dentro : []).filter((k) => CATALOG[k]).map((k) => {
+      const it = CATALOG[k], rol = DENTRO_ROL[it.cat] || ROL_DE_CAT[it.cat] || (it.requiere || []).map(normRole).find((x) => ROLE_KEYS.includes(x)) || null;
+      return { type: k, rol, listo: !rol || !staff || staff.some((p) => normRole(p.role) === rol) };
+    });
+  }
+  function montar(s, vanId, equipId) {
+    const van = s.equip.find((e) => e.id === vanId), e = s.equip.find((x) => x.id === equipId);
+    if (!van || !movilDe(van.type) || !e || !sePuedeMontar(CATALOG[e.type])) return { ok: false, msg: tx('msg.no_existe') };
+    if (e.movil === vanId) return { ok: true, msg: '' };
+    if (!espaciosMovil(s, van)) return { ok: false, msg: tx('msg.movil_llena', { movil: equipName(van) }) };
+    e.movil = vanId;
+    return { ok: true, msg: tx('msg.movil_subio', { item: equipName(e), movil: equipName(van) }) };
+  }
+  function desmontar(s, equipId) {
+    const e = s.equip.find((x) => x.id === equipId);
+    if (!e || !e.movil) return { ok: false, msg: tx('msg.no_existe') };
+    if (montadoEn(s, e) && !esDeDiamantes(e) && !e.regalo && cuentaBodega(s) >= maxEquip(s)) return { ok: false, msg: tx('msg.bodega_llena') };
+    delete e.movil;
+    return { ok: true, msg: tx('msg.movil_bajo', { item: equipName(e) }) };
+  }
   function migrarExt(s) { cadaExt(s, 'migrar', (h) => h(s)); return s; }
   const pick = (s, arr) => arr[Math.floor(rnd(s) * arr.length)];
   const chance = (s, p) => rnd(s) < p;
@@ -49292,7 +49605,7 @@
     const K = c && INTL_KINDS[c.kind];
     if (!K) return [];
     const staff = s.staff.filter((p) => (staffIds || []).includes(p.id));
-    const equip = s.equip.filter((e) => (equipIds || []).includes(e.id));
+    const equip = conDentro(s, s.equip.filter((e) => (equipIds || []).includes(e.id)), staff);
     const ctx = { s, c, staff, equip };
     return K.requisitos.map((key) => {
       const R = REQUISITOS[key];
@@ -49558,14 +49871,17 @@
         .map((k) => Object.assign({}, CATALOG[k], { key: k, locked: CATALOG[k].minRep > s.rep, owned: s.equip.filter((e) => e.type === k).length })),
     })).filter((c) => c.items.length);
   }
-  function buy(s, type) {
+  // movilId (opcional): lo comprado queda montado en esa unidad móvil (no necesita lugar en la bodega)
+  function buy(s, type, movilId) {
     const it = CATALOG[type];
     if (!it || !enVenta(s, type)) return { ok: false, msg: tx('msg.no_existe') };
     if (it.minRep > s.rep) return { ok: false, msg: tx('msg.fama_para_comprar', { n: it.minRep }) };
     if (s.money < it.price) return { ok: false, msg: tx('msg.falta_dinero', { monto: money(it.price) }) };
-    if (cuentaBodega(s) >= maxEquip(s)) return { ok: false, msg: tx('msg.bodega_llena') };
+    const van = movilId && sePuedeMontar(it) ? s.equip.find((e) => e.id === movilId && movilDe(e.type)) : null;
+    if (van && !espaciosMovil(s, van)) return { ok: false, msg: tx('msg.movil_llena', { movil: equipName(van) }) };
+    if (!van && cuentaBodega(s) >= maxEquip(s)) return { ok: false, msg: tx('msg.bodega_llena') };
     s.money -= it.price;
-    s.equip.push({ id: nextId(s), type, condition: 100 });
+    s.equip.push(Object.assign({ id: nextId(s), type, condition: 100 }, van ? { movil: van.id } : null));
     log(s, it.alquiler ? 'log.alquilaste' : 'log.compraste', { item: itemP(type), monto: money(it.price) });
     const chapterDone = checkChapter(s);
     return { ok: true, msg: tx(it.alquiler ? 'msg.alquilaste' : 'msg.compraste', { item: it.name }), chapterDone };
@@ -49778,7 +50094,7 @@
   const isSystem = (it) => CLASE[it.subtipo] === 'sistema' || it.subtipo === 'super_lenta';
   const isOB = (it) => (it.cat === 'vehicle' && /^ob/.test(it.subtipo)) || it.subtipo === 'ob_alquiler';
   const hasReplayGear = (equip) => equip.some((e) => itemOf(e).cat === 'replay') || equip.some((e) => itemOf(e).cat === 'switcher' && itemOf(e).subtipo === 'software' && itemOf(e).q >= 3);
-  const hasGfxGear = (equip) => equip.some((e) => itemOf(e).cat === 'graphics') || equip.some((e) => itemOf(e).cat === 'switcher' && itemOf(e).q >= 3);
+  const hasGfxGear = (equip) => equip.some((e) => itemOf(e).cat === 'graphics') || equip.some((e) => itemOf(e).cat === 'switcher' && itemOf(e).q >= 3 && !e.sinGfx);
 
   /* Plantilla de personal del contrato: { rol: [min, ideal] } (depende de lo que pide y de lo que llevas) */
   function crewReq(c, equip) {
@@ -49823,7 +50139,8 @@
 
   function crewPlan(s, c, staffIds, equipIds) {
     if (!c) return { roles: [], wages: 0, idealWages: 0, savings: 0, falta: 0, justo: 0, completo: 0 };
-    return crewPlanOf(c, staffOf(s, staffIds), equipIds ? equipOf(s, equipIds) : []);
+    const staff = staffOf(s, staffIds);
+    return crewPlanOf(c, staff, equipIds ? conDentro(s, equipOf(s, equipIds), staff) : []);
   }
   function crewPlanOf(c, staff, equip) {
     const req = crewReq(c, equip);
@@ -49951,8 +50268,8 @@
 
   function cameraPlan(s, c, equipIds, staffIds, col) {
     if (!c) return { positions: [], cubiertas: 0, total: 0, ajusteMedio: 0, bloqueados: [], usados: [], combos: [], puntosCombos: 0, camaras: [], manual: false };
-    const equip = equipOf(s, equipIds);
     const staff = staffIds ? staffOf(s, staffIds) : s.staff.slice();
+    const equip = conDentro(s, equipOf(s, equipIds), staff);
     return planCams(c, equip, staff, col);
   }
 
@@ -50509,8 +50826,8 @@
       if (!e || !ids.includes(x.e)) return mal('no_llevado', { id: x.e });
       if (!CATALOG[e.type] || !isCamLike(itemOf(e))) return mal('no_camara', { item: equipName(e) });
     }
-    const equip = equipOf(s, ids);
     const staff = staffIds ? staffOf(s, staffIds) : s.staff.slice();
+    const equip = conDentro(s, equipOf(s, ids), staff);
     const { ready } = readyCams(equip, staff);
     const { error } = leerColocacion(positionsFor(c), ready, staff, col, geoEvento(c), contarTx(equip));
     return error ? mal(error[0], error[1]) : { ok: true };
@@ -50578,6 +50895,7 @@
     const it0 = CATALOG[type];
     if (!it0 || !s) return [];
     const mios = (s.equip || []).map((e) => CATALOG[e.type]).filter(Boolean);
+    (s.equip || []).forEach((e) => dentroDe(e.type).forEach((x) => mios.push(CATALOG[x.type])));
     if (extra) mios.push(it0);
     const out = [];
     (it0.requiere || []).forEach((req) => {
@@ -50619,13 +50937,14 @@
     const van = new Set(equipIds), genteVa = new Set(staffIds);
     const libres = (s.equip || []).filter((e) => CATALOG[e.type]);
     const puestos = libres.filter((e) => van.has(e.id));
+    const dentro = conDentro(s, puestos, s.staff.filter((p) => genteVa.has(p.id))).filter((e) => e.fijo);   // lo que ya trae la móvil que va
     const pl = plan && Array.isArray(plan.bloqueados) && Array.isArray(plan.positions) ? plan : cameraPlan(s, c, [...van], [...genteVa]);
     const bloq = {}; (pl.bloqueados || []).forEach((b) => { bloq[b.equipId] = b.motivo; });
     const operadas = new Set((pl.positions || []).filter((p) => p.asignado && p.operado).map((p) => p.equipId));
     const out = {};
     libres.forEach((e) => {
       const it = itemOf(e), va = van.has(e.id), lista = [];
-      const con = va ? puestos : puestos.concat(e);   // lo elegido, contando este equipo
+      const con = (va ? puestos : puestos.concat(e)).concat(dentro);   // lo elegido, contando este equipo
       (it.requiere || []).forEach((req) => {
         const d = DEPS[req];
         if (!d || (d.salta && d.salta(it))) return;
@@ -50634,7 +50953,7 @@
         const mia = libres.find((x) => !van.has(x.id) && x.id !== e.id && d.da(itemOf(x)));
         let estado = 'falta', key = null;
         // Una cámara elegida que el plan sí puede usar ya tiene sus piezas, aunque a otra igual le falten
-        if ((va && isCamLike(it) && !bloq[e.id]) || (!sinLente && alcanza(con))) { estado = 'va'; key = (puestos.find((x) => x.id !== e.id && d.da(itemOf(x))) || {}).type || null; }
+        if ((va && isCamLike(it) && !bloq[e.id]) || (!sinLente && alcanza(con))) { estado = 'va'; key = (con.find((x) => x.id !== e.id && d.da(itemOf(x))) || {}).type || null; }
         else if (mia && (sinLente || alcanza(libres))) { estado = 'tienes'; key = mia.type; }
         else { const usada = libres.find((x) => x.id !== e.id && d.da(itemOf(x))); if (usada) { estado = 'ocupado'; key = usada.type; } }
         if (!key) key = masBarato(s, d)[0] || Object.keys(CATALOG).find((k) => d.da(CATALOG[k])) || null;   // lo que no está en la tienda también se nombra
@@ -50745,6 +51064,8 @@
     let q = add('parte.base', Q.base);
     staff = staff.filter((p) => p);
     equip = equip.filter((e) => CATALOG[e.type]);
+    const propio = equip;
+    equip = conDentro(s, equip, staff);   // lo que trae adentro la unidad móvil también cuenta
     const diff = contract.diff || 1;
     const t = EVENT_TYPES[contract.type] || EVENT_TYPES.misa;
     // Plan de cámaras
@@ -50867,7 +51188,7 @@
     if (ex) q += add('parte.fama', ex);
     if (t.sensible) parts.push([tx('parte.sensible'), 0, 'parte.sensible']);
     cadaExt(s, 'bonoCalidad', (h) => {
-      (h(s, contract, staff, equip) || []).forEach((b) => {
+      (h(s, contract, staff, propio) || []).forEach((b) => {
         const pts = Math.round(Number(b && b.pts) || 0);
         if (!b || !b.k) return;
         parts.push([tx(b.k, b.p || undefined), pts, b.k]);
@@ -50914,16 +51235,25 @@
     // Equipos: primero las cámaras (con lentes, fibra y soportes), luego el resto
     const req0 = crewReq(c, []);
     const staffAll = s.staff.slice();
-    const plan = planCams(c, avail, staffAll);
+    // La unidad móvil (eventos medianos y grandes) va con lo que trae adentro: eso no hace falta llevarlo aparte
+    const movil = c.diff >= 3 ? avail.filter((e) => isOB(itemOf(e))).sort((a, b) => (itemOf(b).q * 100 + b.condition) - (itemOf(a).q * 100 + a.condition))[0] || null : null;
+    const dentro = movil && !esIntento(s) ? fijosDe(movil, staffAll) : [];
+    const plan = planCams(c, avail.concat(dentro), staffAll);
     const equipIds = plan.usados.slice();
     const byCat = (f) => avail.filter((e) => !equipIds.includes(e.id) && f(itemOf(e)))
       .sort((a, b) => (itemOf(b).q * 100 + b.condition) - (itemOf(a).q * 100 + a.condition));
     const take = (f, n) => byCat(f).slice(0, n || 1).forEach((e) => equipIds.push(e.id));
+    // Lo mismo, salvo que la móvil ya traiga uno igual o mejor (un switcher por software se lleva igual: da repeticiones)
+    const takeSalvo = (f) => {
+      const mio = byCat(f)[0], q = dentro.filter((e) => f(itemOf(e))).reduce((m, e) => Math.max(m, itemOf(e).q), 0);
+      if (mio && (itemOf(mio).q > q || (itemOf(mio).subtipo === 'software' && itemOf(mio).q >= 3))) take(f);
+    };
     const usedEq = () => avail.filter((e) => equipIds.includes(e.id));
     // Accesorios de las cámaras usadas
     const cams = usedEq().filter((e) => isCamLike(itemOf(e)));
     const sys = cams.filter((e) => isSystem(itemOf(e)) && !itemOf(e).incluyeFibra).length;
-    if (sys) take((it) => it.subtipo === 'cable_fibra_smpte', Math.ceil(sys / 2));
+    const fibras = Math.ceil(sys / 2) - dentro.filter((e) => itemOf(e).subtipo === 'cable_fibra_smpte').length;
+    if (fibras > 0) take((it) => it.subtipo === 'cable_fibra_smpte', fibras);
     const boxes = plan.positions.filter((p) => p.box && p.lente).length;
     if (boxes) { take((it) => it.subtipo === 'adaptador_lente_box', boxes); take((it) => it.subtipo === 'soporte_pesado', boxes); }
     const perf = (k) => plan.positions.filter((p) => p.asignado && p.perfil === k).length;
@@ -50932,18 +51262,18 @@
     take((it) => it.subtipo === 'steadicam', perf('hombro'));
     take((it) => it.subtipo === 'jib', perf('grua'));
     take((it) => it.subtipo === 'dolly', perf('riel'));
-    if (c.cams >= 2 || c.stream) take((it) => it.cat === 'switcher');
-    if (c.diff >= 3) take((it) => isOB(it));
-    if (c.audio) { take((it) => it.cat === 'audio'); take((it) => it.cat === 'mics' && !(it.requiere || []).length); }
+    if (c.cams >= 2 || c.stream) takeSalvo((it) => it.cat === 'switcher');
+    if (movil && !equipIds.includes(movil.id)) equipIds.push(movil.id);
+    if (c.audio) { takeSalvo((it) => it.cat === 'audio'); take((it) => it.cat === 'mics' && !(it.requiere || []).length); }
     if (c.audio && (req0.microfonista || [0, 0])[1] > 0 && s.staff.some((p) => normRole(p.role) === 'microfonista')) take((it) => it.cat === 'mics' && (it.requiere || []).includes('microfonista'));
-    if (c.stream) { take((it) => it.cat === 'encoder'); take((it) => it.cat === 'internet'); }
+    if (c.stream) { takeSalvo((it) => it.cat === 'encoder'); take((it) => it.cat === 'internet'); }
     if (c.stream && c.diff >= 4) take((it) => it.subtipo === 'satelite');
     const has = (r) => s.staff.some((p) => normRole(p.role) === r);
-    if ((req0.operador_repeticion || [0, 0])[1] > 0 && has('operador_repeticion')) take((it) => it.cat === 'replay');
-    if ((req0.operador_graficos || [0, 0])[1] > 0 && has('operador_graficos')) take((it) => it.cat === 'graphics');
-    if (c.diff >= 3 && c.cams >= 3) take((it) => it.cat === 'intercom');
-    if (c.diff >= 3 && cams.length >= 3) take((it) => it.subtipo === 'multiviewer');
-    if (sys && has('shader')) take((it) => it.subtipo === 'referencia');
+    if ((req0.operador_repeticion || [0, 0])[1] > 0 && has('operador_repeticion')) takeSalvo((it) => it.cat === 'replay');
+    if ((req0.operador_graficos || [0, 0])[1] > 0 && has('operador_graficos')) takeSalvo((it) => it.cat === 'graphics');
+    if (c.diff >= 3 && c.cams >= 3) takeSalvo((it) => it.cat === 'intercom');
+    if (c.diff >= 3 && cams.length >= 3) takeSalvo((it) => it.subtipo === 'multiviewer');
+    if (sys && has('shader')) takeSalvo((it) => it.subtipo === 'referencia');
     if (perf('hombro') && c.diff >= 3) take((it) => it.cat === 'wireless');
     take((it) => it.cat === 'power' && (c.outdoor ? it.subtipo !== 'ups' : true));
     if (c.outdoor) take((it) => it.cat === 'rain');
@@ -50953,6 +51283,11 @@
       if (K && K.requisitos.includes('encoder2')) take((it) => it.cat === 'encoder');
       if (K && K.requisitos.includes('diadema')) take((it) => it.subtipo === 'diadema_comentarista');
     }
+    // Lo que montaste en la móvil va con ella (las cámaras y lentes ya los eligió el plan; lo que nadie sabe manejar se queda apagado)
+    if (movil && !esIntento(s)) extrasDe(s, movil.id).forEach((e) => {
+      const it = itemOf(e);
+      if (!equipIds.includes(e.id) && !isCamLike(it) && it.cat !== 'lens' && rolesDeEquipo(it).every(has)) equipIds.push(e.id);
+    });
     // Personal: la plantilla ideal con lo que llevas (los mejores de cada rol)
     const req = crewReq(c, usedEq());
     const staffIds = [];
@@ -51067,12 +51402,14 @@
        opciones: [{ key, autos, fletes, asientos, carga, porViaje, precio (ida y vuelta), eta (min), ok, motivo }],
        eleccion (clave de la opción que va) , app (lo de la aplicación), combustible, total, incluido ('viaje' si va en el viaje
        internacional), soloFlota (todo va en tus vehículos) } */
+  // Montado en una móvil que también va: viaja adentro y no suma bultos
+  function vaMontado(s, e, equipIds) { const v = montadoEn(s, e); return !!v && (equipIds || []).includes(v.id); }
   function planTransporte(s, c, staffIds, equipIds, eleccion) {
     const T = TRP();
     const staff = staffOf(s, staffIds);
     const equip = equipOf(s, equipIds);
     const km = distanciaKm(s, c);
-    const bultosArr = equip.map((e) => bultosDe(itemOf(e))).filter((b) => b > 0);
+    const bultosArr = equip.map((e) => (vaMontado(s, e, equipIds) ? 0 : bultosDe(itemOf(e)))).filter((b) => b > 0);
     const personas = staff.length;
     const bultos = Math.round(bultosArr.reduce((a, b) => a + b, 0) * 10) / 10;
     const grande = bultosArr.reduce((m, b) => Math.max(m, b), 0);
@@ -51402,8 +51739,8 @@
     },
     falla: {
       weight: () => 6,
-      when: (s, ev) => ev.equip.some((e) => e.condition < BALANCE.worn),
-      setup: (s, ev) => ({ eq: pick(s, ev.equip.filter((e) => e.condition < BALANCE.worn)).id }),
+      when: (s, ev) => ev.equip.some((e) => !e.fijo && e.condition < BALANCE.worn),
+      setup: (s, ev) => ({ eq: pick(s, ev.equip.filter((e) => !e.fijo && e.condition < BALANCE.worn)).id }),
       text: (ev, x) => ['inc.falla.t', { item: itemOf(ev.equip.find((e) => e.id === x.eq) || { type: 'cam_basic' }).name }],
       ops: [
         { k: 'o0', p: 0.5, si: { q: -2, r: 'r0' }, no: { q: -12, r: 'r1' } },
@@ -51537,8 +51874,8 @@
     },
     robo: {
       weight: () => 1.2,
-      when: (s, ev) => ev.contract.diff >= 3 && ev.equip.some((e) => ['mics', 'encoder', 'internet', 'wireless'].includes(itemOf(e).cat)),
-      setup: (s, ev) => ({ eq: pick(s, ev.equip.filter((e) => ['mics', 'encoder', 'internet', 'wireless'].includes(itemOf(e).cat))).id }),
+      when: (s, ev) => ev.contract.diff >= 3 && ev.equip.some((e) => !e.fijo && ['mics', 'encoder', 'internet', 'wireless'].includes(itemOf(e).cat)),
+      setup: (s, ev) => ({ eq: pick(s, ev.equip.filter((e) => !e.fijo && ['mics', 'encoder', 'internet', 'wireless'].includes(itemOf(e).cat))).id }),
       text: (ev, x) => ['inc.robo.t', { item: itemOf(ev.equip.find((e) => e.id === x.eq) || { type: 'mics' }).name }],
       ops: [
         { k: 'o0', p: 0.5, si: { q: -3, r: 'r0' }, no: { q: -6, r: 'r1', pierde: true } },
@@ -51920,7 +52257,8 @@
     if (d.cat === 'cam') return cam1(ev, x);
     if (d.cat === 'eq') return ev.equip.find((e) => e.id === x.eq) || null;
     if (d.cat === 'dron') return ev.equip.find((e) => CLASE[itemOf(e).subtipo] === 'dron') || null;
-    return ev.equip.find((e) => itemOf(e).cat === d.cat) || null;
+    const e = ev.equip.find((x) => itemOf(x).cat === d.cat) || null;
+    return e && e.fijo ? ev.equip.find((x) => x.id === e.movil) || null : e;   // lo de adentro se gasta con su móvil
   }
   // Calidad de una salida (lo "largo" pesa según el momento de la transmisión)
   function qSalida(f, o, s, ev, x) {
@@ -52089,7 +52427,7 @@
     ev.mezcla = mezclar(s.seed, contract.id || 0);
     ev.clima = climaDe(s.seed, contract);
     // Elegir imprevistos
-    const view = { contract: ev.contract, staff, equip, clima: ev.clima, camPlan: esIntento(s) && !col ? null : base.cameraPlan };
+    const view = { contract: ev.contract, staff, equip: conDentro(s, equip, staff), clima: ev.clima, camPlan: esIntento(s) && !col ? null : base.cameraPlan };
     const worn = equip.filter((e) => e.condition < BALANCE.worn).length;
     const BI = BALANCE.incidents;
     const faltan = crew.roles.filter((r) => r.estado === 'falta' && r.min > 0).length;
@@ -52138,10 +52476,11 @@
 
   function evView(s) {
     const ev = s.currentEvent;
+    const staff = s.staff.filter((p) => ev.staffIds.includes(p.id));
     return {
       contract: ev.contract,
-      staff: s.staff.filter((p) => ev.staffIds.includes(p.id)),
-      equip: s.equip.filter((e) => ev.equipIds.includes(e.id) && CATALOG[e.type]),
+      staff,
+      equip: conDentro(s, s.equip.filter((e) => ev.equipIds.includes(e.id) && CATALOG[e.type]), staff),
       clima: ev.clima || null,
     };
   }
@@ -52298,7 +52637,7 @@
     const din = s.money - din0;
     if (din) r.din = din;
     const desg = [];
-    view.equip.forEach((e) => {
+    view.equip.filter((e) => !e.fijo).forEach((e) => {
       const real = s.equip.find((y) => y.id === e.id);
       if (!real) desg.push({ type: e.type, n: -cond0[e.id], perdido: true });
       else if (real.condition < cond0[e.id]) desg.push({ type: e.type, n: real.condition - cond0[e.id] });
@@ -52395,7 +52734,7 @@
     const W = BALANCE.wear;
     view.equip.forEach((e) => {
       const it = itemOf(e);
-      if (it.alquiler) return;
+      if (it.alquiler || e.fijo) return;
       // desgaste: multiplicador propio (Edición Exclusiva: 0,5 = se gasta la mitad)
       const k = BALANCE.wearByDurability[clamp(it.durabilidad || 3, 1, 5)] * (typeof it.desgaste === 'number' ? clamp(it.desgaste, 0.1, 1) : 1);
       e.condition = clamp(Math.round(e.condition - randInt(s, W.min + c.diff * W.perDiffMin, W.max + c.diff * W.perDiffMax) * k), 1, 100);
@@ -52836,8 +53175,10 @@
     equipoOcupado: () => false,   // solo por si una pantalla vieja (envivo-v76) sigue en la caché del navegador
     registrarExtension, extensiones, franjasDia, esIntento, extActivas, extSuma, maxStaff, maxEquip, cuentaBodega, esDeDiamantes, rnd, log, aviso, registrarTipoEvento,
     registrarImprevisto, incAyuda, itemOf,
+    // Unidades móviles por dentro
+    movilDe, dentroDe, conDentro, montadoEn, extrasDe, espaciosMovil, sePuedeMontar, montar, desmontar,
     // Movilización y flota
-    planTransporte, distanciaKm, bultosDe, flota, flotaDe, esVehiculoFlota, tarifaApp, desgasteVehiculo, vehiclesDaily, publicidadFlota, topeTransporte,
+    planTransporte, vaMontado, distanciaKm, bultosDe, flota, flotaDe, esVehiculoFlota, tarifaApp, desgasteVehiculo, vehiclesDaily, publicidadFlota, topeTransporte,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.Game = API;
@@ -60231,7 +60572,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     try {
       const r = await fetch(ruta, {
         method,
-        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v94', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
+        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v95', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
           canalIOS()),   // app de iPhone (también con ?origen=ios): el servidor rechaza los pagos con dinero real
         credentials: 'same-origin',
         cache: 'no-store',
@@ -60442,9 +60783,9 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
 
   const buyOriginal = G.buy;
   const sellOriginal = G.sell;
-  G.buy = function (s, type) {
+  G.buy = function (s, type, movilId) {
     if (esPremium(type)) return { ok: false, msg: tx('msg.exclusivo_tienda') };
-    return buyOriginal(s, type);
+    return buyOriginal(s, type, movilId);
   };
   G.sell = function (s, id) {
     const e = s.equip.find((x) => x.id === id);
@@ -62806,6 +63147,8 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     if (rq.length) meta.push(`<b>${T('bodega.necesita')}</b> ${rq.map(esc).join(' · ')}`);
     if (ac.length) meta.push(`<b>${T('bodega.acepta')}</b> ${ac.map(esc).join(' · ')}`);
     if (it.alquiler) meta.push(esc(T('bodega.alquiler_det')));
+    const mv = movilTxt(type);
+    if (mv) meta.push(mv);
     return {
       titulo: TL(it.name || type),
       top: `<div class="ay-it-top">${itemArt(type, 56, 'mini')}<h3>${esc(TL(it.name || type))}</h3></div>`,
@@ -62846,6 +63189,72 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     return `<div class="card nv-card" data-novedades="${esc(nv.fecha)}"><div class="nv-fila">${nv.items.map((k) => itemArt(k, 64, 'mini')).join('')}</div>
       <h3>${T('novedades.banner', { n })}</h3><button class="btn main" data-act="ir-bodega" data-k="nuevos">${I('sparkle', 'sm')}${T('novedades.ver')}</button></div>`;
   } });
+  /* ---------- Unidades móviles por dentro (G.dentroDe, G.montar) ----------
+     Cada móvil trae equipo instalado y espacios para equipo extra tuyo. Lo montado va con ella: no ocupa la bodega ni
+     suma bultos, y se marca solo al llevar la móvil. paraMovil: la móvil para la que se está comprando en la tienda. */
+  let paraMovil = null;
+  const movilInfo = (type) => (G.movilDe ? G.movilDe(type) : null);
+  const movilPorId = (id) => S.equip.find((e) => e.id === id && movilInfo(e.type)) || null;
+  const catTxt = (type) => { const it = G.CATALOG[type] || {}, c = (G.CATEGORIAS || []).find((x) => x.key === it.cat); return c ? TL(c.nombre || c.name) : itemName(type); };
+  const catIco = (type) => { const it = G.CATALOG[type] || {}, c = (G.CATEGORIAS || []).find((x) => x.key === it.cat); return I((c && c.icon) || 'box', 'sm'); };
+  // Lo de adentro sin repetir (los cables iguales, juntos): [{ type, rol, listo, n }]
+  function dentroUnico(type, staff) {
+    const out = [];
+    (G.dentroDe ? G.dentroDe(type, staff) : []).forEach((x) => { const y = out.find((z) => z.type === x.type); if (y) y.n++; else out.push(Object.assign({ n: 1 }, x)); });
+    return out;
+  }
+  // Una línea para la tienda y la ficha: qué trae y cuántos espacios tiene
+  function movilTxt(type) {
+    const m = movilInfo(type);
+    if (!m) return '';
+    return `<b>${T('movil.dentro')}</b> ${dentroUnico(type).map((x) => esc(catTxt(x.type)) + (x.n > 1 ? ` ×${x.n}` : '')).join(' · ')}${m.extras ? `<br><b>${T('movil.espacios')}</b> <span class="num">${N(m.extras)}</span>` : ''}`;
+  }
+  // En la preparación: lo de adentro, y qué está apagado porque no va quien lo maneja
+  function movilPrepHtml(e) {
+    const m = movilInfo(e.type);
+    if (!m) {
+      const v = G.montadoEn ? G.montadoEn(S, e) : null;
+      return v ? `<span class="${prep.equip.has(v.id) ? 'nec-va' : 'nec-t'}">${I('unidad_movil', 'sm')}${T(prep.equip.has(v.id) ? 'movil.va_en' : 'movil.suelto', { movil: esc(nmE(v)) })}</span>` : '';
+    }
+    const va = prep.equip.has(e.id), staff = S.staff.filter((p) => prep.staff.has(p.id)), ex = G.extrasDe(S, e.id);
+    return `<span class="nec-t">${T('movil.dentro')}</span>` + dentroUnico(e.type, staff).map((x) => (!va ? `<span class="nec-t">${esc(catTxt(x.type))}</span>`
+      : x.listo ? `<span class="nec-va">${I('check', 'sm')}${esc(catTxt(x.type))}</span>` : `<span class="nec-tienes">${I('alert', 'sm')}${T('movil.falta_rol', { que: esc(catTxt(x.type)), rol: esc(roleName(x.rol)) })}</span>`)).join('')
+      + (m.extras ? `<span class="nec-t">${T('movil.extra_n', { n: N(ex.length), max: N(m.extras) })}</span>` : '');
+  }
+  function abrirMovil(id) {
+    const v = movilPorId(id), m = v && movilInfo(v.type);
+    if (!m || !m.extras) return;
+    const ex = G.extrasDe(S, id), libres = G.espaciosMovil(S, v), ocupado = !!S.currentEvent;
+    const fila = (e, act, txt, dis) => `<div class="mv-fila">${itemArt(e.type, 40, 'mini')}<div class="grow" style="min-width:0"><b>${esc(nmE(e))}</b><div class="small muted">${esc(catTxt(e.type))} · <span class="num ${e.condition < 40 ? 'neg' : ''}">${e.condition}%</span></div></div>
+      <button class="btn sm ${act === 'movil-subir' ? 'green' : ''}" data-act="${act}" data-id="${e.id}" data-v="${id}" ${dis ? 'disabled' : ''}>${txt}</button></div>`;
+    const sueltos = porCategoria(S.equip.filter((e) => e.id !== id && G.sePuedeMontar(G.CATALOG[e.type]) && !G.montadoEn(S, e)));
+    const pos = $('overlay').classList.contains('on') && $('movilSheet') ? $('modal').scrollTop : 0;
+    openModal(`<div id="movilSheet"><div class="row between"><h2>${esc(nmE(v))}</h2><button class="btn sm" data-act="close" aria-label="${esc(T('comun.cerrar'))}">${I('close', 'sm')}</button></div>
+      <div class="mv-arte">${itemArt(v.type, 150)}</div>
+      <div class="sectitle">${T('movil.dentro_t')}</div><p class="small muted mv-p">${T('movil.dentro_det')}</p>
+      <div class="mv-dentro">${dentroUnico(v.type).map((x) => `<div class="mv-pz">${catIco(x.type)}<div><b>${esc(catTxt(x.type))}${x.n > 1 ? ` ×${x.n}` : ''}</b><small>${esc(itemName(x.type))} · ${T('bodega.calidad')} <span class="num">${N(G.CATALOG[x.type].q)}</span></small></div></div>`).join('')}</div>
+      <div class="sectitle">${T('movil.extra_t')} <b class="num" id="movilN">${N(ex.length)}/${N(m.extras)}</b></div><p class="small muted mv-p">${T('movil.extra_det')}</p>
+      ${ex.map((e) => fila(e, 'movil-bajar', T('movil.bajar'), ocupado)).join('') || `<p class="small">${T('movil.vacia')}</p>`}
+      <button class="btn main" data-act="movil-comprar" data-id="${id}" ${libres ? '' : 'disabled'}>${I('cart', 'sm')} ${T(libres ? 'movil.comprar' : 'movil.llena')}</button>
+      <div class="sectitle">${T('movil.de_bodega')}</div>
+      ${sueltos.map((g) => grupoTit(`data-cat="${esc(g.k)}"`, g.ic, g.nombre, N(g.equipos.length)) + g.equipos.map((e) => fila(e, 'movil-subir', T('movil.subir'), !libres || ocupado)).join('')).join('') || `<p class="small muted">${T('movil.nada_bodega')}</p>`}</div>`);
+    $('modal').scrollTop = pos;
+  }
+  // ¿Se está comprando para una móvil con lugar? (entonces la bodega llena no estorba)
+  const movilCompra = () => { const v = paraMovil !== null ? movilPorId(paraMovil) : null; return v && G.espaciosMovil(S, v) > 0 ? v : null; };
+  // Lo canjeado con créditos mientras se compra para una móvil también queda montado en ella (antes: ids de antes del canje)
+  function montarNuevos(antes) {
+    const v = movilCompra();
+    if (v) S.equip.filter((e) => !antes.has(e.id)).forEach((e) => { G.montar(S, v.id, e.id); });
+    if (v) save();
+  }
+  const llenaTienda = () => enBodega() >= maxEquip() && !movilCompra();
+  function movilBanner() {
+    const v = paraMovil !== null ? movilPorId(paraMovil) : null;
+    if (!v) return '';
+    return `<div class="mv-banner">${I('unidad_movil', 'sm')}<span class="grow">${T(G.espaciosMovil(S, v) ? 'movil.comprando' : 'movil.comprando_llena', { movil: `<b>${esc(nmE(v))}</b>`, n: N(G.espaciosMovil(S, v)) })}</span><button class="btn sm" data-act="movil-listo" data-id="${v.id}">${T('movil.listo')}</button></div>`;
+  }
+
   function shopCard(it, llena, maxEq) {
     const k = it.key;
     const r = rar(k);
@@ -62862,6 +63271,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       <div class="qrow">${T('bodega.calidad')} ${qPips(it.q)}</div>
       ${rq.length ? `<div class="rq"><b>${T('bodega.necesita')}</b> ${rq.map(esc).join(' · ')}</div>` : ''}
       ${ac.length ? `<div class="rq ac"><b>${T('bodega.acepta')}</b> ${ac.map(esc).join(' · ')}</div>` : ''}
+      ${movilInfo(k) ? `<div class="rq mv-trae">${movilTxt(k)}</div>` : ''}
       ${locked ? `<div class="lockwhy">${T('bodega.desbloquea', { n: it.minRep })}</div>` : ''}
       <div class="grow2"></div>
       <button class="btn ${locked || llena ? '' : 'green'}" data-act="buy" data-k="${esc(k)}" ${locked || llena || S.money < it.price ? 'disabled' : ''}>${label}</button></div>`;
@@ -62918,6 +63328,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
         <div class="qrow">${T('bodega.calidad')} ${qPips(it.q)}</div>${exPerks(it)}</div></div>
       ${rq.length ? `<div class="rq"><b>${T('bodega.necesita')}</b> ${rq.map(esc).join(' · ')}</div>` : ''}
       ${ac.length ? `<div class="rq ac"><b>${T('bodega.acepta')}</b> ${ac.map(esc).join(' · ')}</div>` : ''}
+      ${movilInfo(k) ? `<div class="rq mv-trae">${movilTxt(k)}</div>` : ''}
       <div class="exq-btns">${cred}${libre}</div>
       ${it.exclusivo ? `<div class="ex-nota">${T('bodega.ex_gratis', { n: it.minRep })}</div>` : it.soloCred ? `<div class="ex-nota">${T('novedades.solo_diamantes')}</div>` : x.vip ? `<div class="ex-nota">${T('bodega.ex_vip')}</div>` : ''}</div>`;
   }
@@ -63070,10 +63481,13 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     }
     const delSrv = !!(Pm && Pm.exclusivoDelServidor && Pm.exclusivoDelServidor(e));
     const rgo = enRiesgo(e);
+    const mvI = movilInfo(e.type), mvEn = !mvI && G.montadoEn ? G.montadoEn(S, e) : null;
+    const mvCard = mvI && mvI.extras ? `<div class="rq mv-trae">${movilTxt(e.type)}</div><button class="btn sm mv-btn" data-act="movil-abrir" data-id="${e.id}">${I('wrench', 'sm')}${T('movil.equipar')} <b class="num">${N(G.extrasDe(S, e.id).length)}/${N(mvI.extras)}</b></button>`
+      : mvEn ? `<button class="btn sm mv-btn" data-act="movil-abrir" data-id="${mvEn.id}">${I('unidad_movil', 'sm')}<span>${T('movil.va_en', { movil: esc(nmE(mvEn)) })}</span></button>` : '';
     return `<div class="card gear rf r-${r.key} ${it.exclusivo ? 'exq-mia' : ''} ${rgo ? 'worn' + (e.condition < 25 ? ' dn-rojo' : '') : ''}" data-eq="${e.id}">
       <div class="row between">${rtag(e.type)}<span class="row" style="gap:0">${e.serie ? `<span class="num small muted">#${String(e.serie).padStart(4, '0')}</span>` : ''}${infoBtn(e.type)}</span></div>
       <div class="art">${itemArt(e.type, 110)}${rgo ? `<span class="dn-chip">${I('wrench', 'sm')}${T('danos.chip')}</span>` : ''}</div>
-      <div class="nm">${esc(nmE(e))}</div>${usoHtml(e.type)}${faltaCorta(e.type)}
+      <div class="nm">${esc(nmE(e))}</div>${usoHtml(e.type)}${faltaCorta(e.type)}${mvCard}
       <div class="grow2"></div>
       <div class="cond"><span>${T('bodega.estado')}</span><b class="num ${e.condition < 40 ? 'neg' : ''}">${e.condition}%</b></div>${condBar(e.condition)}
       <div class="row2">
@@ -63170,7 +63584,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
           <div class="shop-fila"><label class="shop-busca">${ICO_BUSCA}<span class="sr">${T('nav2.buscar_eq')}</span><input type="search" id="shopBusca" enterkeyhint="search" autocomplete="off" placeholder="${esc(T('nav2.buscar_ph'))}" value="${esc(shopBusca)}" aria-label="${esc(T('nav2.buscar_eq'))}"></label>${orden}</div>
           ${chips}</div>
         ${llena ? capacidad : ''}
-        <div id="shopGrid">${shopHtml(cats, llena, maxEq)}</div>`;
+        ${movilBanner()}<div id="shopGrid">${shopHtml(cats, llenaTienda(), maxEq)}</div>`;
     } else {
       const cons = Object.keys(G.CONSUMABLES).map((k) => {
         const it = G.CONSUMABLES[k];
@@ -63847,7 +64261,9 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
         await Api.gastar(id);
         snd.play('buy');
         await Api.refrescar();
+        const antes = new Set(S.equip.map((e) => e.id));
         aplicarEntregas();
+        montarNuevos(antes);
         render();
         // Equipo que necesita más cosas: lo que falta para que funcione
         const en = p.entrega || {};
@@ -63874,7 +64290,8 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
 
   /* ---------- Comprar un equipo (y el lente que necesita) ---------- */
   function comprarEquipo(k) {
-    const r = act(G.buy(S, k), 'buy');
+    const mv = movilCompra();
+    const r = act(G.buy(S, k, mv ? mv.id : null), 'buy');
     if (r && r.chapterDone && !Array.isArray(S.capCompletados)) showChapterDone(r.chapterDone); else continuar();
   }
   /* ---------- Combos: lo que un equipo necesita para funcionar (G.dependencias) ----------
@@ -64022,7 +64439,8 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     let ultimo = null, cd = null;
     for (const k of keys) {
       const antes = new Set(S.equip.map((e) => e.id));
-      const r = G.buy(S, k);
+      const mv = prep ? null : movilCompra();
+      const r = G.buy(S, k, mv ? mv.id : null);
       ultimo = r;
       if (!r || !r.ok) break;
       if (r.chapterDone) cd = r.chapterDone;
@@ -64043,7 +64461,9 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     if (!hechos) return;
     snd.play('buy');
     try { await Api.refrescar(); } catch (e) { /* queda lo que ya había */ }
+    const antes = new Set(S.equip.map((e) => e.id));
     aplicarEntregas();
+    if (enPrep === null) montarNuevos(antes);
     render();
     if (enPrep !== null && S.contracts.some((c) => c.id === enPrep)) { openPrep(enPrep); return; }
     if (item && hechos === ids.length) ofrecerCombo(item, 'despues');
@@ -64767,7 +65187,10 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       if ($('prepTabla')) $('prepTabla').innerHTML = tablaHtml;
       areas.forEach((g) => { const n = document.querySelector(`#modal .areat[data-area="${g.k}"] b`); if (n) n.textContent = llevas(g); });
       grupos.forEach((g) => { const n = document.querySelector(`#modal .areat[data-cat="${g.k}"] b`); if (n) n.textContent = llevasEq(g); });
-      S.equip.forEach((e) => { const n = document.querySelector(`#modal [data-nec="${e.id}"]`); if (n) n.innerHTML = necHtml(e, nec[e.id]); });
+      S.equip.forEach((e) => {
+        const n = document.querySelector(`#modal [data-nec="${e.id}"]`); if (n) n.innerHTML = necHtml(e, nec[e.id]);
+        const v = document.querySelector(`#modal [data-movil="${e.id}"]`); if (v) v.innerHTML = movilPrepHtml(e);
+      });
       $('prepPie').innerHTML = pieHtml;
       document.querySelectorAll('#modal .prep-paso').forEach((x) => { x.hidden = x.dataset.paso !== paso; });
       enlazarPlano();
@@ -64792,7 +65215,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       return `<label class="pick ${prep.equip.has(e.id) ? 'sel' : ''}" data-cat="${esc(catDe(e))}" ${f !== 'todo' && catDe(e) !== f ? 'hidden' : ''}>
         <input type="checkbox" id="eq-${e.id}" data-act="tog-equip" data-id="${e.id}" ${prep.equip.has(e.id) ? 'checked' : ''}>
         ${itemArt(e.type, 44, 'mini')}
-        <div class="grow" style="min-width:0"><b>${esc(nmE(e))}</b> ${rtag(e.type)}${it.alquiler ? ` <span class="rent">${T('bodega.alquiler')}</span>` : ''}${infoBtn(e.type)}${usoHtml(e.type, 'pkuso')}<div class="nec" data-nec="${e.id}">${necHtml(e, nec[e.id])}</div>${it.alquiler ? '' : condBar(e.condition) + prepDano(e)}</div>
+        <div class="grow" style="min-width:0"><b>${esc(nmE(e))}</b> ${rtag(e.type)}${it.alquiler ? ` <span class="rent">${T('bodega.alquiler')}</span>` : ''}${infoBtn(e.type)}${usoHtml(e.type, 'pkuso')}<div class="nec" data-nec="${e.id}">${necHtml(e, nec[e.id])}</div><div class="nec" data-movil="${e.id}">${movilPrepHtml(e)}</div>${it.alquiler ? '' : condBar(e.condition) + prepDano(e)}</div>
         <span class="num small ${e.condition < 40 ? 'neg' : 'muted'}">${it.alquiler ? '' : e.condition + '%'}</span></label>`;
     };
     const equipList = grupos.map((g) => grupoTit(`data-cat="${esc(g.k)}" ${f !== 'todo' && g.k !== f ? 'hidden' : ''}`, g.ic, g.nombre, llevasEq(g)) + g.equipos.map(filaE).join('')).join('');
@@ -65679,6 +66102,14 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
         break;
       }
       case 'buy-cons': act(G.buyConsumable(S, el.dataset.k, 1), 'buy'); break;
+      case 'movil-abrir': snd.play('tap'); abrirMovil(id); break;
+      case 'movil-subir': case 'movil-bajar': {
+        const r = act(el.dataset.act === 'movil-subir' ? G.montar(S, Number(el.dataset.v), id) : G.desmontar(S, id), 'tap');
+        if (r && r.ok) { save(); abrirMovil(Number(el.dataset.v)); }
+        break;
+      }
+      case 'movil-comprar': paraMovil = id; closeModal(); snd.play('tap'); if (catSel === 'vehicle' || catSel === 'service') catSel = 'cam'; irA('bodega', 'tienda'); break;
+      case 'movil-listo': paraMovil = null; snd.play('tap'); irA('bodega', 'equipos'); abrirMovil(id); break;
       case 'repair': act(G.repair(S, id), 'buy'); break;
       // Equipos dañados (resultado del evento, Inicio y preparación)
       case 'repair-res': act(G.repair(S, id), 'buy'); pintarDanosRes(); break;
@@ -65757,7 +66188,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     if (!S || !el || el.id !== 'shopBusca') return;
     shopBusca = String(el.value || '').slice(0, 40);
     const g = $('shopGrid');
-    if (g) g.innerHTML = shopHtml(categorias(), enBodega() >= maxEquip(), maxEquip());
+    if (g) g.innerHTML = shopHtml(categorias(), llenaTienda(), maxEquip());
     document.querySelectorAll('#tab-bodega .catrow [data-act="cat"]').forEach((b) => { const on = !shopBusca && b.dataset.k === catSel; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   });
 
@@ -65768,7 +66199,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       const u = $('rolBuscarUso'); if (u) { u.textContent = rolBuscar ? rolUso(rolBuscar) : ''; u.hidden = !rolBuscar; }
       return;
     }
-    if (el && el.id === 'shopOrden') { setSub('shopOrden', el.value); const g = $('shopGrid'); if (g) g.innerHTML = shopHtml(categorias(), enBodega() >= maxEquip(), maxEquip()); return; }
+    if (el && el.id === 'shopOrden') { setSub('shopOrden', el.value); const g = $('shopGrid'); if (g) g.innerHTML = shopHtml(categorias(), llenaTienda(), maxEquip()); return; }
     if (!el.dataset || !prep) return;
     const id = Number(el.dataset.id);
     if (el.dataset.act === 'tog-staff' || el.dataset.act === 'tog-equip') {
@@ -65776,6 +66207,9 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       const antes = el.dataset.act === 'tog-equip' ? bloqueadas() : null;
       if (el.checked) set.add(id); else set.delete(id);
       if (antes) { if (el.checked) ponerPiezas(id, antes); else quitarPiezas(id); }
+      // Lo que está montado en una móvil sube y baja con ella
+      const extras = antes && G.extrasDe && movilInfo((S.equip.find((x) => x.id === id) || {}).type) ? G.extrasDe(S, id) : [];
+      if (extras.length) { extras.forEach((x) => { if (el.checked) prep.equip.add(x.id); else prep.equip.delete(x.id); }); marcarSeleccion(); }
       prep.tocada = true;
       const l = el.closest('.pick'); if (l) l.classList.toggle('sel', el.checked);
       renderPrep(true);
@@ -68414,7 +68848,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     if (tp.incluido) return `<div class="mov" id="movSec">${head('', t('incluido'))}</div>`;
     // Lo que llevas: personas, bultos y los dibujos de los equipos
     const A = ctx && ctx.A;
-    const eq = (S && S.equip ? S.equip.filter((e) => (equipIds || []).includes(e.id)) : []).filter((e) => { try { return G().bultosDe(G().CATALOG[e.type]) > 0; } catch (x) { return false; } });
+    const eq = (S && S.equip ? S.equip.filter((e) => (equipIds || []).includes(e.id) && !(G().vaMontado && G().vaMontado(S, e, equipIds))) : []).filter((e) => { try { return G().bultosDe(G().CATALOG[e.type]) > 0; } catch (x) { return false; } });
     const gear = A && A.item && eq.length ? `<div class="mov-gear" aria-hidden="true">${eq.slice(0, 11).map((e) => { try { return A.item(e.type, 26); } catch (x) { return ''; } }).join('')}${eq.length > 11 ? `<span class="mas">+${eq.length - 11}</span>` : ''}</div>` : '';
     const load = `<div class="mov-load"><span class="mov-chip">${esc(nPers(tp.personas))}</span><span class="mov-chip">${esc(nBult(tp.bultos))}</span>${tp.grande > 2 ? `<span class="mov-chip big">${esc(t('grande'))}</span>` : ''}</div>`;
     const flota = (tp.vehiculos || []).map((v) => `<div class="mov-veh">${dibujo(vehPropio(v.type, nombreDe(ctx)), 70, 31)}

@@ -341,6 +341,7 @@
     'msg.falta_dinero': 'Te falta dinero ({monto}).', 'msg.bodega_llena': 'Tu bodega está llena.',
     'msg.compraste': 'Compraste {item}.', 'msg.alquilaste': 'Reservaste {item} para tu próximo evento.', 'msg.compraste_n': 'Compraste {n} × {item}.',
     'msg.como_nuevo': 'Está como nuevo.', 'msg.reparar_cuesta': 'Reparar cuesta {monto}.', 'msg.quedo_nuevo': 'Quedó como nuevo.',
+    'msg.movil_llena': '{movil} ya no tiene espacios libres. Baja algo primero.', 'msg.movil_subio': '{item} ya va montado en {movil}.', 'msg.movil_bajo': '{item} volvió a la bodega.',
     'msg.vendido': 'Vendido por {monto}.', 'msg.evento_en_curso': 'Ya hay un evento en curso.', 'msg.juego_terminado': 'Juego terminado.',
     'msg.oferta_no_existe': 'Esa oferta ya no existe.', 'msg.lleva_persona': 'Lleva al menos una persona.', 'msg.lleva_camara': 'Lleva al menos una cámara.',
     'msg.intl_falta': 'El cliente extranjero exige: {req}.', 'msg.intl_viaje': 'Necesitas {monto} para pasajes y viáticos.',
@@ -1841,6 +1842,16 @@
     cam_marchall_cv568_pov: { sale: '2027-03-12', icon: 'cam_basic', cat: 'cam', subtipo: 'pov', q: 3, price: 1300, minRep: 12, rareza: 'profesional', durabilidad: 4, eventos: ['boxeo','lucha_libre','concierto','lanzamiento_autos','ligapro'] },
     pw_apz_smart_2200: { sale: '2027-03-12', icon: 'ups', cat: 'power', subtipo: 'ups', q: 3, price: 1400, minRep: 12, rareza: 'profesional', durabilidad: 4, eventos: ['misa','graduacion','prensa','boda','barrial','concierto'] },
   };
+  /* Unidades móviles por dentro: el equipo que cada una trae instalado (cuenta solo cuando la llevas, ver conDentro en
+     js/logic.js) y cuántos espacios tiene para equipo extra tuyo. No traen cámaras: para eso son los espacios. */
+  const MOVILES = {
+    veh_sprinto_ob_usada: { extras: 4, dentro: ['sw_blackmagia_atom_tv_estudio_hd9_iso', 'audio_pro', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'enc_kilovista_p3'] },
+    unidad_movil: { extras: 6, dentro: ['switch_pro', 'au_behringa_x33_rack', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'enc_liveyou_solo_pro', 'rep_vmax_repeticion', 'gfx_kasparcg_pc'] },
+    nv_unidad_4k: { extras: 8, dentro: ['sw_rosco_carbonita_ultra', 'au_mydas_m33_live', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'enc_liveyou_lu900', 'rep_trikaster_3jugadas', 'gfx_rosco_xpresion_go', 'fib_cable_smpte_100m'] },
+    veh_trailer_ob_hd12: { extras: 12, dentro: ['sw_rosco_carbonita_ultra', 'au_mydas_m33_live', 'ic_clearkom_freehabla_3', 'mon_blackmagia_multivista_16', 'mon_referencia_shader', 'enc_liveyou_lu900', 'rep_trikaster_3jugadas', 'gfx_rosco_xpresion_go', 'fib_cable_smpte_100m', 'fib_cable_smpte_100m'] },
+    veh_trailer_ob_uhd20: { extras: 20, dentro: ['sw_glass_valley_kayena', 'au_kalrek_brio_37', 'ic_clearkom_freehabla_3', 'mon_blackmagia_multivista_16', 'mon_referencia_shader', 'enc_liveyou_lu900', 'rep_evx_xt_via', 'gfx_vizart_ar', 'fib_cable_smpte_100m', 'fib_cable_smpte_100m', 'fib_cable_smpte_100m', 'fib_cable_smpte_100m'] },
+    srv_unidad_movil_4cam: { extras: 0, dentro: ['switch_pro', 'au_behringa_x33_rack', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'rep_trikaster_3jugadas'] },
+  };
   const ITEM_ALIAS = {}; // claves de equipos que cambiaron de nombre (vieja → nueva)
 
   const CATEGORIAS = [
@@ -2172,7 +2183,7 @@
     return Math.max(COMBO_CREDITOS.minimo, Math.ceil(COMBO_CREDITOS.porRaiz * Math.sqrt(p) / 10) * 10);
   }
 
-  const Datos = { TEXTOS, ROLES_DATA, ROLE_ALIAS, TIERS_DATA, CATALOGO, ITEM_ALIAS, CATEGORIAS, CONSUMIBLES, CLASE_CAMARA, AJUSTE, CAM_GEO,
+  const Datos = { TEXTOS, ROLES_DATA, ROLE_ALIAS, TIERS_DATA, CATALOGO, MOVILES, ITEM_ALIAS, CATEGORIAS, CONSUMIBLES, CLASE_CAMARA, AJUSTE, CAM_GEO,
     EVENTOS, INTERNACIONALES, NOMBRES, APELLIDOS, TAUNTS, FLOTA, COMBO_CREDITOS, INTL_CREDITOS, creditosJuego };
   if (typeof module !== 'undefined' && module.exports) module.exports = Datos;
   else root.Datos = Datos;

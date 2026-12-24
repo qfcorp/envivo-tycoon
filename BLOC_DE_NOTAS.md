@@ -28,6 +28,15 @@
 - El servidor tampoco los vende antes de su fecha (hora de Ecuador).
 - **Falta:** cargar más entregas antes del **27 mar 2027**. Cómo hacerlo: `docs/EQUIPOS_NUEVOS.md`. Prueba: `tests/test_equipos_nuevos.js`.
 
+## Unidades móviles por dentro (24 dic 2026) — envivo-v95
+- Pedido de Dimitry («¿qué saco llevando la móvil? debería tener ya dentro equipo… y poder poner extra equipación»).
+- **Trae equipo adentro** y cuenta solo al llevarla: switcher, audio, intercom, monitores y encoder; las equipadas también repeticiones y gráficos (con su operador; sin él quedan apagados y no restan). No traen cámaras.
+- **Espacios para equipo extra:** Sprinto usada 4, Sprinto equipada 6, Sprinto 4K 8, tráiler HD 12, tráiler UHD 20. Bodega → la móvil → «Equipar por dentro»: subir de la bodega o comprar directo para ella. Lo montado no ocupa la bodega, no suma bultos y se marca solo al llevar la móvil.
+- «Elegir lo mejor» ya no lleva aparte lo que la móvil trae igual o mejor.
+- Los intentos en línea (duelos, copas, liga) no cambian. En los 10 idiomas.
+- Prueba: `tests/test_moviles.js`. Los equipos de cada móvil se cambian en `MOVILES` de `js/datos.js`.
+- **Falta:** instalarla en el servidor.
+
 ## Empleados y equipos juntos, y qué necesita cada equipo (24 dic 2026) — envivo-v87
 - Pedido de Dimitry: «los empleados deberían estar juntos por la función que tienen», «las cámaras también, las mismas juntas, e indicar qué más necesitas para usar».
 - **Personal:** Dirección y producción, Cámaras, Sonido, Video y transmisión. Al armar un evento cada área dice cuántos llevas (2/5). Igual en «Mi equipo»; Contratar y Capacitar siguen el mismo orden.
