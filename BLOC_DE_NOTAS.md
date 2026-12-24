@@ -1,3 +1,10 @@
+## Un «?» que explica el porcentaje de cada cámara (24 dic 2026) — envivo-v93
+- Pedido de Dimitry: «explicar qué es ese porcentaje con algún signo de pregunta».
+- **Hecho:** en Cámaras, «Tomas clave», cada cámara tiene un «?» que dice qué mide el número, de dónde sale y cómo subirlo. En las cámaras extra aclara que con 60 % ya dan todos sus puntos.
+- «Fuera de su marca» ahora dice «Movida por ti», y ya no sale en las cámaras extra (van donde el jugador quiera).
+- Prueba: `tests/test_camaras_extra.js`.
+- **Falta:** traducir los textos nuevos (`pe.q.*`) e instalarla en el servidor (con el sí de Dimitry).
+
 ## Equipos nuevos cada 15 días (24 dic 2026) — envivo-v88
 - Pedido de Dimitry: cada 15 días entran equipos nuevos, unos **normales** (dinero del juego) y uno **exclusivo que solo se consigue con diamantes** (Edición Platino).
 - Ya están cargadas **6 entregas** (12 normales + 6 Platino). Salen solas por fecha: 27 dic 2026, 11 ene, 26 ene, 10 feb, 25 feb y 12 mar 2027. No hay que actualizar el juego en cada una.
@@ -20,7 +27,7 @@
 - **Transmisores:** antes el juego los usaba solo y sin decirlo, en cámaras al hombro. Ahora se toca la cámara y se elige «Con cable» o «Sin cable» (un transmisor por cámara). Suma +1 (tope +2) y deja entrar una cámara de mano donde el cable no puede: pasillos, afuera de la iglesia, junto a los novios, edificios de la calle, pista de autos. La cancha sigue cerrada.
 - Equilibrio: con 60 partidas del bot, la economía y las estrellas del automático salen iguales que antes.
 - Prueba: `tests/test_camaras_extra.js` (lógica, computadora y celular).
-- **Falta:** traducir los textos nuevos (`pos.libre*`, `cam.n.libre`, `cam.r.libre`, `cam.r.sin_cable`, `cam.p.repetida`, `msg.col.transmisor`, `msg.col.sin_tx`, `pe.ex.*`, `pe.w.*`, `res.bono_camaras`) e instalarla en el servidor.
+- **Falta:** traducir los textos nuevos (`pos.libre*`, `cam.n.libre`, `cam.r.libre`, `cam.r.sin_cable`, `cam.p.repetida`, `msg.col.transmisor`, `msg.col.sin_tx`, `pe.ex.*`, `pe.w.*`, `res.bono_camaras`). **Instalada en el servidor** el 24 dic 2026.
 
 ## Las compras de prueba ya no se suman (24 dic 2026) — solo servidor
 - Pedido de Dimitry: que el Centro de Control no sume las compras de prueba («exacto no se suman»). Solo hay una: Fondo de crecimiento $19,99 del 2 dic, Sandbox del App Store.
