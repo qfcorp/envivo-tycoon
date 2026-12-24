@@ -12,7 +12,7 @@ namespace EnVivo;
  *    retención D1/D7/D30 por cohorte (de instalación y de creación de cuenta), embudo de la guía, primer evento en
  *    10 minutos, pagadores, ingresos (tabla compras), sesiones y su duración. Cada número por plataforma y por país.
  *  - limpiar(): borra los eventos de más de 90 días (y las instalaciones sin uso en 90 días). Los resúmenes quedan.
- * Segmentos: plataforma ('web' | 'android') y país (ISO de 2 letras) son los de la PRIMERA vez que se vio la instalación;
+ * Segmentos: plataforma ('web' | 'android' = app de Google Play | 'ios' = app de iPhone) y país (ISO de 2 letras) son los de la PRIMERA vez que se vio la instalación;
  * '*' = todos y '--' = desconocido. Así las sumas por país o por plataforma cuadran con el total.
  */
 final class Analitica
@@ -28,12 +28,14 @@ final class Analitica
     public const NOMBRES = ['app_abierta', 'tutorial_paso', 'evento_iniciado', 'evento_terminado', 'capitulo_completado', 'cuenta_creada',
         'tienda_abierta', 'compra_iniciada', 'compra_aprobada', 'modo_online_abierto', 'sesion_fin',
         'novato_dia'];   // "Tus primeros 7 días" (js/novato.js, RutaNovato::resumen): {dia, accion: inicio|completo|reclamado|final, dia_real, cuenta}
-    public const PLATAFORMAS = ['web', 'android'];
+    public const PLATAFORMAS = ['web', 'android', 'ios'];
     /** Pasos de la guía del primer evento (js/guia.js, Guia.estado().paso) en orden. "seguir" se repite y no cuenta. */
     public const PASOS = ['intro', 'clientes', 'evento', 'auto', 'aire', 'elegir', 'terminar', 'resultado', 'fin'];
     /** Metas de retención (el panel las colorea). */
     public const METAS = ['d1' => 0.25, 'd7' => 0.08, 'd30' => 0.03];
     public const DURACION_MAX_S = 4 * 3600;   // una sesión más larga se cuenta como 4 horas (pestaña olvidada)
+
+    public const MIN_ESTIMADO_S = 10;         // sesión sin sesion_fin: menos que esto entre su primer y su último evento es un robot o alguien que se fue
 
     private static ?int $reloj = null;
 
@@ -45,7 +47,7 @@ final class Analitica
 
     // ------------------------------------------------------------------------------------------ recibir
     /**
-     * Guarda un lote. $in = {i: instalación (32 hex), s: sesión (16-32 hex), p: 'web'|'android', v: versión, l: idioma,
+     * Guarda un lote. $in = {i: instalación (32 hex), s: sesión (16-32 hex), p: 'web'|'android'|'ios', v: versión, l: idioma,
      * e: [{n: nombre, t: milisegundos, k: clave al azar (8-16 hex), d: {campo: valor}}]}.
      * Los eventos que no pasan la revisión se descartan (se cuentan en "rechazados"); un sobre malo es 400.
      * @return array{ok:true, aceptados:int, rechazados:int}
@@ -87,6 +89,7 @@ final class Analitica
                          primer_dia = CASE WHEN excluded.primer_t < primer_t THEN excluded.primer_dia ELSE primer_dia END,
                          primer_t = MIN(primer_t, excluded.primer_t),
                          ultimo_dia = MAX(ultimo_dia, excluded.ultimo_dia),
+                         plataforma = CASE WHEN excluded.plataforma = \'ios\' THEN \'ios\' ELSE plataforma END,   -- hasta la v66 el iPhone se anotaba como web
                          pais = COALESCE(pais, excluded.pais),
                          version = COALESCE(NULLIF(excluded.version, \'\'), version),
                          idioma = COALESCE(NULLIF(excluded.idioma, \'\'), idioma),
@@ -263,7 +266,7 @@ final class Analitica
         $pag = [];
         foreach (Db::todas("SELECT jugador_id, total, canal FROM compras WHERE estado = 'pagado' AND pagado_en >= ? AND pagado_en < ?", [$t0, $t1]) as $f) {
             $j = (int) $f['jugador_id'];
-            [$p, $c] = $mapa[$j] ?? [($f['canal'] ?? '') === 'google_play' ? 'android' : 'web', '--'];
+            [$p, $c] = $mapa[$j] ?? [['google_play' => 'android', 'apple' => 'ios'][$f['canal'] ?? ''] ?? 'web', '--'];
             self::sumar($acc, $p, $c, 'compras', 1);
             self::sumar($acc, $p, $c, 'ingresos', (float) $f['total']);
             foreach (["$p|$c", "$p|*", "*|$c", '*|*'] as $k) $pag[$k][$j] = true;
@@ -391,6 +394,55 @@ final class Analitica
             GROUP BY 1 ORDER BY instalaciones DESC, fuente LIMIT 30", [$desde, $hasta, $plat, $plat, $pais, $pais]);
         return array_map(fn($f) => ['fuente' => (string) $f['fuente'], 'instalaciones' => (int) $f['instalaciones'], 'primer_evento' => (int) $f['primer_evento'],
             'volvieron' => (int) $f['volvieron'], 'cuentas' => (int) $f['cuentas']], $filas);
+    }
+
+    /**
+     * Cuánto jugó cada uno entre $desde y $hasta. Una fila por cuenta (suma todos sus aparatos) o, si juega sin cuenta, por
+     * instalación. Tiempo = de cada sesión, su sesion_fin más largo (tope DURACION_MAX_S), como en "Sesión media". Si el
+     * sesion_fin nunca llegó (cerraron la app de golpe y no volvieron), vale lo que hay entre el primer y el último evento de la
+     * sesión, que es un mínimo ("estimado"). Sale de los eventos, así que solo sirve para los últimos 90 días. Más tiempo primero; los que solo abrieron van con 0 segundos.
+     * @return list<array{jugador_id:?int, instalacion:?string, nombre:string, alias:string, paises:list<string>, segundos:int,
+     *         estimado:bool, sesiones:int, dias:int, ultimo:int, plataformas:array<string,int>}>  plataformas: por dónde entró => segundos
+     */
+    public static function jugadores(string $desde, string $hasta, string $plat = '*', string $pais = '*'): array
+    {
+        $o = [];
+        $dias = [];
+        // Una sesión es de la cuenta con la que se jugó; si no había entrado, de la cuenta de esa instalación (o de nadie)
+        foreach (Db::todas("SELECT e.instalacion, i.plataforma, COALESCE(i.pais, '--') AS pais, COALESCE(MAX(e.jugador_id), i.jugador_id) AS jugador,
+                    MAX(CASE WHEN e.nombre = 'sesion_fin' THEN CAST(json_extract(e.datos, '$.duracion_s') AS INTEGER) END) AS s,
+                    MAX(e.t) - MIN(e.t) AS entre, MAX(e.t) AS ultimo, GROUP_CONCAT(DISTINCT e.dia) AS dias
+                FROM eventos e JOIN analitica_instalaciones i ON i.instalacion = e.instalacion
+                WHERE e.dia BETWEEN ? AND ? AND (? = '*' OR i.plataforma = ?) AND (? = '*' OR COALESCE(i.pais, '--') = ?)
+                GROUP BY e.instalacion, e.sesion", [$desde, $hasta, $plat, $plat, $pais, $pais]) as $f) {
+            $j = $f['jugador'] !== null ? (int) $f['jugador'] : null;
+            $k = $j !== null ? 'j' . $j : 'i' . $f['instalacion'];
+            $o[$k] ??= ['jugador_id' => $j, 'instalacion' => $j === null ? (string) $f['instalacion'] : null, 'nombre' => '', 'alias' => '', 'paises' => [],
+                'segundos' => 0, 'estimado' => false, 'sesiones' => 0, 'dias' => 0, 'ultimo' => 0, 'plataformas' => []];
+            $est = $f['s'] === null && (int) $f['entre'] >= self::MIN_ESTIMADO_S;
+            $s = max(0, min((int) ($est ? $f['entre'] : $f['s']), self::DURACION_MAX_S));
+            if ($est) $o[$k]['estimado'] = true;
+            $p = (string) $f['plataforma'];
+            $o[$k]['segundos'] += $s;
+            $o[$k]['sesiones']++;
+            $o[$k]['ultimo'] = max($o[$k]['ultimo'], (int) $f['ultimo']);
+            $o[$k]['plataformas'][$p] = ($o[$k]['plataformas'][$p] ?? 0) + $s;
+            if ($f['pais'] !== '--' && !in_array($f['pais'], $o[$k]['paises'], true)) $o[$k]['paises'][] = (string) $f['pais'];
+            foreach (explode(',', (string) $f['dias']) as $d) $dias[$k][$d] = true;
+        }
+        $nombres = [];
+        foreach (array_chunk(array_values(array_filter(array_column($o, 'jugador_id'))), 500) as $ids) {
+            foreach (Db::todas('SELECT id, nombre, alias FROM jugadores WHERE id IN (' . implode(',', $ids) . ')') as $f) $nombres[(int) $f['id']] = $f;
+        }
+        foreach ($o as $k => &$x) {
+            $x['dias'] = count($dias[$k]);
+            $x['nombre'] = (string) ($nombres[$x['jugador_id']]['nombre'] ?? '');
+            $x['alias'] = (string) ($nombres[$x['jugador_id']]['alias'] ?? '');
+            arsort($x['plataformas']);
+        }
+        unset($x);
+        usort($o, fn($a, $b) => [$b['segundos'], $b['ultimo']] <=> [$a['segundos'], $a['ultimo']]);
+        return $o;
     }
 
     /** Países y plataformas que aparecen en los resúmenes (para los filtros). */

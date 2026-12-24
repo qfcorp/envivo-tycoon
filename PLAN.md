@@ -510,3 +510,4 @@ Todo está en main y probado (servidor 106/0, 56 pruebas del juego).
   emergente una vez para los nuevos (día 2–60), promo en la tarjeta y en «Mis invitados», avance por amigo. Versión **`envivo-v59`**.
 - Próximo: lo que Dimitry encuentre al probar en el celular. Después, la traducción final (`node tools/pendientes_traduccion.js`) y la publicación.
 - 2026-12-20: Equipo de gráficos **Vizart** renombrado a **Arena Live** (marca propia) en todos los idiomas, catálogo del servidor y documentos (versión `envivo-v64`). Los ids internos (`gfx_vizart_ar`, `ex_graficos`) no cambian, así las partidas guardadas siguen igual.
+- 2026-12-24: **Cuánto jugó cada uno y plataforma iPhone** (versión `envivo-v67`): `Analitica::jugadores()`, tabla en Centro de Control → Analítica, plataforma `ios` (antes `web`). Pruebas: `pruebas_analitica.php`, `tests/test_analitica.js`.

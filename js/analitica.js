@@ -72,7 +72,9 @@
     return inst;
   }
   const guardarCola = () => ls.set(K_COLA, cola.length ? JSON.stringify(cola) : null);
+  // 'ios' = app de iPhone (js/ios.js) · 'android' = app de Google Play · 'web' = navegador
   function origen() {
+    try { if (root.TukanIOS && root.TukanIOS.activo()) return 'ios'; } catch (e) { /* abajo */ }
     try { if (root.GooglePlay && root.GooglePlay.enApp && root.GooglePlay.enApp()) return 'android'; } catch (e) { /* abajo */ }
     try { if (/[?&]origen=android\b/.test(root.location.search) || /^android-app:\/\//.test(root.document.referrer || '')) return 'android'; } catch (e) { /* web */ }
     return 'web';

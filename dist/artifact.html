@@ -56154,7 +56154,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     try {
       const r = await fetch(ruta, {
         method,
-        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v66', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
+        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v67', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
           canalIOS()),   // app de iPhone (también con ?origen=ios): el servidor rechaza los pagos con dinero real
         credentials: 'same-origin',
         cache: 'no-store',
@@ -80763,7 +80763,9 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     return inst;
   }
   const guardarCola = () => ls.set(K_COLA, cola.length ? JSON.stringify(cola) : null);
+  // 'ios' = app de iPhone (js/ios.js) · 'android' = app de Google Play · 'web' = navegador
   function origen() {
+    try { if (root.TukanIOS && root.TukanIOS.activo()) return 'ios'; } catch (e) { /* abajo */ }
     try { if (root.GooglePlay && root.GooglePlay.enApp && root.GooglePlay.enApp()) return 'android'; } catch (e) { /* abajo */ }
     try { if (/[?&]origen=android\b/.test(root.location.search) || /^android-app:\/\//.test(root.document.referrer || '')) return 'android'; } catch (e) { /* web */ }
     return 'web';

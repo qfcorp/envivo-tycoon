@@ -11,6 +11,12 @@ Dimitry eligió hacer todo en orden. Listo:
 - **Traer jugadores:** cartel con QR para las transmisiones de QF (`cartel_transmision_1920x1080.png`, fondo transparente para vMix/OBS) e imagen de historia (1080x1920), en los archivos del proyecto (carpeta mejoras). La mayoría de instalaciones en inglés parecen robots de revisión de las tiendas (sin versión, se van en la primera pantalla el mismo día). Embudo real: 87 instalaciones → 78 ven la primera pantalla → 29 tocan Clientes → 15 terminan la guía.
 - **Falta:** anuncios pagados (decisión y presupuesto de Dimitry).
 
+## Estadísticas: cuánto jugó cada uno y por dónde entra (24 dic 2026) — envivo-v67
+- Pedido de Dimitry. Centro de Control → **Analítica** → «Cuánto jugó cada uno»: tiempo por jugador (7, 30 o 90 días), por dónde entra (Google Play, iPhone o Web), veces, días, país y última vez; y un resumen por plataforma.
+- **Arreglo:** la app de iPhone se contaba como Web. Ahora sale aparte, y los aparatos viejos se corrigen solos al volver a abrir el juego.
+- **Límite:** los eventos se guardan 90 días; el navegador de un celular cuenta como Web.
+- **Falta:** instalarla en el servidor (con el sí de Dimitry).
+
 ## Imprevistos propios de la Final Continental (21 dic 2026) — envivo-v66
 - Pedido de Dimitry («pon esa mejora»). 4 imprevistos nuevos en `js/temporadas.js`: el satélite pierde fuerza (`cont_satelite`, técnico de transmisión), relatos cruzados entre países (`cont_audios`, sonidista), la final se va a penales y los canales quieren cortar (`cont_penales`, productor) y los fotógrafos tapan la copa (`cont_trofeo`, director).
 - Salen en la Final Continental de la historia (Temporada 2, capítulo 10) y en la Final Continental de Clubes (13–22 nov, desde 2027). En los 10 idiomas.
