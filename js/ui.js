@@ -3148,7 +3148,44 @@
     return h + (bs.length ? `<div class="bq-acc">${bs.join('')}</div>` : '');
   }
   // Una cámara que no se puede usar: si la pieza ya es tuya, "Ponérselo"; si no, qué falta, qué lentes le sirven y comprarlo
+  function lentesDe(camId, cambiar) {
+    const c = contratoPrep();
+    try { return c ? G.opcionesLente(S, c, [...prep.equip], [...prep.staff], camId, !!cambiar) : []; } catch (e) { return []; }
+  }
+  // Un renglón por modelo de lente: para qué sirve, su estado y "Llevar"
+  const filasLente = (camId, ops, cambiar) => `<div class="lt-l">${ops.map((o, i) => `<div class="lt">${itemArt(o.type, 34, 'mini')}
+      <div class="grow"><b>${esc(nmE(S.equip.find((e) => e.id === o.id)))}</b>${!i && !cambiar && ops.length > 1 ? `<span class="lt-m">${T('prep.lente_mejor')}</span>` : ''}${usoHtml(o.type, 'small muted')}</div>
+      <div class="lt-a"><span class="num small muted">${o.condition}%</span><button class="btn sm ${!i && !cambiar ? 'green' : ''}" data-act="llevar-lente" data-id="${camId}" data-k="${o.id}" ${cambiar ? 'data-cambiar="1"' : ''}>${T('prep.lente_llevar_c')}</button></div></div>`).join('')}</div>`;
+  // Lentes de las cámaras que ya van, cuando tienes de varias medidas: qué lleva cada una y con cuál cambiarlo
+  function lentesHtml(camP) {
+    const f = ((camP && camP.camaras) || []).filter((x) => x.lenteId).map((x) => {
+      const ops = lentesDe(x.equipId, true);
+      if (!ops.length) return '';
+      const cam = S.equip.find((e) => e.id === x.equipId), len = S.equip.find((e) => e.id === x.lenteId);
+      return `<div class="bq">${itemArt(cam.type, 40, 'mini')}<div class="grow"><b>${esc(nmE(cam))}</b><div class="small muted">${T('prep.lente_lleva', { que: esc(nmE(len)) })}</div>
+        </div>
+        <details class="lt-d"><summary class="btn sm">${T('prep.lente_cambiar')}</summary>${filasLente(x.equipId, ops, true)}</details></div>`;
+    }).join('');
+    return f ? `<div class="bloq lentes"><div class="pe-hd"><span class="pe-ttl">${T('prep.lentes_t')}</span></div>${f}</div>` : '';
+  }
+  function llevarLente(camId, lenteId, cambiar) {
+    const o = lentesDe(camId, cambiar).find((x) => x.id === lenteId);
+    if (!o) return;
+    if (o.quita) { prep.equip.delete(o.quita); prep.auto = (prep.auto || []).filter((x) => x.pieza !== o.quita); }
+    prep.equip.add(camId);
+    o.ids.forEach((x) => prep.equip.add(x));
+    prep.auto = (prep.auto || []).concat(o.ids.map((x) => ({ cam: camId, pieza: x })));
+    prep.tocada = true;
+    toast(T('prep.pieza_auto', { que: nombresDe(o.ids) }));
+    snd.play('tap'); marcarSeleccion(); renderPrep(true);
+  }
   function piezaHtml(b) {
+    const ops = b.motivo === 'sin_lente' ? lentesDe(b.equipId) : [];
+    if (ops.length > 1) return `<div class="small camav-t">${T('prep.lente_elige', { n: ops.length })}</div>`;   // la lista va debajo, a todo el ancho
+    if (ops.length) {
+      return `<div class="small camav-t">${T('prep.pieza_tienes', { que: esc(nombresDe(ops[0].ids)) })}</div>
+        <div class="bq-acc"><button class="btn sm camav-b green" data-act="llevar-lente" data-id="${b.equipId}" data-k="${ops[0].id}">${I('check', 'sm')}${T('prep.lente_llevar')}</button></div>`;
+    }
     const ps = piezasDe(b.equipId);
     if (ps.length) {
       return `<div class="small camav-t">${T('prep.pieza_tienes', { que: esc(nombresDe(ps)) })}</div>
@@ -3180,14 +3217,16 @@
     }
     // Otros equipos elegidos a los que les falta algo para funcionar (no cámaras)
     const otros = [];
-    (equip || []).forEach((e) => { if (!isCam(e) && !otros.some((x) => x.type === e.type) && deps(e.type, 0).length) otros.push(e); });
+    const puestos = new Set(((camP && camP.camaras) || []).map((x) => x.lenteId));   // un lente que ya va en una cámara no está incompleto
+    (equip || []).forEach((e) => { if (!isCam(e) && !puestos.has(e.id) && !otros.some((x) => x.type === e.type) && deps(e.type, 0).length) otros.push(e); });
     if (!bl.length && !otros.length) return '';
-    const fila = (tipo, e, texto, corto, extra) => `<div class="bq">${itemArt(tipo, 40, 'mini')}<div class="grow"><b>${esc(e ? nmE(e) : TL((G.CATALOG[tipo] || {}).name || tipo))}</b>${texto ? `<div class="small muted">${esc(TL(texto))}</div>` : ''}${extra}</div><span class="bqr">${I('lock', 'sm')}${esc(corto)}</span></div>`;
+    const fila = (tipo, e, texto, corto, extra, lista) => `<div class="bq">${itemArt(tipo, 40, 'mini')}<div class="grow"><b>${esc(e ? nmE(e) : TL((G.CATALOG[tipo] || {}).name || tipo))}</b>${texto ? `<div class="small muted">${esc(TL(texto))}</div>` : ''}${extra}</div><span class="bqr">${I('lock', 'sm')}${esc(corto)}</span>${lista || ''}</div>`;
     const camHtml = bl.map((b) => {
       const corto = b.motivo && I18 && I18.T.has('prep.bloq.' + b.motivo) ? T('prep.bloq.' + b.motivo) : (b.motivo || '').replace(/_/g, ' ');
       const e = S.equip.find((x) => x.id === b.equipId);
       const extra = piezaHtml(b);
-      return fila(b.tipo, e, b.texto || '', corto, extra);
+      const ops = b.motivo === 'sin_lente' ? lentesDe(b.equipId) : [];
+      return fila(b.tipo, e, b.texto || '', corto, extra, ops.length > 1 ? filasLente(b.equipId, ops) : '');
     }).join('');
     const otrosHtml = otros.map((e) => fila(e.type, e, '', T('prep.bloq.falta'), arreglo(e.type, e.id))).join('');
     return `${bl.length ? `<div class="bloq"><div class="pe-hd"><span class="pe-ttl">${T('prep.bloqueados')}</span><span class="pe-sub">${T('prep.bloqueados_n', { n: bl.length })}</span></div>${camHtml}</div>` : ''}
@@ -3321,7 +3360,7 @@
       : tHoy.libres === 1 ? `<p class="small muted" style="margin:6px 0 0">${I('calendar', 'sm')} ${T('prep.ultimo_turno')}</p>` : '';
     const sinOp = camP && camP.sinOperador ? `<p class="small" style="color:var(--amber);margin:6px 0 0">${I('role_camarografo', 'sm')} ${T('prep.sin_operador', { n: camP.sinOperador })}</p>` : '';
     const avisos = camAvisosHtml(c, camP, equip);
-    const bloqHtml = bloqueadosHtml(camP, c, equip);
+    const bloqHtml = bloqueadosHtml(camP, c, equip) + lentesHtml(camP);
     const camOpts = { nombreEquipo: eqName };
     if (camP && Array.isArray(camP.camaras) && G.validarColocacion) {
       Object.assign(camOpts, { editable: true, tutorial: camTutorial(), modo: col ? 'manual' : 'auto', delta: camDelta, selCam: prep.selCam, selPos: prep.selPos,
@@ -4256,6 +4295,7 @@
         break;
       }
       case 'combo-canjear': canjearCombo(el.dataset.k, (el.dataset.l || '').split(','), el.dataset.item || null); break;
+      case 'llevar-lente': e.preventDefault(); if (prep) llevarLente(id, Number(el.dataset.k), !!el.dataset.cambiar); break;
       case 'poner-pieza': { e.preventDefault(); const ps = prep ? piezasDe(id) : [];
         if (ps.length) { prep.equip.add(id); ps.forEach((x) => prep.equip.add(x)); prep.auto = (prep.auto || []).concat(ps.map((x) => ({ cam: id, pieza: x }))); prep.tocada = true; toast(T('prep.pieza_auto', { que: nombresDe(ps) })); snd.play('tap'); marcarSeleccion(); renderPrep(true); }
         break; }
