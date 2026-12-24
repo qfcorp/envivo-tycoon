@@ -11,12 +11,14 @@
  *  4. Que nunca imprime el token (ni siquiera cuando Discord lo rechaza) y nunca borra nada (cero DELETE).
  *  5. Que un cambio en el diseño se aplica sin tocar lo que alguien creó a mano.
  *  6. Que --simular no hace ninguna llamada.
+ *  7. Que --inicio arma la versión pequeña y que después el diseño completo la termina sin repetir nada.
+ *  8. Que instalar.sh + conectar.js dejan todo conectado (config.env, webhooks, invitación, comandos) solo con el token.
  */
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -52,6 +54,8 @@ function crearDiscordFalso() {
       trigger_metadata: { keyword_filter: ['palabraprohibida'], regex_patterns: [], allow_list: [] }, actions: [{ type: 1, metadata: {} }],
       enabled: true, exempt_roles: [], exempt_channels: [] }],
     onboarding: { guild_id: GUILD, prompts: [], default_channel_ids: [], enabled: false, mode: 0 },
+    app: { id: '900000000000000050', name: 'EN VIVO Bot', verify_key: 'ab'.repeat(32), bot_public: false, interactions_endpoint_url: null },
+    guildsPedidos: 0, entraEnPedido: 1, webhooks: [], invites: [], alConectar: () => true,
     log: [],             // { metodo, ruta, status }
     limites: { r429: 0, global429: 0 },
     inyectar: { rolesPost429: 0, global429: 0, agotarCubo: false },
@@ -129,6 +133,22 @@ function crearDiscordFalso() {
     let p;
 
     if (m === 'GET' && ruta === '/users/@me') return R(200, { id: BOT, username: 'EN VIVO Bot', bot: true });
+    // Lo que usa conectar.js
+    if (ruta === '/applications/@me' && m === 'GET') return R(200, st.app);
+    if (ruta === '/applications/@me' && m === 'PATCH') {
+      if (!st.alConectar()) return error(400, 'interactions_endpoint_url no se pudo verificar', 50035);
+      return R(200, Object.assign(st.app, b));
+    }
+    if (ruta === '/users/@me/guilds' && m === 'GET') return R(200, ++st.guildsPedidos >= st.entraEnPedido ? [{ id: GUILD, name: st.guild.name }] : []);
+    if ((p = ruta.match(/^\/channels\/(\d+)\/(webhooks|invites)$/))) {
+      if (!st.channels.some((c) => c.id === p[1])) return error(404, 'Unknown Channel', 10003);
+      const lista = st[p[2]];
+      if (m === 'GET') return R(200, lista.filter((x) => x.channel_id === p[1]));
+      const id = nuevoId();
+      lista.push(p[2] === 'webhooks' ? { id, channel_id: p[1], type: 1, name: b.name, application_id: st.app.id, token: `WHSECRETO_${id}_abcdefghijklmnop` }
+        : { code: `inv${id.slice(-4)}`, channel_id: p[1], max_age: b.max_age, max_uses: b.max_uses, temporary: false });
+      return R(200, lista.at(-1));
+    }
     if (ruta.startsWith('/guilds/') && !ruta.startsWith(g)) return error(404, 'Unknown Guild', 10004);
     if (m === 'GET' && ruta === g) return R(200, { ...st.guild, roles: st.roles });
     if (m === 'PATCH' && ruta === g) {
@@ -252,6 +272,7 @@ function crearDiscordFalso() {
       return null;
     };
     if (ruta === `${g}/auto-moderation/rules` && m === 'POST') {
+      if (st.fallarAutomod) return error(400, 'falla de prueba', 50035);
       const max = { 1: 6, 3: 1, 4: 1, 5: 1 }[b.trigger_type];
       if (st.automod.filter((r) => r.trigger_type === b.trigger_type).length >= max) return error(400, 'Maximum number of rules of this trigger type reached', 30037);
       const e = validarRegla(b); if (e) return error(400, e, 50035);
@@ -451,6 +472,93 @@ function verificarEstructura(st, etiqueta) {
 }
 
 // ------------------------------------------------------------------ pruebas
+async function probarInstalador() {
+  console.log('\n▶ instalar.sh: con solo el token deja todo listo (versión pequeña)');
+  const { server, st } = crearDiscordFalso();
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const dir = path.join(TMP, 'vps');
+  fs.mkdirSync(dir);
+  const conf = path.join(dir, 'config.env');
+  // Los 12 servidores que hay en el juego, en una base de verdad
+  const CIUDADES = ['Quito', 'Guayaquil', 'Cuenca', 'Manta', 'Loja', 'Ambato', 'Ibarra', 'Riobamba', 'Machala', 'Esmeraldas', 'Portoviejo', 'Latacunga'];
+  const db = path.join(dir, 'envivo.sqlite');
+  const php = spawnSync('php', ['-r', '$p = new PDO("sqlite:" . $argv[1]); $p->exec("CREATE TABLE servidores (id INTEGER PRIMARY KEY, nombre TEXT)");'
+    + 'foreach (array_slice($argv, 2) as $i => $c) $p->prepare("INSERT INTO servidores (nombre) VALUES (?)")->execute(["Servidor " . ($i + 1) . " · $c"]);', '--', db, ...CIUDADES], { encoding: 'utf8' });
+  if (php.status !== 0) throw new Error(`Esta prueba necesita php con sqlite: ${php.stderr}`);
+  const original = `ENVIVO_DB=${db}\n; comentario\nPLUX_CLAVE=no-tocar\nDISCORD_APP_ID=\nDISCORD_PUBLIC_KEY=\nDISCORD_BOT_TOKEN=\nDISCORD_GUILD_ID=\nDISCORD_WEBHOOK_ANUNCIOS=\nULTIMA=1\n`;
+  fs.writeFileSync(conf, original, { mode: 0o640 });
+  const env = { PATH: process.env.PATH, ENVIVO_CONFIG: conf, DISCORD_API_BASE: `http://127.0.0.1:${server.address().port}/api/v10`, ESPERA_MS: '20', ESPERAS: '5',
+    RECARGAR_PHP: `echo x >> ${dir}/recargas`, REGISTRAR_COMANDOS: 'echo "Listo: 6 comandos"' };
+  const instalar = (entrada, args = []) => new Promise((resolve) => {
+    const h = spawn('bash', [path.join(DIR, 'instalar.sh'), ...args], { env, cwd: TMP });
+    let out = ''; h.stdout.on('data', (d) => { out += d; }); h.stderr.on('data', (d) => { out += d; });
+    h.on('close', (code) => resolve({ code, out }));
+    h.stdin.end(entrada);
+  });
+  const limpio = (out) => !out.includes('SECRETO') && !out.includes('token-de-prueba');
+  const cambios = () => st.log.filter((l) => l.metodo !== 'GET').length;
+  const valor = (k) => (fs.readFileSync(conf, 'utf8').match(new RegExp(`^${k}=(.*)$`, 'm')) || [])[1];
+  // Discord prueba la dirección al guardarla: el juego ya debe tener la llave y PHP recargado
+  st.guild.name = 'Servidor de otra persona';
+  st.alConectar = () => valor('DISCORD_PUBLIC_KEY') === st.app.verify_key && fs.existsSync(path.join(dir, 'recargas'));
+  try {
+    let r = await instalar('cualquier cosa\n');
+    ok(r.code === 1 && r.out.includes('no parece el token') && st.log.length === 0, 'un texto que no es token: lo explica y no llama a Discord');
+    r = await instalar(`${TOKEN.replace('SECRETO', 'OTRO')}\n`);
+    ok(r.code === 1 && r.out.includes('no aceptó el token') && fs.readFileSync(conf, 'utf8') === original, 'token equivocado: lo explica y no cambia config.env');
+
+    r = await instalar(`${TOKEN}\n`);
+    ok(r.code === 1 && r.out.includes('Servidor de otra persona') && cambios() === 0, 'bot metido en otro servidor por error: avisa y no cambia nada');
+    st.guild.name = 'EN VIVO Tycoon · Oficial';
+    st.guildsPedidos = 0;
+
+    st.entraEnPedido = 3;
+    r = await instalar(`  ${TOKEN} \n`);
+    if (r.code !== 0) console.log(r.out);
+    ok(r.code === 0 && r.out.includes('Discord listo'), 'termina bien');
+    ok(r.out.includes(`client_id=${st.app.id}`) && st.guildsPedidos === 3, 'muestra el enlace para invitar al bot y espera a que entre');
+    ok(limpio(r.out), 'no muestra el token ni los webhooks');
+    ok(valor('DISCORD_APP_ID') === st.app.id && valor('DISCORD_BOT_TOKEN') === TOKEN && valor('DISCORD_GUILD_ID') === GUILD, 'guardó aplicación, token y servidor en config.env');
+    ok(valor('PLUX_CLAVE') === 'no-tocar' && valor('ULTIMA') === '1' && (fs.statSync(conf).mode & 0o777) === 0o640, 'no tocó las demás líneas ni los permisos del archivo');
+    ok(fs.readdirSync(dir).some((f) => f.startsWith('config.env.antes-discord-') && fs.readFileSync(path.join(dir, f), 'utf8') === original), 'dejó una copia del archivo anterior');
+    const canal = (n) => st.channels.find((c) => c.name === n)?.id;
+    const bien = [['DISCORD_WEBHOOK_ANUNCIOS', '📢┃anuncios'], ['DISCORD_WEBHOOK_EVENTOS', '🎪┃eventos-en-curso'], ['DISCORD_WEBHOOK_ESTADO', '🟢┃estado-del-servidor']]
+      .every(([k, n]) => { const w = st.webhooks.find((x) => x.channel_id === canal(n)); return w && valor(k) === `https://discord.com/api/webhooks/${w.id}/${w.token}`; });
+    ok(bien && st.webhooks.length === 3, 'un webhook en cada canal correcto');
+    ok(st.invites.length === 1 && st.invites[0].max_age === 0 && st.invites[0].max_uses === 0 && valor('DISCORD_INVITACION') === `https://discord.gg/${st.invites[0].code}`, 'invitación que nunca vence');
+    ok(st.app.interactions_endpoint_url === 'https://juego.tukanec.com/discord/interacciones', 'conectó los comandos con el juego después de guardar la llave');
+    ok(String(st.guild.icon).startsWith('data:image/png;base64,'), 'puso el ícono del juego');
+
+    ok(CIUDADES.every((c, i) => st.roles.some((x) => x.name === `Servidor ${i + 1} · ${c}`)), 'un rol por cada uno de los 12 servidores del juego');
+    ok(st.onboarding.prompts[1].options.length === 13 && !st.channels.some((c) => c.name.includes('servidor-1')), 'se puede elegir servidor, sin abrir 12 canales vacíos');
+    const canales = est.inicio.canales.length;
+    ok(st.channels.filter((c) => c.type !== 4 && c.parent_id && /┃|🎙️/.test(c.name)).length === canales && !st.channels.some((c) => c.name.includes('mercado')), `versión pequeña: ${canales} canales`);
+    ok(st.onboarding.enabled && st.onboarding.prompts[0].options.length === 2, 'Onboarding activo, solo con español e inglés');
+    const textos = Object.values(st.messages).flat().flatMap((x) => x.embeds.map((e) => e.description)).join('\n');
+    const idsCanal = [...textos.matchAll(/<#(\d+)>/g)].map((x) => x[1]);
+    ok(!/\{[#@]/.test(textos) && idsCanal.length > 20 && idsCanal.every((id) => st.channels.some((c) => c.id === id)), 'los mensajes no mencionan canales que no existen');
+
+    st.log.length = 0;
+    r = await instalar('\n');
+    ok(r.code === 0 && cambios() === 0 && limpio(r.out), 'segunda vez, con Enter: usa el token guardado y no repite nada');
+
+    console.log('\n▶ instalar.sh --completo: abre el resto sin repetir');
+    r = await instalar('\n', ['--completo']);
+    if (r.code !== 0) console.log(r.out);
+    ok(r.code === 0 && st.webhooks.length === 3 && st.invites.length === 1 && !st.log.some((l) => l.metodo === 'DELETE'), 'termina bien, sin borrar ni repetir webhooks o invitación');
+    ok(CIUDADES.every((c, i) => st.channels.filter((x) => x.name === `🏙️┃servidor-${i + 1}-${c.toLowerCase()}`).length === 1) && st.channels.some((x) => x.name.includes('mercado')) && st.roles.some((x) => x.name === '🌐 Français'),
+      'abrió los canales de los 12 servidores, el mercado y los idiomas');
+    ok(new Set(st.channels.filter((c) => c.parent_id).map((c) => c.name + c.type)).size === st.channels.filter((c) => c.parent_id).length && new Set(st.roles.map((x) => x.name)).size === st.roles.length, 'sin canales ni roles repetidos');
+    st.log.length = 0;
+    r = await instalar('\n');
+    ok(r.code === 0 && cambios() === 0, 'correrlo otra vez sin --completo no la vuelve a achicar');
+    st.automod = st.automod.filter((x) => !x.name.includes('Groserías'));
+    st.fallarAutomod = true;
+    r = await instalar('\n');
+    ok(r.code === 2 && r.out.includes('Terminó, con avisos') && /AutoMod ".*Groserías/.test(r.out.split('con avisos')[1] || ''), 'si una parte falla, lo dice al final en vez de "listo"');
+  } finally { server.close(); }
+}
+
 async function main() {
   const { server, st } = crearDiscordFalso();
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -578,6 +686,7 @@ async function main() {
       'volvió al diseño original (tema y correo) editando, sin publicar mensajes nuevos');
     ok(st.roles.some((x) => x.name === 'Servidor 2 · Guayaquil') && st.channels.some((c) => c.name === '🏙️┃servidor-2-guayaquil') && borrados() === 0,
       'lo que ya no está en el diseño (Servidor 2) se queda: nunca borra');
+    await probarInstalador();
   } finally {
     server.close();
     fs.rmSync(TMP, { recursive: true, force: true });
