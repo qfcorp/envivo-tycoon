@@ -1,3 +1,11 @@
+## Empleados y equipos juntos, y qué necesita cada equipo (24 dic 2026) — envivo-v87
+- Pedido de Dimitry: «los empleados deberían estar juntos por la función que tienen», «las cámaras también, las mismas juntas, e indicar qué más necesitas para usar».
+- **Personal:** Dirección y producción, Cámaras, Sonido, Video y transmisión. Al armar un evento cada área dice cuántos llevas (2/5). Igual en «Mi equipo»; Contratar y Capacitar siguen el mismo orden.
+- **Equipos:** por categoría y los iguales seguidos, al armar un evento y en la Bodega (lo dañado va arriba).
+- **Qué necesita:** cada equipo dice sus piezas y quién lo maneja: ya va, lo tienes y falta marcarlo, el tuyo está en uso, o te falta. En la Bodega sale lo que falta comprar.
+- No cambia reglas ni costos. 10 idiomas. Prueba: `tests/test_personal_funcion.js`.
+- Dimitry aprobó instalarla el 24 dic 2026.
+
 ## Más cámaras en «Tu plan» y cámaras sin cable (24 dic 2026) — envivo-v86
 - Pedidos de Dimitry: «deberíamos poder poner más cámaras en el plan personal, si no qué saca tener las mismas que nos indican» y «para qué hay transmisores inalámbricos si no me deja colocar ninguna cámara inalámbricamente».
 - **Tus cámaras extra:** hasta 4 más por evento, donde el jugador quiera. Suman +2, +2, +1 y +1 de calidad (tope +6) y, con 4 o 5 estrellas, el cliente paga 3 % más por cada una. Tienen que tener quien las maneje, con vista despejada y lejos de las otras cámaras. Nunca son obligatorias y el automático no las usa.
@@ -36,7 +44,7 @@
 - Pedido de Dimitry: «si es que tengo me debería poner ahí llevar lente y elegir qué lente en caso que sean de varias medidas».
 - **Hecho:** en «Cámaras que no se pueden usar» sale «Llevar lente»; si tienes varios modelos que le sirven, se escoge cuál. «Lentes de tus cámaras» permite cambiar el que se puso solo. El lente box lleva también su adaptador y su soporte.
 - Prueba: `tests/test_lente_auto.js`.
-- Instalada en el servidor el 24 dic 2026.
+- **Instalada en el servidor** el 24 dic 2026.
 
 ## El lente se pone solo o el juego dice cuál falta (24 dic 2026) — envivo-v77
 - Pedido de Dimitry: «si es que tengo me debería elegir automático o decirme qué falta».
