@@ -1,3 +1,13 @@
+## Eventos internacionales más seguidos y viajes con tu móvil (24 dic 2026) — envivo-v98
+- Pedido de Dimitry: «eventos internacionales más seguidos, no han salido hasta ahora» e ir a otro país con la móvil, con días, costos y un contrato que los cubra.
+- **Por qué no salían:** se abrían en el capítulo 4 y la primera tardaba 10 a 20 días más; además, con 7 ofertas en la lista la internacional no entraba.
+- **Hecho:** la primera llega en 2 a 5 días y las demás cada 6 a 10. También se abren antes del capítulo 4 con 50 de fama. Con la lista llena, sale la oferta normal que vence primero. Clientes dice en cuántos días llega la próxima.
+- **Viajes con tu móvil:** si tienes una unidad móvil propia te llaman cada 9 a 14 días de Pasto, Cali, Medellín, Bogotá, Piura o Lima (boxeo, concierto, autos y partido). Son 3, 5 o 7 días en total. Se ve cada costo: combustible y peajes, hotel, comida, aduana, bus y flete.
+- **Contrato:** el cliente adelanta el viaje y los gastos fijos de esos días, y el pago crece con los días que ocupa.
+- **Dificultad medida (180 partidas antes y después):** el final de la historia llega casi el mismo día (78 y 83 antes, 81 y 86 ahora). Para compensar, el nivel Internacional ahora pide 6 eventos afuera (antes 3).
+- Los km son aproximados, por carretera desde Quito. Prueba: `tests/test_viaje_movil.js`. En los 10 idiomas.
+- **Falta:** el sí de Dimitry para unirla e instalarla.
+
 ## Problemas de producciones reales (24 dic 2026) — envivo-v96
 - Pedido de Dimitry: que no llevar algo (por ejemplo, comunicación) traiga problemas, con casos de producciones reales.
 - **Hecho:** 11 problemas nuevos que dependen de lo que llevas, radios portátiles baratas ($180) y el aviso «Lo que te falta llevar» en Preparar evento → Equipos. Tres se resuelven jugando (memorizar cámaras, cortar a tiempo y sostener la cámara). En los 10 idiomas. Casos y fuentes: `docs/PROBLEMAS_REALES.md`.
