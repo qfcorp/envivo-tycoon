@@ -1930,7 +1930,7 @@
     const req = out.filter((p) => !p.opcional);
     const cubiertas = req.filter((p) => p.asignado).length;
     const camaras = ready.map((r) => ({ equipId: r.e.id, tipo: r.e.type, nombre: equipName(r.e), clase: r.clase, cuerpo: CUERPO[r.clase] || 'mano',
-      alcance: alcanceDe(r), lente: r.lens ? r.lens.type : null, needs: r.needs, q: r.effQ, en: (out.find((o) => o.equipId === r.e.id) || {}).key || null }));
+      alcance: alcanceDe(r), lente: r.lens ? r.lens.type : null, lenteId: r.lens ? r.lens.id : null, needs: r.needs, q: r.effQ, en: (out.find((o) => o.equipId === r.e.id) || {}).key || null }));
     return {
       positions: out, cubiertas, total: req.length,
       ajusteMedio: req.length ? r2(req.reduce((a, p) => a + p.ajuste, 0) / req.length) : 0,
@@ -2071,6 +2071,35 @@
       bl = bloqueos();
     }
     return bl.some((x) => x.equipId === camId) ? [] : extra;
+  }
+  /* Los lentes TUYOS que puede llevar una cámara elegida, para que el jugador escoja: uno por modelo (el de mejor estado),
+     del mejor al más simple. [{ type, id, ids (el lente y lo que haga falta: adaptador, soporte, fibra), q, condition }]
+     cambiar = true: la cámara ya lleva un lente y se buscan otros modelos que de verdad le quedarían puestos a ella. */
+  function opcionesLente(s, c, equipIds, staffIds, camId, cambiar) {
+    const cam = (s.equip || []).find((e) => e.id === camId), it = cam && CATALOG[cam.type];
+    const rq = it && !it.incluyeLente && (it.requiere || []).find((r) => LENTE_DE[r]);
+    if (!c || !rq || equipoOcupado(s, cam, c)) return [];
+    let ids = [...new Set(equipIds.concat(camId))];
+    const actual = cambiar ? (cameraPlan(s, c, ids, staffIds).camaras.find((x) => x.equipId === camId) || {}).lenteId : null;
+    if (cambiar && !actual) return [];
+    const tipoActual = actual ? s.equip.find((e) => e.id === actual).type : null;
+    ids = ids.filter((x) => x !== actual);
+    const libres = (f) => s.equip.filter((e) => CATALOG[e.type] && !ids.includes(e.id) && !equipoOcupado(s, e, c) && f(itemOf(e))).sort((a, b) => b.condition - a.condition);
+    const modelos = new Set(), out = [];
+    libres((x) => x.subtipo === LENTE_DE[rq] || (rq === 'lente_b4' && isSystem(it) && x.subtipo === 'lente_box')).forEach((e) => {
+      if (modelos.has(e.type) || e.type === tipoActual) return;
+      modelos.add(e.type);
+      const pone = [e.id];
+      if (itemOf(e).subtipo === 'lente_box') {
+        // Cada lente box usa su adaptador y su soporte: se suma uno de cada uno si queda libre
+        ['adaptador_lente_box', 'soporte_pesado'].forEach((sub) => { const x = libres((y) => y.subtipo === sub)[0]; if (x) pone.push(x.id); });
+      }
+      const con = ids.concat(pone), resto = piezasParaCamara(s, c, con, staffIds, camId);
+      const queda = cameraPlan(s, c, con.concat(resto), staffIds).camaras.find((x) => x.equipId === camId);
+      if (!queda || ((cambiar || itemOf(e).subtipo === 'lente_box') && queda.lenteId !== e.id)) return;
+      out.push({ type: e.type, id: e.id, ids: pone.concat(resto), quita: actual, q: itemOf(e).q, condition: e.condition });
+    });
+    return out.sort((a, b) => b.q - a.q || b.condition - a.condition);
   }
   function comboDe(type) {
     const equipos = new Set(), roles = new Set();
@@ -4183,7 +4212,7 @@
     // Personal internacional
     cursoIntl, cursoIntlCosto, puedeCursoIntl, darCursoIntl, searchStaffIntl, ayudaIntl, intlPersonalDisponible, isIntlExp, nuevoNombre: staffName, INTL_CREDITOS: D.INTL_CREDITOS,
     buy, buyConsumable, repair, sell, repairCost, sellPrice, nextDay, shopByCategory,
-    computeQuality, camGeo, suggestLoadout, estimarOferta, ofertaRecomendada, estrellasDe, lenteFaltante, dependencias, opcionesDependencia, piezasParaCamara, comboDe, creditosJuego, COMBO_CREDITOS: D.COMBO_CREDITOS, camaraParaPerfil, startEvent, currentIncident, resolveIncident, finishEvent,
+    computeQuality, camGeo, suggestLoadout, estimarOferta, ofertaRecomendada, estrellasDe, lenteFaltante, dependencias, opcionesDependencia, piezasParaCamara, opcionesLente, comboDe, creditosJuego, COMBO_CREDITOS: D.COMBO_CREDITOS, camaraParaPerfil, startEvent, currentIncident, resolveIncident, finishEvent,
     empezarReto, resolverReto, // mini retos (js/retos.js)
     elegirOpcion, // imprevistos v2: la opción razonable (bot de pruebas y fantasma de los duelos)
     crewPlan, cameraPlan, validarColocacion, CAMARAS_REGLAS: CAMR, crewReq, requisitosInternacional, normRole, baseWage,

@@ -1,4 +1,4 @@
-## Equipo caro de regalo al entrar 7 días (24 dic 2026) — envivo-v79
+## Equipo caro de regalo al entrar 7 días (24 dic 2026) — envivo-v82
 - Pedido de Dimitry: un equipo bueno y normalmente caro a los 7 días de entrar, siempre.
 - Va dentro del **Premio diario** que ya existía (`js/diario.js`, `server/src/Diario.php`): el día 7, además del dinero y los materiales, da un equipo de $5.450 a $12.500. Se ve desde el día 1 («Día 7: … vale $7.650»).
 - Uno distinto cada semana: switcher Rozz Carbonita, mochila LiveYou LU900, cámara robótica Panasonika UV170, consola Yamaka KL5, intercom ClearKom, furgón de carga, consola Kalrek Brío y furgoneta Sprinto. Al acabar la lista vuelve a empezar (`EQUIPOS`, igual en los dos archivos).
@@ -7,11 +7,17 @@
 - Dificultad con el bot (60 partidas, el regalo el día 5 del juego): termina la historia 58 contra 59 sin regalo; mediana 78 días contra 80.
 - Pruebas: `tests/test_diario.js` y `server/tests/pruebas_diario.php`. En los 10 idiomas.
 - **Falta:** instalarla en el servidor (con el sí de Dimitry).
+## «Llevar lente» y elegir cuál (24 dic 2026) — envivo-v80
+- Pedido de Dimitry: «si es que tengo me debería poner ahí llevar lente y elegir qué lente en caso que sean de varias medidas».
+- **Hecho:** en «Cámaras que no se pueden usar» sale «Llevar lente»; si tienes varios modelos que le sirven, se escoge cuál. «Lentes de tus cámaras» permite cambiar el que se puso solo. El lente box lleva también su adaptador y su soporte.
+- Prueba: `tests/test_lente_auto.js`.
+- **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
+
 ## El lente se pone solo o el juego dice cuál falta (24 dic 2026) — envivo-v77
 - Pedido de Dimitry: «si es que tengo me debería elegir automático o decirme qué falta».
 - **Hecho:** en la preparación, al marcar una cámara se marcan solos el lente y la fibra que ya tienes. Si no tienes, dice cuál le sirve, si los otros no encajan o si ya lo usa otra cámara, y ofrece comprarlo. Si le quitas el lente a mano, sale el botón «Ponérselo». En los 10 idiomas.
 - Prueba: `tests/test_lente_auto.js`.
-- **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
+- **Instalada en el servidor** el 24 dic 2026.
 
 ## Renta tu estudio con tus equipos (24 dic 2026) — envivo-v76
 - Pedido de Dimitry: rentar nuestro propio estudio, con el equipo que se tiene, para que clientes filmen comerciales, podcasts y eso.
