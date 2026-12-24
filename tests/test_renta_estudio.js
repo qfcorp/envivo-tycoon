@@ -186,6 +186,11 @@ async function navegador() {
     await page.locator('.re-acc').scrollIntoViewIfNeeded(); await foto(page, '01_inicio');
     await page.click('nav button[data-tab="clientes"]');
     bien(await page.isVisible('#tab-clientes .re-acc'), 'en Clientes sale la franja de rentas'); await foto(page, '02_clientes');
+    // Todos los equipos marcados a mano antes de rentar: la preparación los recuerda (envivo_prep)
+    await page.click('[data-act="prep"]'); await page.click('[data-act="prep-paso"][data-k="equipos"]');
+    await page.$$eval('#modal input[data-act="tog-equip"]', (xs) => xs.forEach((x) => { if (!x.checked) x.click(); }));
+    const recordados = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('envivo_prep') || '{}')).flatMap((d) => d.equip));
+    await page.click('#modal [data-act="close"]');
     await page.click('#tab-clientes .re-acc'); await page.waitForSelector('#re-panel .card[data-pedido]');
     bien((await page.$$('#re-panel .card[data-pedido]')).length === 2 && !await desborde(page) && !await chicos(page), 'lista con 2 pedidos, sin desborde y botones de 44 px'); await foto(page, '03_lista');
     await page.click('#re-panel .card[data-pedido] [data-re="ver"]');
@@ -205,6 +210,7 @@ async function navegador() {
     await page.locator(`#tab-bodega [data-eq="${ren.eq[0]}"]`).scrollIntoViewIfNeeded(); await foto(page, '07_bodega');
     await page.click('nav button[data-tab="clientes"]'); await page.click('[data-act="prep"]'); await page.click('[data-act="prep-paso"][data-k="equipos"]');
     bien(await page.isDisabled('#eq-' + ren.eq[0]) && !await page.isChecked('#eq-' + ren.eq[0]), 'en la preparación no se puede elegir');
+    bien(ren.eq.every((id) => recordados.includes(id)) && (await page.$$eval('#modal input[data-act="tog-equip"]:disabled', (xs) => xs.filter((x) => x.checked).length)) === 0, 'lo recordado de antes no deja marcado un equipo rentado');
     await page.locator('#eq-' + ren.eq[0]).scrollIntoViewIfNeeded(); await foto(page, '08_preparacion');
     await page.click('#modal [data-act="close"]');
     // Pasar el día: cobra y avisa

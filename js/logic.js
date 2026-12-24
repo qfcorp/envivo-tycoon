@@ -1664,7 +1664,8 @@
         }
       }
       let o;
-      if (x.o === 0 || x.o === null) o = 0;
+      if (r.needs === 'piloto_dron') o = undefined;   // el dron lo vuela su piloto (sin piloto no llega aquí): no se elige a mano
+      else if (x.o === 0 || x.o === null) o = 0;
       else if (x.o !== undefined) {
         const op = Number.isInteger(x.o) ? staff.find((q) => q.id === x.o) : null;
         const rol = op ? normRole(op.role) : null;
@@ -1935,7 +1936,7 @@
       bloqueados: blocked, usados, sistema: sysCams, sinOperador: req.filter((p) => p.asignado && !p.operado).length,
       manual, error: leido && leido.error ? { motivo: leido.error[0], texto: tx('msg.col.' + leido.error[0], leido.error[1] || undefined) } : null,
       combos, puntosCombos: combos.reduce((a, x) => a + x.pts, 0), camaras,
-      colocacion: out.filter((o) => o.asignado).map((o) => Object.assign({ p: o.key, e: o.equipId, o: o.operador ? o.operador.id : 0 }, o.movida ? { x: o.x, y: o.y } : {})),
+      colocacion: out.filter((o) => o.asignado).map((o) => Object.assign({ p: o.key, e: o.equipId }, o.needs === 'piloto_dron' ? {} : { o: o.operador ? o.operador.id : 0 }, o.movida ? { x: o.x, y: o.y } : {})),
       tomasOk: req.filter((p) => p.ok).length, lugar: g ? g.lugar : null,
     };
   }
