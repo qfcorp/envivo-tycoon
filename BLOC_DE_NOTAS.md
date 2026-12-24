@@ -1,3 +1,11 @@
+## La fama ya no tiene tope (24 dic 2026) — envivo-v94
+- Pedido de Dimitry: «la fama no debería tener tope, debería seguir subiendo».
+- Antes paraba en 100. Ahora un evento de 4 o 5 estrellas siempre suma, y también los premios (temporadas, historia, duelos, Switcher en Vivo y Tu estudio). Un evento malo o pasar días sin trabajar la siguen bajando.
+- Hasta 100 sube al mismo ritmo de antes. Desde 100 cada evento de 4 o 5 estrellas da +1 o +2.
+- El pago por fama y el nivel de los candidatos se quedan en su máximo de 100, para no romper la economía.
+- Los concursos en línea no cambian. El «?» de la fama lo explica en los 10 idiomas. Prueba: `tests/test_fama_sin_tope.js`.
+- Dimitry dio el sí para unir e instalar el 24 dic 2026.
+
 ## Un «?» que explica el porcentaje de cada cámara (24 dic 2026) — envivo-v93
 - Pedido de Dimitry: «explicar qué es ese porcentaje con algún signo de pregunta».
 - **Hecho:** en Cámaras, «Tomas clave», cada cámara tiene un «?» que dice qué mide el número, de dónde sale y cómo subirlo. En las cámaras extra aclara que con 60 % ya dan todos sus puntos.
@@ -13,7 +21,7 @@
 - El servidor tampoco los vende antes de su fecha (hora de Ecuador).
 - **Falta:** cargar más entregas antes del **27 mar 2027**. Cómo hacerlo: `docs/EQUIPOS_NUEVOS.md`. Prueba: `tests/test_equipos_nuevos.js`.
 
-## Unidades móviles por dentro (24 dic 2026) — envivo-v94
+## Unidades móviles por dentro (24 dic 2026) — envivo-v95
 - Pedido de Dimitry («¿qué saco llevando la móvil? debería tener ya dentro equipo… y poder poner extra equipación»).
 - **Trae equipo adentro** y cuenta solo al llevarla: switcher, audio, intercom, monitores y encoder; las equipadas también repeticiones y gráficos (con su operador; sin él quedan apagados y no restan). No traen cámaras.
 - **Espacios para equipo extra:** Sprinto usada 4, Sprinto equipada 6, Sprinto 4K 8, tráiler HD 12, tráiler UHD 20. Bodega → la móvil → «Equipar por dentro»: subir de la bodega o comprar directo para ella. Lo montado no ocupa la bodega, no suma bultos y se marca solo al llevar la móvil.

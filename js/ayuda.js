@@ -15,7 +15,7 @@
     es: {
       _titulo: 'Ayuda', _ok: 'Entendido',
       dinero: ['Dinero', 'La plata de tu productora. Ganas con cada evento y pagas sueldos y los gastos de cada día. Si te quedas mucho tiempo en rojo, quiebras.'],
-      fama: ['Fama', 'Sube cuando un evento te sale bien (3 estrellas o más) y baja cuando sale mal. Con más fama te llegan clientes más grandes que pagan más.'],
+      fama: ['Fama', 'Sube cuando un evento te sale bien (3 estrellas o más) y baja cuando sale mal. Con más fama te llegan clientes más grandes que pagan más. No tiene tope: siempre puede seguir subiendo. Desde 100 ya cobras el pago máximo por fama.'],
       dia: ["Día", "Cada día tiene 3 turnos (mañana, tarde y noche): puedes hacer hasta 3 eventos. Los eventos grandes (dificultad 4 o más) y los internacionales cierran el día al terminar. Al cerrar el día (con el botón o al usar los 3 turnos) pasas al día siguiente y se cobran los gastos fijos."],
       gastos: ["Gastos del día", "Lo que cuesta mantener tu productora cada día, aunque no trabajes: el local (empiezas en un garaje), una parte del sueldo de tu personal contratado y el seguro de tus equipos. Se cobran una sola vez, al cerrar el día, y se reparten entre los eventos de ese día: con más eventos, a cada uno le toca menos. Con más personas y equipos te mudas a un local más grande y los gastos suben."],
       personal: ['Personal del evento', 'Llevas: cuántas personas de ese puesto van al evento. Mínimo: las que hacen falta sí o sí. Ideal: con cuántas sale perfecto. Semáforo: verde está cubierto, naranja puedes ir pero con riesgo, rojo falta el mínimo. "Riesgo 20%" es la probabilidad de que algo falle por no llevar a esa persona.'],
@@ -25,7 +25,7 @@
     en: {
       _titulo: 'Help', _ok: 'Got it',
       dinero: ['Money', 'Your company\'s cash. You earn with each event and pay wages and daily costs. If you stay in the red too long, you go bankrupt.'],
-      fama: ['Fame', 'Goes up when an event goes well (3 stars or more) and down when it goes badly. More fame brings bigger clients who pay more.'],
+      fama: ['Fame', 'Goes up when an event goes well (3 stars or more) and down when it goes badly. More fame brings bigger clients who pay more. It has no limit: it can always keep growing. From 100 on you already get the maximum fame pay.'],
       dia: ['Day', 'Each event you do, or each time you rest, a day passes and the daily costs are charged.'],
       gastos: ['Daily costs', 'What it costs to keep your company running every day, even without work: the venue (you start in a garage), part of your hired staff\'s wages and the insurance of your gear. With more people and gear you move to a bigger place and costs go up.'],
       personal: ['Event staff', 'Taking: how many people of that role go. Minimum: the ones you must have. Ideal: how many make it perfect. Light: green is covered, orange you can go but with risk, red is below minimum. "Risk 20%" is the chance something fails because that person is missing.'],
@@ -35,7 +35,7 @@
     'pt-BR': {
       _titulo: 'Ajuda', _ok: 'Entendi',
       dinero: ['Dinheiro', 'O caixa da sua produtora. Você ganha com cada evento e paga salários e os gastos de cada dia. Se ficar muito tempo no vermelho, vai à falência.'],
-      fama: ['Fama', 'Sobe quando um evento dá certo (3 estrelas ou mais) e cai quando dá errado. Com mais fama chegam clientes maiores que pagam mais.'],
+      fama: ['Fama', 'Sobe quando um evento dá certo (3 estrelas ou mais) e cai quando dá errado. Com mais fama chegam clientes maiores que pagam mais. Não tem limite: sempre pode continuar subindo. A partir de 100 você já recebe o pagamento máximo por fama.'],
       dia: ['Dia', 'A cada evento ou a cada descanso passa um dia, e os gastos do dia são cobrados.'],
       gastos: ['Gastos do dia', 'O custo de manter sua produtora todo dia, mesmo sem trabalho: o local (você começa numa garagem), parte do salário da equipe contratada e o seguro dos equipamentos. Com mais pessoas e equipamentos você muda para um local maior e os gastos sobem.'],
       personal: ['Equipe do evento', 'Leva: quantas pessoas desse cargo vão. Mínimo: as que precisam ir de qualquer jeito. Ideal: com quantas fica perfeito. Semáforo: verde coberto, laranja pode ir mas com risco, vermelho falta o mínimo. "Risco 20%" é a chance de algo falhar por faltar essa pessoa.'],
@@ -45,7 +45,7 @@
     fr: {
       _titulo: 'Aide', _ok: 'Compris',
       dinero: ['Argent', 'La trésorerie de ta société. Tu gagnes à chaque événement et tu paies les salaires et les frais de chaque jour. Si tu restes trop longtemps dans le rouge, c\'est la faillite.'],
-      fama: ['Renommée', 'Monte quand un événement se passe bien (3 étoiles ou plus) et baisse quand il se passe mal. Plus de renommée attire des clients plus gros qui paient plus.'],
+      fama: ['Renommée', 'Monte quand un événement se passe bien (3 étoiles ou plus) et baisse quand il se passe mal. Plus de renommée attire des clients plus gros qui paient plus. Elle n’a pas de limite : elle peut toujours monter. À partir de 100, tu touches déjà le paiement maximum lié à la renommée.'],
       dia: ['Jour', 'À chaque événement ou chaque repos, un jour passe et les frais du jour sont payés.'],
       gastos: ['Frais du jour', 'Ce que coûte ta société chaque jour, même sans travail : le local (tu commences dans un garage), une partie du salaire de ton équipe et l\'assurance de ton matériel. Avec plus de monde et de matériel, tu déménages dans un local plus grand et les frais montent.'],
       personal: ['Équipe de l\'événement', 'Pris : combien de personnes de ce poste viennent. Minimum : celles qu\'il faut absolument. Idéal : combien pour que ce soit parfait. Feu : vert couvert, orange possible mais risqué, rouge minimum non atteint. « Risque 20 % » est la probabilité qu\'un problème arrive sans cette personne.'],
@@ -55,7 +55,7 @@
     de: {
       _titulo: 'Hilfe', _ok: 'Verstanden',
       dinero: ['Geld', 'Die Kasse deiner Firma. Du verdienst mit jedem Event und zahlst Löhne und tägliche Kosten. Bleibst du zu lange im Minus, gehst du pleite.'],
-      fama: ['Ruhm', 'Steigt, wenn ein Event gut läuft (3 Sterne oder mehr), und sinkt, wenn es schlecht läuft. Mehr Ruhm bringt größere Kunden, die mehr zahlen.'],
+      fama: ['Ruhm', 'Steigt, wenn ein Event gut läuft (3 Sterne oder mehr), und sinkt, wenn es schlecht läuft. Mehr Ruhm bringt größere Kunden, die mehr zahlen. Er hat keine Obergrenze und kann immer weiter steigen. Ab 100 bekommst du schon die höchste Bezahlung für Ruhm.'],
       dia: ['Tag', 'Mit jedem Event oder jeder Pause vergeht ein Tag, und die Tageskosten werden bezahlt.'],
       gastos: ['Tageskosten', 'Was deine Firma jeden Tag kostet, auch ohne Arbeit: der Standort (du startest in einer Garage), ein Teil der Löhne deines Personals und die Versicherung deiner Ausrüstung. Mit mehr Leuten und Ausrüstung ziehst du in einen größeren Ort und die Kosten steigen.'],
       personal: ['Personal beim Event', 'Dabei: wie viele Leute dieser Rolle mitkommen. Minimum: die du unbedingt brauchst. Ideal: mit wie vielen es perfekt wird. Ampel: grün besetzt, orange geht mit Risiko, rot unter Minimum. „Risiko 20 %" ist die Chance, dass etwas schiefgeht, weil diese Person fehlt.'],
@@ -65,7 +65,7 @@
     it: {
       _titulo: 'Aiuto', _ok: 'Capito',
       dinero: ['Soldi', 'La cassa della tua casa di produzione. Guadagni con ogni evento e paghi stipendi e spese di ogni giorno. Se resti troppo a lungo in rosso, fallisci.'],
-      fama: ['Fama', 'Sale quando un evento va bene (3 stelle o più) e scende quando va male. Con più fama arrivano clienti più grandi che pagano di più.'],
+      fama: ['Fama', 'Sale quando un evento va bene (3 stelle o più) e scende quando va male. Con più fama arrivano clienti più grandi che pagano di più. Non ha limite: può sempre continuare a salire. Da 100 in poi ricevi già la paga massima per la fama.'],
       dia: ['Giorno', 'A ogni evento o a ogni riposo passa un giorno e si pagano le spese del giorno.'],
       gastos: ['Spese del giorno', 'Quanto costa mantenere la tua casa di produzione ogni giorno, anche senza lavoro: il locale (inizi in un garage), parte dello stipendio del personale assunto e l\'assicurazione dell\'attrezzatura. Con più persone e attrezzatura ti trasferisci in un locale più grande e le spese salgono.'],
       personal: ['Personale dell\'evento', 'Porti: quante persone di quel ruolo vengono. Minimo: quelle indispensabili. Ideale: con quante viene perfetto. Semaforo: verde coperto, arancione puoi andare ma con rischio, rosso manca il minimo. "Rischio 20%" è la probabilità che qualcosa vada storto senza quella persona.'],
@@ -75,7 +75,7 @@
     ru: {
       _titulo: 'Помощь', _ok: 'Понятно',
       dinero: ['Деньги', 'Касса твоей компании. Ты зарабатываешь на каждом событии и платишь зарплаты и ежедневные расходы. Если долго быть в минусе — банкротство.'],
-      fama: ['Слава', 'Растёт, когда событие прошло хорошо (3 звезды и больше), и падает, когда плохо. С большей славой приходят крупные клиенты, которые платят больше.'],
+      fama: ['Слава', 'Растёт, когда событие прошло хорошо (3 звезды и больше), и падает, когда плохо. С большей славой приходят крупные клиенты, которые платят больше. Предела нет: она всегда может расти дальше. Со 100 ты уже получаешь максимальную оплату за славу.'],
       dia: ['День', 'С каждым событием или отдыхом проходит день и списываются ежедневные расходы.'],
       gastos: ['Расходы за день', 'Сколько стоит содержать компанию каждый день, даже без работы: помещение (начинаешь в гараже), часть зарплаты нанятого персонала и страховка оборудования. С ростом людей и техники ты переезжаешь в помещение побольше, и расходы растут.'],
       personal: ['Персонал события', 'Берёшь: сколько людей этой роли едет. Минимум: без кого нельзя. Идеал: со сколькими всё будет отлично. Светофор: зелёный — хватает, оранжевый — можно, но с риском, красный — ниже минимума. «Риск 20%» — шанс, что что-то пойдёт не так без этого человека.'],
@@ -85,7 +85,7 @@
     tr: {
       _titulo: 'Yardım', _ok: 'Anladım',
       dinero: ['Para', 'Şirketinin kasası. Her etkinlikten kazanır, maaşları ve günlük giderleri ödersin. Uzun süre ekside kalırsan iflas edersin.'],
-      fama: ['Ün', 'Etkinlik iyi geçince (3 yıldız veya üstü) artar, kötü geçince düşer. Ün arttıkça daha çok ödeyen büyük müşteriler gelir.'],
+      fama: ['Ün', 'Etkinlik iyi geçince (3 yıldız veya üstü) artar, kötü geçince düşer. Ün arttıkça daha çok ödeyen büyük müşteriler gelir. Sınırı yok: her zaman artmaya devam edebilir. 100’den sonra ün için en yüksek ödemeyi zaten alırsın.'],
       dia: ['Gün', 'Her etkinlikte veya her dinlenmede bir gün geçer ve günlük giderler ödenir.'],
       gastos: ['Günlük giderler', 'Çalışmasan bile şirketini her gün ayakta tutmanın maliyeti: mekân (garajda başlarsın), işe aldığın personelin maaşının bir kısmı ve ekipman sigortası. Kişi ve ekipman arttıkça daha büyük bir yere taşınırsın ve giderler artar.'],
       personal: ['Etkinlik personeli', 'Götür: o görevden kaç kişi gidiyor. Asgari: mutlaka gerekenler. İdeal: kaç kişiyle mükemmel olur. Işık: yeşil tamam, turuncu gidebilirsin ama riskli, kırmızı asgari eksik. "Risk %20", o kişi olmadığı için bir şeyin ters gitme ihtimalidir.'],
@@ -95,7 +95,7 @@
     id: {
       _titulo: 'Bantuan', _ok: 'Mengerti',
       dinero: ['Uang', 'Kas perusahaanmu. Kamu dapat uang dari tiap acara dan membayar gaji serta biaya harian. Jika terlalu lama minus, kamu bangkrut.'],
-      fama: ['Ketenaran', 'Naik saat acara berjalan baik (3 bintang atau lebih) dan turun saat buruk. Makin terkenal, makin banyak klien besar yang bayar lebih.'],
+      fama: ['Ketenaran', 'Naik saat acara berjalan baik (3 bintang atau lebih) dan turun saat buruk. Makin terkenal, makin banyak klien besar yang bayar lebih. Tidak ada batasnya: selalu bisa terus naik. Mulai 100 kamu sudah dapat bayaran maksimum dari ketenaran.'],
       dia: ['Hari', 'Setiap acara atau setiap istirahat, satu hari berlalu dan biaya harian dibayar.'],
       gastos: ['Biaya harian', 'Biaya menjalankan perusahaanmu tiap hari, meski tanpa kerja: tempat (mulai dari garasi), sebagian gaji kru yang kamu rekrut, dan asuransi peralatan. Makin banyak orang dan alat, kamu pindah ke tempat lebih besar dan biaya naik.'],
       personal: ['Kru acara', 'Bawa: berapa orang dari peran itu yang ikut. Minimal: yang wajib ada. Ideal: berapa orang agar sempurna. Lampu: hijau cukup, oranye bisa tapi berisiko, merah kurang dari minimal. "Risiko 20%" adalah peluang ada masalah karena orang itu tidak ada.'],
@@ -105,7 +105,7 @@
     'zh-CN': {
       _titulo: '帮助', _ok: '明白了',
       dinero: ['资金', '你公司的现金。每场活动都能赚钱，同时要付工资和每日开销。长时间处于亏损就会破产。'],
-      fama: ['名气', '活动办得好（3 星及以上）会上升，办砸了会下降。名气越高，越会有出价更高的大客户找上门。'],
+      fama: ['名气', '活动办得好（3 星及以上）会上升，办砸了会下降。名气越高，越会有出价更高的大客户找上门。名气没有上限，可以一直上涨。达到 100 后，名气带来的报酬已是最高。'],
       dia: ['天数', '每办一场活动或每休息一次就过去一天，并扣除当天的开销。'],
       gastos: ['每日开销', '即使不工作，每天维持公司也要花钱：场地（从车库起步）、所雇员工的一部分工资，以及设备保险。人和设备越多，你会搬到更大的场地，开销也会增加。'],
       personal: ['活动人员', '带上：这个岗位去几个人。最少：必须要有的人数。理想：多少人能做到完美。信号灯：绿色已满足，橙色可以去但有风险，红色未达最低。“风险 20%”表示缺了这个人出问题的几率。'],
