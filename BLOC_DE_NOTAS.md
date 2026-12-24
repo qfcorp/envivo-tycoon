@@ -160,7 +160,7 @@ Dimitry eligió hacer todo en orden. Listo:
 - Al 19 dic 2026 había 6 cuentas (3 nuevas en 30 días), 48 instalaciones en 30 días y 0 invitaciones.
 
 
-## Temática de Fin de Año (24 dic 2026) — envivo-v88
+## Temática de Fin de Año (24 dic 2026) — envivo-v89
 - **Qué es:** del **27 de diciembre al 6 de enero** el juego cambia solo de Navidad a Fin de Año: noche azul y dorada, fuegos artificiales, luces, confeti, el letrero «2027» y el año viejo en la vereda. Desde el 1 de enero el saludo dice «¡Feliz Año 2027!» y salen globos. El 7 de enero vuelve el diseño normal. Se repite cada año.
 - Navidad ahora termina el 26 de diciembre. Los eventos especiales de Fin de Año y Reyes no cambian.
 - El jugador la puede apagar en Inicio → ⋯. Está en los 10 idiomas.
