@@ -5,7 +5,8 @@
 - **Terminado el 24 dic 2026:** arreglo instalado en el servidor, instalador corrido otra vez sin avisos (regla de menciones y preguntas al entrar creadas), bot sin **Administrador** (solo **Gestionar roles**), canales `general` y `General` borrados y `/vincular` probado de verdad (dio «Jugador verificado» y «Servidor 5 · Loja»).
 - **Invitación para compartir (no vence):** https://discord.gg/GA8tMWHeYx
 - **Cuenta vinculada:** el Discord de Dimitry quedó con su productora «dimitry F.» (Servidor 1 · Quito). `/desvincular` también probado: el bot quita y da roles sin ser Administrador.
-- **Falta:** verificación de reglas antes de escribir (`docs/DISCORD_CREAR_SERVIDOR.md`, Parte 6.2) y compartir la invitación.
+- **Reglas antes de escribir:** activado el 24 dic 2026 (Ajustes del servidor → Acceso → Normas del servidor): 8 en español y 8 en inglés, el máximo de Discord (16).
+- **Falta:** compartir la invitación.
 - Después: abrir todos los canales con `--completo` cuando haya unas 100 personas.
 
 ## Mejoras 2027 — partes 1 y 2 HECHAS (19 dic 2026, envivo-v62)
