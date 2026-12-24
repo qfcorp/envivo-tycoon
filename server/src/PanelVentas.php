@@ -54,8 +54,9 @@ final class PanelVentas
     /** ¿Es una venta de PRUEBA? (Plux / Tukán Pagos / PayPal en sandbox, o compra de prueba de Google): el Panel no la factura. */
     public static function esPrueba(array $c): bool
     {
+        if (Compras::esPrueba($c)) return true;   // marcada al aprobarla (sigue siendo de prueba aunque después se pase a producción)
         return match ($c['canal'] ?? 'web_plux') {
-            'google_play', 'apple' => str_contains((string) ($c['pagado_por'] ?? ''), 'PRUEBA'),   // apple: Sandbox (Apple::QUIEN_PRUEBA)
+            'google_play', 'apple' => false,   // solo por la marca (Google::QUIEN_PRUEBA, Apple::QUIEN_PRUEBA)
             'web_paypal' => PayPal::ambiente() === 'sandbox',
             default => TukanPagos::activo() ? TukanPagos::ambiente() === 'sandbox' : Plux::ambiente() === 'sandbox',
         };

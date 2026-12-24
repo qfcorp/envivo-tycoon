@@ -223,11 +223,11 @@ final class Aliados
 
     public static function porId(int $id): ?array { self::preparar(); return Db::fila('SELECT * FROM aliados WHERE id = ?', [$id]); }
 
-    /** Compras pagadas de los jugadores del creador después de usar su código: [{id, total, canal, t, jugador_id}]. */
+    /** Compras pagadas (sin las de prueba) de los jugadores del creador después de usar su código: [{id, total, canal, t, jugador_id}]. */
     private static function compras(int $aliado): array
     {
         return Db::todas("SELECT k.id, k.total, k.canal, COALESCE(k.pagado_en, k.creado) AS t, k.jugador_id FROM compras k JOIN aliados_usos u ON u.jugador_id = k.jugador_id
-                          WHERE u.aliado_id = ? AND k.estado = 'pagado' AND COALESCE(k.pagado_en, k.creado) >= u.creado ORDER BY t", [$aliado]);
+                          WHERE u.aliado_id = ? AND k.estado = 'pagado' AND COALESCE(k.pagado_en, k.creado) >= u.creado AND " . Compras::sqlReal('k') . " ORDER BY t", [$aliado]);
     }
 
     public static function canal(string $c): string { return match ($c) { 'google_play' => 'google', 'apple' => 'apple', 'web_paypal' => 'paypal', default => 'plux' }; }
@@ -289,7 +289,7 @@ final class Aliados
             }
             $a['jugadores'] = (int) Db::valor('SELECT COUNT(*) FROM aliados_usos WHERE aliado_id = ?', [$id]);
             $a['compradores'] = (int) Db::valor("SELECT COUNT(DISTINCT k.jugador_id) FROM compras k JOIN aliados_usos u ON u.jugador_id = k.jugador_id
-                                                WHERE u.aliado_id = ? AND k.estado = 'pagado' AND COALESCE(k.pagado_en, k.creado) >= u.creado", [$id]);
+                                                WHERE u.aliado_id = ? AND k.estado = 'pagado' AND COALESCE(k.pagado_en, k.creado) >= u.creado AND " . Compras::sqlReal('k'), [$id]);
             $a['compras'] = $comp;
             $a['ventas'] = round($ventas, 2);
             $a['por_canal'] = array_map(fn($v) => round($v, 2), $porCanal);

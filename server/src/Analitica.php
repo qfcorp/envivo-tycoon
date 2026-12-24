@@ -262,9 +262,9 @@ final class Analitica
             [$p, $c] = $mapa[(int) $f['id']] ?? ['--', '--'];
             self::sumar($acc, $p, $c, 'cuentas_nuevas', 1);
         }
-        // Compras pagadas ese día (tabla compras). Sin instalación conocida: la plataforma sale del canal.
+        // Compras pagadas ese día (tabla compras), sin las de prueba. Sin instalación conocida: la plataforma sale del canal.
         $pag = [];
-        foreach (Db::todas("SELECT jugador_id, total, canal FROM compras WHERE estado = 'pagado' AND pagado_en >= ? AND pagado_en < ?", [$t0, $t1]) as $f) {
+        foreach (Db::todas("SELECT jugador_id, total, canal FROM compras WHERE estado = 'pagado' AND pagado_en >= ? AND pagado_en < ? AND " . Compras::sqlReal(), [$t0, $t1]) as $f) {
             $j = (int) $f['jugador_id'];
             [$p, $c] = $mapa[$j] ?? [['google_play' => 'android', 'apple' => 'ios'][$f['canal'] ?? ''] ?? 'web', '--'];
             self::sumar($acc, $p, $c, 'compras', 1);
