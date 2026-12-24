@@ -520,6 +520,8 @@
     "bloq.sin_lente": "{item} está sem lente: não serve sem uma",
     "bloq.sin_fibra": "{item} precisa de cabo de fibra SMPTE",
     "bloq.sin_piloto": "{item} não voa sem piloto de drone",
+    "bloq.piloto_ocupado": "Cada piloto voa um só drone. Pilotos que você leva: {n}, e já voam outros drones. Para usar também {item}, leve outro piloto",
+    "bloq.fibra_ocupada": "Cada cabo de fibra atende 2 câmeras. Cabos que você leva: {n}, e já estão ocupados. Para usar também {item}, leve outro cabo",
     "bloq.sin_generador": "{item} precisa de um gerador a diesel",
     "bloq.sin_operador_repeticion": "{item} precisa de um operador de replay",
 

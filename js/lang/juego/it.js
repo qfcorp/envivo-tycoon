@@ -520,6 +520,8 @@
     "bloq.sin_lente": "{item} non ha obiettivo: senza non serve",
     "bloq.sin_fibra": "{item} richiede un cavo in fibra SMPTE",
     "bloq.sin_piloto": "{item} non può volare senza pilota di drone",
+    "bloq.piloto_ocupado": "Ogni pilota fa volare un solo drone. Piloti che porti: {n}, già impegnati con altri droni. Per usare anche {item}, porta un altro pilota",
+    "bloq.fibra_ocupada": "Ogni cavo in fibra serve 2 camere. Cavi che porti: {n}, già occupati. Per usare anche {item}, porta un altro cavo",
     "bloq.sin_generador": "{item} richiede un generatore diesel",
     "bloq.sin_operador_repeticion": "{item} richiede un operatore replay",
 

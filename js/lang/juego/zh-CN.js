@@ -520,6 +520,8 @@
     "bloq.sin_lente": "{item} 没有镜头：不装镜头用不了",
     "bloq.sin_fibra": "{item} 需要 SMPTE 光纤线",
     "bloq.sin_piloto": "{item} 没有无人机飞手飞不了",
+    "bloq.piloto_ocupado": "每名飞手只能飞一架无人机。你带的飞手：{n} 名，都在飞别的无人机。要同时使用 {item}，请再带一名飞手",
+    "bloq.fibra_ocupada": "每根光纤线可供 2 台摄像机使用。你带的光纤线：{n} 根，都已占用。要同时使用 {item}，请再带一根",
     "bloq.sin_generador": "{item} 需要柴油发电机",
     "bloq.sin_operador_repeticion": "{item} 需要回放操作员",
 

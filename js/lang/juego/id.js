@@ -520,6 +520,8 @@
     "bloq.sin_lente": "{item} tidak punya lensa: tak berguna tanpa lensa",
     "bloq.sin_fibra": "{item} butuh kabel fiber SMPTE",
     "bloq.sin_piloto": "{item} tidak bisa terbang tanpa pilot drone",
+    "bloq.piloto_ocupado": "Tiap pilot hanya menerbangkan satu drone. Pilot yang kamu bawa: {n}, semuanya sudah menerbangkan drone lain. Untuk memakai {item} juga, bawa pilot lagi",
+    "bloq.fibra_ocupada": "Tiap kabel fiber melayani 2 kamera. Kabel yang kamu bawa: {n}, semuanya sudah terpakai. Untuk memakai {item} juga, bawa kabel lagi",
     "bloq.sin_generador": "{item} butuh genset diesel",
     "bloq.sin_operador_repeticion": "{item} butuh operator replay",
 
