@@ -2374,6 +2374,14 @@
     "inc.real_sin_comer.r1": "{nombre} hat die Schichten organisiert und keine Kamera blieb allein.",
     "inc.real_sin_comer.r2": "{nombre} hat alle gleichzeitig zum Essen geschickt.",
     "inc.real_sin_comer.r3": "Hungrig und müde: Die Fehler gingen nach und nach auf Sendung.",
+    "pos.libre": "Deine Zusatzkamera {n}",
+    "pos.libre.ideal": "Beliebige Kamera mit jemandem, der sie bedient",
+    "cam.r.sin_cable": "Kabellos: bewegt sich frei und niemand stolpert",
+    "msg.col.transmisor": "Du hast keinen Funksender mehr für {item}. Nimm unter „Technik“ noch einen mit oder lass eine Kamera am Kabel.",
+    "msg.col.sin_tx": "{item} kann nicht kabellos laufen.",
+    "cam.n.libre": "Deine eigene Kamera, zusätzlich zu denen, die das Event verlangt: Stell sie auf, wo du willst, weit weg von den anderen, für einen neuen Blickwinkel.",
+    "cam.r.libre": "Deine Zusatzkameras: mehr Blickwinkel",
+    "cam.p.repetida": "Steht direkt neben einer anderen Kamera: Stell sie weiter weg für einen neuen Blickwinkel"
   };
   if (root.I18N && typeof root.I18N.registrarJuego === 'function') root.I18N.registrarJuego("de", D);
   else { root.I18N_JUEGO = root.I18N_JUEGO || {}; root.I18N_JUEGO["de"] = D; }

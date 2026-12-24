@@ -2374,6 +2374,14 @@
     "inc.real_sin_comer.r1": "{nombre} ha organizzato i turni e nessuna telecamera è rimasta sola.",
     "inc.real_sin_comer.r2": "{nombre} ha mandato tutti a mangiare nello stesso momento.",
     "inc.real_sin_comer.r3": "Con fame e stanchezza, gli errori hanno cominciato ad andare in onda.",
+    "pos.libre": "La tua telecamera extra {n}",
+    "pos.libre.ideal": "Qualsiasi telecamera con chi la manovra",
+    "cam.r.sin_cable": "Senza cavo: si muove libera e nessuno inciampa",
+    "msg.col.transmisor": "Non ti resta un trasmettitore wireless per {item}. Portane un altro nell'attrezzatura o lascia una telecamera con cavo.",
+    "msg.col.sin_tx": "{item} non si può mettere senza cavo.",
+    "cam.n.libre": "Telecamera tua, oltre a quelle richieste dall'evento: mettila dove vuoi, lontano dalle altre, per dare una nuova angolazione.",
+    "cam.r.libre": "Le tue telecamere extra: più angolazioni",
+    "cam.p.repetida": "È attaccata a un'altra telecamera: allontanala per dare un'altra angolazione"
   };
   if (root.I18N && typeof root.I18N.registrarJuego === 'function') root.I18N.registrarJuego("it", D);
   else { root.I18N_JUEGO = root.I18N_JUEGO || {}; root.I18N_JUEGO["it"] = D; }

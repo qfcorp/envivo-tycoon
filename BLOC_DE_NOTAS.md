@@ -1,3 +1,10 @@
+## Todo el juego traducido a los 10 idiomas (24 dic 2026) — envivo-v101
+- Pedido de Dimitry: traducir los textos nuevos.
+- **Hecho:** no queda nada pendiente (`node tools/pendientes_traduccion.js`). Son 246 textos por idioma: plan de cámaras (elegir lugar, cámaras extra, sin cable, el «?» del porcentaje), premios por constancia, sede con 💎, invitar amigos y ganar VIP, compras del App Store y los avisos de lo que llega a la bodega.
+- **Lo más importante:** la pantalla de Inicio (los cuartos del edificio, los avisos y «qué hacer ahora») salía en español en todos los idiomas. La lista de pendientes no la veía, porque esos textos estaban dentro del código. Ahora están en `js/lang/` (`hub.*`, `mision.*`, `sedehq.dm_*`, `prem.*`, `pe.*`).
+- Se revisó jugando en alemán en un celular simulado y buscando español a la vista.
+- **Falta:** el sí de Dimitry para unirla e instalarla.
+
 ## Vender equipos y cambiar los súper especiales (24 dic 2026) — envivo-v100
 - Pedido de Dimitry: un botón para vender los equipos normales, y que los súper especiales se cambien con otros jugadores con un pase de $4 que paga quien recibe.
 - **Vender equipos:** Bodega → Mis equipos → «Vender equipos». Se marcan varios y se venden juntos por dinero del juego (hasta el 40 % de lo que costaron, según su estado). Los especiales no salen ahí.
@@ -53,7 +60,7 @@
 - **Hecho:** en Cámaras, «Tomas clave», cada cámara tiene un «?» que dice qué mide el número, de dónde sale y cómo subirlo. En las cámaras extra aclara que con 60 % ya dan todos sus puntos.
 - «Fuera de su marca» ahora dice «Movida por ti», y ya no sale en las cámaras extra (van donde el jugador quiera).
 - Prueba: `tests/test_camaras_extra.js`.
-- **Falta:** traducir los textos nuevos (`pe.q.*`) e instalarla en el servidor (con el sí de Dimitry).
+- Textos traducidos en la envivo-v101. Instalada.
 
 ## Equipos nuevos cada 15 días (24 dic 2026) — envivo-v88
 - Pedido de Dimitry: cada 15 días entran equipos nuevos, unos **normales** (dinero del juego) y uno **exclusivo que solo se consigue con diamantes** (Edición Platino).
@@ -95,7 +102,7 @@
 - **Transmisores:** antes el juego los usaba solo y sin decirlo, en cámaras al hombro. Ahora se toca la cámara y se elige «Con cable» o «Sin cable» (un transmisor por cámara). Suma +1 (tope +2) y deja entrar una cámara de mano donde el cable no puede: pasillos, afuera de la iglesia, junto a los novios, edificios de la calle, pista de autos. La cancha sigue cerrada.
 - Equilibrio: con 60 partidas del bot, la economía y las estrellas del automático salen iguales que antes.
 - Prueba: `tests/test_camaras_extra.js` (lógica, computadora y celular).
-- **Falta:** traducir los textos nuevos (`pos.libre*`, `cam.n.libre`, `cam.r.libre`, `cam.r.sin_cable`, `cam.p.repetida`, `msg.col.transmisor`, `msg.col.sin_tx`, `pe.ex.*`, `pe.w.*`, `res.bono_camaras`). **Instalada en el servidor** el 24 dic 2026.
+- Textos traducidos en la envivo-v101. **Instalada en el servidor** el 24 dic 2026.
 
 ## Las compras de prueba ya no se suman (24 dic 2026) — solo servidor
 - Pedido de Dimitry: que el Centro de Control no sume las compras de prueba («exacto no se suman»). Solo hay una: Fondo de crecimiento $19,99 del 2 dic, Sandbox del App Store.
@@ -154,7 +161,7 @@
 - **Más amigable:** al elegir una cámara el plano sube solo a la vista; debajo sale un panel con las tomas donde puede ir («Mejor lugar» primero), flechas para moverla y, donde no va, el motivo. En el celular las cámaras del plano se arrastran con el dedo.
 - **Lo elegido se recuerda:** personas, equipos y plan de cámaras siguen al cerrar, ir a contratar, ir a la Bodega o recargar (en ese aparato). «Elegir lo mejor» solo cambia el paso donde se toca. Si quitas a un camarógrafo, su cámara ya no vuelve a la marca.
 - Prueba: `tests/test_colocar_facil.js` (computadora y celular).
-- **Falta:** traducir los textos nuevos (`pe.ed.q_*`, `pe.ed.no_*`). Instalada en el servidor el 24 dic 2026.
+- Textos traducidos en la envivo-v101. Instalada en el servidor el 24 dic 2026.
 
 ## Imprevistos variados y mini retos (24 dic 2026) — envivo-v72
 - Pedido de Dimitry: que no salgan siempre los mismos (cable, micrófono) y que sea más interactivo.

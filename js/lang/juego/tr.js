@@ -2375,6 +2375,14 @@
     "inc.real_sin_comer.r1": "{nombre} sırayı ayarladı, hiçbir kamera boş kalmadı.",
     "inc.real_sin_comer.r2": "{nombre} herkesi aynı anda yemeğe gönderdi.",
     "inc.real_sin_comer.r3": "Açlık ve yorgunlukla hatalar yayına yansımaya başladı.",
+    "pos.libre": "Ekstra kameran {n}",
+    "pos.libre.ideal": "Kullanacak kişisi olan herhangi bir kamera",
+    "cam.r.sin_cable": "Kablosuz: serbestçe hareket eder, kimse takılmaz",
+    "msg.col.transmisor": "{item} için kablosuz vericin kalmadı. Ekipman bölümünden bir tane daha al ya da bir kamerayı kablolu bırak.",
+    "msg.col.sin_tx": "{item} kablosuz kullanılamaz.",
+    "cam.n.libre": "Etkinliğin istediklerine ek olarak senin kameran: yeni bir açı için istediğin yere, diğerlerinden uzağa koy.",
+    "cam.r.libre": "Ekstra kameraların: daha çok açı",
+    "cam.p.repetida": "Başka bir kameraya yapışık: farklı açı için uzaklaştır"
   };
   if (root.I18N && typeof root.I18N.registrarJuego === 'function') root.I18N.registrarJuego("tr", D);
   else { root.I18N_JUEGO = root.I18N_JUEGO || {}; root.I18N_JUEGO["tr"] = D; }

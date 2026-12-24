@@ -12,6 +12,24 @@
   'use strict';
   const G = root.Game || (typeof require !== 'undefined' ? require('./logic.js') : null);
 
+  // Avisos de lo que llega: AVISOS es el español; los demás idiomas están en js/lang/<código>.js con el prefijo «prem.»
+  const AVISOS = {
+    bodega: 'Llegó a tu bodega: {item}.',
+    salio: '{item} salió de tu bodega (mercado).',
+    recibiste: 'Recibiste {n} × {item}.',
+    unio: 'Se unió a tu equipo: {nombre} ({rol}, habilidad {h}).',
+    capacito: '{nombre} terminó la capacitación internacional: ya tiene experiencia internacional.',
+    capacitaste: 'Terminaste la capacitación internacional: ya tienes experiencia internacional.',
+    unio_intl: 'Se unió a tu equipo: {nombre} ({rol}, con experiencia internacional).',
+    dinero: 'Recibiste {m} para tu productora.',
+    reparado: 'Todos tus equipos quedaron como nuevos.',
+    vip_busca: 'VIP: {cliente} te buscó directamente.',
+  };
+  function avisoTx(k, p) {
+    try { if (root.I18N && root.I18N.T && root.I18N.T.has('prem.' + k)) return root.I18N.T('prem.' + k, p); } catch (e) { /* español */ }
+    return AVISOS[k].replace(/\{(\w+)\}/g, (m, x) => (p && p[x] !== undefined ? String(p[x]) : m));
+  }
+
   // Las claves (dron4k, grua, unidad_movil, generador, vip_*) no cambian: el servidor las usa.
   // Nombres y datos siguen el catálogo realista (docs/EQUIPOS_REALES.md, marcas parodia).
   const EXCLUSIVOS = {
@@ -177,8 +195,8 @@
       s.equip.push({ id: nuevoId(s), type: x.item, condition: 100, srvId: x.id, serie: x.serie });
       agregados.push(`${G.CATALOG[x.item].name}${x.serie ? ' #' + String(x.serie).padStart(4, '0') : ''}`);
     });
-    agregados.forEach((t) => anotar(s, `🎁 Llegó a tu bodega: ${t}.`));
-    quitados.forEach((t) => anotar(s, `🏷️ ${t} salió de tu bodega (mercado).`));
+    agregados.forEach((t) => anotar(s, `🎁 ${avisoTx('bodega', { item: t })}`));
+    quitados.forEach((t) => anotar(s, `🏷️ ${avisoTx('salio', { item: t })}`));
     return { agregados, quitados };
   }
   const nombreSerie = (e) => `${(G.CATALOG[e.type] || { name: e.type }).name}${e.serie ? ' #' + String(e.serie).padStart(4, '0') : ''}`;
@@ -194,7 +212,7 @@
         if (!it) return null;
         // Lo de diamantes no ocupa cupo de bodega (Game.cuentaBodega): llega siempre
         s.equip.push({ id: nuevoId(s), type: en.item, condition: 100 });
-        return `Llegó a tu bodega: ${it.name}.`;
+        return avisoTx('bodega', { item: it.name });
       }
       case 'equipo': {
         // Pieza de la tienda canjeada con créditos para completar un combo (POST /api/gastar "juego:<clave>"): va a la bodega
@@ -204,12 +222,12 @@
         const e = { id: nuevoId(s), type: en.item, condition: 100 };
         if (/^diario:/.test(String(en.origen || ''))) e.regalo = true;
         s.equip.push(e);
-        return `Llegó a tu bodega: ${it.name}.`;
+        return avisoTx('bodega', { item: it.name });
       }
       case 'consumible': {
         if (!G.CONSUMABLES[en.item]) return null;
         s.stock[en.item] = (s.stock[en.item] || 0) + n;
-        return `Recibiste ${n} × ${G.CONSUMABLES[en.item].name}.`;
+        return avisoTx('recibiste', { n, item: G.CONSUMABLES[en.item].name });
       }
       case 'personal': {
         if (!G.ROLES[en.item]) return null;
@@ -220,7 +238,7 @@
         const name = ESTRELLAS.find((x) => !usados.includes(x)) || `Profesional ${nuevoId(s)}`;
         s.staff.push({ id: nuevoId(s), name, role, tier, skill, wage: 25 + skill * 18, morale: 100, events: 0,
           eventos_nacionales: 0, eventos_internacionales: 0, premium: true });
-        return `Se unió a tu equipo: ${name} (${G.ROLES[role].name}, habilidad ${skill}).`;
+        return avisoTx('unio', { nombre: name, rol: G.ROLES[role].name, h: skill });
       }
       case 'curso_intl': {
         // Capacitación internacional con créditos (POST /api/gastar "curso_intl:<rol>:<id>"): cantidad = id de la persona en
@@ -231,8 +249,7 @@
           || s.staff.filter((x) => (G.normRole ? G.normRole(x.role) : x.role) === role && sinExp(x)).sort((a, b) => b.skill - a.skill)[0];
         if (!p) return null;
         if (G.darCursoIntl) G.darCursoIntl(s, p); else { p.eventos_internacionales = 1; p.cursoIntl = true; }
-        const quien = p.owner ? 'Tú' : p.name;
-        return `${quien} terminó la capacitación internacional: ya tiene experiencia internacional.`;
+        return p.owner ? avisoTx('capacitaste') : avisoTx('capacito', { nombre: p.name });
       }
       case 'personal_intl': {
         // Persona con experiencia internacional canjeada con créditos (POST /api/gastar "personal_intl:<rol>"): Semi-senior
@@ -245,15 +262,15 @@
         s.staff.push({ id: nuevoId(s), name, role, tier: 'semi_senior', skill, wage, morale: 100, events: 0,
           eventos_nacionales: 0, eventos_internacionales: 1, premium: true });
         (s.contracts || []).forEach((c) => { if (c.internacional && G.requisitosInternacional) c.requisitos = G.requisitosInternacional(s, c, s.staff.map((x) => x.id), s.equip.map((e) => e.id)); });
-        return `Se unió a tu equipo: ${name} (${G.ROLES[role].name}, con experiencia internacional).`;
+        return avisoTx('unio_intl', { nombre: name, rol: G.ROLES[role].name });
       }
       case 'dinero': {
         s.money += n;
-        return `Recibiste ${G.money(n)} para tu productora.`;
+        return avisoTx('dinero', { m: G.money(n) });
       }
       case 'reparar_todo': {
         s.equip.forEach((e) => { e.condition = 100; });
-        return 'Todos tus equipos quedaron como nuevos.';
+        return avisoTx('reparado');
       }
       default: return null;
     }
@@ -297,7 +314,7 @@
     if (p.vipDia === s.day) return false;
     p.vipDia = s.day;
     const c = G.addContract(s);
-    if (c) { c.vip = true; anotar(s, `⭐ VIP: ${c.client} te buscó directamente.`); return true; }
+    if (c) { c.vip = true; anotar(s, `⭐ ${avisoTx('vip_busca', { cliente: c.client })}`); return true; }
     return false;
   }
 
