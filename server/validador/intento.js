@@ -14,7 +14,7 @@
 (function (root) {
   'use strict';
 
-  const LIMITES = { staff: 12, equip: 40, decisiones: 20, texto: 80, colocacion: 16 };
+  const LIMITES = { staff: 12, equip: 40, decisiones: 20, texto: 80, colocacion: 20 };
   const DEFECTO = { fama: 0, dinero: 1000, stock: { cable: 1, battery: 1 }, moral: 80 };
   const NOMBRE_OK = /^[A-Za-z_][A-Za-z0-9_]{0,31}$/;
   const PROHIBIDAS = ['__proto__', 'constructor', 'prototype'];
@@ -184,7 +184,8 @@
 
   /* Plan de cámaras a mano (opcional): intento.colocacion = [{ p: clave de la posición, e: índice en equipo.equip,
      o?: índice en equipo.staff (null = nadie la maneja; si falta, el mejor camarógrafo libre),
-     x?, y?: dónde está la cámara en el plano (enteros 0-100, los dos o ninguno; sin ellos, en la marca de la toma) }].
+     x?, y?: dónde está la cámara en el plano (enteros 0-100, los dos o ninguno; sin ellos, en la marca de la toma),
+     w?: 1 = sin cable (gasta un transmisor de los que se llevan), 0 = con cable; si falta, lo decide la lógica }].
      La lógica (Game.validarColocacion) revisa que el sitio se pueda usar en ese lugar con esa cámara.
      Sin colocacion (o null) el evento usa el plan automático, como siempre. Devuelve la colocación con los ids del
      estado armado por crearEstado (staff 1..n, equipos n+1..) o null; si no se entiende, falla con colocacion_invalida. */
@@ -199,6 +200,10 @@
       if (x.x !== undefined || x.y !== undefined) {
         if (!entero(x.x, 0, 100) || !entero(x.y, 0, 100)) falla('colocacion_invalida', `Colocación ${i + 1}: x e y deben ser enteros de 0 a 100 (los dos).`);
         o.x = x.x; o.y = x.y;
+      }
+      if (x.w !== undefined) {
+        if (!entero(x.w, 0, 1)) falla('colocacion_invalida', `Colocación ${i + 1}: w debe ser 0 (con cable) o 1 (sin cable).`);
+        o.w = x.w;
       }
       if (x.o === null) o.o = 0;
       else if (x.o !== undefined) {
