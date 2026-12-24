@@ -304,6 +304,31 @@ foreach ($marcas as $tab => $ids) {
 $c->get('/control/?t=resumen');
 $mesEsperado = '$' . number_format((float) $val("SELECT SUM(total) FROM compras WHERE estado = 'pagado' AND pagado_en >= ?", [strtotime(date('Y-m-01 00:00:00'))]), 2, ',', '.');
 check('Resumen: ventas de hoy = compras 1 y 2 ($9,98) y las del mes cuadran con la base', [true, true], [(bool) preg_match('/id="kpi-hoy".*?\$9,98/s', $c->cuerpo), (bool) preg_match('/id="kpi-mes"><span class="kpi-t">[^<]*<\/span><b class="kpi-v">' . preg_quote($mesEsperado, '/') . '</s', $c->cuerpo)]);
+// Compras de PRUEBA (Google, App Store Sandbox, PayPal / Plux en sandbox): se ven, pero no se suman en ningún total
+$partes = function () use ($c): array {
+    $c->get('/control/?t=resumen'); $o = [];
+    foreach (['kpi-hoy', 'kpi-7d', 'kpi-mes', 'kpi-arppu', 'kpi-jugadores'] as $k) { preg_match('/id="' . $k . '">.*?<\/b><span class="kpi-p">[^<]*/s', $c->cuerpo, $m); $o[$k] = $m[0] ?? 'falta'; }
+    foreach (['graf-ventas', 'mas-vendidos', 'por-canal'] as $k) { preg_match('/id="' . $k . '".*?<\/(section|ul)>/s', $c->cuerpo, $m); $o[$k] = $m[0] ?? 'falta'; }
+    return $o;
+};
+$antes = $partes();
+check('Resumen sin compras de prueba: no sale la nota', [false, false], [in_array('falta', $antes, true), $c->tiene('id="nota-pruebas"')]);
+foreach ([['apple', 'App Store (PRUEBA, Sandbox, sin cobro)'], ['google_play', 'Google Play (PRUEBA, sin cobro)'], ['web_paypal', 'PayPal (PRUEBAS) · captura'], ['web_plux', 'Plux (PRUEBAS) · tarjeta']] as $k => [$canal, $quien]) {
+    $compra(900 + $k, 4, 'fondo_crecimiento', 19.99, 'pagado', $t - 60, ['canal' => $canal]);
+    $exec('UPDATE compras SET pagado_por = ? WHERE id = ?', [$quien, 900 + $k]);
+}
+check('Resumen: 4 compras de prueba no cambian ventas, ARPPU, pagadores, gráfico, más vendidos ni canales', $antes, $partes());
+check('Resumen: avisa que hay 4 de prueba sin sumar', true, (bool) preg_match('/id="nota-pruebas"[^>]*>4</', $c->cuerpo));
+$c->get('/control/?t=compras');
+check('Compras: las 4 se ven con la etiqueta PRUEBA y el total no las suma', [4, true, false], [substr_count($c->cuerpo, '>PRUEBA<'), $c->tiene('4 de prueba sin sumar'), $c->tiene('$79,96')]);
+$c->get('/control/?t=compras&id=900');
+check('Detalle de la compra: etiqueta PRUEBA', [200, true], [$c->http, $c->tiene('>PRUEBA<')]);
+$c->get('/control/?t=compras&csv=1');
+check('CSV del SRI: sin las de prueba, con las de verdad', [false, true], [$c->tiene('19.99'), $c->tiene('4.99')]);
+$c->get('/control/?t=jugadores&id=4');
+check('Ficha del jugador: pagó $0,00 (0 compras pagadas)', [200, true], [$c->http, $c->tiene('0 compras pagadas')]);
+$exec('DELETE FROM compras WHERE id BETWEEN 900 AND 903');
+$c->get('/control/?t=resumen');
 check('Resumen: DAU = 3 (tabla actividad), MAU = 4', [true, true], [(bool) preg_match('/id="kpi-activos".*?<b class="kpi-v">3</s', $c->cuerpo), $c->tiene('MAU (30 días): 4')]);
 check('Resumen: soporte (1 espera respuesta) y reportes (1), con insignias', [true, true, true], [(bool) preg_match('/id="kpi-soporte".*?<b class="kpi-v">1</s', $c->cuerpo), (bool) preg_match('/id="kpi-reportes".*?<b class="kpi-v">1</s', $c->cuerpo), $c->tiene('class="insignia"')]);
 check('Resumen: emitidos 30 d = 2.600 (compras, sin el mercado) y quemados = 150 + 25 de comisión', [true, true], [(bool) preg_match('/id="kpi-emitidos".*?<b class="kpi-v">2\.600</s', $c->cuerpo), (bool) preg_match('/id="kpi-quemados".*?<b class="kpi-v">175</s', $c->cuerpo)]);

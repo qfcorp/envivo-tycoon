@@ -2794,6 +2794,13 @@
     let listas;
     try { listas = new Set(G.cameraPlan(S, c, [...prep.equip], [...prep.staff]).camaras.map((x) => x.equipId)); } catch (e) { return null; }
     prep.col = prep.col.filter((x) => listas.has(x.e)).map((x) => (x.o > 0 && !prep.staff.has(x.o) ? Object.assign({}, x, { o: undefined }) : x));   // la cámara sigue donde la pusiste; la maneja otra persona
+    // Si ya no llevas tantos transmisores, las que sobran vuelven al cable (y a su marca, si ahí solo se podía sin cable)
+    let tx = S.equip.filter((q) => prep.equip.has(q.id) && G.CATALOG[q.type] && G.CATALOG[q.type].subtipo === 'tx_video').length;
+    prep.col.forEach((x, i) => {
+      if (x.w !== 1 || tx-- > 0) return;
+      const z = Object.assign({}, x); delete z.w; prep.col[i] = z;
+      if (!colValida(c, [z]).ok) sinXY(z);
+    });
     return prep.col;
   }
   const colValida = (c, col) => (G.validarColocacion ? G.validarColocacion(S, c, [...prep.equip], [...prep.staff], col) : { ok: true });
@@ -2815,6 +2822,11 @@
   }
   /* Cámaras libres: mover la cámara e al sitio (x, y)% del plano. Si ya tiene toma, la conserva; si viene de la bandeja,
      toma la toma libre donde más rinde desde ahí. Devuelve la colocación o { error } con el motivo (sitio prohibido...) */
+  // El mismo plan con la cámara e sin cable (si queda un transmisor y con eso el sitio sirve); null si no
+  function colSinCable(c, col, e) {
+    const k = col.map((z) => (z.e === e ? Object.assign({}, z, { w: 1 }) : z));
+    return col.some((z) => z.e === e && z.w !== 1) && colValida(c, k).ok ? k : null;
+  }
   function colMover(c, e, x, y) {
     const base = (Array.isArray(prep.col) ? prep.col : autoCol(c)).map((z) => Object.assign({}, z));
     const g = G.camGeo ? G.camGeo(c) : null;
@@ -2824,20 +2836,21 @@
       const m = marca(yo.p);
       if (m && m.nx === x && m.ny === y) sinXY(yo); else { yo.x = x; yo.y = y; }
       const v = colValida(c, base);
-      return v.ok ? base : { error: v.msg };
+      return v.ok ? base : colSinCable(c, base, e) || { error: v.msg };
     }
     const ocupadas = new Set(base.map((z) => z.p));
     let pos = [];
     try { pos = G.cameraPlan(S, c, [...prep.equip], [...prep.staff], base).positions.filter((p) => !ocupadas.has(p.key)); } catch (err) { pos = []; }
+    { const l1 = pos.find((p) => p.libre); pos = pos.filter((p) => !p.libre || p === l1); }   // las cámaras propias vacías son iguales: basta probar una
     if (!pos.length) return { error: PE ? PE.T('pe.ed.lleno') : '' };
     const staff = S.staff.filter((p) => prep.staff.has(p.id)), equip = S.equip.filter((q) => prep.equip.has(q.id));
     let mejor = null, mq = -Infinity, error = null;
     pos.forEach((p) => {
       const m = marca(p.key);
-      const k = base.concat([m && m.nx === x && m.ny === y ? { p: p.key, e } : { p: p.key, e, x, y }]);
+      let k = base.concat([m && m.nx === x && m.ny === y ? { p: p.key, e } : { p: p.key, e, x, y }]);
       const v = colValida(c, k);
-      if (!v.ok) { if (!error) error = v.msg; return; }
-      const q = crudoQ(G.computeQuality(S, c, staff, equip, k)) - (p.opcional ? 0.5 : 0);
+      if (!v.ok) { k = colSinCable(c, k, e); if (!k) { if (!error) error = v.msg; return; } }
+      const q = crudoQ(G.computeQuality(S, c, staff, equip, k)) - (p.libre ? 0.3 : p.opcional ? 0.5 : 0);   // a igual calidad, tu cámara extra (además la paga el cliente)
       if (q > mq) { mq = q; mejor = k; }
     });
     return mejor || { error };
@@ -2855,10 +2868,12 @@
     return { x: r(q.x, vb.width), y: r(q.y, vb.height) };
   }
   function camMoverA(c, e, x, y) {
+    const teniaW = (Array.isArray(prep.col) ? prep.col : []).some((z) => z.e === e && z.w === 1);
     const r = colMover(c, e, x, y);
     if (Array.isArray(r)) {
       prep.col = r;
       const yo = r.find((z) => z.e === e);
+      if (yo && yo.w === 1 && !teniaW && PE) toast(PE.T('pe.w.sola'));
       prep.selCam = null; prep.selPos = yo ? yo.p : null;
       snd.play('tap');
       return true;
@@ -3004,6 +3019,14 @@
       yo.o = id > 0 ? id : 0;
       if (camAplicar(c, col)) snd.play('tap');
       foco = `[data-pe-act="op"][data-k="${k}"][data-id="${id}"]`;
+    } else if (a === 'inal') {
+      const col = (Array.isArray(prep.col) ? prep.col : autoCol(c)).map((x) => Object.assign({}, x));
+      const yo = col.find((x) => x.p === k);
+      if (!yo) return;
+      yo.w = id ? 1 : 0;
+      if (!id && !colValida(c, col).ok) sinXY(yo);   // con cable no puede quedarse en ese sitio: vuelve a su marca
+      if (camAplicar(c, col)) { prep.selCam = null; prep.selPos = k; snd.play('tap'); }
+      foco = `[data-pe-act="inal"][data-id="${id}"]`;
     } else if (a === 'cerrar') {
       prep.selPos = null; prep.selCam = null;
     }
@@ -3796,7 +3819,7 @@
       ${dd ? fijosRes(r, dd, gastoDesg, sgn) : ''}
       <details class="res-cuentas" id="resCuentas"><summary>${T('res.ver_cuentas')}</summary>
       <table>
-        <tr><td>${T('res.pago_cliente')}</td><td class="up">+${M(r.pay)}</td></tr>
+        <tr><td>${T('res.pago_cliente')}${r.bonoCamaras ? `<div class="small muted" id="resBonoCam" style="font-size:11.5px">${T('res.bono_camaras', { n: r.camarasExtra, m: M(r.bonoCamaras) })}</div>` : ''}</td><td class="up">+${M(r.pay)}</td></tr>
         <tr><td>${T('res.sueldos')}</td><td class="down">-${M(r.wages)}</td></tr>
         ${r.travelCost ? `<tr><td>${T('res.viaje')}</td><td class="down">-${M(r.travelCost)}</td></tr>` : ''}
         ${window.Movilizacion ? window.Movilizacion.filaResultado(r, M) : ''}

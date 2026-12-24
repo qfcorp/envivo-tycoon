@@ -65,6 +65,18 @@
     'pe.ed.a_marca': 'Volver a la marca', 'pe.ed.lleno': 'Todas las tomas tienen cámara: toca una cámara del plano para moverla o cambiarla.',
     'pe.ed.elige': 'Primero toca una cámara (en el plano o abajo) y después el sitio.',
     'pe.ed.movida': 'Fuera de su marca', 'pe.ed.cubre': 'Cubre: {toma}', 'pe.ed.comprar': 'Comprar en la Bodega',
+    'pe.w.t': 'Conexión', 'pe.w.cable': 'Con cable', 'pe.w.sin': 'Sin cable', 'pe.w.corto': 'sin cable',
+    'pe.w.uso': 'Transmisores en uso: {a} de {t}. Cada cámara sin cable usa uno.',
+    'pe.w.propia': 'Esta cámara ya manda su imagen sin cable: no necesita transmisor.',
+    'pe.w.falta': 'Para ponerla sin cable, marca un transmisor de video inalámbrico en Equipos. Si no tienes, está en la Bodega.',
+    'pe.w.bodega': 'Ver transmisores en la Bodega', 'pe.w.sola': 'Ahí no llega el cable: la cámara usa un transmisor inalámbrico.',
+    'pe.w.caja': 'Transmisores inalámbricos: {a} de {t} en uso',
+    'pe.w.como': 'Toca una cámara del plano y elige «Sin cable». Sube la calidad y entra donde el cable no puede (en verde al elegirla).',
+    'pe.ex.t': 'Tus cámaras extra: {a} de {t}', 'pe.ex.da': '+{q} de calidad · +{p} % de pago',
+    'pe.ex.que': 'Lleva más cámaras de las que pide el evento: cada ángulo nuevo sube la calidad y, con 4 o 5 estrellas, el cliente te paga {p} % más.',
+    'pe.ex.pon': 'Tienes una cámara sin usar: tócala y luego toca el plano donde la quieras, lejos de las otras.',
+    'pe.ex.trae': 'Para sumar otra, marca una cámara más en Equipos y un camarógrafo más en Personal.',
+    'pe.ex.lleno': 'Ya tienes todas las cámaras extra que caben.',
     'pe.tk.t': 'Tomas clave', 'pe.tk.n': '{a} de {t} bien cubiertas', 'pe.tk.bien': 'Bien cubierta', 'pe.tk.extra': 'Extra',
     'pe.ley.marca': 'Marca sugerida', 'pe.ley.bloq': 'No se puede', 'pe.ley.alto': 'Zona alta', 'pe.v.alto': 'Alto', 'pe.v.no': 'No',
 
@@ -478,6 +490,12 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
 .pe-mal path{stroke:#ff3b3b;stroke-width:2.6;stroke-linecap:round}
 .pe-mal circle{fill:#ff3b3b;fill-opacity:.18;stroke:#ff3b3b;stroke-width:1}
 @media (prefers-reduced-motion:no-preference){.pe-mal{animation:peMal .9s ease-out forwards}@keyframes peMal{0%{opacity:1}70%{opacity:1}100%{opacity:0}}}
+.pe-ex{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:8px 10px 0;padding:8px 10px;border:1px dashed var(--line,#2a3242);border-radius:10px}
+.pe-ex b{font-size:14px;color:var(--text,#e9edf5)}
+.pe-ex small{flex:1 0 100%;font-size:13px;line-height:1.35;color:var(--muted,#8b95a8)}
+.pe-onda{fill:none;stroke:#5cc8ff;stroke-width:1.8;stroke-linecap:round}
+.pe-ex-v{margin-left:auto;font-weight:700;font-size:13px;color:#4cd98a}
+.pe-ex-si{border:1px solid rgba(76,217,138,.5)}
 .pe-tkh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:8px 10px 4px;border-top:1px solid var(--line,#2a3242)}
 .pe-tkh b{font:800 13px var(--f-head,"Barlow Condensed",sans-serif);letter-spacing:.5px;text-transform:uppercase;color:var(--muted,#8b95a8)}
 .pe-tkh span{font:600 11.5px var(--f-mono,"JetBrains Mono",monospace);color:var(--text,#e9edf5)}
@@ -1059,6 +1077,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     if (s.f === 'aerea') g += `<circle class="pe-aer" cx="${x}" cy="${y}" r="13"/><rect class="pe-dot" x="-6.4" y="-6.4" width="12.8" height="12.8" rx="2" transform="translate(${x} ${y}) rotate(45)"/>`;
     else if (s.f === 'robot') g += `<rect class="pe-dot" x="${x - 6.6}" y="${y - 6.6}" width="13.2" height="13.2" rx="2.5"/>`;
     else g += `<circle class="pe-dot" cx="${x}" cy="${y}" r="7.2"/>`;
+    if (p.asgName && s.f !== 'aerea' && p.raw && p.raw.inalambrica) g += `<path class="pe-onda" d="M${x - 12} ${y - 6}a13 13 0 0 0 0 12M${x - 16} ${y - 9}a19 19 0 0 0 0 18"/>`;
     g += `<text class="pe-num" x="${x}" y="${y + 0.3}">${p.n}</text>`;
     const pv = ed && ed.preview && !libre ? ed.preview[p.key] : null;
     if (pv) {
@@ -1094,24 +1113,25 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     if (z.s) { const [x1, y1, x2, y2, w] = z.s; return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke-width="${w * 2}" stroke-linecap="round" ${attrs.replace(/fill=/, 'data-f=')}/>`; }
     return '';
   }
-  function zonasSvg(geo, cuerpo, u) {
+  function zonasSvg(geo, cuerpo, u, inal) {
+    const sinCable = (z) => inal && (z.inal || []).includes(cuerpo) && !(z.deja || []).includes(cuerpo);
     if (!geo || !Array.isArray(geo.zonas)) return '';
     let g = '';
     const altas = geo.zonas.filter((z) => z.t === 'alto' && z.r);
     g += altas.map((z) => `${zonaForma(z, 'class="pe-zalto"')}${z.r[2] >= 60 && z.r[3] >= 26 ? `<text class="pe-zat" x="${z.r[0] + 3}" y="${z.r[1] + 8}">▲ ${esc(String(T('pe.v.alto')).toUpperCase())}</text>` : ''}`).join('');
     if (cuerpo) {
-      const malas = geo.zonas.filter((z) => (z.t === 'bloqueo' && !(z.deja || []).includes(cuerpo)) || (z.t === 'alto' && cuerpo === 'grua'));
+      const malas = geo.zonas.filter((z) => (z.t === 'bloqueo' && !(z.deja || []).includes(cuerpo) && !sinCable(z)) || (z.t === 'alto' && cuerpo === 'grua'));
       g += `<defs><pattern id="${u}x" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ff3b3b" fill-opacity=".08"/><path d="M0 0v6" stroke="#ff3b3b" stroke-opacity=".38" stroke-width="1.3"/></pattern></defs>`;
       g += malas.map((z) => (z.s ? zonaForma(z, `class="pe-zno-s"`) : zonaForma(z, `class="pe-zno" fill="url(#${u}x)"`))).join('');
       // Huecos que esa cámara sí puede usar dentro de un bloqueo (la red de cada arco para una minicámara): en verde
-      g += geo.zonas.filter((z) => z.abre && (z.deja || []).includes(cuerpo)).map((z) => zonaForma(z, 'class="pe-zsi"')).join('');
+      g += geo.zonas.filter((z) => sinCable(z) || (z.abre && (z.deja || []).includes(cuerpo))).map((z) => zonaForma(z, 'class="pe-zsi"')).join('');
     }
     return `<g class="pe-zonas" aria-hidden="true">${g}</g>`;
   }
 
   function cable(p, v) {
     const c = CONTROL[v]; const s = p.spot;
-    if (!c || s.f === 'aerea' || !p.asgName) return '';
+    if (!c || s.f === 'aerea' || !p.asgName || (p.raw && p.raw.inalambrica)) return '';
     const [x, y] = s.at;
     // recorrido tipo "manguera": baja/sube hasta la fila del control y luego va de lado
     const midY = Math.abs(y - c[1]) < 4 ? y : c[1];
@@ -1132,6 +1152,16 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     if (typeof x.pct === 'number' && x.pct) return `<span class="pe-v pct ${x.pct > 0 ? 'up' : 'dn'}">${x.pct > 0 ? '+' : '−'}${Math.abs(x.pct)}%</span>`;
     return '';
   };
+  // Cable o transmisor inalámbrico de la cámara de esa toma
+  function conexion(p, plan, o) {
+    const r = p.raw || {}, tx = plan && plan.tx;
+    if (o.tutorial || !tx || r.cuerpo === 'aerea' || r.cuerpo === 'dron') return '';
+    const t = `<div class="pe-ops-t">${esc(T('pe.w.t'))}</div>`;
+    if (r.propia) return `${t}<p class="pe-tip">${esc(T('pe.w.propia'))}</p>`;
+    if (!tx.total) return `${t}<p class="pe-tip">${esc(T('pe.w.falta'))}</p><button type="button" class="pe-buy" data-act="ir-bodega" data-k="wireless">${esc(T('pe.w.bodega'))}</button>`;
+    const b = (v, k) => `<button type="button" class="pe-op" data-pe-act="inal" data-k="${esc(p.key)}" data-id="${v}" aria-pressed="${!!r.inalambrica === !!v ? 'true' : 'false'}">${esc(T(k))}</button>`;
+    return `${t}<div class="pe-ops" role="group" aria-label="${esc(T('pe.w.t'))}">${b(0, 'pe.w.cable')}${b(1, 'pe.w.sin')}</div><p class="pe-tip">${esc(T('pe.w.uso', { a: tx.usados, t: tx.total }))}</p>`;
+  }
   function detalle(p, plan, o) {
     const r = p.raw || {};
     const toma = r.toma && r.toma !== p.nombre ? `<small>${esc(T('pe.ed.cubre', { toma: r.toma }))}</small>` : '';
@@ -1150,7 +1180,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       <button type="button" class="pe-op" data-pe-act="op" data-k="${esc(p.key)}" data-id="0" aria-pressed="${opId ? 'false' : 'true'}">${esc(T('pe.ed.nadie'))}</button></div>` : '';
     const marca = !o.tutorial && r.movida ? `<button type="button" class="pe-am" data-pe-act="marca" data-k="${esc(p.key)}">${esc(T('pe.ed.a_marca'))}</button>` : '';
     const quitar = o.tutorial ? '' : `<button type="button" class="pe-qt" data-pe-act="quitar" data-k="${esc(p.key)}">${esc(T('pe.ed.quitar'))}</button>`;
-    return `<div class="pe-dt" aria-live="polite">${head}${nota}<ul class="pe-rz">${base}${rz}</ul>${ops}${marca || quitar ? `<div class="pe-acc">${marca}${quitar}</div>` : ''}</div>`;
+    return `<div class="pe-dt" aria-live="polite">${head}${nota}<ul class="pe-rz">${base}${rz}</ul>${ops}${conexion(p, plan, o)}${marca || quitar ? `<div class="pe-acc">${marca}${quitar}</div>` : ''}</div>`;
   }
   /* Panel de la cámara elegida (justo debajo del plano): un botón por cada toma donde puede ir, la que más sube la calidad
      primero, y flechas para moverla poco a poco si ya está en el plano. Acciones: pos (la pone ahí), mover, cerrar. */
@@ -1200,6 +1230,19 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     return { top, tip, tray, det, cb, selC, rap: selC && !o.tutorial ? rapido(list, selC, o) : '' };
   }
 
+  // Tus cámaras extra: cuántas suman, qué dan y qué falta para poner otra
+  function misCams(plan, o) {
+    const l = plan && Array.isArray(plan.positions) ? plan.positions.filter((p) => p.libre) : [];
+    if (!l.length || o.tutorial) return '';
+    const tx = plan.tx || { total: 0 };
+    const cajaTx = tx.total ? `<div class="pe-ex pe-ex-tx${tx.usados ? ' pe-ex-si' : ''}"><b>${esc(T('pe.w.caja', { a: tx.usados, t: tx.total }))}</b><small>${esc(T('pe.w.como'))}</small></div>` : '';
+    const n = plan.libres || 0, R = G().CAMARAS_REGLAS || {};
+    const pts = (R.libre || []).slice(0, n).reduce((a, x) => a + x, 0), pct = Math.round((R.librePago || 0) * 100);
+    const libre = (plan.camaras || []).some((c) => !c.en);
+    const sub = n >= l.length ? T('pe.ex.lleno') : libre ? T('pe.ex.pon') : T('pe.ex.trae');
+    return `<div class="pe-ex${n ? ' pe-ex-si' : ''}"><b>${esc(T('pe.ex.t', { a: n, t: l.length }))}</b>${n ? `<span class="pe-ex-v">${esc(T('pe.ex.da', { q: pts, p: pct * n }))}</span>` : ''}<small>${esc(n ? sub : T('pe.ex.que', { p: pct }) + ' ' + sub)}</small></div>${cajaTx}`;
+  }
+
   function camaras(plan, tipoEvento, opts) {
     ensureCss(); bindTap();
     try {
@@ -1207,7 +1250,15 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       const t = tipoKey(tipoEvento || (plan && (plan.tipo || plan.type)));
       const v = lugar(t), vr = variante(t, v);
       // Las tomas a mano (fútbol: contracampo VAR, bancos, minicámaras en la red) sin cámara solo se ven al armar el plan
-      const list = posList(plan, t).filter((p) => o.editable || !(p.raw && p.raw.aMano && (p.asg == null || p.asg === false || p.asg === '')));
+      // y de tus cámaras extra vacías, solo la siguiente
+      let sigLibre = false;
+      const list = posList(plan, t).filter((p) => {
+        if (!(p.raw && p.raw.aMano && (p.asg == null || p.asg === false || p.asg === ''))) return true;
+        if (!o.editable) return false;
+        if (!p.raw.libre) return true;
+        if (sigLibre || o.tutorial) return false;
+        sigLibre = true; return true;
+      });
       // Con el id del equipo se usa el nombre que el jugador ve en su bodega (p. ej. "Cámara de Don Ramiro")
       list.forEach((p) => {
         let n = '';
@@ -1222,11 +1273,13 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       const ed = editando ? Object.assign({}, o, { libre }) : null;
       const parts = o.editable ? editor(list, plan, ed || o) : null;
       const cuerpo = libre && parts && parts.selC ? parts.selC.cuerpo : null;
+      // ¿La cámara elegida puede ir sin cable? Ya lo está (o transmite sola), o queda un transmisor
+      const inal = cuerpo ? (() => { const p = list.find((q) => q.eid === parts.selC.equipId), tx = plan.tx || { total: 0, usados: 0 }; return !!((p && p.raw.inalambrica) || parts.selC.propia || tx.usados < tx.total); })() : false;
       const cables = o.cables === false || v === 'calle' ? '' : list.map((p) => cable(p, vr)).filter(Boolean).join('');
       const mal = libre && o.malPunto ? (() => { const x = f1(o.malPunto.x * W / 100), y = f1(o.malPunto.y * H / 100); return `<g class="pe-mal"><circle cx="${x}" cy="${y}" r="9"/><path d="M${x - 4.5} ${y - 4.5}L${x + 4.5} ${y + 4.5}M${x + 4.5} ${y - 4.5}L${x - 4.5} ${y + 4.5}"/></g>`; })() : '';
       const svg = `<svg class="pe-dia${libre ? ' pe-libre' : ''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" ${libre ? `role="group" aria-label="${esc(T('pe.ed.mapa'))}"` : `role="img" aria-label="${esc(T('pe.cams'))}"`}>
         ${(BG[v] || bgSalon)(u, vr)}
-        ${libre ? zonasSvg(o.geo, cuerpo, u) : ''}
+        ${libre ? zonasSvg(o.geo, cuerpo, u, inal) : ''}
         ${cables ? `<path class="pe-cable" d="${cables}"/>` : ''}${control(vr)}
         ${libre ? `<rect class="pe-mapa" data-pe-act="mapa" x="0" y="0" width="${W}" height="${H}"/>` + list.map((p) => ghost(p, ed)).join('') : ''}
         ${list.map((p) => marker(p, ed)).join('')}${mal}</svg>`;
@@ -1258,7 +1311,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
           // libres la fila es la toma clave: ✓ si está bien cubierta, ✗ con lo que conviene arreglar
           const pv = o.preview ? o.preview[p.key] : null;
           const r = p.raw || {};
-          const op = r.operador ? ' · ' + r.operador.name : '';
+          const op = (r.operador ? ' · ' + r.operador.name : '') + (p.asgName && r.transmisor ? ' · ' + T('pe.w.corto') : '');
           const right = `<span class="pe-fit">${pv ? `<span class="pe-pvl ${pvCls(pv)}">${esc(pvTxt(pv))}</span>` : fitHtml}</span>`;
           if (conToma) {
             const ok = p.opcional && !p.asgName ? null : !!r.ok;
@@ -1283,7 +1336,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
         // Debajo del plano, en una línea: cuántas tomas clave están bien y la primera que conviene arreglar
         const mala = conToma ? reqList.find((p) => p.raw && !p.raw.ok) : null;
         const tkl = conToma ? `<p class="pe-tkl" aria-live="polite">${CHECK(!mala)}<span><b>${esc(T('pe.tk.n', { a: nOk, t: reqList.length }))}</b>${mala ? ` · ${esc((mala.raw.toma || mala.nombre) + ': ' + (mala.raw.pistaTexto || vacioTxt(mala)))}` : ''}</span></p>` : '';
-        return `<div class="${cls}" data-pe-lugar="${v}">${head}<div class="pe-box"><div class="pe-ed pe-ed-top">${parts.top}${parts.tip}</div>${svg}${parts.rap ? `<div class="pe-ed pe-ed-rap">${parts.rap}</div>` : ''}${tkl}${parts.det ? `<div class="pe-ed pe-ed-det">${parts.det}</div>` : ''}${parts.tray ? `<div class="pe-ed pe-ed-tray">${parts.tray}</div>` : ''}${tk}${rowsHtml}<div class="pe-ed">${parts.cb}</div>${legend}</div></div>`;
+        return `<div class="${cls}" data-pe-lugar="${v}">${head}<div class="pe-box"><div class="pe-ed pe-ed-top">${parts.top}${parts.tip}</div>${svg}${parts.rap ? `<div class="pe-ed pe-ed-rap">${parts.rap}</div>` : ''}${tkl}${parts.det ? `<div class="pe-ed pe-ed-det">${parts.det}</div>` : ''}${parts.tray ? `<div class="pe-ed pe-ed-tray">${parts.tray}</div>` : ''}${misCams(plan, o)}${tk}${rowsHtml}<div class="pe-ed">${parts.cb}</div>${legend}</div></div>`;
       }
       const edHtml = parts ? `<div class="pe-ed">${parts.top}${parts.tip}${parts.tray}${parts.det}${parts.cb}</div>` : '';
       return `<div class="${cls}" data-pe-lugar="${v}">${head}<div class="pe-box">${svg}${edHtml}${legend}${o.editable ? '' : '<div class="pe-det" aria-live="polite"></div>'}${rowsHtml}</div></div>`;

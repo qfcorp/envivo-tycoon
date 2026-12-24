@@ -316,6 +316,8 @@ $compra($U1, 9.99, 'web_paypal', 'pagado', $tPasado + 60);
 $compra($U2, 2.99, 'google_play', 'pagado', $tPasado + 120);
 $compra($U2, 50.00, 'google_play', 'revertido', $tPasado + 180);   // revertida: no cuenta
 $compra($U1, 100.00, 'web_plux', 'pagado', $tPasado - 5 * 86400);   // antes de usar el código: no cuenta
+$compra($U2, 19.99, 'apple', 'pagado', $tPasado + 240);              // de prueba (Sandbox): no da comisión
+Db::q('UPDATE compras SET pagado_por = ? WHERE id = ?', [\EnVivo\Apple::QUIEN_PRUEBA, Db::ultimoId()]);
 $compra($U3, 1.99, 'web_plux', 'pagado', time());                    // este mes
 $m = Aliados::meses((int) $al['id']);
 $mp = array_values(array_filter($m, fn($x) => $x['mes'] === $mesPasado))[0] ?? [];

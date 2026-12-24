@@ -218,8 +218,9 @@ $tc = (int) Db::valor('SELECT creado FROM buzon_canjes WHERE jugador_id = ? LIMI
 Db::q("INSERT INTO compras (token, jugador_id, producto, total, subtotal, iva, estado, creado, pagado_en) VALUES ('tk2', ?, 'creditos_700', 4.99, 4.34, 0.65, 'pagado', ?, ?)", [$A, $tc + 60, $tc + 60]);
 Db::q("INSERT INTO compras (token, jugador_id, producto, total, subtotal, iva, estado, creado, pagado_en) VALUES ('tk3', ?, 'creditos_700', 9.99, 8.69, 1.30, 'pagado', ?, ?)", [$B, $tc + 120, $tc + 120]);
 Db::q("INSERT INTO compras (token, jugador_id, producto, total, subtotal, iva, estado, creado) VALUES ('tk4', ?, 'creditos_700', 9.99, 8.69, 1.30, 'pendiente', ?)", [$A, $tc + 200]);
+Db::q("INSERT INTO compras (token, jugador_id, producto, total, subtotal, iva, estado, creado, pagado_en, pagado_por) VALUES ('tk5', ?, 'creditos_700', 9.99, 8.69, 1.30, 'pagado', ?, ?, 'Google Play (PRUEBA, sin cobro)')", [$A, $tc + 300, $tc + 300]);
 $est = current(array_filter(Buzon::estadisticas(), fn($x) => $x['etiqueta'] === 'dimitry_tv'));
-check('dimitry_tv: 51 códigos, 4 canjes, 4 jugadores, 2 compraron después, 2 compras, $14.98 (lo pagado antes y lo pendiente no cuentan)',
+check('dimitry_tv: 51 códigos, 4 canjes, 4 jugadores, 2 compraron después, 2 compras, $14.98 (lo pagado antes, lo pendiente y lo de prueba no cuentan)',
     [51, 4, 4, 2, 2, 14.98], [$est['codigos'], $est['canjes'], $est['jugadores'], $est['compradores'], $est['compras'], $est['ingresos']]);
 
 // =====================================================================

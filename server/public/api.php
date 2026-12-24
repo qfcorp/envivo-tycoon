@@ -470,7 +470,7 @@ function api_plux_webhook(): never
         }
     }
     if ($estado === 'PAGADO') {
-        $nuevo = Compras::aprobar($id, 'Plux (aviso de pago)', $tr !== '' ? $tr : null, $txt);
+        $nuevo = Compras::aprobar($id, 'Plux' . (Plux::ambiente() === 'sandbox' ? ' (PRUEBAS)' : '') . ' (aviso de pago)', $tr !== '' ? $tr : null, $txt);
         Http::json(200, ['ok' => true, 'compra' => $id, 'resultado' => $nuevo ? 'pagado' : 'ya_estaba_pagado']);
     }
     if ($c['estado'] === 'pagado') {
