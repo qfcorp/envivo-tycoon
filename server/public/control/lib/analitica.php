@@ -11,7 +11,9 @@ defined('ENVIVO_CONTROL') || exit;
 use EnVivo\{Analitica, Auditoria, Control, Fallo};
 
 const CC_AN_DIAS = 30;
-const CC_AN_PLATAFORMAS = ['*' => 'Todas', 'web' => 'Web', 'android' => 'Android', '--' => 'Desconocida'];
+const CC_AN_PLATAFORMAS = ['*' => 'Todas', 'web' => 'Web (navegador)', 'android' => 'Google Play (Android)', 'ios' => 'iPhone (App Store)', '--' => 'Desconocida'];
+const CC_AN_PERIODOS = [7 => 'Últimos 7 días', 30 => 'Últimos 30 días', 90 => 'Últimos 90 días'];   // tiempo jugado (los eventos duran 90 días)
+const CC_AN_MAX_JUGADORES = 100;
 const CC_AN_PASOS = ['instalaciones' => 'Abrieron el juego', 'guia_intro' => 'Guía: intro del capítulo', 'guia_clientes' => 'Guía: Clientes',
     'guia_evento' => 'Guía: elige el evento', 'guia_auto' => 'Guía: lo mejor (auto)', 'guia_aire' => 'Guía: al aire', 'guia_elegir' => 'Guía: imprevisto',
     'guia_terminar' => 'Guía: terminar', 'guia_resultado' => 'Guía: resultado', 'guia_fin' => 'Guía completa', 'primer_evento' => 'Primer evento terminado',
@@ -19,7 +21,7 @@ const CC_AN_PASOS = ['instalaciones' => 'Abrieron el juego', 'guia_intro' => 'Gu
 
 function cc_an_listo(): bool { return class_exists(Analitica::class) && Control::tablas('eventos', 'analitica_dia', 'analitica_cohortes', 'analitica_embudo'); }
 
-/** Filtros válidos de la dirección: plataforma, país y tipo de cohorte. */
+/** Filtros válidos de la dirección: plataforma, país, tipo de cohorte y período del tiempo jugado. */
 function cc_an_filtros(array $seg): array
 {
     $p = cc_get('plataforma');
@@ -29,6 +31,7 @@ function cc_an_filtros(array $seg): array
         'plataforma' => isset(CC_AN_PLATAFORMAS[$p]) ? $p : '*',
         'pais' => $c === '--' || preg_match('/^[A-Z]{2}$/', $c) ? $c : '*',
         'cohorte' => $tipo,
+        'dias' => isset(CC_AN_PERIODOS[cc_get('dias')]) ? (int) cc_get('dias') : CC_AN_DIAS,
     ];
 }
 
@@ -45,6 +48,42 @@ function cc_an_celda(?int $n, int $tamano, string $k): string
     $meta = Analitica::METAS[$k];
     $tipo = $r >= $meta ? 'ok' : ($r >= $meta / 2 ? 'aviso' : 'mal');
     return '<span class="chip chip-' . $tipo . '" data-ret="' . $k . '" data-nivel="' . $tipo . '" title="' . e($n . ' de ' . $tamano . ' · meta ' . cc_an_pct($meta, 0)) . '">' . e(cc_an_pct($r)) . '</span>';
+}
+
+/** Tiempo jugado en palabras: "1 h 09 min", "14 min", "< 1 min". */
+function cc_an_tiempo(int $s): string
+{
+    if ($s <= 0) return '—';
+    if ($s < 60) return '< 1 min';
+    $m = intdiv($s, 60);
+    return $m < 60 ? $m . ' min' : cc_num(intdiv($m, 60)) . ' h ' . str_pad((string) ($m % 60), 2, '0', STR_PAD_LEFT) . ' min';
+}
+
+/** "Cuánto jugó cada uno": resumen por dónde entran (Google Play, iPhone, web) y una fila por jugador. */
+function cc_an_jugadores(array $f, string $hoy): string
+{
+    $todos = Analitica::jugadores(Analitica::mover($hoy, -($f['dias'] - 1)), $hoy, $f['plataforma'], $f['pais']);
+    $juegan = array_values(array_filter($todos, fn($x) => $x['segundos'] > 0));
+    $solo = count($todos) - count($juegan);
+    $res = [];
+    foreach (['android', 'ios', 'web'] as $p) if ($f['plataforma'] === '*' || $f['plataforma'] === $p) $res[$p] = ['n' => 0, 's' => 0];
+    foreach ($juegan as $x) foreach ($x['plataformas'] as $p => $s) if ($s > 0) { $res[$p]['n'] = ($res[$p]['n'] ?? 0) + 1; $res[$p]['s'] = ($res[$p]['s'] ?? 0) + $s; }
+    $nom = fn(string $p) => e(['android' => 'Google Play', 'ios' => 'iPhone', 'web' => 'Web'][$p] ?? $p);   // cortos: caben en el celular
+    $h = '<section class="panel" id="panel-jugadores"><h2>Cuánto jugó cada uno (' . e(mb_strtolower(CC_AN_PERIODOS[$f['dias']])) . ')</h2>'
+        . cc_tabla(['Entran por', 'Jugadores', 'Tiempo total', 'Promedio por jugador'], array_map(fn($p, $v) => [
+            $nom($p), cc_num($v['n']), e(cc_an_tiempo($v['s'])), e(cc_an_tiempo($v['n'] > 0 ? intdiv($v['s'], $v['n']) : 0))], array_keys($res), $res), 'Sin datos.', 'tabla-entran-por')
+        . cc_tabla(['Jugador', 'Jugó', 'Entra por', 'Veces', 'Días', 'País', 'Última vez'], array_map(fn($x) => [
+            $x['jugador_id'] !== null
+                ? '<a href="' . e(cc_url(['t' => 'jugadores', 'id' => $x['jugador_id']])) . '"><b>' . e($x['nombre'] !== '' ? $x['nombre'] : 'N° ' . $x['jugador_id']) . '</b></a>' . ($x['alias'] !== '' ? '<br><span class="tenue">' . e($x['alias']) . '</span>' : '')
+                : 'Sin cuenta <span class="tenue">' . e(substr((string) $x['instalacion'], 0, 6)) . '</span>',
+            '<b>' . ($x['estimado'] ? '≈ ' : '') . e(cc_an_tiempo($x['segundos'])) . '</b>',
+            implode('<br>', array_map(fn($p, $s) => $nom($p) . (count($x['plataformas']) > 1 ? ' <span class="tenue">' . e(cc_an_tiempo($s)) . '</span>' : ''), array_keys($x['plataformas']), $x['plataformas'])),
+            cc_num($x['sesiones']), cc_num($x['dias']), e($x['paises'] ? implode(', ', $x['paises']) : '—'), e(cc_fecha($x['ultimo']))], array_slice($juegan, 0, CC_AN_MAX_JUGADORES)),
+            'Nadie jugó en este período con estos filtros.', 'tabla-tiempo-jugado');
+    return $h . '<p class="tenue">' . (count($juegan) > CC_AN_MAX_JUGADORES ? 'Se ven los ' . CC_AN_MAX_JUGADORES . ' que más jugaron de ' . cc_num(count($juegan)) . '. ' : '')
+        . ($solo > 0 ? '<span id="solo-abrieron" data-n="' . $solo . '">' . cc_num($solo) . ' más solo abrieron el juego y se fueron sin tiempo medido (muchos son robots).</span> ' : '')
+        . 'Cuenta el tiempo con el juego a la vista, hasta 4 horas por vez. «≈» es un mínimo: cerró la app de golpe y el tiempo exacto no llegó. «Sin cuenta» es un aparato que juega sin registrarse. '
+        . 'Quien juega en el navegador de un iPhone o un Android cuenta como Web. La app de iPhone se mide aparte desde la versión 67: antes salía como Web, y cada aparato se corrige solo cuando vuelve a abrir el juego.</p></section>';
 }
 
 function cc_t_analitica(): string
@@ -69,6 +108,7 @@ function cc_t_analitica(): string
         . '<label>Plataforma<select name="plataforma">' . cc_opciones(CC_AN_PLATAFORMAS, $f['plataforma']) . '</select></label>'
         . '<label>País<select name="pais">' . cc_opciones($paises, $f['pais']) . '</select></label>'
         . '<label>Cohortes por<select name="cohorte">' . cc_opciones(['instalacion' => 'Instalación', 'cuenta' => 'Creación de cuenta'], $f['cohorte']) . '</select></label>'
+        . '<label>Tiempo jugado<select name="dias">' . cc_opciones(CC_AN_PERIODOS, (string) $f['dias']) . '</select></label>'
         . '<div class="botones"><button class="btn" type="submit">Filtrar</button></div></form>';
     $h .= '<p class="tenue" id="analitica-ultima">' . ($ult ? 'Resúmenes calculados el ' . e(cc_fecha($ult['en'] ?? null)) . ' (' . (int) ($ult['dias'] ?? 0) . ' días, ' . e((string) ($ult['segundos'] ?? 0)) . ' s).' : '<b>Todavía no se calculan los resúmenes</b> (el cron corre server/bin/analitica.php cada hora).')
         . ' ' . cc_boton('analitica_recalcular', [], 'Recalcular ahora', 'btn btn-chico btn-sec') . '</p>';
@@ -89,6 +129,8 @@ function cc_t_analitica(): string
         . cc_tarjeta('Primer evento en ≤ 10 min', cc_an_pct(cc_an_div($a['primer_evento_10m'], $a['nuevas'])), 'de las instalaciones nuevas', 'kpi-rapido')
         . cc_tarjeta('Ingresos 30 días', cc_dinero($tot['ingresos']), 'ARPDAU 30 d: ' . ($tot['dau'] > 0 ? cc_dinero($tot['ingresos'] / $tot['dau']) : '—'), 'kpi-ingresos30')
         . '</div>';
+
+    $h .= cc_an_jugadores($f, $hoy);
 
     // Retención por cohorte
     $coh = Analitica::cohortes($f['cohorte'], Analitica::mover($hoy, -CC_AN_DIAS), $ayer, $f['plataforma'], $f['pais']);   // 30 cohortes completas
@@ -128,6 +170,14 @@ function cc_t_analitica(): string
         $h .= '</ul><p class="tenue">La guía solo sale en una partida nueva; quien ya tenía partida no pasa por ella.</p>';
     }
     $h .= '</section>';
+
+    // De dónde llegan: el QR de las transmisiones, los anuncios (?utm_source=) y las invitaciones (?ref=)
+    $nomF = ['' => 'Directo, tiendas o sin dato', 'invitacion' => 'Invitación de un amigo', 'qf_transmision' => 'QR de las transmisiones de QF', 'qf_historia' => 'Historias de redes de QF'];
+    $h .= '<section class="panel" id="panel-fuentes"><h2>De dónde llegan los jugadores (instalaciones de los últimos 30 días)</h2>'
+        . cc_tabla(['Origen', 'Instalaciones', 'Terminaron su primer evento', 'Volvieron otro día', 'Crearon cuenta'], array_map(fn($x) => [
+            e($nomF[$x['fuente']] ?? $x['fuente']), cc_num($x['instalaciones']), cc_num($x['primer_evento']), cc_num($x['volvieron']), cc_num($x['cuentas'])],
+            Analitica::fuentes($desde, $hoy, $f['plataforma'], $f['pais'])), 'Sin instalaciones nuevas en este período.', 'tabla-fuentes')
+        . '<p class="tenue">Para medir otro lugar, comparte el enlace con un nombre al final, por ejemplo juego.tukanec.com/?utm_source=tiktok. Si alguien escanea el QR y después instala la app, la app cuenta aparte.</p></section>';
 
     // "Tus primeros 7 días": avance por día de la ruta de novato (lib/novato.php)
     if (function_exists('cc_novato_panel')) $h .= cc_novato_panel($desde, $hoy);

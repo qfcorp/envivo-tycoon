@@ -200,7 +200,7 @@ Plan: `docs/REALISMO.md`. Investigación: `docs/EQUIPOS_REALES.md`. Datos y text
     - VIP 9–10: 5 eventos · −50 % · obras −30 % · $800 + 20 créditos + 4 cables + 4 baterías + todo el equipo al 100 %
     - Siguen: 1 oferta extra al día, +1 intento en Desafío y Duelos, +1 pase de Festival, asociación gratis, distintivo. Las reparaciones son instantáneas, así que "más rápido" se aplicó a las obras de la Sede oficial (servidor, al empezar la obra). Más eventos por día es solo modo historia (los intentos en línea no usan extensiones). Bono y obras: en el servidor.
     - La Tienda muestra la tabla "Con el Pase VIP (según tu nivel VIP)" en la tarjeta del Pase con tu fila marcada.
-  - **Combo completo con diamantes**: a un equipo canjeado con créditos (ej. Vizart Motor 3D AR Oro con fama 33) le falta algo que con dinero pide más fama (Zony HDK-3200, 45): cada pieza tiene precio en 💎 (su Edición Exclusiva si existe; si no, la pieza normal a 4 × raíz del precio, ej. HDK-3200 = 460 💎) y un botón "Canjear todo el combo (N 💎)" en el aviso de canje, en "Ya es tuyo" y en la preparación ("Les falta algo para funcionar"). Personal que con tu fama aún no aparece (ej. piloto de dron con fama < 10): contratar uno ya por 150 💎 (habilidad 2, junior); si ya aparece, "Contratar …" abre Personal con el rol elegido. Servidor: `POST /api/gastar` con `juego:<clave>` / `personal:<rol>` (`Monedero::gastarCombo`): solo piezas del combo (`CatalogoJuego::COMBOS`, generado de `Game.comboDe`) de un equipo de crédito que está en tu bodega, tope 4 por pieza / 2 por rol. Llega como entrega `equipo` (vuelve en partida nueva). En línea sigue la regla de fama de siempre (Festival y Copa revisan la fama pública).
+  - **Combo completo con diamantes**: a un equipo canjeado con créditos (ej. Arena Live Motor 3D AR Oro con fama 33) le falta algo que con dinero pide más fama (Zony HDK-3200, 45): cada pieza tiene precio en 💎 (su Edición Exclusiva si existe; si no, la pieza normal a 4 × raíz del precio, ej. HDK-3200 = 460 💎) y un botón "Canjear todo el combo (N 💎)" en el aviso de canje, en "Ya es tuyo" y en la preparación ("Les falta algo para funcionar"). Personal que con tu fama aún no aparece (ej. piloto de dron con fama < 10): contratar uno ya por 150 💎 (habilidad 2, junior); si ya aparece, "Contratar …" abre Personal con el rol elegido. Servidor: `POST /api/gastar` con `juego:<clave>` / `personal:<rol>` (`Monedero::gastarCombo`): solo piezas del combo (`CatalogoJuego::COMBOS`, generado de `Game.comboDe`) de un equipo de crédito que está en tu bodega, tope 4 por pieza / 2 por rol. Llega como entrega `equipo` (vuelve en partida nueva). En línea sigue la regla de fama de siempre (Festival y Copa revisan la fama pública).
   - Textos nuevos solo en español.
 - 2026-10-28: **historial de la partida en la nube** (rama `partidas-historial`). Por qué: la partida de Dimitry (fama 100) quedó pisada por el guardado de otro aparato (fama 9) y solo había los respaldos de cada noche.
   - Antes de cada guardado, en la misma transacción, la versión anterior se copia a `partidas_historial` (`src/migraciones/partidas_historial.sql`, se aplica sola). Motivo `tomar` si la pisó un guardado con "tomar" y `retroceso` si la nueva tiene menos fama o menos días.
@@ -326,7 +326,7 @@ Plan: `docs/REALISMO.md`. Investigación: `docs/EQUIPOS_REALES.md`. Datos y text
 - [ ] Contador (auditoría M1): ¿se factura al consumidor final cada venta de Google Play (`FACTURACION_GOOGLE=1`, hoy por defecto) aunque Google es quien cobra (merchant of record) y con el precio del catálogo, no el que cobró Google en cada país? ¿O `FACTURACION_GOOGLE=0` y facturar/declarar según los pagos que liquida Google? No se cambió nada hasta tener la respuesta.
 - [ ] Dimitry en el VPS: `sudo bash /var/www/envivo/server/deploy/actualizar.sh` (instala el respaldo y el cron que faltaban) y luego `sudo -u www-data env ENVIVO_CONFIG=/etc/envivo/config.env php /var/www/envivo/server/bin/google_pruebas.php`.
 - [ ] Dimitry: dirección de la empresa para [DIRECCIÓN] en los términos y la privacidad; revisión de abogado (`docs/LEGAL_REVISION.md`).
-- [ ] Dimitry: crear el servidor de Discord (`docs/DISCORD_CREAR_SERVIDOR.md`).
+- [ ] Dimitry: crear el servidor de Discord (`docs/DISCORD_RAPIDO.md`).
 - [ ] Dimitry: correo (Cloudflare Email Routing + Brevo, `docs/CORREO.md`).
 - [ ] Dimitry: claves push (`sudo php server/bin/push_claves.php --escribir`).
 - [ ] Dimitry: clave de facturación para el ERP (`FACTURACION_CLAVE`).
@@ -362,7 +362,7 @@ Plan: `docs/REALISMO.md`. Investigación: `docs/EQUIPOS_REALES.md`. Datos y text
 **Hecho (26-oct): "Varios eventos por día"** — rama `varios-eventos` (ver Bitácora del 26-oct). Falta que Dimitry lo pruebe en el celular.
 
 **Pendientes de Dimitry (no dependen de programar):**
-- Crear el Discord (`docs/DISCORD_CREAR_SERVIDOR.md`).
+- Crear el Discord (`docs/DISCORD_RAPIDO.md`).
 - Correo de soporte y SMTP (`docs/CORREO.md`).
 - PayPal Business y claves (`docs/PAYPAL.md`).
 - Marca en SENADI (`docs/MARCA_NOMBRE.md`).
@@ -511,3 +511,6 @@ Todo está en main y probado (servidor 106/0, 56 pruebas del juego).
   `segundos`, `horas24`, `vip_invitado`, `vip_invitador` en `invitaciones` (`invitar_creadores.sql`), ajuste `inv_vip_activa` (panel). Juego: ventana
   emergente una vez para los nuevos (día 2–60), promo en la tarjeta y en «Mis invitados», avance por amigo. Versión **`envivo-v59`**.
 - Próximo: lo que Dimitry encuentre al probar en el celular. Después, la traducción final (`node tools/pendientes_traduccion.js`) y la publicación.
+- 2026-12-20: Equipo de gráficos **Vizart** renombrado a **Arena Live** (marca propia) en todos los idiomas, catálogo del servidor y documentos (versión `envivo-v64`). Los ids internos (`gfx_vizart_ar`, `ex_graficos`) no cambian, así las partidas guardadas siguen igual.
+- 2026-12-24: **Cuánto jugó cada uno y plataforma iPhone** (versión `envivo-v67`): `Analitica::jugadores()`, tabla en Centro de Control → Analítica, plataforma `ios` (antes `web`). Pruebas: `pruebas_analitica.php`, `tests/test_analitica.js`.
+- 2026-12-24: **Discord en un solo comando** (`discord/instalar.sh` + `discord/conectar.js`): con solo el token arma el servidor, crea webhooks e invitación, llena `config.env`, conecta los comandos y los registra. Versión pequeña para arrancar (`--inicio`, 22 canales; `--completo` abre el resto). Pruebas: `node discord/test.js` (95 bien). Guía: `docs/DISCORD_RAPIDO.md`. Falta que Dimitry cree el servidor y el bot.

@@ -31,6 +31,8 @@ final class AnaliticaApi
         if (Limite::contar('analitica:ip:' . Http::ip(), Analitica::LIMITE_IP) || ($inst !== '' && Limite::contar('analitica:i:' . $inst, Analitica::LIMITE_INSTALACION))) {
             Http::error(429, 'Demasiados eventos seguidos. Espera un momento.', [], 'limite_intentos');
         }
+        // La app de iPhone se reconoce por su navegador (como api_es_ios), aunque el celular tenga guardado un juego viejo
+        if (str_contains((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 'TukanIOS')) $in['p'] = 'ios';
         $r = Analitica::recibir($in, $jugador, (string) ($_SERVER['HTTP_CF_IPCOUNTRY'] ?? ''));
         // Promo "Invita y gana VIP": el tiempo jugado llega en sesion_fin (nunca lanza)
         if ($jugador && is_array($in['e'] ?? null) && in_array('sesion_fin', array_map(fn($e) => is_array($e) ? ($e['n'] ?? null) : null, $in['e']), true)) Invitaciones::alJugar($jugador);

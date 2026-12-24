@@ -148,6 +148,41 @@ for (let i = 0; i < 4; i++) {
   ok(!s.contracts.some((c) => c.type === 'saga2_continental'), 'sin la fama pedida no llega la Final Continental');
 }
 
+// Imprevistos propios de la Final Continental: satélite, relatos cruzados, penales y la copa
+{
+  require('../js/temporadas.js');
+  ok(G.EVENT_TYPES.saga2_continental.escena === 'final', 'la Final Continental se dibuja en el estadio (no en una rueda de prensa)');
+  const PROPIOS = ['cont_satelite', 'cont_audios', 'cont_penales', 'cont_trofeo'];
+  ok(PROPIOS.every((k) => ['t', 'o0', 'o1', 'r0', 'r1', 'r2'].every((x) => !/^inc\./.test(G.tx('inc.' + k + '.' + x)))), 'los 4 imprevistos de la Final Continental tienen sus textos');
+  // Empieza n veces el evento `type` y cuenta los imprevistos propios; los resuelve con la opción `op` (o la que se pueda)
+  const correr = (type, n, op) => {
+    const r = { eventos: 0, conPropio: 0, vistos: new Set(), malos: 0 };
+    for (let i = 0; i < n; i++) {
+      const s = copia(s0); s.seed = (s.seed + i * 7919) >>> 0; s.rep = 90; s.money = 200000; s.contracts = []; s.currentEvent = null; s.saga2.cap = 3; s.saga2.pend = [];
+      const c = G.addContract(s, type, 1, { story: true, noRival: true });
+      const lo = G.suggestLoadout(s, c.id);
+      if (!G.startEvent(s, c.id, lo.staffIds, lo.equipIds).ok) continue;
+      r.eventos++;
+      const mios = s.currentEvent.incidents.filter((x) => PROPIOS.includes(x.key));
+      if (mios.length) r.conPropio++;
+      mios.forEach((x) => r.vistos.add(x.key));
+      for (let g = 0, inc; g < 12 && (inc = G.currentIncident(s)); g++) {
+        const libres = inc.choices.filter((x) => x.ok);
+        if (!G.resolveIncident(s, (libres[op] || libres[0]).i).ok) r.malos++;
+      }
+      if (s.currentEvent.incidents.some((x) => !x.done)) r.malos++;
+      G.finishEvent(s);
+      if (s.currentEvent) r.malos++;
+    }
+    return r;
+  };
+  const a = correr('saga2_continental', 80, 0), b = correr('saga2_continental', 80, 1), f = correr('final', 80, 0);
+  ok(a.eventos > 60 && a.conPropio >= a.eventos * 0.5 && a.conPropio < a.eventos, `salen seguido pero no siempre (${a.conPropio} de ${a.eventos} finales)`);
+  ok(PROPIOS.every((k) => a.vistos.has(k) || b.vistos.has(k)), 'salen los cuatro: ' + [...a.vistos].join(', '));
+  ok(a.malos === 0 && b.malos === 0, `todos se resuelven con cualquiera de las dos opciones y el evento termina (${a.malos}, ${b.malos})`);
+  ok(f.eventos > 60 && f.conPropio === 0, 'en una final normal no sale ninguno');
+}
+
 // Determinismo con la misma semilla
 {
   const a = jugar(1002, 45), b = jugar(1002, 45);

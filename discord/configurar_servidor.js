@@ -13,6 +13,7 @@
  * Uso:
  *   node configurar_servidor.js             configura el servidor
  *   node configurar_servidor.js --simular   muestra qué haría, sin conectarse a Discord (no necesita token)
+ *   node configurar_servidor.js --inicio    versión pequeña para arrancar (los canales de "inicio" en estructura.json)
  *   node configurar_servidor.js --ayuda
  *
  * Node 18 o más nuevo. Sin dependencias (usa fetch contra la API REST v10 de Discord).
@@ -25,6 +26,7 @@ const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ARGS = process.argv.slice(2);
 const argValor = (n) => { const i = ARGS.indexOf(n); return i >= 0 ? ARGS[i + 1] : undefined; };
 const SIMULAR = ARGS.includes('--simular');
+const INICIO = ARGS.includes('--inicio');
 const API_OFICIAL = 'https://discord.com/api/v10';
 
 // Permisos de Discord (bits). https://discord.com/developers/docs/topics/permissions
@@ -95,6 +97,7 @@ Configurador del Discord de EN VIVO Tycoon
 
   node configurar_servidor.js             Configura el servidor (crea lo que falta, actualiza lo que cambió).
   node configurar_servidor.js --simular   Muestra lo que haría, sin conectarse a Discord (no necesita token).
+  node configurar_servidor.js --inicio    Versión pequeña para arrancar. Después, sin --inicio, abre el resto.
 
 Necesita (en variables de entorno o en el archivo discord/.env):
   DISCORD_TOKEN=el token del bot "EN VIVO Bot"   (nunca lo subas a GitHub)
@@ -210,6 +213,8 @@ function leerEstructura(archivo) {
   }
   est._dir = path.dirname(path.resolve(archivo));
   const sj = est.servidores_del_juego || { lista: [] };
+  // conectar.js manda aquí los servidores que de verdad existen en el juego: [{"numero":1,"ciudad":"Quito"}, ...]
+  if (process.env.SERVIDORES_JUEGO) sj.lista = JSON.parse(process.env.SERVIDORES_JUEGO);
   // Roles: los de los servidores del juego van después de "Jugador verificado"
   const roles = [];
   for (const r of est.roles) {
@@ -228,12 +233,36 @@ function leerEstructura(archivo) {
       tema: plantilla(sj.plantilla_tema, s), permisos: { [`servidor-${s.numero}`]: { permitir: ['VIEW_CHANNEL'] } } });
   }
   for (const c of categorias) for (const ch of c.canales) {
-    if (ch.etiquetas_servidores_despues_de !== undefined && sj.plantilla_etiqueta) {
+    // Discord permite 20 etiquetas por foro: con muchos servidores no caben y se dejan fuera
+    if (ch.etiquetas_servidores_despues_de !== undefined && sj.plantilla_etiqueta && ch.etiquetas.length + sj.lista.length <= 20) {
       const extra = sj.lista.map((s) => ({ nombre: plantilla(sj.plantilla_etiqueta, s), emoji: '🏙️' }));
       ch.etiquetas = [...ch.etiquetas.slice(0, ch.etiquetas_servidores_despues_de), ...extra, ...ch.etiquetas.slice(ch.etiquetas_servidores_despues_de)];
     }
   }
-  return { ...est, rolesFinal: roles, categoriasFinal: categorias };
+  const completo = { ...est, rolesFinal: roles, categoriasFinal: categorias };
+  return INICIO ? soloInicio(completo) : completo;
+}
+
+/** --inicio: deja solo los canales de est.inicio y quita lo que dependa de los demás (roles, opciones y mensajes). */
+function soloInicio(est) {
+  const ini = est.inicio;
+  if (!ini) throw new Error('estructura.json no tiene la parte "inicio"');
+  const todos = new Set(est.categoriasFinal.flatMap((c) => c.canales.map((x) => x.clave)));
+  for (const k of ini.canales) if (!todos.has(k)) throw new Error(`inicio: el canal "${k}" no existe en estructura.json`);
+  const canales = new Set(ini.canales);
+  const fuera = new Set(ini.roles_fuera || []);
+  const opciones = (lista) => lista.map((o) => ({ ...o, roles: (o.roles || []).filter((k) => !fuera.has(k)), canales: (o.canales || []).filter((k) => canales.has(k)) }))
+    .filter((o) => o.roles.length || o.canales.length);
+  return {
+    ...est,
+    rolesFinal: est.rolesFinal.filter((r) => !fuera.has(r.clave)),
+    categoriasFinal: est.categoriasFinal.map((c) => ({ ...c, canales: c.canales.filter((x) => canales.has(x.clave)) })).filter((c) => c.canales.length),
+    onboarding: est.onboarding && { ...est.onboarding, canales_por_defecto: est.onboarding.canales_por_defecto.filter((k) => canales.has(k)),
+      preguntas: est.onboarding.preguntas.map((q) => ({ ...q, opciones: opciones(q.opciones) })) },
+    automod: est.automod.map((r) => ({ ...r, exentos_canales: (r.exentos_canales || []).filter((k) => canales.has(k)) })),
+    mensajes: est.mensajes.filter((m) => canales.has(m.canal) && !fuera.has(m.idioma)),
+    enLugarDe: ini.en_lugar_de || {},
+  };
 }
 
 function correoSoporte(est, idioma) {
@@ -246,12 +275,12 @@ function construirMensaje(est, def, ids) {
   const ruta = path.resolve(est._dir, def.archivo);
   let md = fs.readFileSync(ruta, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n').trim();
   const faltan = [];
-  const lista = est.servidores_del_juego.lista.map((s) => `• ${ids.canales[`servidor-${s.numero}`] ? `<#${ids.canales[`servidor-${s.numero}`]}>` : plantilla(est.servidores_del_juego.plantilla_canal, s)} — ${plantilla(est.servidores_del_juego.plantilla_rol, s)}`).join('\n');
+  const lista = est.servidores_del_juego.lista.map((s) => `• ${ids.canales[`servidor-${s.numero}`] ? `<#${ids.canales[`servidor-${s.numero}`]}> — ` : ''}${plantilla(est.servidores_del_juego.plantilla_rol, s)}`).join('\n');
   md = md.replace(/\{(#|@&)([\w.-]+)\}|\{(WEB|CORREO|SERVIDORES)\}/g, (m, tipo, clave, fija) => {
     if (fija === 'WEB') return est.juego.web;
     if (fija === 'CORREO') return correoSoporte(est, def.idioma);
     if (fija === 'SERVIDORES') return lista;
-    const id = tipo === '#' ? ids.canales[clave] : ids.roles[clave];
+    const id = tipo === '#' ? ids.canales[est.enLugarDe?.[clave]?.[def.idioma] || clave] : ids.roles[clave];
     if (!id) { faltan.push(m); return m; }
     return tipo === '#' ? `<#${id}>` : `<@&${id}>`;
   });
@@ -408,7 +437,9 @@ class Configurador {
   guardarEstado() {
     if (SIMULAR || !this.archivoEstado) return;
     const datos = { _leeme: 'IDs de lo que creó configurar_servidor.js. No tiene secretos. Si lo borras, el script encuentra todo por nombre.',
-      guild_id: this.g, actualizado: new Date().toISOString(), ...this.ids };
+      guild_id: this.g, modo: INICIO ? 'inicio' : 'completo', actualizado: new Date().toISOString(), avisos: this.avisos };
+    // Los IDs de lo que no está en esta versión del diseño se conservan
+    for (const k of Object.keys(this.ids)) datos[k] = { ...(this.estado?.[k] || {}), ...this.ids[k] };
     fs.writeFileSync(this.archivoEstado, JSON.stringify(datos, null, 2));
   }
 
@@ -425,8 +456,8 @@ class Configurador {
     log(`   Bot: ${this.yo.username} · Servidor: ${this.guild.name}${this.esComunidad ? ' · Comunidad: activada' : ''}`);
     if (!esAdmin) {
       throw new Error('El bot no tiene el permiso "Administrador" en este servidor. Para la configuración inicial lo necesita '
-        + '(debe crear roles de moderación y permisos de canales). Invítalo otra vez con el enlace de docs/DISCORD.md (paso 2) '
-        + 'o dale Administrador a su rol en Ajustes del servidor → Roles.');
+        + '(debe crear roles de moderación y permisos de canales). Enciéndelo en Discord: nombre del servidor → Ajustes del servidor → '
+        + 'Roles → EN VIVO Bot → Permisos → Administrador → Guardar. Corre otra vez el comando y al terminar apágalo.');
     }
     await this.asegurarRoles();
     await this.asegurarCategorias();

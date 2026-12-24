@@ -63,7 +63,7 @@ del juego (si no: 403 `cabecera_requerida`). La sesión es opcional (`Sesiones::
 8. `comprarPlay()` con `r.ok`: `AN('compra_aprobada', { producto: id, canal: 'google_play' });`
 9. `conectar()` al volver del pago (`?compra=ok`): `AN('compra_aprobada', { canal: 'web_plux' });` (el producto lo completa `analitica.js` con el último `compra_iniciada`)
 
-`app_abierta` (origen web/android, idioma, versión = número del caché del service worker, `primera`), `sesion_fin`
+`app_abierta` (origen web/android/ios, idioma, versión = número del caché del service worker, `primera`), `sesion_fin`
 (`duracion_s` visible acumulada) y `tutorial_paso` (`paso`, `n`; los pasos que duraron menos que la revisión de 400 ms
 salen con `inferido: true`; `saltada` si se cerró la guía antes del final) los manda `analitica.js` solo.
 
@@ -128,7 +128,7 @@ Un reintento con la misma clave no se cuenta dos veces (índice único instalaci
 
 ## Definiciones (resúmenes)
 
-Segmento = plataforma (`web` / `android`) y país de la **primera vez** que se vio la instalación; `*` = todos,
+Segmento = plataforma (`web` / `android` = Google Play / `ios` = app de iPhone, reconocida por `TukanIOS` u `?origen=ios`; hasta la v66 el iPhone salía como `web` y cada aparato se corrige al volver a abrir) y país de la **primera vez** que se vio la instalación; `*` = todos,
 `--` = desconocido. Todo se calcula para los 4 cortes (total, por plataforma, por país, plataforma + país).
 
 | Número | Definición |
@@ -141,6 +141,7 @@ Segmento = plataforma (`web` / `android`) y país de la **primera vez** que se v
 | Primer evento en 10 min | Instalaciones nuevas con `evento_terminado` en los primeros 600 s desde su primer evento |
 | Pagadores / compras / ingresos | Tabla `compras` con `estado = 'pagado'` y `pagado_en` ese día (`total`, con IVA; las revertidas no cuentan). Segmento de la instalación del jugador; sin instalación: plataforma por el canal |
 | Conversión | pagadores / DAU · ARPDAU = ingresos / DAU · ARPPU = ingresos / pagadores |
+| Cuánto jugó cada uno | `Analitica::jugadores()`: por cuenta (todos sus aparatos) o por instalación sin cuenta; suma del `sesion_fin` más largo de cada sesión (tope 4 h; si no llegó, entre el primer y el último evento, marcado «≈»), con el tiempo por plataforma. Sale de los eventos: últimos 90 días |
 | Sesión media | De cada sesión, su `sesion_fin` más largo (tope 4 h); promedio de las sesiones medidas del día |
 
 El cron rehace los últimos 35 días cada noche (las cohortes ganan su D30) y hoy + ayer cada hora. En el panel,
@@ -151,3 +152,6 @@ El cron rehace los últimos 35 días cada noche (las cohortes ganan su D30) y ho
 - `php server/tests/pruebas_analitica.php` (85 casos; también en `correr.sh` 3e).
 - `node tests/test_analitica.js` (34 casos; Playwright).
 - Las demás pruebas del juego no ven la analítica: con `navigator.webdriver` está apagada salvo `window.__ENVIVO_ANALITICA = true`.
+
+## De dónde llegan los jugadores (`fuente`)
+`app_abierta` lleva `fuente` cuando el juego se abre con `?utm_source=` (minúsculas, solo `a-z 0-9 _ . -`, 40 letras) o `invitacion` si llega con `?ref=`. `Analitica::fuentes($desde, $hasta, $plat, $pais)` agrupa las instalaciones nuevas por la fuente de su PRIMERA apertura; sale en Centro de Control → Analítica → «De dónde llegan los jugadores». No necesita migración.

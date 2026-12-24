@@ -1503,8 +1503,8 @@
   },
   {
     "key": "gfx_vizart_ar",
-    "nombre": "Vizart Motor 3D + realidad aumentada",
-    "marca_parodia": "Vizart",
+    "nombre": "Arena Live Motor 3D + realidad aumentada",
+    "marca_parodia": "Arena Live",
     "categoria": "graphics",
     "subtipo": "cg_ar",
     "calidad": 6,
