@@ -1929,7 +1929,7 @@
     const req = out.filter((p) => !p.opcional);
     const cubiertas = req.filter((p) => p.asignado).length;
     const camaras = ready.map((r) => ({ equipId: r.e.id, tipo: r.e.type, nombre: equipName(r.e), clase: r.clase, cuerpo: CUERPO[r.clase] || 'mano',
-      alcance: alcanceDe(r), lente: r.lens ? r.lens.type : null, needs: r.needs, q: r.effQ, en: (out.find((o) => o.equipId === r.e.id) || {}).key || null }));
+      alcance: alcanceDe(r), lente: r.lens ? r.lens.type : null, lenteId: r.lens ? r.lens.id : null, needs: r.needs, q: r.effQ, en: (out.find((o) => o.equipId === r.e.id) || {}).key || null }));
     return {
       positions: out, cubiertas, total: req.length,
       ajusteMedio: req.length ? r2(req.reduce((a, p) => a + p.ajuste, 0) / req.length) : 0,
@@ -2042,6 +2042,63 @@
   function opcionesDependencia(req) {
     const d = DEPS[req];
     return d ? Object.keys(CATALOG).filter((k) => enTienda(k) && d.da(CATALOG[k])).sort() : [];
+  }
+  /* Piezas TUYAS (de la bodega, sin marcar) que hacen funcionar una cámara elegida que no se puede usar: su lente y, si
+     también le falta, la fibra (o el generador / el servidor de repeticiones). Prueba con el plan de verdad: primero la
+     de mejor calidad. Devuelve los ids que hay que agregar, o [] si con lo que tienes no alcanza (entonces hay que comprar).
+     No cambia nada del estado. */
+  const PIEZA_DE = {
+    sin_lente: (it, cam) => (cam.requiere || []).some((r) => LENTE_DE[r] && it.subtipo === LENTE_DE[r]),
+    sin_fibra: (it) => it.subtipo === 'cable_fibra_smpte',
+    sin_generador: (it) => it.subtipo === 'generador_diesel',
+  };
+  function piezasParaCamara(s, c, equipIds, staffIds, camId) {
+    const cam = (s.equip || []).find((e) => e.id === camId);
+    if (!c || !cam || !CATALOG[cam.type] || equipoOcupado(s, cam, c)) return [];
+    const ids = [...new Set(equipIds.concat(camId))], extra = [];
+    const bloqueos = () => cameraPlan(s, c, ids.concat(extra), staffIds).bloqueados;
+    let bl = bloqueos();
+    for (let n = 0; n < 4; n++) {
+      const b = bl.find((x) => x.equipId === camId);
+      if (!b) return extra;
+      const sirve = PIEZA_DE[b.motivo];
+      if (!sirve) return [];
+      const pieza = s.equip.filter((e) => CATALOG[e.type] && !ids.includes(e.id) && !extra.includes(e.id) && !equipoOcupado(s, e, c) && sirve(itemOf(e), itemOf(cam)))
+        .sort((x, y) => (itemOf(y).q * 100 + y.condition) - (itemOf(x).q * 100 + x.condition))[0];
+      if (!pieza) return [];
+      extra.push(pieza.id);
+      bl = bloqueos();
+    }
+    return bl.some((x) => x.equipId === camId) ? [] : extra;
+  }
+  /* Los lentes TUYOS que puede llevar una cámara elegida, para que el jugador escoja: uno por modelo (el de mejor estado),
+     del mejor al más simple. [{ type, id, ids (el lente y lo que haga falta: adaptador, soporte, fibra), q, condition }]
+     cambiar = true: la cámara ya lleva un lente y se buscan otros modelos que de verdad le quedarían puestos a ella. */
+  function opcionesLente(s, c, equipIds, staffIds, camId, cambiar) {
+    const cam = (s.equip || []).find((e) => e.id === camId), it = cam && CATALOG[cam.type];
+    const rq = it && !it.incluyeLente && (it.requiere || []).find((r) => LENTE_DE[r]);
+    if (!c || !rq || equipoOcupado(s, cam, c)) return [];
+    let ids = [...new Set(equipIds.concat(camId))];
+    const actual = cambiar ? (cameraPlan(s, c, ids, staffIds).camaras.find((x) => x.equipId === camId) || {}).lenteId : null;
+    if (cambiar && !actual) return [];
+    const tipoActual = actual ? s.equip.find((e) => e.id === actual).type : null;
+    ids = ids.filter((x) => x !== actual);
+    const libres = (f) => s.equip.filter((e) => CATALOG[e.type] && !ids.includes(e.id) && !equipoOcupado(s, e, c) && f(itemOf(e))).sort((a, b) => b.condition - a.condition);
+    const modelos = new Set(), out = [];
+    libres((x) => x.subtipo === LENTE_DE[rq] || (rq === 'lente_b4' && isSystem(it) && x.subtipo === 'lente_box')).forEach((e) => {
+      if (modelos.has(e.type) || e.type === tipoActual) return;
+      modelos.add(e.type);
+      const pone = [e.id];
+      if (itemOf(e).subtipo === 'lente_box') {
+        // Cada lente box usa su adaptador y su soporte: se suma uno de cada uno si queda libre
+        ['adaptador_lente_box', 'soporte_pesado'].forEach((sub) => { const x = libres((y) => y.subtipo === sub)[0]; if (x) pone.push(x.id); });
+      }
+      const con = ids.concat(pone), resto = piezasParaCamara(s, c, con, staffIds, camId);
+      const queda = cameraPlan(s, c, con.concat(resto), staffIds).camaras.find((x) => x.equipId === camId);
+      if (!queda || ((cambiar || itemOf(e).subtipo === 'lente_box') && queda.lenteId !== e.id)) return;
+      out.push({ type: e.type, id: e.id, ids: pone.concat(resto), quita: actual, q: itemOf(e).q, condition: e.condition });
+    });
+    return out.sort((a, b) => b.q - a.q || b.condition - a.condition);
   }
   function comboDe(type) {
     const equipos = new Set(), roles = new Set();
@@ -4155,7 +4212,7 @@
     // Personal internacional
     cursoIntl, cursoIntlCosto, puedeCursoIntl, darCursoIntl, searchStaffIntl, ayudaIntl, intlPersonalDisponible, isIntlExp, nuevoNombre: staffName, INTL_CREDITOS: D.INTL_CREDITOS,
     buy, buyConsumable, repair, sell, repairCost, sellPrice, nextDay, shopByCategory,
-    computeQuality, camGeo, suggestLoadout, estimarOferta, ofertaRecomendada, estrellasDe, lenteFaltante, dependencias, opcionesDependencia, comboDe, creditosJuego, COMBO_CREDITOS: D.COMBO_CREDITOS, camaraParaPerfil, startEvent, currentIncident, resolveIncident, finishEvent,
+    computeQuality, camGeo, suggestLoadout, estimarOferta, ofertaRecomendada, estrellasDe, lenteFaltante, dependencias, opcionesDependencia, piezasParaCamara, opcionesLente, comboDe, creditosJuego, COMBO_CREDITOS: D.COMBO_CREDITOS, camaraParaPerfil, startEvent, currentIncident, resolveIncident, finishEvent,
     empezarReto, resolverReto, // mini retos (js/retos.js)
     elegirOpcion, // imprevistos v2: la opción razonable (bot de pruebas y fantasma de los duelos)
     crewPlan, cameraPlan, validarColocacion, CAMARAS_REGLAS: CAMR, crewReq, requisitosInternacional, normRole, baseWage,

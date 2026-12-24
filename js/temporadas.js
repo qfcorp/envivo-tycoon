@@ -532,10 +532,11 @@
   imprevisto('evs_mariachi', { when: deTemp('dia_madre'), rol: 'sonidista', peso: 6, q: [3, -4, -8] });
   // Final Continental: la de la historia (Temporada 2, capítulo 10) y la de clubes de noviembre. Se ve en varios países a la vez.
   const enContinental = (s, ev) => ev.contract.type === 'saga2_continental' || deTemp('final_continental')(s, ev);
-  imprevisto('cont_satelite', { when: enContinental, rol: 'tecnico_transmision', peso: 9, q: [5, -2, -8] });
-  imprevisto('cont_audios', { when: enContinental, rol: 'sonidista', peso: 9, q: [5, -2, -7] });
-  imprevisto('cont_penales', { when: enContinental, rol: 'productor', peso: 9, q: [6, -2, -7] });
-  imprevisto('cont_trofeo', { when: enContinental, rol: 'director', peso: 9, q: [6, -2, -7] });
+  // peso alto: compiten con los mini retos y con los problemas reales, y en esta final deben salir seguido
+  imprevisto('cont_satelite', { when: enContinental, rol: 'tecnico_transmision', peso: 26, q: [5, -2, -8] });
+  imprevisto('cont_audios', { when: enContinental, rol: 'sonidista', peso: 26, q: [5, -2, -7] });
+  imprevisto('cont_penales', { when: enContinental, rol: 'productor', peso: 26, q: [6, -2, -7] });
+  imprevisto('cont_trofeo', { when: enContinental, rol: 'director', peso: 26, q: [6, -2, -7] });
   // Geometría de las cámaras de los eventos nuevos (logic.js geoEvento): estadio para el fútbol, escenario para los demás
   try {
     const DT = root.Datos || (typeof require === 'function' ? require('./datos.js') : null);

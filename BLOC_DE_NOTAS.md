@@ -1,9 +1,22 @@
-## Problemas de producciones reales (24 dic 2026) — envivo-v77
+## Problemas de producciones reales (24 dic 2026) — envivo-v81
 - Pedido de Dimitry: que no llevar algo (por ejemplo, comunicación) traiga problemas, con casos de producciones reales.
 - **Hecho:** 11 problemas nuevos que dependen de lo que llevas, radios portátiles baratas ($180) y el aviso «Lo que te falta llevar» en Preparar evento → Equipos. Tres se resuelven jugando (memorizar cámaras, cortar a tiempo y sostener la cámara). En los 10 idiomas. Casos y fuentes: `docs/PROBLEMAS_REALES.md`.
 - **Dificultad medida:** 400 partidas simuladas antes y después: la historia la terminan 93 % y 92,8 %; quiebra 6,5 % en las dos.
 - Prueba: `tests/test_problemas_reales.js`.
 - **Falta:** unirla e instalarla en el servidor (con el sí de Dimitry). Próxima tanda de casos: al final de `docs/PROBLEMAS_REALES.md`.
+
+## «Llevar lente» y elegir cuál (24 dic 2026) — envivo-v80
+- Pedido de Dimitry: «si es que tengo me debería poner ahí llevar lente y elegir qué lente en caso que sean de varias medidas».
+- **Hecho:** en «Cámaras que no se pueden usar» sale «Llevar lente»; si tienes varios modelos que le sirven, se escoge cuál. «Lentes de tus cámaras» permite cambiar el que se puso solo. El lente box lleva también su adaptador y su soporte.
+- Prueba: `tests/test_lente_auto.js`.
+- **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
+
+## El lente se pone solo o el juego dice cuál falta (24 dic 2026) — envivo-v77
+- Pedido de Dimitry: «si es que tengo me debería elegir automático o decirme qué falta».
+- **Hecho:** en la preparación, al marcar una cámara se marcan solos el lente y la fibra que ya tienes. Si no tienes, dice cuál le sirve, si los otros no encajan o si ya lo usa otra cámara, y ofrece comprarlo. Si le quitas el lente a mano, sale el botón «Ponérselo». En los 10 idiomas.
+- Prueba: `tests/test_lente_auto.js`.
+- **Instalada en el servidor** el 24 dic 2026.
+
 ## Renta tu estudio con tus equipos (24 dic 2026) — envivo-v76
 - Pedido de Dimitry: rentar nuestro propio estudio, con el equipo que se tiene, para que clientes filmen comerciales, podcasts y eso.
 - **Hecho:** 9 tipos de grabación, equipos elegidos solos (o dice qué falta y por qué), paquete básico o completo, equipos ocupados mientras graban, cobro al terminar. Se abre con el Estudio propio (23 entre personas y equipos). En los 10 idiomas. Detalle: `docs/RENTA_ESTUDIO.md`.
@@ -32,7 +45,8 @@
 - **Memoria:** el juego recuerda los últimos 14 imprevistos y evita repetirlos. En partidas simuladas, cable + micrófono + batería bajaron de 36 % a 9 % y los repetidos del evento anterior de 12 % a menos de 1 %.
 - La dificultad quedó como antes (`negPartida` en `js/logic.js`). En los primeros eventos y en Liga, Duelos y Festival no salen retos: el servidor repite esas jugadas.
 - 10 idiomas. Prueba: `tests/test_retos.js`. La analítica guarda qué reto se jugó y cómo salió (`m_reto_vivo`).
-- **Instalada en el servidor el 24 dic 2026.**
+- **Instalada en el servidor** el 24 dic 2026.
+
 ## Personal y bodega al doble (24 dic 2026) — envivo-v70
 - Pedido de Dimitry. El cupo de personal pasa de **18 a 36** para todos los jugadores (`maxStaff` en `js/logic.js`). La escuela de personal de la sede también da el doble: +2 cada 3 mejoras, tope +6 (`js/sede.js`), o sea **42** como máximo. Vale para las partidas ya empezadas, sin hacer nada.
 - **Bodega:** de **80 a 160** equipos (`maxEquip`); la bodega de la sede da +4 cada 3 mejoras, tope +24, o sea **184** como máximo. Lo comprado con diamantes sigue sin ocupar lugar.
