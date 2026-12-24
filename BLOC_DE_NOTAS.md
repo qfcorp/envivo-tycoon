@@ -4,7 +4,7 @@
 - **Dos avisos del instalador, ya corregidos en el código:** la regla de menciones (Discord lista una de fábrica que da 404: ahora se crea la nuestra) y las preguntas al entrar (máximo 12 opciones por pregunta; con 12 servidores se quita «Todavía no juego»). Pruebas: `node discord/test.js` (96 bien).
 - **Terminado el 24 dic 2026:** arreglo instalado en el servidor, instalador corrido otra vez sin avisos (regla de menciones y preguntas al entrar creadas), bot sin **Administrador** (solo **Gestionar roles**), canales `general` y `General` borrados y `/vincular` probado de verdad (dio «Jugador verificado» y «Servidor 5 · Loja»).
 - **Invitación para compartir (no vence):** https://discord.gg/GA8tMWHeYx
-- **Ojo:** el Discord de Dimitry quedó vinculado con la cuenta de prueba «google», que era la abierta en el navegador. Para cambiarla: `/desvincular` y vincular desde su cuenta.
+- **Cuenta vinculada:** el Discord de Dimitry quedó con su productora «dimitry F.» (Servidor 1 · Quito). `/desvincular` también probado: el bot quita y da roles sin ser Administrador.
 - **Falta:** verificación de reglas antes de escribir (`docs/DISCORD_CREAR_SERVIDOR.md`, Parte 6.2) y compartir la invitación.
 - Después: abrir todos los canales con `--completo` cuando haya unas 100 personas.
 
