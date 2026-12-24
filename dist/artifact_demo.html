@@ -43307,6 +43307,7 @@
     'res.ganancia_evento': 'ganancia del evento',
     'res.calidad_final': 'Calidad final',
     'res.pago_cliente': 'Pago del cliente',
+    'res.bono_camaras': 'Incluye {m} por tus cámaras extra ({n})',
     'res.sueldos': 'Sueldos del personal',
     'res.ganancia': 'Ganancia',
     'res.fama_ahora': '{delta} → ahora {n}',
@@ -45451,6 +45452,7 @@
 
     // Posiciones de cámara
     'pos.extra': 'Cámara extra {n}', 'pos.extra.ideal': 'Cualquier cámara en trípode',
+    'pos.libre': 'Tu cámara extra {n}', 'pos.libre.ideal': 'Cualquier cámara con quien la maneje',
     'pos.misa.fondo': 'Fija al fondo de la nave: plano general del altar', 'pos.misa.fondo.ideal': 'Cámara en trípode o PTZ',
     'pos.misa.ptz_lateral': 'Lateral para lectores y consagración', 'pos.misa.ptz_lateral.ideal': 'Cámara robótica PTZ',
     'pos.misa.coro': 'Coro y feligreses', 'pos.misa.coro.ideal': 'Cámara en trípode',
@@ -45754,6 +45756,7 @@
     'cam.r.corto_cancha': 'Lente corto: no llega a la cancha', 'cam.r.corto': 'Lente corto: no llega tan lejos',
     'cam.r.zoom_corto': 'Zoom corto: el plano queda lejano',
     'cam.r.principal_larga': 'Principal alta con lente largo', 'cam.r.ptz_reaccion': 'Robótica: no sigue las reacciones de cerca',
+    'cam.r.sin_cable': 'Sin cable: se mueve libre y nadie tropieza',
     'cam.r.inalambrica': 'Inalámbrica: llega a festejos y esquinas sin cable',
     'cam.r.dron_afuera': 'Dron al aire libre: apertura de lujo', 'cam.r.dron_adentro': 'Dron bajo techo: casi no puede volar',
     'cam.r.lenta_repe': 'Combo: súper lenta + repeticiones', 'cam.r.lenta_fuera': 'Súper lenta fuera de su sitio: se desperdicia',
@@ -45785,6 +45788,8 @@
     'msg.col.camara_repetida': '{item} está en dos posiciones a la vez.',
     'msg.col.imposible': '{item} no se puede poner en «{pos}».',
     'msg.col.operador': 'El operador elegido para {item} no puede manejarla (o ya maneja otra).',
+    'msg.col.transmisor': 'No te queda un transmisor inalámbrico para {item}. Lleva otro en Equipos o deja una cámara con cable.',
+    'msg.col.sin_tx': '{item} no se puede poner sin cable.',
     'msg.col.punto': '{item} no puede ir en {zona}.',
     'msg.col.grua_alto': 'La grúa no cabe en {zona}: necesita piso firme y espacio para el brazo.',
 
@@ -45805,16 +45810,18 @@
     'toma.mini_arco_izq': 'Detrás del arco izquierdo (minicámara)', 'toma.mini_arco_der': 'Detrás del arco derecho (minicámara)',
     'cam.n.contrario': 'Lado contrario: solo para repeticiones/VAR o bancos, no para el juego en vivo.',
     'cam.n.mini': 'Minicámara fija en la red (de acción o POV): no necesita operador y da el gol desde adentro del arco.',
+    'cam.n.libre': 'Cámara tuya, además de las que pide el evento: ponla donde quieras, lejos de las otras, para dar un ángulo nuevo.',
     'cam.n.comprar': 'No llevas una minicámara. Hay en la Bodega: {item}.',
     'cam.r.var': 'Contracampo + repeticiones: otro ángulo para el VAR y las jugadas dudosas',
     'cam.r.var_solo': 'Contracampo sin operador de repeticiones: se usa poco',
+    'cam.r.libre': 'Tus cámaras extra: más ángulos',
     'cam.r.bancos': 'Bancos y cambios: técnicos, cuarto árbitro y tablero de cambios',
     'cam.r.mini_arco': 'Minicámara en el arco: el gol desde la red',
     'cam.z.red': 'el arco (ahí solo va una minicámara)',
     'inc.toma_combo.t.gol': '⚽ ¡Gol! La minicámara en la red lo capta desde adentro del arco.',
     'cam.o.pilar': 'un pilar', 'cam.o.columna': 'una columna', 'cam.o.torre': 'la torre de sonido', 'cam.o.parlante': 'un parlante', 'cam.o.bancas': 'las bancas',
     // Qué falta en una toma clave (la lista de tomas del plano)
-    'cam.p.sin_cam': 'Falta una cámara', 'cam.p.lente': 'Acércate o usa lente largo', 'cam.p.tapada': 'Algo tapa la vista: muévela',
+    'cam.p.sin_cam': 'Falta una cámara', 'cam.p.repetida': 'Está pegada a otra cámara: aléjala para dar otro ángulo', 'cam.p.lente': 'Acércate o usa lente largo', 'cam.p.tapada': 'Algo tapa la vista: muévela',
     'cam.p.angulo': 'Desde ahí no se ve bien: ponla de frente a la toma', 'cam.p.cerca': 'Aléjala para que entre todo',
     'cam.p.eje': 'Pásala al lado de la principal', 'cam.p.operador': 'Nadie la maneja', 'cam.p.tipo': 'No es la cámara ideal: {ideal}',
     'cam.p.bajo': 'Súbela a una zona alta', 'cam.p.publico': 'Súbela a la torre o usa una de mano',
@@ -46371,8 +46378,8 @@
     'item.enc_liveyou_solo_pro.nombre': "LiveYou Solo PRO (bonding)", 'item.enc_liveyou_solo_pro.desc': "Bonding de 6 conexiones en 4K. Necesita suscripción mensual.",
     'item.enc_liveyou_lu900.nombre': "LiveYou LU900 (8 módems, 4 cámaras)", 'item.enc_liveyou_lu900.desc': "8 módems 5G y hasta 4 cámaras a la vez por celular. Calidad de canal de TV.",
     'item.router4g.nombre': "Hotspot 5G NetGir M7", 'item.router4g.desc': "Internet de respaldo por chip celular de otra operadora.",
-    'item.tx_hollyband_marte_4k.nombre': "Hollyband Marte 4K (video inalámbrico)", 'item.tx_hollyband_marte_4k.desc': "La cámara se mueve sin cable hasta 135 m. Retraso de 0,06 s.",
-    'item.tx_terradek_rayo_6.nombre': "Terradek Rayo 6 LT 750", 'item.tx_terradek_rayo_6.desc': "Video inalámbrico sin retraso (<1 ms) hasta 230 m. Para estabilizador corporal y cámara de ring.",
+    'item.tx_hollyband_marte_4k.nombre': "Hollyband Marte 4K (video inalámbrico)", 'item.tx_hollyband_marte_4k.desc': "La cámara se mueve sin cable hasta 135 m. Retraso de 0,06 s. Lleva uno por cámara y actívalo en Cámaras: toca la cámara y elige «Sin cable».",
+    'item.tx_terradek_rayo_6.nombre': "Terradek Rayo 6 LT 750", 'item.tx_terradek_rayo_6.desc': "Video inalámbrico sin retraso (<1 ms) hasta 230 m. Para estabilizador corporal y cámara de ring. Uno por cámara: actívalo en Cámaras con «Sin cable».",
     'item.fib_conversor_sdi_fibra.nombre': "Par de conversores SDI-fibra", 'item.fib_conversor_sdi_fibra.desc': "Lleva la señal SDI kilómetros por fibra: cámaras lejos del control.",
     'item.fib_cable_smpte_100m.nombre': "Cable híbrido de fibra SMPTE 100 m", 'item.fib_cable_smpte_100m.desc': "Lleva video, energía e intercom a la cámara de sistema. Si se pisa o se dobla, adiós cámara.",
     'item.ups.nombre': "APZ VoltGuard 1500 VA", 'item.ups.desc': "Unos 10-20 minutos para switcher y encoder si se va la luz.",
@@ -47190,6 +47197,7 @@
     grua:     fila([0.2, 0.1, 0.1, 0.2, 0.35, 0.4, 0.45, 0.5, 0.45, 0.5, 0.45, 0.3, 0.2, 0.6, 1, 0.8, 0.5]),
     pov:      fila([0.4, 0.5, 0.9, 0.7, 0.3, 0.3, 0.4, 0.3, 0.3, 0.7, 0.2, 0.2, 1, 0, 0.1, 0.1, 0.1]),
     movil:    fila([0.7, 1, 0.8, 1, 0.55, 0.5, 0.1, 0.5, 0.35, 0, 0.1, 0.1, 0.5, 0, 0, 0, 0]),
+    libre:    fila([0.8, 0.65, 0.65, 0.7, 0.9, 1, 1, 1, 1, 1, 1, 0.8, 0.65, 0, 0.9, 0, 0.8]),
     riel:     fila([0.25, 0.2, 0.2, 0.3, 0.45, 0.5, 0.4, 0.55, 0.5, 0.4, 0.45, 0.3, 0.3, 0.2, 0.6, 0.5, 1]),
   };
 
@@ -47204,6 +47212,8 @@
      (deportes): las cámaras de la toma principal y las cerradas deben quedar del mismo lado. */
   const AIRE = ['dron', 'aerea'];
   const DE_MANO = ['mano', 'bolsillo', 'mini', 'dron', 'aerea'];
+  // Zonas donde estorba o no llega un cable: entran las cámaras que se llevan en la mano y van sin cable (transmisor)
+  const SIN_CABLE = ['mano', 'bolsillo', 'cine'];
   const EN_ESCENA = ['mano', 'bolsillo', 'mini', 'ptz', 'cine', 'dron', 'aerea'];
   // Fútbol (28-oct, el dueño: "hay cómo poner las mini atrás del arco"): la red de cada arco. Ahí solo va una minicámara
   // (de acción o POV, fija y sin operador) o algo que vuela; `abre` = dentro de esta zona no cuenta el bloqueo de la cancha.
@@ -47224,14 +47234,14 @@
       boxeo: { centro: [180, 124], eje: 'h', libres: [[100, 236], [260, 236], [24, 124], [336, 124], [100, 18], [260, 18], [24, 236], [24, 18]], zonas: [
         { k: 'ring', t: 'bloqueo', r: [122, 66, 116, 116], deja: ['mini', 'dron', 'aerea'] },
         { k: 'mesa', t: 'bloqueo', r: [128, 190, 104, 9], deja: ['mini', 'dron', 'aerea'] },
-        { k: 'pasillo', t: 'bloqueo', s: [330, 22, 240, 70, 6], deja: DE_MANO },
+        { k: 'pasillo', t: 'bloqueo', inal: SIN_CABLE, s: [330, 22, 240, 70, 6], deja: DE_MANO },
         { k: 'tribuna', t: 'alto', r: [70, 4, 220, 30] }, { k: 'tribuna', t: 'alto', r: [70, 214, 220, 44] },
         { k: 'tribuna', t: 'alto', r: [4, 44, 54, 160] }, { k: 'tribuna', t: 'alto', r: [302, 44, 54, 160] }] },
       lucha: { centro: [180, 124], eje: 'h', libres: [[100, 236], [260, 236], [24, 124], [336, 124], [100, 18], [260, 18], [24, 236], [24, 18]], zonas: [
         { k: 'ring', t: 'bloqueo', r: [122, 66, 116, 116], deja: ['mini', 'dron', 'aerea'] },
         { k: 'mesa', t: 'bloqueo', r: [128, 190, 104, 9], deja: ['mini', 'dron', 'aerea'] },
         { k: 'escenario', t: 'bloqueo', r: [150, 4, 60, 22], deja: EN_ESCENA },
-        { k: 'pasillo', t: 'bloqueo', r: [172, 26, 16, 40], deja: DE_MANO },
+        { k: 'pasillo', t: 'bloqueo', inal: SIN_CABLE, r: [172, 26, 16, 40], deja: DE_MANO },
         { k: 'tribuna', t: 'alto', r: [70, 4, 78, 30] }, { k: 'tribuna', t: 'alto', r: [212, 4, 78, 30] }, { k: 'tribuna', t: 'alto', r: [70, 214, 220, 44] },
         { k: 'tribuna', t: 'alto', r: [4, 44, 54, 160] }, { k: 'tribuna', t: 'alto', r: [302, 44, 54, 160] }] },
       concierto: { centro: [180, 72], libres: [[140, 200], [220, 200], [60, 150], [300, 200], [40, 110], [320, 96]], zonas: [
@@ -47240,32 +47250,32 @@
         { k: 'foh', t: 'alto', r: [156, 180, 48, 32] }, { k: 'foh', t: 'obstaculo', o: 'torre', r: [160, 184, 40, 26] },
         { k: 'publico', t: 'gente', r: [14, 100, 332, 160] }] },
       misa: { centro: [180, 40], libres: [[100, 200], [260, 200], [100, 150], [266, 50], [96, 52]], zonas: [
-        { k: 'fuera', t: 'bloqueo', r: [0, 0, 84, 264], deja: ['dron'] }, { k: 'fuera', t: 'bloqueo', r: [276, 0, 84, 264], deja: ['dron'] },
+        { k: 'fuera', t: 'bloqueo', inal: SIN_CABLE, r: [0, 0, 84, 264], deja: ['dron'] }, { k: 'fuera', t: 'bloqueo', inal: SIN_CABLE, r: [276, 0, 84, 264], deja: ['dron'] },
         { k: 'presbiterio', t: 'bloqueo', r: [140, 8, 80, 40], deja: ['ptz', 'mini', 'dron'] },
-        { k: 'pasillo', t: 'bloqueo', r: [170, 66, 20, 168], deja: DE_MANO },
+        { k: 'pasillo', t: 'bloqueo', inal: SIN_CABLE, r: [170, 66, 20, 168], deja: DE_MANO },
         { k: 'coro', t: 'alto', r: [86, 236, 188, 20] },
         { k: 'pilar', t: 'obstaculo', o: 'pilar', c: [91, 112, 5] }, { k: 'pilar', t: 'obstaculo', o: 'pilar', c: [91, 172, 5] },
         { k: 'pilar', t: 'obstaculo', o: 'pilar', c: [269, 112, 5] }, { k: 'pilar', t: 'obstaculo', o: 'pilar', c: [269, 172, 5] }] },
       boda: { centro: [180, 54], libres: [[40, 230], [320, 240], [40, 60], [320, 140], [100, 246], [260, 246]], zonas: [
-        { k: 'novios', t: 'bloqueo', r: [158, 36, 44, 26], deja: ['mini', 'mano', 'bolsillo', 'dron', 'aerea'] },
-        { k: 'pasillo', t: 'bloqueo', r: [170, 66, 20, 186], deja: DE_MANO }] },
+        { k: 'novios', t: 'bloqueo', inal: SIN_CABLE, r: [158, 36, 44, 26], deja: ['mini', 'mano', 'bolsillo', 'dron', 'aerea'] },
+        { k: 'pasillo', t: 'bloqueo', inal: SIN_CABLE, r: [170, 66, 20, 186], deja: DE_MANO }] },
       graduacion: { centro: [180, 36], libres: [[40, 230], [320, 240], [40, 60], [320, 140], [100, 246], [260, 246]], zonas: [
         { k: 'escenario', t: 'bloqueo', r: [64, 8, 232, 52], deja: EN_ESCENA },
-        { k: 'pasillo', t: 'bloqueo', r: [172, 66, 16, 124], deja: DE_MANO }, { k: 'pasillo', t: 'bloqueo', r: [172, 218, 16, 38], deja: DE_MANO },
+        { k: 'pasillo', t: 'bloqueo', inal: SIN_CABLE, r: [172, 66, 16, 124], deja: DE_MANO }, { k: 'pasillo', t: 'bloqueo', inal: SIN_CABLE, r: [172, 218, 16, 38], deja: DE_MANO },
         { k: 'tarima', t: 'alto', r: [156, 192, 48, 24] },
         { k: 'columna', t: 'obstaculo', o: 'columna', c: [72, 112, 6] }, { k: 'columna', t: 'obstaculo', o: 'columna', c: [288, 112, 6] }] },
       prensa: { centro: [180, 30], libres: [[40, 230], [320, 240], [40, 60], [320, 140], [100, 246], [260, 246]], zonas: [
         { k: 'mesa', t: 'bloqueo', r: [100, 18, 160, 22], deja: ['mini', 'ptz'] },
-        { k: 'pasillo', t: 'bloqueo', r: [168, 66, 24, 120], deja: DE_MANO },
+        { k: 'pasillo', t: 'bloqueo', inal: SIN_CABLE, r: [168, 66, 24, 120], deja: DE_MANO },
         { k: 'tarima', t: 'alto', r: [96, 192, 168, 44] }] },
       marca: { centro: [180, 58], libres: [[300, 240], [60, 244], [300, 110], [20, 120], [110, 160]], zonas: [
         { k: 'escenario', t: 'bloqueo', r: [48, 8, 264, 88], deja: EN_ESCENA }] },
       autos: { centro: [180, 58], libres: [[300, 240], [60, 244], [300, 110], [20, 120], [110, 160]], zonas: [
         { k: 'auto', t: 'bloqueo', c: [180, 56, 30], deja: ['mini', 'dron', 'aerea'] },
         { k: 'escenario', t: 'bloqueo', r: [48, 8, 264, 88], deja: EN_ESCENA },
-        { k: 'pista', t: 'bloqueo', r: [316, 6, 38, 252], deja: AIRE }] },
+        { k: 'pista', t: 'bloqueo', inal: SIN_CABLE, r: [316, 6, 38, 252], deja: AIRE }] },
       calle: { centro: [154, 90], libres: [[60, 112], [250, 156], [300, 92], [40, 172], [200, 178]], zonas: [
-        { k: 'edificio', t: 'bloqueo', r: [6, 6, 348, 72], deja: ['dron'] }, { k: 'edificio', t: 'bloqueo', r: [6, 186, 348, 72], deja: ['dron'] }] },
+        { k: 'edificio', t: 'bloqueo', inal: SIN_CABLE, r: [6, 6, 348, 72], deja: ['dron'] }, { k: 'edificio', t: 'bloqueo', inal: SIN_CABLE, r: [6, 186, 348, 72], deja: ['dron'] }] },
     },
     // Lugar (dibujo) de cada evento y las marcas de piso de sus tomas
     eventos: {
@@ -47613,7 +47623,7 @@
     quality: {
       base: 25, cover: 25,       // plan de cámaras: hasta 25 puntos si cada posición tiene la cámara ideal y operador
       camPerQ: 3,              // calidad de las cámaras (calidad efectiva 1-6 × esto)
-      extraPos: 2, extraMax: 2,  // tomas extra (dron, súper lenta...) cubiertas
+      extraPos: 2, extraMax: 2, libreMax: 4,  // tomas extra (dron, súper lenta...) cubiertas
       dirSkill: 3, swPerQ: 1.1, noSwitcher: [6, 3],
       audioBase: 4, audioSkill: 2, consPerQ: 1.1, consOnly: 3, noConsole: [6, 3], micBase: 1, micPerQ: 1,
       streamBase: 6, streamSkill: 2, encoderBonus: 2, streamOnly: 3, noStream: [8, 4],
@@ -48846,6 +48856,12 @@
       out.push({ key: p[0], perfil: p[1], opcional: true, aMano: true, solo: p[2] || null,
         nombre: nk ? tx(nk) : p[0], ideal: nk && Object.prototype.hasOwnProperty.call(TEXTOS, nk + '.ideal') ? tx(nk + '.ideal') : '' });
     });
+    // Cámaras propias (24-dic, el dueño: "deberíamos poder poner más cámaras en el plan personal"): en cualquier evento,
+    // hasta `libreMax` cámaras más de las que pide, donde el jugador quiera. Solo en "Tu plan"; nunca son obligatorias.
+    for (let i = 1; i <= BALANCE.quality.libreMax; i++) {
+      out.push({ key: 'libre_' + i, perfil: 'libre', opcional: true, aMano: true, libre: true, solo: null,
+        nombre: tx('pos.libre', { n: i }), ideal: tx('pos.libre.ideal') });
+    }
     return out;
   }
 
@@ -48931,6 +48947,7 @@
     zoomCorto: [3, 5],      // por cada nivel de alcance que falta: [posición lejana, cerrada]
     principalLarga: 1,      // deporte: principal alta con lente largo
     ptzReaccion: 3,         // robótica (PTZ) para reacciones de cerca
+    sinCable: 1, sinCableMax: 2,  // cámara que el jugador puso sin cable (con un transmisor) en cualquier otra toma
     inalambrica: 1, inalambricaMax: 2, // cámara inalámbrica al hombro o en movimiento (deportes, ring, escenario)
     dronAfuera: 2, dronAdentro: 4,
     lentaRepe: 3,           // súper lenta en su sitio con operador de repeticiones
@@ -48945,7 +48962,7 @@
     // Cámara sin operador: una fija "dejada" en su sitio todavía da el plano; una de mano o una cerrada casi no sirve
     sinOp: { fija: 0.6, robotica: 0.6, pov: 0.6, tribuna: 0.45, otra: 0.25 },
     set: 3, sinGeneral: 5,  // abierta + cerrada + reacción · sin plano general (eventos de 2+ cámaras)
-    maxColocacion: 16,
+    maxColocacion: 20,
     topeGeo: 1.15,          // ajuste máximo con lo que suma el sitio (en alto, más cerca...)
     eje: 3, ejeMax: 6,      // cámaras libres: una cerrada del otro lado de la principal (cruza el eje)
     sitio: 3, sitioMax: 6,  // cámaras libres: una cámara en un sitio mejor que su marca sugerida (por cámara, por plan)
@@ -48953,6 +48970,9 @@
     // sin ellos), bancos y cambios, y minicámaras en la red (por cámara: +1, +1 con repeticiones, +1 en LigaPrima, final
     // e internacional; tope por plan)
     var: 3, varSolo: 1, bancos: 2, miniArco: 1, miniMax: 3,
+    // Cámaras propias ("Tu plan"): puntos de la 1.ª, 2.ª, 3.ª y 4.ª que da un ángulo nuevo (cada una suma menos), separación
+    // mínima con las demás cámaras (px del plano) y propina del cliente por cada una si el evento sale bien (4+ estrellas)
+    libre: [2, 2, 1, 1], libreSep: 26, librePago: 0.03,
   };
   // La posición clave de cada evento (la que cuenta la jugada o las reacciones que no se repiten): ahí va tu mejor camarógrafo
   const CLAVE = { barrial: 'cerrada', ligapro: 'cerrada', final: 'cerrada2', internacional_host: 'cerrada2', boxeo: 'cerrada', lucha_libre: 'hombro_izq',
@@ -49000,6 +49020,18 @@
   if (GEO) Object.keys(GEO.tipoToma).forEach((k) => GEO.tipoToma[k].forEach((p) => { TOMA_DE[p] = k; }));
   const geoCache = {};
   // La geometría de un evento: lugar (zonas), y por toma: marca sugerida (en % de la cuadrícula), objetivo (px) y tipo
+  // Marca sugerida de una cámara propia: el sitio permitido, con vista a la acción, más lejos de las demás marcas
+  function sitioLibre(lugar, marcas) {
+    const T = lugar.centro, ya = Object.keys(marcas).filter((k) => marcas[k].kind !== 'aereo').map((k) => aPx(marcas[k].nx, marcas[k].ny));
+    let mejor = null, md = -1;
+    for (let y = 10; y <= 90; y += 4) for (let x = 6; x <= 94; x += 4) {
+      const P = aPx(x, y);
+      if (lugar.zonas.some((z) => (['bloqueo', 'alto', 'gente'].includes(z.t) && dentro(z, P[0], P[1])) || (z.t === 'obstaculo' && (dentro(z, P[0], P[1]) || corta(z, P, T))))) continue;
+      const d = Math.min(...ya.map((q) => Math.hypot(q[0] - P[0], q[1] - P[1])), 90) - Math.hypot(P[0] - T[0], P[1] - T[1]) / 20;
+      if (d > md) { md = d; mejor = P; }
+    }
+    return mejor ? [mejor[0], mejor[1], T[0], T[1]] : null;
+  }
   function geoEvento(c) {
     if (!GEO || !c) return null;
     const ev = GEO.eventos[c.type] || GEO.eventos.misa;
@@ -49013,10 +49045,10 @@
     const marcas = {};
     pos.forEach((p, i) => {
       const t = EVENT_TYPES[c.type] || {};
-      let m = tabla[p.key];
+      let m = tabla[p.key] || (p.libre ? sitioLibre(lugar, marcas) : null);
       if (!m) { const l = libres.shift() || [20 + (i * 23) % 320, 252]; m = [l[0], l[1], lugar.centro[0], lugar.centro[1]]; }
       const [nx, ny] = aPct(m[0], m[1]);
-      const kind = p.perfil === 'aerea' || TOMA_DE[p.key] === 'aereo' ? 'aereo' : TOMA_DE[p.key] || (/^extra_/.test(p.key) ? 'general' : 'especial');
+      const kind = p.libre ? 'libre' : p.perfil === 'aerea' || TOMA_DE[p.key] === 'aereo' ? 'aereo' : TOMA_DE[p.key] || (/^extra_/.test(p.key) ? 'general' : 'especial');
       marcas[p.key] = { nx, ny, tx: m[2], ty: m[3], kind, eje: !!(lugar.eje && t.deporte && (kind === 'general' || kind === 'cerrado') && !/^(contraplano|arco_|baja_|robotica_arco|var$|bancos$|mini_)/.test(p.key)) };
     });
     geoCache[ck] = { lugar: ev.lugar, zonas: lugar.zonas, centro: lugar.centro, eje: lugar.eje || null, marcas };
@@ -49036,13 +49068,14 @@
     return false;
   }
   // ¿Puede ir una cámara con ese cuerpo en (x, y)%? null = sí; si no, [motivo, zona]
-  function puntoInvalido(g, cuerpo, x, y) {
+  // inal: la cámara va sin cable (con transmisor o porque ya transmite sola): entra donde un cable estorba o no llega
+  function puntoInvalido(g, cuerpo, x, y, inal) {
     const [px, py] = aPx(x, y);
     // Un hueco que abre el bloqueo para ciertos cuerpos (la red de un arco: solo minicámaras)
     if (g.zonas.some((z) => z.abre && dentro(z, px, py) && (z.deja || []).includes(cuerpo))) return null;
     for (const z of g.zonas) {
       if (!dentro(z, px, py)) continue;
-      if (z.t === 'bloqueo' && !(z.deja || []).includes(cuerpo)) return ['punto', z.k];
+      if (z.t === 'bloqueo' && !(z.deja || []).includes(cuerpo) && !(inal && (z.inal || []).includes(cuerpo))) return ['punto', z.k];
       if (z.t === 'alto' && cuerpo === 'grua') return ['grua_alto', z.k];
     }
     return null;
@@ -49063,14 +49096,15 @@
     let da = Math.abs(ang(P) - ang(N)) * 180 / Math.PI; if (da > 180) da = 360 - da;
     if (d < 4) da = 0;
     const TOL = { general: 35, cerrado: 45, reaccion: 80, especial: 60 }[m.kind] || 60;
-    term('cam.g.angulo', da <= TOL ? 1 : Math.max(0.4, 1 - (da - TOL) / 150));
+    if (m.kind !== 'libre') term('cam.g.angulo', da <= TOL ? 1 : Math.max(0.4, 1 - (da - TOL) / 150));
     // Algo en medio (pilar, torre de sonido, parlante): la mitad; entre el público de pie, una fija a ras del piso
     const tapa = (Q) => g.zonas.find((z) => z.t === 'obstaculo' && corta(z, Q, T)) || null;
     const tP = tapa(P), tN = tapa(N);
-    if (tP && !tN) { term('cam.g.tapada', 0.5, { que: { k: 'cam.o.' + tP.o } }); out.tapada = tP.o; }
+    if (tP && (!tN || m.kind === 'libre')) { term('cam.g.tapada', 0.5, { que: { k: 'cam.o.' + tP.o } }); out.tapada = tP.o; }
     const fijaPiso = ['tripode', 'cine', 'riel', 'grua'].includes(cuerpo);
     const gente = (Q) => fijaPiso && !alto(Q) && g.zonas.some((z) => z.t === 'gente' && dentro(z, Q[0], Q[1]));
     if (gente(P) && !gente(N)) { term('cam.g.publico', 0.85); out.publico = true; }
+    if (m.kind === 'libre') { out.r = 1; return out; }   // una cámara propia no tiene un sitio "correcto": cualquier ángulo despejado vale
     // En alto: el plano general gana; las reacciones (caras) pierden
     const ALTO = { general: 1.12, cerrado: 1.05, reaccion: 0.94, especial: 1 }[m.kind] || 1;
     const aP = out.alto ? ALTO : 1, aN = alto(N) ? ALTO : 1;
@@ -49107,12 +49141,16 @@
     return p.nombre;
   }
 
+  const transmiteSola = (r) => INALAMBRICA.includes(r.clase) || r.it.subtipo === 'camcorder_streaming';
+  const contarTx = (equip) => equip.filter((e) => itemOf(e).subtipo === 'tx_video').length;
+
   /* Colocación a mano: posición → cámara (y operador). Lo inválido se salta y queda el primer error. */
-  function leerColocacion(pos, ready, staff, col, g) {
+  function leerColocacion(pos, ready, staff, col, g, nTx) {
     const asg = new Map();
     let error = null;
     const fail = (m, p) => { if (!error) error = [m, p || null]; };
     const camUsada = new Set(), opUsado = new Set(), ptzUso = {};
+    let txUsados = 0;
     (Array.isArray(col) ? col : []).forEach((x, n) => {
       if (n >= CAMR.maxColocacion) return fail('formato');
       if (!x || typeof x !== 'object' || typeof x.p !== 'string' || !Number.isInteger(x.e)) return fail('formato');
@@ -49123,13 +49161,21 @@
       if (!r) return fail('camara', { id: x.e });
       if (camUsada.has(r)) return fail('camara_repetida', { item: equipName(r.e) });
       if (posicionImposible(p.perfil, r.clase) || (p.solo && !p.solo.includes(CUERPO[r.clase] || 'mano'))) return fail('imposible', { item: equipName(r.e), pos: p.nombre });
+      // Conexión (opcional): w 1 = sin cable, con uno de los transmisores que llevas; 0 = con cable; sin w, lo decide el juego
+      if (x.w !== undefined && x.w !== 0 && x.w !== 1) return fail('formato');
+      const propia = transmiteSola(r);
+      if (x.w === 1 && !propia) {
+        if (r.clase === 'aerea_cables') return fail('sin_tx', { item: equipName(r.e) });
+        if (txUsados >= (nTx || 0)) return fail('transmisor', { item: equipName(r.e) });
+        txUsados++;
+      }
       // Dónde está en el plano (opcional): x, y enteros de 0 a 100; sin ellos, en la marca sugerida de la toma
       let gx = null, gy = null;
       if (x.x !== undefined || x.y !== undefined) {
         if (!Number.isInteger(x.x) || !Number.isInteger(x.y) || x.x < 0 || x.x > 100 || x.y < 0 || x.y > 100 || !g) return fail('formato');
         const m = g.marcas[p.key];
         if (!(m && m.nx === x.x && m.ny === x.y)) {
-          const mal = puntoInvalido(g, CUERPO[r.clase] || 'mano', x.x, x.y);
+          const mal = puntoInvalido(g, CUERPO[r.clase] || 'mano', x.x, x.y, propia || x.w === 1);
           if (mal) return fail(mal[0], { item: equipName(r.e), zona: { k: 'cam.z.' + mal[1] } });
           gx = x.x; gy = x.y;
         }
@@ -49146,7 +49192,7 @@
         else { o = op.id; if (rol === 'camarografo') opUsado.add(op.id); else ptzUso[op.id] = (ptzUso[op.id] || 0) + 1; }
       }
       camUsada.add(r);
-      asg.set(p, { r, o, orden: pos.indexOf(p), x: gx, y: gy });
+      asg.set(p, { r, o, orden: pos.indexOf(p), x: gx, y: gy, w: propia ? undefined : x.w });
     });
     return { asg, error };
   }
@@ -49229,7 +49275,7 @@
     const t = EVENT_TYPES[c.type] || {};
     const manual = Array.isArray(col);
     const g = geoEvento(c);
-    const leido = manual ? leerColocacion(pos, ready, staff, col, g) : null;
+    const leido = manual ? leerColocacion(pos, ready, staff, col, g, contarTx(equip)) : null;
     const asg = manual ? leido.asg : colocarAuto(pos, ready, staff, legado);
     asignarOperadores(asg, staff);
     const usados = [];
@@ -49237,7 +49283,9 @@
     // transmisores de video vuelven inalámbrica una cámara al hombro (en el orden de las posiciones)
     const sup = (f) => equip.filter((e) => f(itemOf(e))).length;
     const S = { tripode: sup((it) => /^tripode/.test(it.subtipo)), gimbal: sup((it) => it.subtipo === 'gimbal'), steadicam: sup((it) => it.subtipo === 'steadicam'),
-      jib: sup((it) => it.subtipo === 'jib'), dolly: sup((it) => it.subtipo === 'dolly'), tx: sup((it) => it.subtipo === 'tx_video') };
+      jib: sup((it) => it.subtipo === 'jib'), dolly: sup((it) => it.subtipo === 'dolly'), tx: contarTx(equip) };
+    const txTotal = S.tx;
+    asg.forEach((a) => { if (a.w === 1) S.tx--; });   // primero, las que el jugador puso sin cable
     const repe = roleCount(staff, 'operador_repeticion') > 0;
     const cablero = roleCount(staff, 'cablero') > 0;
     const nec = GRANDE.includes(c.type) ? 2 : 1;
@@ -49253,8 +49301,8 @@
       const o = { key: p.key, nombre: p.nombre, ideal: p.ideal, perfil: p.perfil, opcional: p.opcional, toma: nombreToma(c, p, i),
         asignado: null, equipId: null, equipo: null, lente: null, q: 0, fit: 0, base: 0, ajuste: 0, mods: 0, operado: false, operador: null, razones: [],
         x: m ? m.nx : null, y: m ? m.ny : null, nx: m ? m.nx : null, ny: m ? m.ny : null, tx: m ? r2(m.tx * 100 / GW) : null, ty: m ? r2(m.ty * 100 / GH) : null,
-        kind: m ? m.kind : null, movida: false, geo: 1, lenteFalta: false, aMano: !!p.aMano,
-        nota: p.aMano ? tx(/^mini_/.test(p.key) ? 'cam.n.mini' : 'cam.n.contrario') : '' };
+        kind: m ? m.kind : null, movida: false, geo: 1, lenteFalta: false, aMano: !!p.aMano, libre: !!p.libre,
+        nota: p.libre ? tx('cam.n.libre') : p.aMano ? tx(/^mini_/.test(p.key) ? 'cam.n.mini' : 'cam.n.contrario') : '' };
       if (p.solo && p.solo.includes('mini') && !hayMini && miniTienda) Object.assign(o, { compra: miniTienda, compraTexto: tx('cam.n.comprar', { item: CATALOG[miniTienda].name }) });
       const a = asg.get(p);
       if (!a) return o;
@@ -49272,8 +49320,9 @@
       else if (supOk && p.perfil === 'grua' && S.jib > 0) { S.jib--; const d = subeA(0.85); if (d) add('cam.r.jib', d); }
       else if (supOk && p.perfil === 'riel' && S.dolly > 0) { S.dolly--; const d = subeA(0.85); if (d) add('cam.r.dolly', d); }
       const al = alcanceDe(r), cu = CUERPO[r.clase] || 'mano';
-      let inal = INALAMBRICA.includes(r.clase) || r.it.subtipo === 'camcorder_streaming';
-      if (!inal && S.tx > 0 && (cu === 'mano' || cu === 'cine') && ['hombro', 'gimbal', 'movil'].includes(p.perfil)) { S.tx--; inal = true; }
+      const propia = transmiteSola(r);
+      let inal = propia || a.w === 1;
+      if (!inal && a.w !== 0 && S.tx > 0 && (cu === 'mano' || cu === 'cine') && ['hombro', 'gimbal', 'movil'].includes(p.perfil)) { S.tx--; inal = true; }
       const op = a.op || null;
       if (op && r.needs !== 'piloto_dron' && esImportante(p, i)) {
         const pct = Math.round((op.skill + tierBonus(op) - 3) * CAMR.op);
@@ -49305,15 +49354,16 @@
       if (i === 0 && t.deporte && p.perfil === 'tribuna' && al >= 2 && a.operado) pts('cam.r.principal_larga', CAMR.principalLarga);
       if (cu === 'ptz' && esReaccion(p)) pts('cam.r.ptz_reaccion', -CAMR.ptzReaccion);
       if (inal && mueve && a.operado && ['hombro', 'gimbal', 'movil'].includes(p.perfil) && cu !== 'dron') pts('cam.r.inalambrica', CAMR.inalambrica);
+      else if (a.w === 1 && a.operado) pts('cam.r.sin_cable', CAMR.sinCable);
       if (p.perfil === 'aerea' && r.clase === 'dron') { if (c.outdoor) pts('cam.r.dron_afuera', CAMR.dronAfuera); else pts('cam.r.dron_adentro', -CAMR.dronAdentro); }
-      if (r.clase === 'lenta') { if (p.perfil !== 'lenta') pts('cam.r.lenta_fuera', -CAMR.lentaFuera); else if (repe && a.operado) pts('cam.r.lenta_repe', CAMR.lentaRepe); }
-      if (OSCURO.includes(c.type) && p.perfil !== 'pov' && p.perfil !== 'movil' && SENSOR_CHICO.includes(r.clase)) pts('cam.r.sensor_chico', -CAMR.sensorChico);
+      if (r.clase === 'lenta' && !p.libre) { if (p.perfil !== 'lenta') pts('cam.r.lenta_fuera', -CAMR.lentaFuera); else if (repe && a.operado) pts('cam.r.lenta_repe', CAMR.lentaRepe); }
+      if (OSCURO.includes(c.type) && !p.libre && p.perfil !== 'pov' && p.perfil !== 'movil' && SENSOR_CHICO.includes(r.clase)) pts('cam.r.sensor_chico', -CAMR.sensorChico);
       if (!a.operado && ['hombro', 'gimbal', 'movil'].includes(p.perfil) && r.needs) pts('cam.r.mano_sola', -CAMR.manoSola);
       if (a.operado && !inal && !cablero && (t.deporte || c.type === 'concierto') && p.perfil === 'hombro' && (cu === 'mano' || cu === 'cine')) pts('cam.r.cable', -CAMR.cable);
       if (isSystem(r.it)) sysCams++;
       usados.push(r.e.id); if (r.lens) usados.push(r.lens.id);
       return Object.assign(o, { asignado: r.e.type, equipId: r.e.id, equipo: equipName(r.e), lente: r.lens ? r.lens.type : null,
-        q: r.effQ, cond: r.cond, base: r2(base), fit: r2(fit), operado: a.operado, box: r.box, alcance: al, cuerpo: cu, inalambrica: inal,
+        q: r.effQ, cond: r.cond, base: r2(base), fit: r2(fit), operado: a.operado, box: r.box, alcance: al, cuerpo: cu, inalambrica: inal, propia, transmisor: inal && !propia, w: a.w,
         clase: r.clase, needs: r.needs, operador: op ? { id: op.id, name: nombrePersona(op), skill: op.skill, tier: op.tier || 'junior', owner: !!op.owner } : null,
         elegido: a.o, razones: R });
     });
@@ -49337,6 +49387,15 @@
       if (o.key === 'var' && o.operado) o.razones.push(repeOk ? { k: 'cam.r.var', pts: CAMR.var, p: null } : { k: 'cam.r.var_solo', pts: CAMR.varSolo, p: null });
       if (o.key === 'bancos' && o.operado) o.razones.push({ k: 'cam.r.bancos', pts: CAMR.bancos, p: null });
       if (/^mini_arco_/.test(o.key) && o.cuerpo === 'mini') o.razones.push({ k: 'cam.r.mini_arco', pts: CAMR.miniArco + (repeOk ? 1 : 0) + (GRANDE.includes(c.type) ? 1 : 0), p: null });
+    });
+    // Cámaras propias: suma cada una que alguien maneja, con vista despejada y en un ángulo nuevo (lejos de las demás)
+    let nLibres = 0;
+    out.forEach((o) => {
+      if (!o.libre || !o.asignado) return;
+      const P = aPx(o.x, o.y);
+      o.repetida = out.some((q) => q !== o && q.asignado && q.kind !== 'aereo' && q.x != null && (!q.libre || out.indexOf(q) < out.indexOf(o))
+        && Math.hypot(aPx(q.x, q.y)[0] - P[0], aPx(q.x, q.y)[1] - P[1]) < CAMR.libreSep);
+      if (o.operado && !o.repetida && sirve(o)) o.razones.push({ k: 'cam.r.libre', pts: CAMR.libre[nLibres++] || 0, p: null });
     });
     // Cámaras libres: en deportes, la principal y las cerradas del mismo lado de la cancha o del ring (si una cruza el
     // eje, la acción cambia de dirección al cortar entre ellas)
@@ -49372,6 +49431,7 @@
     out.forEach((o) => o.razones.forEach((x) => { if (typeof x.pts === 'number') suma(x.k, x.pts, o.key, x.texto); }));
     combos.forEach((cb) => {
       if (cb.k === 'cam.r.inalambrica') cb.pts = Math.min(cb.pts, CAMR.inalambricaMax);
+      if (cb.k === 'cam.r.sin_cable') cb.pts = Math.min(cb.pts, CAMR.sinCableMax);
       if (cb.k === 'cam.r.sensor_chico') cb.pts = Math.max(cb.pts, -CAMR.sensorMax);
       if (cb.k === 'cam.r.cable') cb.pts = Math.max(cb.pts, -CAMR.cableMax);
       if (cb.k === 'cam.g.eje') cb.pts = Math.max(cb.pts, -CAMR.ejeMax);
@@ -49392,22 +49452,22 @@
     // si no, lo primero que conviene arreglar
     out.forEach((o) => {
       const gk = (k) => o.razones.some((x) => x.k === k && x.pct < 0);
-      o.ok = !!(o.asignado && o.ajuste >= 0.6 && !o.lenteFalta && !o.ejeCruzado && !o.tapada);
-      o.pista = !o.asignado ? 'sin_cam' : !o.operado ? 'operador' : o.lenteFalta ? 'lente' : o.tapada ? 'tapada' : o.ejeCruzado ? 'eje'
+      o.ok = !!(o.asignado && o.ajuste >= 0.6 && !o.lenteFalta && !o.ejeCruzado && !o.tapada && !o.repetida && !(o.libre && !o.operado));
+      o.pista = !o.asignado ? 'sin_cam' : !o.operado ? 'operador' : o.lenteFalta ? 'lente' : o.tapada ? 'tapada' : o.repetida ? 'repetida' : o.ejeCruzado ? 'eje'
         : o.publico ? 'publico' : gk('cam.g.angulo') ? 'angulo' : gk('cam.g.cerca') ? 'cerca' : gk('cam.g.bajo') ? 'bajo' : o.fit < 0.6 ? 'tipo' : null;
       o.pistaTexto = o.pista ? tx('cam.p.' + o.pista, { ideal: o.ideal || '' }) : '';
     });
     const req = out.filter((p) => !p.opcional);
     const cubiertas = req.filter((p) => p.asignado).length;
     const camaras = ready.map((r) => ({ equipId: r.e.id, tipo: r.e.type, nombre: equipName(r.e), clase: r.clase, cuerpo: CUERPO[r.clase] || 'mano',
-      alcance: alcanceDe(r), lente: r.lens ? r.lens.type : null, lenteId: r.lens ? r.lens.id : null, needs: r.needs, q: r.effQ, en: (out.find((o) => o.equipId === r.e.id) || {}).key || null }));
+      alcance: alcanceDe(r), lente: r.lens ? r.lens.type : null, lenteId: r.lens ? r.lens.id : null, needs: r.needs, q: r.effQ, propia: transmiteSola(r), en: (out.find((o) => o.equipId === r.e.id) || {}).key || null }));
     return {
       positions: out, cubiertas, total: req.length,
       ajusteMedio: req.length ? r2(req.reduce((a, p) => a + p.ajuste, 0) / req.length) : 0,
       bloqueados: blocked, usados, sistema: sysCams, sinOperador: req.filter((p) => p.asignado && !p.operado).length,
       manual, error: leido && leido.error ? { motivo: leido.error[0], texto: tx('msg.col.' + leido.error[0], leido.error[1] || undefined) } : null,
-      combos, puntosCombos: combos.reduce((a, x) => a + x.pts, 0), camaras,
-      colocacion: out.filter((o) => o.asignado).map((o) => Object.assign({ p: o.key, e: o.equipId }, o.needs === 'piloto_dron' ? {} : { o: o.operador ? o.operador.id : 0 }, o.movida ? { x: o.x, y: o.y } : {})),
+      libres: nLibres, tx: { total: txTotal, usados: out.filter((o) => o.transmisor).length }, combos, puntosCombos: combos.reduce((a, x) => a + x.pts, 0), camaras,
+      colocacion: out.filter((o) => o.asignado).map((o) => Object.assign({ p: o.key, e: o.equipId }, o.needs === 'piloto_dron' ? {} : { o: o.operador ? o.operador.id : 0 }, o.movida ? { x: o.x, y: o.y } : {}, o.w !== undefined ? { w: o.w } : {})),
       tomasOk: req.filter((p) => p.ok).length, lugar: g ? g.lugar : null,
     };
   }
@@ -49429,7 +49489,7 @@
     const equip = equipOf(s, ids);
     const staff = staffIds ? staffOf(s, staffIds) : s.staff.slice();
     const { ready } = readyCams(equip, staff);
-    const { error } = leerColocacion(positionsFor(c), ready, staff, col, geoEvento(c));
+    const { error } = leerColocacion(positionsFor(c), ready, staff, col, geoEvento(c), contarTx(equip));
     return error ? mal(error[0], error[1]) : { ok: true };
   }
 
@@ -51263,7 +51323,10 @@
     const quality = clamp(ev.base + ev.deltas.reduce((a, b) => a + b, 0), 0, 100);
     const B = BALANCE.stars;
     const stars = quality >= B[0] ? 5 : quality >= B[1] ? 4 : quality >= B[2] ? 3 : quality >= B[3] ? 2 : 1;
-    const pay = Math.round(c.pay * payMult(c, stars, s));
+    // Cámaras propias en "Tu plan": si el evento sale bien, el cliente da una propina por cada ángulo de más
+    const nLibres = stars >= 4 && ev.cameraPlan ? clamp(ev.cameraPlan.libres || 0, 0, BALANCE.quality.libreMax) : 0;
+    const bonoCamaras = Math.round(c.pay * payMult(c, stars, s) * CAMR.librePago * nLibres);
+    const pay = Math.round(c.pay * payMult(c, stars, s)) + bonoCamaras;
     const repRaw = STARS_REP[stars] * (0.5 + c.diff * 0.15);
     // Cuanta más fama tienes, más cuesta seguir subiendo
     let repDelta = Math.round(repRaw > 0 ? repRaw * (1 - s.rep / 130) : repRaw);
@@ -51357,7 +51420,7 @@
     const title = tx('res.titulo', { icon: t.icon, evento: t.name, cliente: c.client });
     const result = {
       title, type: c.type,
-      quality, stars, pay, wages: ev.wages, net: pay - ev.wages - (ev.travelCost || 0) - transporte, repDelta, ups,
+      quality, stars, pay, bonoCamaras, camarasExtra: nLibres, wages: ev.wages, net: pay - ev.wages - (ev.travelCost || 0) - transporte, repDelta, ups,
       protegido, // la fama habría bajado, pero la protección de principiante la dejó igual (el resultado lo explica)
       protegidoQuedan: Math.max(0, BALANCE.learn.events - s.stats.events), // eventos que quedan con la protección
       // Movilización: { total, app, combustible, eleccion ('economico' | 'xl' | 'carga' | null), km, personas, bultos,
@@ -57593,6 +57656,18 @@
     'pe.ed.a_marca': 'Volver a la marca', 'pe.ed.lleno': 'Todas las tomas tienen cámara: toca una cámara del plano para moverla o cambiarla.',
     'pe.ed.elige': 'Primero toca una cámara (en el plano o abajo) y después el sitio.',
     'pe.ed.movida': 'Fuera de su marca', 'pe.ed.cubre': 'Cubre: {toma}', 'pe.ed.comprar': 'Comprar en la Bodega',
+    'pe.w.t': 'Conexión', 'pe.w.cable': 'Con cable', 'pe.w.sin': 'Sin cable', 'pe.w.corto': 'sin cable',
+    'pe.w.uso': 'Transmisores en uso: {a} de {t}. Cada cámara sin cable usa uno.',
+    'pe.w.propia': 'Esta cámara ya manda su imagen sin cable: no necesita transmisor.',
+    'pe.w.falta': 'Para ponerla sin cable, marca un transmisor de video inalámbrico en Equipos. Si no tienes, está en la Bodega.',
+    'pe.w.bodega': 'Ver transmisores en la Bodega', 'pe.w.sola': 'Ahí no llega el cable: la cámara usa un transmisor inalámbrico.',
+    'pe.w.caja': 'Transmisores inalámbricos: {a} de {t} en uso',
+    'pe.w.como': 'Toca una cámara del plano y elige «Sin cable». Sube la calidad y entra donde el cable no puede (en verde al elegirla).',
+    'pe.ex.t': 'Tus cámaras extra: {a} de {t}', 'pe.ex.da': '+{q} de calidad · +{p} % de pago',
+    'pe.ex.que': 'Lleva más cámaras de las que pide el evento: cada ángulo nuevo sube la calidad y, con 4 o 5 estrellas, el cliente te paga {p} % más.',
+    'pe.ex.pon': 'Tienes una cámara sin usar: tócala y luego toca el plano donde la quieras, lejos de las otras.',
+    'pe.ex.trae': 'Para sumar otra, marca una cámara más en Equipos y un camarógrafo más en Personal.',
+    'pe.ex.lleno': 'Ya tienes todas las cámaras extra que caben.',
     'pe.tk.t': 'Tomas clave', 'pe.tk.n': '{a} de {t} bien cubiertas', 'pe.tk.bien': 'Bien cubierta', 'pe.tk.extra': 'Extra',
     'pe.ley.marca': 'Marca sugerida', 'pe.ley.bloq': 'No se puede', 'pe.ley.alto': 'Zona alta', 'pe.v.alto': 'Alto', 'pe.v.no': 'No',
 
@@ -58006,6 +58081,12 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
 .pe-mal path{stroke:#ff3b3b;stroke-width:2.6;stroke-linecap:round}
 .pe-mal circle{fill:#ff3b3b;fill-opacity:.18;stroke:#ff3b3b;stroke-width:1}
 @media (prefers-reduced-motion:no-preference){.pe-mal{animation:peMal .9s ease-out forwards}@keyframes peMal{0%{opacity:1}70%{opacity:1}100%{opacity:0}}}
+.pe-ex{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:8px 10px 0;padding:8px 10px;border:1px dashed var(--line,#2a3242);border-radius:10px}
+.pe-ex b{font-size:14px;color:var(--text,#e9edf5)}
+.pe-ex small{flex:1 0 100%;font-size:13px;line-height:1.35;color:var(--muted,#8b95a8)}
+.pe-onda{fill:none;stroke:#5cc8ff;stroke-width:1.8;stroke-linecap:round}
+.pe-ex-v{margin-left:auto;font-weight:700;font-size:13px;color:#4cd98a}
+.pe-ex-si{border:1px solid rgba(76,217,138,.5)}
 .pe-tkh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:8px 10px 4px;border-top:1px solid var(--line,#2a3242)}
 .pe-tkh b{font:800 13px var(--f-head,"Barlow Condensed",sans-serif);letter-spacing:.5px;text-transform:uppercase;color:var(--muted,#8b95a8)}
 .pe-tkh span{font:600 11.5px var(--f-mono,"JetBrains Mono",monospace);color:var(--text,#e9edf5)}
@@ -58587,6 +58668,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     if (s.f === 'aerea') g += `<circle class="pe-aer" cx="${x}" cy="${y}" r="13"/><rect class="pe-dot" x="-6.4" y="-6.4" width="12.8" height="12.8" rx="2" transform="translate(${x} ${y}) rotate(45)"/>`;
     else if (s.f === 'robot') g += `<rect class="pe-dot" x="${x - 6.6}" y="${y - 6.6}" width="13.2" height="13.2" rx="2.5"/>`;
     else g += `<circle class="pe-dot" cx="${x}" cy="${y}" r="7.2"/>`;
+    if (p.asgName && s.f !== 'aerea' && p.raw && p.raw.inalambrica) g += `<path class="pe-onda" d="M${x - 12} ${y - 6}a13 13 0 0 0 0 12M${x - 16} ${y - 9}a19 19 0 0 0 0 18"/>`;
     g += `<text class="pe-num" x="${x}" y="${y + 0.3}">${p.n}</text>`;
     const pv = ed && ed.preview && !libre ? ed.preview[p.key] : null;
     if (pv) {
@@ -58622,24 +58704,25 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     if (z.s) { const [x1, y1, x2, y2, w] = z.s; return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke-width="${w * 2}" stroke-linecap="round" ${attrs.replace(/fill=/, 'data-f=')}/>`; }
     return '';
   }
-  function zonasSvg(geo, cuerpo, u) {
+  function zonasSvg(geo, cuerpo, u, inal) {
+    const sinCable = (z) => inal && (z.inal || []).includes(cuerpo) && !(z.deja || []).includes(cuerpo);
     if (!geo || !Array.isArray(geo.zonas)) return '';
     let g = '';
     const altas = geo.zonas.filter((z) => z.t === 'alto' && z.r);
     g += altas.map((z) => `${zonaForma(z, 'class="pe-zalto"')}${z.r[2] >= 60 && z.r[3] >= 26 ? `<text class="pe-zat" x="${z.r[0] + 3}" y="${z.r[1] + 8}">▲ ${esc(String(T('pe.v.alto')).toUpperCase())}</text>` : ''}`).join('');
     if (cuerpo) {
-      const malas = geo.zonas.filter((z) => (z.t === 'bloqueo' && !(z.deja || []).includes(cuerpo)) || (z.t === 'alto' && cuerpo === 'grua'));
+      const malas = geo.zonas.filter((z) => (z.t === 'bloqueo' && !(z.deja || []).includes(cuerpo) && !sinCable(z)) || (z.t === 'alto' && cuerpo === 'grua'));
       g += `<defs><pattern id="${u}x" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ff3b3b" fill-opacity=".08"/><path d="M0 0v6" stroke="#ff3b3b" stroke-opacity=".38" stroke-width="1.3"/></pattern></defs>`;
       g += malas.map((z) => (z.s ? zonaForma(z, `class="pe-zno-s"`) : zonaForma(z, `class="pe-zno" fill="url(#${u}x)"`))).join('');
       // Huecos que esa cámara sí puede usar dentro de un bloqueo (la red de cada arco para una minicámara): en verde
-      g += geo.zonas.filter((z) => z.abre && (z.deja || []).includes(cuerpo)).map((z) => zonaForma(z, 'class="pe-zsi"')).join('');
+      g += geo.zonas.filter((z) => sinCable(z) || (z.abre && (z.deja || []).includes(cuerpo))).map((z) => zonaForma(z, 'class="pe-zsi"')).join('');
     }
     return `<g class="pe-zonas" aria-hidden="true">${g}</g>`;
   }
 
   function cable(p, v) {
     const c = CONTROL[v]; const s = p.spot;
-    if (!c || s.f === 'aerea' || !p.asgName) return '';
+    if (!c || s.f === 'aerea' || !p.asgName || (p.raw && p.raw.inalambrica)) return '';
     const [x, y] = s.at;
     // recorrido tipo "manguera": baja/sube hasta la fila del control y luego va de lado
     const midY = Math.abs(y - c[1]) < 4 ? y : c[1];
@@ -58660,6 +58743,16 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     if (typeof x.pct === 'number' && x.pct) return `<span class="pe-v pct ${x.pct > 0 ? 'up' : 'dn'}">${x.pct > 0 ? '+' : '−'}${Math.abs(x.pct)}%</span>`;
     return '';
   };
+  // Cable o transmisor inalámbrico de la cámara de esa toma
+  function conexion(p, plan, o) {
+    const r = p.raw || {}, tx = plan && plan.tx;
+    if (o.tutorial || !tx || r.cuerpo === 'aerea' || r.cuerpo === 'dron') return '';
+    const t = `<div class="pe-ops-t">${esc(T('pe.w.t'))}</div>`;
+    if (r.propia) return `${t}<p class="pe-tip">${esc(T('pe.w.propia'))}</p>`;
+    if (!tx.total) return `${t}<p class="pe-tip">${esc(T('pe.w.falta'))}</p><button type="button" class="pe-buy" data-act="ir-bodega" data-k="wireless">${esc(T('pe.w.bodega'))}</button>`;
+    const b = (v, k) => `<button type="button" class="pe-op" data-pe-act="inal" data-k="${esc(p.key)}" data-id="${v}" aria-pressed="${!!r.inalambrica === !!v ? 'true' : 'false'}">${esc(T(k))}</button>`;
+    return `${t}<div class="pe-ops" role="group" aria-label="${esc(T('pe.w.t'))}">${b(0, 'pe.w.cable')}${b(1, 'pe.w.sin')}</div><p class="pe-tip">${esc(T('pe.w.uso', { a: tx.usados, t: tx.total }))}</p>`;
+  }
   function detalle(p, plan, o) {
     const r = p.raw || {};
     const toma = r.toma && r.toma !== p.nombre ? `<small>${esc(T('pe.ed.cubre', { toma: r.toma }))}</small>` : '';
@@ -58678,7 +58771,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       <button type="button" class="pe-op" data-pe-act="op" data-k="${esc(p.key)}" data-id="0" aria-pressed="${opId ? 'false' : 'true'}">${esc(T('pe.ed.nadie'))}</button></div>` : '';
     const marca = !o.tutorial && r.movida ? `<button type="button" class="pe-am" data-pe-act="marca" data-k="${esc(p.key)}">${esc(T('pe.ed.a_marca'))}</button>` : '';
     const quitar = o.tutorial ? '' : `<button type="button" class="pe-qt" data-pe-act="quitar" data-k="${esc(p.key)}">${esc(T('pe.ed.quitar'))}</button>`;
-    return `<div class="pe-dt" aria-live="polite">${head}${nota}<ul class="pe-rz">${base}${rz}</ul>${ops}${marca || quitar ? `<div class="pe-acc">${marca}${quitar}</div>` : ''}</div>`;
+    return `<div class="pe-dt" aria-live="polite">${head}${nota}<ul class="pe-rz">${base}${rz}</ul>${ops}${conexion(p, plan, o)}${marca || quitar ? `<div class="pe-acc">${marca}${quitar}</div>` : ''}</div>`;
   }
   /* Panel de la cámara elegida (justo debajo del plano): un botón por cada toma donde puede ir, la que más sube la calidad
      primero, y flechas para moverla poco a poco si ya está en el plano. Acciones: pos (la pone ahí), mover, cerrar. */
@@ -58728,6 +58821,19 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     return { top, tip, tray, det, cb, selC, rap: selC && !o.tutorial ? rapido(list, selC, o) : '' };
   }
 
+  // Tus cámaras extra: cuántas suman, qué dan y qué falta para poner otra
+  function misCams(plan, o) {
+    const l = plan && Array.isArray(plan.positions) ? plan.positions.filter((p) => p.libre) : [];
+    if (!l.length || o.tutorial) return '';
+    const tx = plan.tx || { total: 0 };
+    const cajaTx = tx.total ? `<div class="pe-ex pe-ex-tx${tx.usados ? ' pe-ex-si' : ''}"><b>${esc(T('pe.w.caja', { a: tx.usados, t: tx.total }))}</b><small>${esc(T('pe.w.como'))}</small></div>` : '';
+    const n = plan.libres || 0, R = G().CAMARAS_REGLAS || {};
+    const pts = (R.libre || []).slice(0, n).reduce((a, x) => a + x, 0), pct = Math.round((R.librePago || 0) * 100);
+    const libre = (plan.camaras || []).some((c) => !c.en);
+    const sub = n >= l.length ? T('pe.ex.lleno') : libre ? T('pe.ex.pon') : T('pe.ex.trae');
+    return `<div class="pe-ex${n ? ' pe-ex-si' : ''}"><b>${esc(T('pe.ex.t', { a: n, t: l.length }))}</b>${n ? `<span class="pe-ex-v">${esc(T('pe.ex.da', { q: pts, p: pct * n }))}</span>` : ''}<small>${esc(n ? sub : T('pe.ex.que', { p: pct }) + ' ' + sub)}</small></div>${cajaTx}`;
+  }
+
   function camaras(plan, tipoEvento, opts) {
     ensureCss(); bindTap();
     try {
@@ -58735,7 +58841,15 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       const t = tipoKey(tipoEvento || (plan && (plan.tipo || plan.type)));
       const v = lugar(t), vr = variante(t, v);
       // Las tomas a mano (fútbol: contracampo VAR, bancos, minicámaras en la red) sin cámara solo se ven al armar el plan
-      const list = posList(plan, t).filter((p) => o.editable || !(p.raw && p.raw.aMano && (p.asg == null || p.asg === false || p.asg === '')));
+      // y de tus cámaras extra vacías, solo la siguiente
+      let sigLibre = false;
+      const list = posList(plan, t).filter((p) => {
+        if (!(p.raw && p.raw.aMano && (p.asg == null || p.asg === false || p.asg === ''))) return true;
+        if (!o.editable) return false;
+        if (!p.raw.libre) return true;
+        if (sigLibre || o.tutorial) return false;
+        sigLibre = true; return true;
+      });
       // Con el id del equipo se usa el nombre que el jugador ve en su bodega (p. ej. "Cámara de Don Ramiro")
       list.forEach((p) => {
         let n = '';
@@ -58750,11 +58864,13 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       const ed = editando ? Object.assign({}, o, { libre }) : null;
       const parts = o.editable ? editor(list, plan, ed || o) : null;
       const cuerpo = libre && parts && parts.selC ? parts.selC.cuerpo : null;
+      // ¿La cámara elegida puede ir sin cable? Ya lo está (o transmite sola), o queda un transmisor
+      const inal = cuerpo ? (() => { const p = list.find((q) => q.eid === parts.selC.equipId), tx = plan.tx || { total: 0, usados: 0 }; return !!((p && p.raw.inalambrica) || parts.selC.propia || tx.usados < tx.total); })() : false;
       const cables = o.cables === false || v === 'calle' ? '' : list.map((p) => cable(p, vr)).filter(Boolean).join('');
       const mal = libre && o.malPunto ? (() => { const x = f1(o.malPunto.x * W / 100), y = f1(o.malPunto.y * H / 100); return `<g class="pe-mal"><circle cx="${x}" cy="${y}" r="9"/><path d="M${x - 4.5} ${y - 4.5}L${x + 4.5} ${y + 4.5}M${x + 4.5} ${y - 4.5}L${x - 4.5} ${y + 4.5}"/></g>`; })() : '';
       const svg = `<svg class="pe-dia${libre ? ' pe-libre' : ''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" ${libre ? `role="group" aria-label="${esc(T('pe.ed.mapa'))}"` : `role="img" aria-label="${esc(T('pe.cams'))}"`}>
         ${(BG[v] || bgSalon)(u, vr)}
-        ${libre ? zonasSvg(o.geo, cuerpo, u) : ''}
+        ${libre ? zonasSvg(o.geo, cuerpo, u, inal) : ''}
         ${cables ? `<path class="pe-cable" d="${cables}"/>` : ''}${control(vr)}
         ${libre ? `<rect class="pe-mapa" data-pe-act="mapa" x="0" y="0" width="${W}" height="${H}"/>` + list.map((p) => ghost(p, ed)).join('') : ''}
         ${list.map((p) => marker(p, ed)).join('')}${mal}</svg>`;
@@ -58786,7 +58902,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
           // libres la fila es la toma clave: ✓ si está bien cubierta, ✗ con lo que conviene arreglar
           const pv = o.preview ? o.preview[p.key] : null;
           const r = p.raw || {};
-          const op = r.operador ? ' · ' + r.operador.name : '';
+          const op = (r.operador ? ' · ' + r.operador.name : '') + (p.asgName && r.transmisor ? ' · ' + T('pe.w.corto') : '');
           const right = `<span class="pe-fit">${pv ? `<span class="pe-pvl ${pvCls(pv)}">${esc(pvTxt(pv))}</span>` : fitHtml}</span>`;
           if (conToma) {
             const ok = p.opcional && !p.asgName ? null : !!r.ok;
@@ -58811,7 +58927,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
         // Debajo del plano, en una línea: cuántas tomas clave están bien y la primera que conviene arreglar
         const mala = conToma ? reqList.find((p) => p.raw && !p.raw.ok) : null;
         const tkl = conToma ? `<p class="pe-tkl" aria-live="polite">${CHECK(!mala)}<span><b>${esc(T('pe.tk.n', { a: nOk, t: reqList.length }))}</b>${mala ? ` · ${esc((mala.raw.toma || mala.nombre) + ': ' + (mala.raw.pistaTexto || vacioTxt(mala)))}` : ''}</span></p>` : '';
-        return `<div class="${cls}" data-pe-lugar="${v}">${head}<div class="pe-box"><div class="pe-ed pe-ed-top">${parts.top}${parts.tip}</div>${svg}${parts.rap ? `<div class="pe-ed pe-ed-rap">${parts.rap}</div>` : ''}${tkl}${parts.det ? `<div class="pe-ed pe-ed-det">${parts.det}</div>` : ''}${parts.tray ? `<div class="pe-ed pe-ed-tray">${parts.tray}</div>` : ''}${tk}${rowsHtml}<div class="pe-ed">${parts.cb}</div>${legend}</div></div>`;
+        return `<div class="${cls}" data-pe-lugar="${v}">${head}<div class="pe-box"><div class="pe-ed pe-ed-top">${parts.top}${parts.tip}</div>${svg}${parts.rap ? `<div class="pe-ed pe-ed-rap">${parts.rap}</div>` : ''}${tkl}${parts.det ? `<div class="pe-ed pe-ed-det">${parts.det}</div>` : ''}${parts.tray ? `<div class="pe-ed pe-ed-tray">${parts.tray}</div>` : ''}${misCams(plan, o)}${tk}${rowsHtml}<div class="pe-ed">${parts.cb}</div>${legend}</div></div>`;
       }
       const edHtml = parts ? `<div class="pe-ed">${parts.top}${parts.tip}${parts.tray}${parts.det}${parts.cb}</div>` : '';
       return `<div class="${cls}" data-pe-lugar="${v}">${head}<div class="pe-box">${svg}${edHtml}${legend}${o.editable ? '' : '<div class="pe-det" aria-live="polite"></div>'}${rowsHtml}</div></div>`;
@@ -58973,7 +59089,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     try {
       const r = await fetch(ruta, {
         method,
-        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v86', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
+        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v87', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
           canalIOS()),   // app de iPhone (también con ?origen=ios): el servidor rechaza los pagos con dinero real
         credentials: 'same-origin',
         cache: 'no-store',
@@ -62791,6 +62907,13 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     let listas;
     try { listas = new Set(G.cameraPlan(S, c, [...prep.equip], [...prep.staff]).camaras.map((x) => x.equipId)); } catch (e) { return null; }
     prep.col = prep.col.filter((x) => listas.has(x.e)).map((x) => (x.o > 0 && !prep.staff.has(x.o) ? Object.assign({}, x, { o: undefined }) : x));   // la cámara sigue donde la pusiste; la maneja otra persona
+    // Si ya no llevas tantos transmisores, las que sobran vuelven al cable (y a su marca, si ahí solo se podía sin cable)
+    let tx = S.equip.filter((q) => prep.equip.has(q.id) && G.CATALOG[q.type] && G.CATALOG[q.type].subtipo === 'tx_video').length;
+    prep.col.forEach((x, i) => {
+      if (x.w !== 1 || tx-- > 0) return;
+      const z = Object.assign({}, x); delete z.w; prep.col[i] = z;
+      if (!colValida(c, [z]).ok) sinXY(z);
+    });
     return prep.col;
   }
   const colValida = (c, col) => (G.validarColocacion ? G.validarColocacion(S, c, [...prep.equip], [...prep.staff], col) : { ok: true });
@@ -62812,6 +62935,11 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   }
   /* Cámaras libres: mover la cámara e al sitio (x, y)% del plano. Si ya tiene toma, la conserva; si viene de la bandeja,
      toma la toma libre donde más rinde desde ahí. Devuelve la colocación o { error } con el motivo (sitio prohibido...) */
+  // El mismo plan con la cámara e sin cable (si queda un transmisor y con eso el sitio sirve); null si no
+  function colSinCable(c, col, e) {
+    const k = col.map((z) => (z.e === e ? Object.assign({}, z, { w: 1 }) : z));
+    return col.some((z) => z.e === e && z.w !== 1) && colValida(c, k).ok ? k : null;
+  }
   function colMover(c, e, x, y) {
     const base = (Array.isArray(prep.col) ? prep.col : autoCol(c)).map((z) => Object.assign({}, z));
     const g = G.camGeo ? G.camGeo(c) : null;
@@ -62821,20 +62949,21 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       const m = marca(yo.p);
       if (m && m.nx === x && m.ny === y) sinXY(yo); else { yo.x = x; yo.y = y; }
       const v = colValida(c, base);
-      return v.ok ? base : { error: v.msg };
+      return v.ok ? base : colSinCable(c, base, e) || { error: v.msg };
     }
     const ocupadas = new Set(base.map((z) => z.p));
     let pos = [];
     try { pos = G.cameraPlan(S, c, [...prep.equip], [...prep.staff], base).positions.filter((p) => !ocupadas.has(p.key)); } catch (err) { pos = []; }
+    { const l1 = pos.find((p) => p.libre); pos = pos.filter((p) => !p.libre || p === l1); }   // las cámaras propias vacías son iguales: basta probar una
     if (!pos.length) return { error: PE ? PE.T('pe.ed.lleno') : '' };
     const staff = S.staff.filter((p) => prep.staff.has(p.id)), equip = S.equip.filter((q) => prep.equip.has(q.id));
     let mejor = null, mq = -Infinity, error = null;
     pos.forEach((p) => {
       const m = marca(p.key);
-      const k = base.concat([m && m.nx === x && m.ny === y ? { p: p.key, e } : { p: p.key, e, x, y }]);
+      let k = base.concat([m && m.nx === x && m.ny === y ? { p: p.key, e } : { p: p.key, e, x, y }]);
       const v = colValida(c, k);
-      if (!v.ok) { if (!error) error = v.msg; return; }
-      const q = crudoQ(G.computeQuality(S, c, staff, equip, k)) - (p.opcional ? 0.5 : 0);
+      if (!v.ok) { k = colSinCable(c, k, e); if (!k) { if (!error) error = v.msg; return; } }
+      const q = crudoQ(G.computeQuality(S, c, staff, equip, k)) - (p.libre ? 0.3 : p.opcional ? 0.5 : 0);   // a igual calidad, tu cámara extra (además la paga el cliente)
       if (q > mq) { mq = q; mejor = k; }
     });
     return mejor || { error };
@@ -62852,10 +62981,12 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     return { x: r(q.x, vb.width), y: r(q.y, vb.height) };
   }
   function camMoverA(c, e, x, y) {
+    const teniaW = (Array.isArray(prep.col) ? prep.col : []).some((z) => z.e === e && z.w === 1);
     const r = colMover(c, e, x, y);
     if (Array.isArray(r)) {
       prep.col = r;
       const yo = r.find((z) => z.e === e);
+      if (yo && yo.w === 1 && !teniaW && PE) toast(PE.T('pe.w.sola'));
       prep.selCam = null; prep.selPos = yo ? yo.p : null;
       snd.play('tap');
       return true;
@@ -63001,6 +63132,14 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       yo.o = id > 0 ? id : 0;
       if (camAplicar(c, col)) snd.play('tap');
       foco = `[data-pe-act="op"][data-k="${k}"][data-id="${id}"]`;
+    } else if (a === 'inal') {
+      const col = (Array.isArray(prep.col) ? prep.col : autoCol(c)).map((x) => Object.assign({}, x));
+      const yo = col.find((x) => x.p === k);
+      if (!yo) return;
+      yo.w = id ? 1 : 0;
+      if (!id && !colValida(c, col).ok) sinXY(yo);   // con cable no puede quedarse en ese sitio: vuelve a su marca
+      if (camAplicar(c, col)) { prep.selCam = null; prep.selPos = k; snd.play('tap'); }
+      foco = `[data-pe-act="inal"][data-id="${id}"]`;
     } else if (a === 'cerrar') {
       prep.selPos = null; prep.selCam = null;
     }
@@ -63805,7 +63944,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       ${dd ? fijosRes(r, dd, gastoDesg, sgn) : ''}
       <details class="res-cuentas" id="resCuentas"><summary>${T('res.ver_cuentas')}</summary>
       <table>
-        <tr><td>${T('res.pago_cliente')}</td><td class="up">+${M(r.pay)}</td></tr>
+        <tr><td>${T('res.pago_cliente')}${r.bonoCamaras ? `<div class="small muted" id="resBonoCam" style="font-size:11.5px">${T('res.bono_camaras', { n: r.camarasExtra, m: M(r.bonoCamaras) })}</div>` : ''}</td><td class="up">+${M(r.pay)}</td></tr>
         <tr><td>${T('res.sueldos')}</td><td class="down">-${M(r.wages)}</td></tr>
         ${r.travelCost ? `<tr><td>${T('res.viaje')}</td><td class="down">-${M(r.travelCost)}</td></tr>` : ''}
         ${window.Movilizacion ? window.Movilizacion.filaResultado(r, M) : ''}
@@ -66369,7 +66508,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
 (function (root) {
   'use strict';
 
-  const LIMITES = { staff: 12, equip: 40, decisiones: 20, texto: 80, colocacion: 16 };
+  const LIMITES = { staff: 12, equip: 40, decisiones: 20, texto: 80, colocacion: 20 };
   const DEFECTO = { fama: 0, dinero: 1000, stock: { cable: 1, battery: 1 }, moral: 80 };
   const NOMBRE_OK = /^[A-Za-z_][A-Za-z0-9_]{0,31}$/;
   const PROHIBIDAS = ['__proto__', 'constructor', 'prototype'];
@@ -66539,7 +66678,8 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
 
   /* Plan de cámaras a mano (opcional): intento.colocacion = [{ p: clave de la posición, e: índice en equipo.equip,
      o?: índice en equipo.staff (null = nadie la maneja; si falta, el mejor camarógrafo libre),
-     x?, y?: dónde está la cámara en el plano (enteros 0-100, los dos o ninguno; sin ellos, en la marca de la toma) }].
+     x?, y?: dónde está la cámara en el plano (enteros 0-100, los dos o ninguno; sin ellos, en la marca de la toma),
+     w?: 1 = sin cable (gasta un transmisor de los que se llevan), 0 = con cable; si falta, lo decide la lógica }].
      La lógica (Game.validarColocacion) revisa que el sitio se pueda usar en ese lugar con esa cámara.
      Sin colocacion (o null) el evento usa el plan automático, como siempre. Devuelve la colocación con los ids del
      estado armado por crearEstado (staff 1..n, equipos n+1..) o null; si no se entiende, falla con colocacion_invalida. */
@@ -66554,6 +66694,10 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       if (x.x !== undefined || x.y !== undefined) {
         if (!entero(x.x, 0, 100) || !entero(x.y, 0, 100)) falla('colocacion_invalida', `Colocación ${i + 1}: x e y deben ser enteros de 0 a 100 (los dos).`);
         o.x = x.x; o.y = x.y;
+      }
+      if (x.w !== undefined) {
+        if (!entero(x.w, 0, 1)) falla('colocacion_invalida', `Colocación ${i + 1}: w debe ser 0 (con cable) o 1 (sin cable).`);
+        o.w = x.w;
       }
       if (x.o === null) o.o = 0;
       else if (x.o !== undefined) {

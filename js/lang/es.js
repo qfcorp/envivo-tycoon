@@ -432,6 +432,7 @@
     'res.ganancia_evento': 'ganancia del evento',
     'res.calidad_final': 'Calidad final',
     'res.pago_cliente': 'Pago del cliente',
+    'res.bono_camaras': 'Incluye {m} por tus cámaras extra ({n})',
     'res.sueldos': 'Sueldos del personal',
     'res.ganancia': 'Ganancia',
     'res.fama_ahora': '{delta} → ahora {n}',
