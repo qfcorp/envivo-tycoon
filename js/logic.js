@@ -98,7 +98,7 @@
       pocas: 2,                  // "pocas ofertas": menos que esto
       llamada: { si: 2, chance: 0.5 }, // al terminar un evento (sin cerrar el día) y con menos de `si` ofertas: a veces llama un cliente
     },
-    maxStaff: 18,                // personas en la productora (contándote a ti)
+    maxStaff: 36,                // personas en la productora (contándote a ti); 18 hasta envivo-v67
     maxEquip: 80,                // equipos en la bodega
     candidates: 5,
     // Gastos fijos de cada día (ver dailyCost)
