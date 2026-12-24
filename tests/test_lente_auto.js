@@ -1,9 +1,11 @@
 /* Prueba del lente que se pone solo (pedido de Dimitry, 24 dic 2026: "cómo sé qué lente me falta; si es que tengo me debería
    elegir automático o decirme qué falta"). Celular de 390x844, en la preparación de un evento:
      tengo    – marcar la Blackmagia Estudio Cam lleva solo su lente MFT; desmarcar la cámara lo devuelve; quitarle el lente
-                a mano se respeta y sale "Ponérselo", que lo arregla.
+                a mano se respeta y sale "Llevar lente", que lo arregla.
      falta    – con lentes de otra montura: dice cuál le sirve, que los otros no encajan, y "Comprar lo que falta" lo arregla.
      ocupado  – dos cámaras y un solo lente: dice que ya lo usa otra cámara.
+     elegir   – con lentes de varias medidas: lleva el mejor, «Cambiar lente» y, sin lente, escoger cuál llevar.
+     box      – elegir un lente box lleva también su adaptador y su soporte.
      rentado  – partida de envivo-v76 con el lente rentado en el estudio: ahora el estudio tiene equipos propios y el lente queda libre.
      sistema  – la cámara de sistema lleva sola su lente B4 y su fibra.
    Uso:  NODE_PATH=/opt/node22/lib/node_modules node tests/test_lente_auto.js */
@@ -89,10 +91,10 @@ const fibra = () => Object.keys(G.CATALOG).find((k) => G.CATALOG[k].subtipo === 
       bien(await marcadas(page) === '', 'tengo: al desmarcar la cámara el lente vuelve a la bodega');
       await toca(page, cam); await toca(page, mft);
       const t = await fila(page, BM);
-      bien(await marcadas(page) === String(cam) && /Ya lo tienes en la bodega/.test(t) && /Ponérselo/.test(t), 'tengo: quitarle el lente a mano se respeta y sale «Ponérselo»: ' + t);
-      await foto(page, 'lente_ponerselo.png');
-      await page.click('#modal [data-act="poner-pieza"]');
-      bien(await marcadas(page) === [cam, mft].join() && !(await fila(page, BM)), 'tengo: «Ponérselo» le pone el lente y la cámara ya se puede usar');
+      bien(await marcadas(page) === String(cam) && /Ya lo tienes en la bodega/.test(t) && /Llevar lente/.test(t), 'tengo: quitarle el lente a mano se respeta y sale «Llevar lente»: ' + t);
+      await foto(page, 'lente_llevar.png');
+      await page.click('#modal [data-act="llevar-lente"]');
+      bien(await marcadas(page) === [cam, mft].join() && !(await fila(page, BM)), 'tengo: «Llevar lente» le pone el lente y la cámara ya se puede usar');
       await ctx.close();
     }
     { // falta
@@ -117,6 +119,34 @@ const fibra = () => Object.keys(G.CATALOG).find((k) => G.CATALOG[k].subtipo === 
       const { ctx, page, ids: [cam, eng, fib] } = await abrir(['cam_zony_hdk_3200', ENG, fibra(), MFT], 50);
       await toca(page, cam);
       bien(await marcadas(page) === [cam, eng, fib].join(), 'sistema: la cámara de sistema lleva sola su lente B4 y su fibra');
+      await ctx.close();
+    }
+    { // elegir: lentes de varias medidas
+      const CX = 'lente_kanon_cx25ex7_5';
+      const { ctx, page, ids: [cam, kx, cx] } = await abrir(['cam_blackmagia_urso_broadcast_g3', ENG, CX, MFT], 50);
+      await toca(page, cam);
+      bien(await marcadas(page) === [cam, cx].join(), 'elegir: al marcar la cámara se lleva el mejor lente');
+      bien(await page.locator('#modal .bloq-otros').count() === 0, 'elegir: el lente puesto no sale como «le falta» una cámara aunque tengas más lentes que cámaras');
+      await page.click('#modal .bloq.lentes summary');
+      await foto(page, 'lente_cambiar.png');
+      await page.click(`#modal .bloq.lentes [data-act="llevar-lente"][data-k="${kx}"]`);
+      bien(await marcadas(page) === [cam, kx].join(), 'elegir: «Cambiar lente» lo cambia por el de otra medida');
+      await toca(page, kx);
+      const t = await fila(page, 'Blackmagia');
+      bien(/Tienes 2 modelos que le sirven/.test(t) && await page.locator('#modal .bloq:not(.lentes) [data-act="llevar-lente"]').count() === 2, 'elegir: sin lente, deja escoger entre los dos que le sirven (no el MFT): ' + t);
+      await foto(page, 'lente_elegir.png');
+      await page.click(`#modal [data-act="llevar-lente"][data-k="${kx}"]`);
+      bien(await marcadas(page) === [cam, kx].join() && !(await fila(page, 'no tiene lente')), 'elegir: lleva el que se escogió');
+      bien(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), 'elegir: nada se sale de la pantalla');
+      await ctx.close();
+    }
+    { // box: el lente box lleva también su adaptador y su soporte
+      const de = (sub) => Object.keys(G.CATALOG).find((k) => G.CATALOG[k].subtipo === sub && !G.CATALOG[k].premium && !G.CATALOG[k].exclusivo);
+      const { ctx, page, ids: [cam, eng, fib, box, ada, sop] } = await abrir(['cam_zony_hdk_3200', ENG, fibra(), 'lente_box_fujinox_xa23x7', de('adaptador_lente_box'), de('soporte_pesado')], 50);
+      await toca(page, cam);
+      await page.click('#modal .bloq.lentes summary');
+      await page.click(`#modal .bloq.lentes [data-act="llevar-lente"][data-k="${box}"]`);
+      bien(await marcadas(page) === [cam, fib, box, ada, sop].join(), 'box: elegir el lente box lleva también su adaptador y su soporte');
       await ctx.close();
     }
     { // rentado
