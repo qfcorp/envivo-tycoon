@@ -6,7 +6,7 @@
 - **Contrato:** el cliente adelanta el viaje y los gastos fijos de esos días, y el pago crece con los días que ocupa.
 - **Dificultad medida (180 partidas antes y después):** el final de la historia llega casi el mismo día (78 y 83 antes, 81 y 86 ahora). Para compensar, el nivel Internacional ahora pide 6 eventos afuera (antes 3).
 - Los km son aproximados, por carretera desde Quito. Prueba: `tests/test_viaje_movil.js`. En los 10 idiomas.
-- **Falta:** el sí de Dimitry para unirla e instalarla.
+- Dimitry dio el sí para unirla e instalarla (tarjeta, 24 dic 2026).
 
 ## El dron que decía «Sin piloto» teniendo pilotos (24 dic 2026) — envivo-v98
 - Reporte de Dimitry: con dos pilotos marcados, un dron salía en «Cámaras que no se pueden usar» con «Sin piloto».
