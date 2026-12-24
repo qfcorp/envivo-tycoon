@@ -256,7 +256,7 @@ function crearDiscordFalso() {
       msg.pinned = true; return R(204, null);
     }
     // AutoMod
-    if (ruta === `${g}/auto-moderation/rules` && m === 'GET') return R(200, st.automod);
+    if (ruta === `${g}/auto-moderation/rules` && m === 'GET') return R(200, [...st.automod, ...(st.reglaDeFabrica || [])]);
     const validarRegla = (r) => {
       const tm = r.trigger_metadata || {};
       for (const k of tm.keyword_filter || []) if (k.length > 60) return 'keyword > 60';
@@ -301,6 +301,7 @@ function crearDiscordFalso() {
       }).length < 5) return error(400, 'Se necesitan 5 canales donde @everyone pueda escribir', 350000);
       for (const q of b.prompts || []) {
         if (!q.id || !q.title) return error(400, 'prompt sin id', 50035);
+        if (q.in_onboarding && (q.options || []).length > 12) return error(400, 'TOO_MANY_ONBOARDING_OPTIONS', 50035);
         for (const o of q.options || []) {
           if (!o.id || !o.title) return error(400, 'opción sin id', 50035);
           if (!(o.role_ids || []).length && !(o.channel_ids || []).length) return error(400, 'opción sin rol ni canal', 50035);
@@ -513,6 +514,9 @@ async function probarInstalador() {
     st.guildsPedidos = 0;
 
     st.entraEnPedido = 3;
+    // Como el Discord real: lista una regla de menciones de fábrica que responde 404 al cambiarla
+    st.reglaDeFabrica = [{ id: '103', guild_id: GUILD, name: 'Block Mention Spam', creator_id: GUILD, event_type: 1, trigger_type: 5, trigger_metadata: { mention_total_limit: 20 },
+      actions: [{ type: 1, metadata: {} }], enabled: false, exempt_roles: [], exempt_channels: [] }];
     r = await instalar(`  ${TOKEN} \n`);
     if (r.code !== 0) console.log(r.out);
     ok(r.code === 0 && r.out.includes('Discord listo'), 'termina bien');
@@ -530,7 +534,8 @@ async function probarInstalador() {
     ok(String(st.guild.icon).startsWith('data:image/png;base64,'), 'puso el ícono del juego');
 
     ok(CIUDADES.every((c, i) => st.roles.some((x) => x.name === `Servidor ${i + 1} · ${c}`)), 'un rol por cada uno de los 12 servidores del juego');
-    ok(st.onboarding.prompts[1].options.length === 13 && !st.channels.some((c) => c.name.includes('servidor-1')), 'se puede elegir servidor, sin abrir 12 canales vacíos');
+    ok(st.onboarding.prompts[1].options.length === 12 && CIUDADES.every((c, i) => st.onboarding.prompts[1].options.some((o) => o.title === `Servidor ${i + 1} · ${c}`)) && !st.channels.some((c) => c.name.includes('servidor-1')), 'se puede elegir entre los 12 servidores (máximo de Discord), sin abrir 12 canales vacíos');
+    ok(st.automod.filter((x) => x.trigger_type === 5 && x.name.includes('menciones')).length === 1, 'regla de fábrica que no existe (404): crea la propia');
     const canales = est.inicio.canales.length;
     ok(st.channels.filter((c) => c.type !== 4 && c.parent_id && /┃|🎙️/.test(c.name)).length === canales && !st.channels.some((c) => c.name.includes('mercado')), `versión pequeña: ${canales} canales`);
     ok(st.onboarding.enabled && st.onboarding.prompts[0].options.length === 2, 'Onboarding activo, solo con español e inglés');
