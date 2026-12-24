@@ -306,7 +306,64 @@
   function maxEquip(s) { return BALANCE.maxEquip + extLimite(s, 'equip'); }
   /* Lo que ocupa lugar en la bodega: lo comprado con diamantes (exclusivos, VIP, premium) NO cuenta para el tope (decisión de Dimitry) */
   function esDeDiamantes(e) { const it = CATALOG[e && e.type]; return !!(it && (it.premium || it.vip || it.exclusivo)); }
-  function cuentaBodega(s) { return (s && Array.isArray(s.equip) ? s.equip : []).filter((e) => !esDeDiamantes(e) && !e.regalo).length; }
+  // (lo que está montado en una unidad móvil tampoco: ocupa un espacio de la móvil)
+  function cuentaBodega(s) { return (s && Array.isArray(s.equip) ? s.equip : []).filter((e) => !esDeDiamantes(e) && !e.regalo && !montadoEn(s, e)).length; }
+
+  /* ---------- Unidades móviles por dentro (js/datos.js MOVILES) ----------
+     Cada móvil trae su equipo instalado (dentro) y espacios para equipo extra (extras).
+     - Lo de adentro no está en s.equip: se suma al calcular un evento al que va la móvil (conDentro), como piezas { fijo: true,
+       movil: id }. No se vende, no pesa y se gasta y repara con la móvil. Repeticiones y gráficos solo cuentan si va su
+       operador (sin él se quedan apagados y no restan).
+     - Un equipo extra es un equipo tuyo de siempre con e.movil = id de la móvil: no ocupa la bodega y, si va la móvil, no
+       suma bultos. Si la móvil ya no está (se vendió), vuelve solo a contar en la bodega.
+     Los intentos en línea no usan nada de esto: el servidor los repite igual que siempre. */
+  const movilDe = (type) => (D.MOVILES || {})[type] || null;
+  const DENTRO_ROL = { replay: 'operador_repeticion', graphics: 'operador_graficos' };
+  function montadoEn(s, e) {
+    if (!e || !e.movil) return null;
+    return (s.equip || []).find((v) => v.id === e.movil && movilDe(v.type) && movilDe(v.type).extras > 0) || null;
+  }
+  const extrasDe = (s, vanId) => (s.equip || []).filter((e) => e.movil === vanId && montadoEn(s, e));
+  const espaciosMovil = (s, van) => { const m = van && movilDe(van.type); return m ? Math.max(0, m.extras - extrasDe(s, van.id).length) : 0; };
+  const sePuedeMontar = (it) => !!it && !it.alquiler && it.cat !== 'vehicle' && it.cat !== 'service';
+  // Las piezas de adentro de una móvil que funcionan con ese personal
+  function fijosDe(van, staff) {
+    const m = van && movilDe(van.type);
+    if (!m) return [];
+    const va = (rol) => (staff || []).some((p) => normRole(p.role) === rol);
+    return m.dentro.map((type, i) => ({ id: `m${van.id}-${i}`, type, condition: van.condition, movil: van.id, fijo: true, sinGfx: !va('operador_graficos') }))
+      .filter((e) => { const it = CATALOG[e.type]; return it && (!DENTRO_ROL[it.cat] || va(DENTRO_ROL[it.cat])); });
+  }
+  function conDentro(s, equip, staff) {
+    if (esIntento(s) || equip.some((e) => e.fijo)) return equip;
+    const f = [];
+    equip.forEach((e) => { if (movilDe(e.type)) f.push(...fijosDe(e, staff)); });
+    return f.length ? equip.concat(f) : equip;
+  }
+  /* Para la pantalla: qué trae adentro una móvil. staff (opcional): el personal que va, para saber si alguien lo maneja.
+     [{ type, rol (quién lo maneja o null), listo }] */
+  function dentroDe(type, staff) {
+    const m = movilDe(type);
+    return (m ? m.dentro : []).filter((k) => CATALOG[k]).map((k) => {
+      const it = CATALOG[k], rol = DENTRO_ROL[it.cat] || ROL_DE_CAT[it.cat] || (it.requiere || []).map(normRole).find((x) => ROLE_KEYS.includes(x)) || null;
+      return { type: k, rol, listo: !rol || !staff || staff.some((p) => normRole(p.role) === rol) };
+    });
+  }
+  function montar(s, vanId, equipId) {
+    const van = s.equip.find((e) => e.id === vanId), e = s.equip.find((x) => x.id === equipId);
+    if (!van || !movilDe(van.type) || !e || !sePuedeMontar(CATALOG[e.type])) return { ok: false, msg: tx('msg.no_existe') };
+    if (e.movil === vanId) return { ok: true, msg: '' };
+    if (!espaciosMovil(s, van)) return { ok: false, msg: tx('msg.movil_llena', { movil: equipName(van) }) };
+    e.movil = vanId;
+    return { ok: true, msg: tx('msg.movil_subio', { item: equipName(e), movil: equipName(van) }) };
+  }
+  function desmontar(s, equipId) {
+    const e = s.equip.find((x) => x.id === equipId);
+    if (!e || !e.movil) return { ok: false, msg: tx('msg.no_existe') };
+    if (montadoEn(s, e) && !esDeDiamantes(e) && !e.regalo && cuentaBodega(s) >= maxEquip(s)) return { ok: false, msg: tx('msg.bodega_llena') };
+    delete e.movil;
+    return { ok: true, msg: tx('msg.movil_bajo', { item: equipName(e) }) };
+  }
   function migrarExt(s) { cadaExt(s, 'migrar', (h) => h(s)); return s; }
   const pick = (s, arr) => arr[Math.floor(rnd(s) * arr.length)];
   const chance = (s, p) => rnd(s) < p;
@@ -808,7 +865,7 @@
     const K = c && INTL_KINDS[c.kind];
     if (!K) return [];
     const staff = s.staff.filter((p) => (staffIds || []).includes(p.id));
-    const equip = s.equip.filter((e) => (equipIds || []).includes(e.id));
+    const equip = conDentro(s, s.equip.filter((e) => (equipIds || []).includes(e.id)), staff);
     const ctx = { s, c, staff, equip };
     return K.requisitos.map((key) => {
       const R = REQUISITOS[key];
@@ -1074,14 +1131,17 @@
         .map((k) => Object.assign({}, CATALOG[k], { key: k, locked: CATALOG[k].minRep > s.rep, owned: s.equip.filter((e) => e.type === k).length })),
     })).filter((c) => c.items.length);
   }
-  function buy(s, type) {
+  // movilId (opcional): lo comprado queda montado en esa unidad móvil (no necesita lugar en la bodega)
+  function buy(s, type, movilId) {
     const it = CATALOG[type];
     if (!it || !enVenta(s, type)) return { ok: false, msg: tx('msg.no_existe') };
     if (it.minRep > s.rep) return { ok: false, msg: tx('msg.fama_para_comprar', { n: it.minRep }) };
     if (s.money < it.price) return { ok: false, msg: tx('msg.falta_dinero', { monto: money(it.price) }) };
-    if (cuentaBodega(s) >= maxEquip(s)) return { ok: false, msg: tx('msg.bodega_llena') };
+    const van = movilId && sePuedeMontar(it) ? s.equip.find((e) => e.id === movilId && movilDe(e.type)) : null;
+    if (van && !espaciosMovil(s, van)) return { ok: false, msg: tx('msg.movil_llena', { movil: equipName(van) }) };
+    if (!van && cuentaBodega(s) >= maxEquip(s)) return { ok: false, msg: tx('msg.bodega_llena') };
     s.money -= it.price;
-    s.equip.push({ id: nextId(s), type, condition: 100 });
+    s.equip.push(Object.assign({ id: nextId(s), type, condition: 100 }, van ? { movil: van.id } : null));
     log(s, it.alquiler ? 'log.alquilaste' : 'log.compraste', { item: itemP(type), monto: money(it.price) });
     const chapterDone = checkChapter(s);
     return { ok: true, msg: tx(it.alquiler ? 'msg.alquilaste' : 'msg.compraste', { item: it.name }), chapterDone };
@@ -1294,7 +1354,7 @@
   const isSystem = (it) => CLASE[it.subtipo] === 'sistema' || it.subtipo === 'super_lenta';
   const isOB = (it) => (it.cat === 'vehicle' && /^ob/.test(it.subtipo)) || it.subtipo === 'ob_alquiler';
   const hasReplayGear = (equip) => equip.some((e) => itemOf(e).cat === 'replay') || equip.some((e) => itemOf(e).cat === 'switcher' && itemOf(e).subtipo === 'software' && itemOf(e).q >= 3);
-  const hasGfxGear = (equip) => equip.some((e) => itemOf(e).cat === 'graphics') || equip.some((e) => itemOf(e).cat === 'switcher' && itemOf(e).q >= 3);
+  const hasGfxGear = (equip) => equip.some((e) => itemOf(e).cat === 'graphics') || equip.some((e) => itemOf(e).cat === 'switcher' && itemOf(e).q >= 3 && !e.sinGfx);
 
   /* Plantilla de personal del contrato: { rol: [min, ideal] } (depende de lo que pide y de lo que llevas) */
   function crewReq(c, equip) {
@@ -1339,7 +1399,8 @@
 
   function crewPlan(s, c, staffIds, equipIds) {
     if (!c) return { roles: [], wages: 0, idealWages: 0, savings: 0, falta: 0, justo: 0, completo: 0 };
-    return crewPlanOf(c, staffOf(s, staffIds), equipIds ? equipOf(s, equipIds) : []);
+    const staff = staffOf(s, staffIds);
+    return crewPlanOf(c, staff, equipIds ? conDentro(s, equipOf(s, equipIds), staff) : []);
   }
   function crewPlanOf(c, staff, equip) {
     const req = crewReq(c, equip);
@@ -1467,8 +1528,8 @@
 
   function cameraPlan(s, c, equipIds, staffIds, col) {
     if (!c) return { positions: [], cubiertas: 0, total: 0, ajusteMedio: 0, bloqueados: [], usados: [], combos: [], puntosCombos: 0, camaras: [], manual: false };
-    const equip = equipOf(s, equipIds);
     const staff = staffIds ? staffOf(s, staffIds) : s.staff.slice();
+    const equip = conDentro(s, equipOf(s, equipIds), staff);
     return planCams(c, equip, staff, col);
   }
 
@@ -2025,8 +2086,8 @@
       if (!e || !ids.includes(x.e)) return mal('no_llevado', { id: x.e });
       if (!CATALOG[e.type] || !isCamLike(itemOf(e))) return mal('no_camara', { item: equipName(e) });
     }
-    const equip = equipOf(s, ids);
     const staff = staffIds ? staffOf(s, staffIds) : s.staff.slice();
+    const equip = conDentro(s, equipOf(s, ids), staff);
     const { ready } = readyCams(equip, staff);
     const { error } = leerColocacion(positionsFor(c), ready, staff, col, geoEvento(c), contarTx(equip));
     return error ? mal(error[0], error[1]) : { ok: true };
@@ -2094,6 +2155,7 @@
     const it0 = CATALOG[type];
     if (!it0 || !s) return [];
     const mios = (s.equip || []).map((e) => CATALOG[e.type]).filter(Boolean);
+    (s.equip || []).forEach((e) => dentroDe(e.type).forEach((x) => mios.push(CATALOG[x.type])));
     if (extra) mios.push(it0);
     const out = [];
     (it0.requiere || []).forEach((req) => {
@@ -2135,13 +2197,14 @@
     const van = new Set(equipIds), genteVa = new Set(staffIds);
     const libres = (s.equip || []).filter((e) => CATALOG[e.type]);
     const puestos = libres.filter((e) => van.has(e.id));
+    const dentro = conDentro(s, puestos, s.staff.filter((p) => genteVa.has(p.id))).filter((e) => e.fijo);   // lo que ya trae la móvil que va
     const pl = plan && Array.isArray(plan.bloqueados) && Array.isArray(plan.positions) ? plan : cameraPlan(s, c, [...van], [...genteVa]);
     const bloq = {}; (pl.bloqueados || []).forEach((b) => { bloq[b.equipId] = b.motivo; });
     const operadas = new Set((pl.positions || []).filter((p) => p.asignado && p.operado).map((p) => p.equipId));
     const out = {};
     libres.forEach((e) => {
       const it = itemOf(e), va = van.has(e.id), lista = [];
-      const con = va ? puestos : puestos.concat(e);   // lo elegido, contando este equipo
+      const con = (va ? puestos : puestos.concat(e)).concat(dentro);   // lo elegido, contando este equipo
       (it.requiere || []).forEach((req) => {
         const d = DEPS[req];
         if (!d || (d.salta && d.salta(it))) return;
@@ -2150,7 +2213,7 @@
         const mia = libres.find((x) => !van.has(x.id) && x.id !== e.id && d.da(itemOf(x)));
         let estado = 'falta', key = null;
         // Una cámara elegida que el plan sí puede usar ya tiene sus piezas, aunque a otra igual le falten
-        if ((va && isCamLike(it) && !bloq[e.id]) || (!sinLente && alcanza(con))) { estado = 'va'; key = (puestos.find((x) => x.id !== e.id && d.da(itemOf(x))) || {}).type || null; }
+        if ((va && isCamLike(it) && !bloq[e.id]) || (!sinLente && alcanza(con))) { estado = 'va'; key = (con.find((x) => x.id !== e.id && d.da(itemOf(x))) || {}).type || null; }
         else if (mia && (sinLente || alcanza(libres))) { estado = 'tienes'; key = mia.type; }
         else { const usada = libres.find((x) => x.id !== e.id && d.da(itemOf(x))); if (usada) { estado = 'ocupado'; key = usada.type; } }
         if (!key) key = masBarato(s, d)[0] || Object.keys(CATALOG).find((k) => d.da(CATALOG[k])) || null;   // lo que no está en la tienda también se nombra
@@ -2261,6 +2324,8 @@
     let q = add('parte.base', Q.base);
     staff = staff.filter((p) => p);
     equip = equip.filter((e) => CATALOG[e.type]);
+    const propio = equip;
+    equip = conDentro(s, equip, staff);   // lo que trae adentro la unidad móvil también cuenta
     const diff = contract.diff || 1;
     const t = EVENT_TYPES[contract.type] || EVENT_TYPES.misa;
     // Plan de cámaras
@@ -2383,7 +2448,7 @@
     if (ex) q += add('parte.fama', ex);
     if (t.sensible) parts.push([tx('parte.sensible'), 0, 'parte.sensible']);
     cadaExt(s, 'bonoCalidad', (h) => {
-      (h(s, contract, staff, equip) || []).forEach((b) => {
+      (h(s, contract, staff, propio) || []).forEach((b) => {
         const pts = Math.round(Number(b && b.pts) || 0);
         if (!b || !b.k) return;
         parts.push([tx(b.k, b.p || undefined), pts, b.k]);
@@ -2430,16 +2495,25 @@
     // Equipos: primero las cámaras (con lentes, fibra y soportes), luego el resto
     const req0 = crewReq(c, []);
     const staffAll = s.staff.slice();
-    const plan = planCams(c, avail, staffAll);
+    // La unidad móvil (eventos medianos y grandes) va con lo que trae adentro: eso no hace falta llevarlo aparte
+    const movil = c.diff >= 3 ? avail.filter((e) => isOB(itemOf(e))).sort((a, b) => (itemOf(b).q * 100 + b.condition) - (itemOf(a).q * 100 + a.condition))[0] || null : null;
+    const dentro = movil && !esIntento(s) ? fijosDe(movil, staffAll) : [];
+    const plan = planCams(c, avail.concat(dentro), staffAll);
     const equipIds = plan.usados.slice();
     const byCat = (f) => avail.filter((e) => !equipIds.includes(e.id) && f(itemOf(e)))
       .sort((a, b) => (itemOf(b).q * 100 + b.condition) - (itemOf(a).q * 100 + a.condition));
     const take = (f, n) => byCat(f).slice(0, n || 1).forEach((e) => equipIds.push(e.id));
+    // Lo mismo, salvo que la móvil ya traiga uno igual o mejor (un switcher por software se lleva igual: da repeticiones)
+    const takeSalvo = (f) => {
+      const mio = byCat(f)[0], q = dentro.filter((e) => f(itemOf(e))).reduce((m, e) => Math.max(m, itemOf(e).q), 0);
+      if (mio && (itemOf(mio).q > q || (itemOf(mio).subtipo === 'software' && itemOf(mio).q >= 3))) take(f);
+    };
     const usedEq = () => avail.filter((e) => equipIds.includes(e.id));
     // Accesorios de las cámaras usadas
     const cams = usedEq().filter((e) => isCamLike(itemOf(e)));
     const sys = cams.filter((e) => isSystem(itemOf(e)) && !itemOf(e).incluyeFibra).length;
-    if (sys) take((it) => it.subtipo === 'cable_fibra_smpte', Math.ceil(sys / 2));
+    const fibras = Math.ceil(sys / 2) - dentro.filter((e) => itemOf(e).subtipo === 'cable_fibra_smpte').length;
+    if (fibras > 0) take((it) => it.subtipo === 'cable_fibra_smpte', fibras);
     const boxes = plan.positions.filter((p) => p.box && p.lente).length;
     if (boxes) { take((it) => it.subtipo === 'adaptador_lente_box', boxes); take((it) => it.subtipo === 'soporte_pesado', boxes); }
     const perf = (k) => plan.positions.filter((p) => p.asignado && p.perfil === k).length;
@@ -2448,18 +2522,18 @@
     take((it) => it.subtipo === 'steadicam', perf('hombro'));
     take((it) => it.subtipo === 'jib', perf('grua'));
     take((it) => it.subtipo === 'dolly', perf('riel'));
-    if (c.cams >= 2 || c.stream) take((it) => it.cat === 'switcher');
-    if (c.diff >= 3) take((it) => isOB(it));
-    if (c.audio) { take((it) => it.cat === 'audio'); take((it) => it.cat === 'mics' && !(it.requiere || []).length); }
+    if (c.cams >= 2 || c.stream) takeSalvo((it) => it.cat === 'switcher');
+    if (movil && !equipIds.includes(movil.id)) equipIds.push(movil.id);
+    if (c.audio) { takeSalvo((it) => it.cat === 'audio'); take((it) => it.cat === 'mics' && !(it.requiere || []).length); }
     if (c.audio && (req0.microfonista || [0, 0])[1] > 0 && s.staff.some((p) => normRole(p.role) === 'microfonista')) take((it) => it.cat === 'mics' && (it.requiere || []).includes('microfonista'));
-    if (c.stream) { take((it) => it.cat === 'encoder'); take((it) => it.cat === 'internet'); }
+    if (c.stream) { takeSalvo((it) => it.cat === 'encoder'); take((it) => it.cat === 'internet'); }
     if (c.stream && c.diff >= 4) take((it) => it.subtipo === 'satelite');
     const has = (r) => s.staff.some((p) => normRole(p.role) === r);
-    if ((req0.operador_repeticion || [0, 0])[1] > 0 && has('operador_repeticion')) take((it) => it.cat === 'replay');
-    if ((req0.operador_graficos || [0, 0])[1] > 0 && has('operador_graficos')) take((it) => it.cat === 'graphics');
-    if (c.diff >= 3 && c.cams >= 3) take((it) => it.cat === 'intercom');
-    if (c.diff >= 3 && cams.length >= 3) take((it) => it.subtipo === 'multiviewer');
-    if (sys && has('shader')) take((it) => it.subtipo === 'referencia');
+    if ((req0.operador_repeticion || [0, 0])[1] > 0 && has('operador_repeticion')) takeSalvo((it) => it.cat === 'replay');
+    if ((req0.operador_graficos || [0, 0])[1] > 0 && has('operador_graficos')) takeSalvo((it) => it.cat === 'graphics');
+    if (c.diff >= 3 && c.cams >= 3) takeSalvo((it) => it.cat === 'intercom');
+    if (c.diff >= 3 && cams.length >= 3) takeSalvo((it) => it.subtipo === 'multiviewer');
+    if (sys && has('shader')) takeSalvo((it) => it.subtipo === 'referencia');
     if (perf('hombro') && c.diff >= 3) take((it) => it.cat === 'wireless');
     take((it) => it.cat === 'power' && (c.outdoor ? it.subtipo !== 'ups' : true));
     if (c.outdoor) take((it) => it.cat === 'rain');
@@ -2469,6 +2543,11 @@
       if (K && K.requisitos.includes('encoder2')) take((it) => it.cat === 'encoder');
       if (K && K.requisitos.includes('diadema')) take((it) => it.subtipo === 'diadema_comentarista');
     }
+    // Lo que montaste en la móvil va con ella (las cámaras y lentes ya los eligió el plan; lo que nadie sabe manejar se queda apagado)
+    if (movil && !esIntento(s)) extrasDe(s, movil.id).forEach((e) => {
+      const it = itemOf(e);
+      if (!equipIds.includes(e.id) && !isCamLike(it) && it.cat !== 'lens' && rolesDeEquipo(it).every(has)) equipIds.push(e.id);
+    });
     // Personal: la plantilla ideal con lo que llevas (los mejores de cada rol)
     const req = crewReq(c, usedEq());
     const staffIds = [];
@@ -2583,12 +2662,14 @@
        opciones: [{ key, autos, fletes, asientos, carga, porViaje, precio (ida y vuelta), eta (min), ok, motivo }],
        eleccion (clave de la opción que va) , app (lo de la aplicación), combustible, total, incluido ('viaje' si va en el viaje
        internacional), soloFlota (todo va en tus vehículos) } */
+  // Montado en una móvil que también va: viaja adentro y no suma bultos
+  function vaMontado(s, e, equipIds) { const v = montadoEn(s, e); return !!v && (equipIds || []).includes(v.id); }
   function planTransporte(s, c, staffIds, equipIds, eleccion) {
     const T = TRP();
     const staff = staffOf(s, staffIds);
     const equip = equipOf(s, equipIds);
     const km = distanciaKm(s, c);
-    const bultosArr = equip.map((e) => bultosDe(itemOf(e))).filter((b) => b > 0);
+    const bultosArr = equip.map((e) => (vaMontado(s, e, equipIds) ? 0 : bultosDe(itemOf(e)))).filter((b) => b > 0);
     const personas = staff.length;
     const bultos = Math.round(bultosArr.reduce((a, b) => a + b, 0) * 10) / 10;
     const grande = bultosArr.reduce((m, b) => Math.max(m, b), 0);
@@ -2918,8 +2999,8 @@
     },
     falla: {
       weight: () => 6,
-      when: (s, ev) => ev.equip.some((e) => e.condition < BALANCE.worn),
-      setup: (s, ev) => ({ eq: pick(s, ev.equip.filter((e) => e.condition < BALANCE.worn)).id }),
+      when: (s, ev) => ev.equip.some((e) => !e.fijo && e.condition < BALANCE.worn),
+      setup: (s, ev) => ({ eq: pick(s, ev.equip.filter((e) => !e.fijo && e.condition < BALANCE.worn)).id }),
       text: (ev, x) => ['inc.falla.t', { item: itemOf(ev.equip.find((e) => e.id === x.eq) || { type: 'cam_basic' }).name }],
       ops: [
         { k: 'o0', p: 0.5, si: { q: -2, r: 'r0' }, no: { q: -12, r: 'r1' } },
@@ -3053,8 +3134,8 @@
     },
     robo: {
       weight: () => 1.2,
-      when: (s, ev) => ev.contract.diff >= 3 && ev.equip.some((e) => ['mics', 'encoder', 'internet', 'wireless'].includes(itemOf(e).cat)),
-      setup: (s, ev) => ({ eq: pick(s, ev.equip.filter((e) => ['mics', 'encoder', 'internet', 'wireless'].includes(itemOf(e).cat))).id }),
+      when: (s, ev) => ev.contract.diff >= 3 && ev.equip.some((e) => !e.fijo && ['mics', 'encoder', 'internet', 'wireless'].includes(itemOf(e).cat)),
+      setup: (s, ev) => ({ eq: pick(s, ev.equip.filter((e) => !e.fijo && ['mics', 'encoder', 'internet', 'wireless'].includes(itemOf(e).cat))).id }),
       text: (ev, x) => ['inc.robo.t', { item: itemOf(ev.equip.find((e) => e.id === x.eq) || { type: 'mics' }).name }],
       ops: [
         { k: 'o0', p: 0.5, si: { q: -3, r: 'r0' }, no: { q: -6, r: 'r1', pierde: true } },
@@ -3436,7 +3517,8 @@
     if (d.cat === 'cam') return cam1(ev, x);
     if (d.cat === 'eq') return ev.equip.find((e) => e.id === x.eq) || null;
     if (d.cat === 'dron') return ev.equip.find((e) => CLASE[itemOf(e).subtipo] === 'dron') || null;
-    return ev.equip.find((e) => itemOf(e).cat === d.cat) || null;
+    const e = ev.equip.find((x) => itemOf(x).cat === d.cat) || null;
+    return e && e.fijo ? ev.equip.find((x) => x.id === e.movil) || null : e;   // lo de adentro se gasta con su móvil
   }
   // Calidad de una salida (lo "largo" pesa según el momento de la transmisión)
   function qSalida(f, o, s, ev, x) {
@@ -3605,7 +3687,7 @@
     ev.mezcla = mezclar(s.seed, contract.id || 0);
     ev.clima = climaDe(s.seed, contract);
     // Elegir imprevistos
-    const view = { contract: ev.contract, staff, equip, clima: ev.clima, camPlan: esIntento(s) && !col ? null : base.cameraPlan };
+    const view = { contract: ev.contract, staff, equip: conDentro(s, equip, staff), clima: ev.clima, camPlan: esIntento(s) && !col ? null : base.cameraPlan };
     const worn = equip.filter((e) => e.condition < BALANCE.worn).length;
     const BI = BALANCE.incidents;
     const faltan = crew.roles.filter((r) => r.estado === 'falta' && r.min > 0).length;
@@ -3654,10 +3736,11 @@
 
   function evView(s) {
     const ev = s.currentEvent;
+    const staff = s.staff.filter((p) => ev.staffIds.includes(p.id));
     return {
       contract: ev.contract,
-      staff: s.staff.filter((p) => ev.staffIds.includes(p.id)),
-      equip: s.equip.filter((e) => ev.equipIds.includes(e.id) && CATALOG[e.type]),
+      staff,
+      equip: conDentro(s, s.equip.filter((e) => ev.equipIds.includes(e.id) && CATALOG[e.type]), staff),
       clima: ev.clima || null,
     };
   }
@@ -3814,7 +3897,7 @@
     const din = s.money - din0;
     if (din) r.din = din;
     const desg = [];
-    view.equip.forEach((e) => {
+    view.equip.filter((e) => !e.fijo).forEach((e) => {
       const real = s.equip.find((y) => y.id === e.id);
       if (!real) desg.push({ type: e.type, n: -cond0[e.id], perdido: true });
       else if (real.condition < cond0[e.id]) desg.push({ type: e.type, n: real.condition - cond0[e.id] });
@@ -3911,7 +3994,7 @@
     const W = BALANCE.wear;
     view.equip.forEach((e) => {
       const it = itemOf(e);
-      if (it.alquiler) return;
+      if (it.alquiler || e.fijo) return;
       // desgaste: multiplicador propio (Edición Exclusiva: 0,5 = se gasta la mitad)
       const k = BALANCE.wearByDurability[clamp(it.durabilidad || 3, 1, 5)] * (typeof it.desgaste === 'number' ? clamp(it.desgaste, 0.1, 1) : 1);
       e.condition = clamp(Math.round(e.condition - randInt(s, W.min + c.diff * W.perDiffMin, W.max + c.diff * W.perDiffMax) * k), 1, 100);
@@ -4352,8 +4435,10 @@
     equipoOcupado: () => false,   // solo por si una pantalla vieja (envivo-v76) sigue en la caché del navegador
     registrarExtension, extensiones, franjasDia, esIntento, extActivas, extSuma, maxStaff, maxEquip, cuentaBodega, esDeDiamantes, rnd, log, aviso, registrarTipoEvento,
     registrarImprevisto, incAyuda, itemOf,
+    // Unidades móviles por dentro
+    movilDe, dentroDe, conDentro, montadoEn, extrasDe, espaciosMovil, sePuedeMontar, montar, desmontar,
     // Movilización y flota
-    planTransporte, distanciaKm, bultosDe, flota, flotaDe, esVehiculoFlota, tarifaApp, desgasteVehiculo, vehiclesDaily, publicidadFlota, topeTransporte,
+    planTransporte, vaMontado, distanciaKm, bultosDe, flota, flotaDe, esVehiculoFlota, tarifaApp, desgasteVehiculo, vehiclesDaily, publicidadFlota, topeTransporte,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.Game = API;

@@ -124,9 +124,9 @@
 
   const buyOriginal = G.buy;
   const sellOriginal = G.sell;
-  G.buy = function (s, type) {
+  G.buy = function (s, type, movilId) {
     if (esPremium(type)) return { ok: false, msg: tx('msg.exclusivo_tienda') };
-    return buyOriginal(s, type);
+    return buyOriginal(s, type, movilId);
   };
   G.sell = function (s, id) {
     const e = s.equip.find((x) => x.id === id);

@@ -387,7 +387,7 @@
     if (tp.incluido) return `<div class="mov" id="movSec">${head('', t('incluido'))}</div>`;
     // Lo que llevas: personas, bultos y los dibujos de los equipos
     const A = ctx && ctx.A;
-    const eq = (S && S.equip ? S.equip.filter((e) => (equipIds || []).includes(e.id)) : []).filter((e) => { try { return G().bultosDe(G().CATALOG[e.type]) > 0; } catch (x) { return false; } });
+    const eq = (S && S.equip ? S.equip.filter((e) => (equipIds || []).includes(e.id) && !(G().vaMontado && G().vaMontado(S, e, equipIds))) : []).filter((e) => { try { return G().bultosDe(G().CATALOG[e.type]) > 0; } catch (x) { return false; } });
     const gear = A && A.item && eq.length ? `<div class="mov-gear" aria-hidden="true">${eq.slice(0, 11).map((e) => { try { return A.item(e.type, 26); } catch (x) { return ''; } }).join('')}${eq.length > 11 ? `<span class="mas">+${eq.length - 11}</span>` : ''}</div>` : '';
     const load = `<div class="mov-load"><span class="mov-chip">${esc(nPers(tp.personas))}</span><span class="mov-chip">${esc(nBult(tp.bultos))}</span>${tp.grande > 2 ? `<span class="mov-chip big">${esc(t('grande'))}</span>` : ''}</div>`;
     const flota = (tp.vehiculos || []).map((v) => `<div class="mov-veh">${dibujo(vehPropio(v.type, nombreDe(ctx)), 70, 31)}
