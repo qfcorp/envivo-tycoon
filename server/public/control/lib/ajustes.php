@@ -89,7 +89,7 @@ function cc_paypal_panel(): string
         . '<li>Precio mínimo con PayPal (PAYPAL_MINIMO): <b>' . e(cc_dinero(PayPal::minimo())) . '</b> <span class="tenue">— la comisión en Ecuador es 5,4 % + $0,30 por venta.</span></li>'
         . '<li>Solo en la web: dentro de la app de Google Play nunca se muestra.</li>';
     if (Control::columna('compras', 'canal')) {
-        $v = Db::fila("SELECT COUNT(*) AS n, COALESCE(SUM(total), 0) AS t FROM compras WHERE canal = 'web_paypal' AND estado = 'pagado' AND pagado_en >= ?", [time() - 30 * 86400]);
+        $v = Db::fila("SELECT COUNT(*) AS n, COALESCE(SUM(total), 0) AS t FROM compras WHERE canal = 'web_paypal' AND estado = 'pagado' AND pagado_en >= ? AND " . \EnVivo\Compras::sqlReal(), [time() - 30 * 86400]);
         $h .= '<li>Ventas con PayPal (30 días): <b>' . (int) $v['n'] . '</b> · ' . e(cc_dinero((float) $v['t'])) . ' · <a href="' . e(cc_url(['t' => 'compras', 'canal' => 'web_paypal', 'estado' => 'todas'])) . '">ver compras</a></li>';
     }
     $h .= '</ul>';

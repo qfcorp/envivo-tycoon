@@ -1,10 +1,25 @@
-## Equipos nuevos cada 15 días (24 dic 2026) — envivo-v83
+## Equipos nuevos cada 15 días (24 dic 2026) — envivo-v86
 - Pedido de Dimitry: cada 15 días entran equipos nuevos, unos **normales** (dinero del juego) y uno **exclusivo que solo se consigue con diamantes** (Edición Platino).
 - Ya están cargadas **6 entregas** (12 normales + 6 Platino). Salen solas por fecha: 27 dic 2026, 11 ene, 26 ene, 10 feb, 25 feb y 12 mar 2027. No hay que actualizar el juego en cada una.
 - En la tienda: pestaña «Nuevos», etiqueta NUEVO y la fecha de la próxima entrega. En Inicio, un aviso que se va al verlo. En los 10 idiomas.
 - Los Platino no dan más calidad que lo mejor de su clase: se gastan y se reparan a la mitad y ocupan menos bultos.
 - El servidor tampoco los vende antes de su fecha (hora de Ecuador).
 - **Falta:** cargar más entregas antes del **27 mar 2027**. Cómo hacerlo: `docs/EQUIPOS_NUEVOS.md`. Prueba: `tests/test_equipos_nuevos.js`.
+
+## Las compras de prueba ya no se suman (24 dic 2026) — solo servidor
+- Pedido de Dimitry: que el Centro de Control no sume las compras de prueba («exacto no se suman»). Solo hay una: Fondo de crecimiento $19,99 del 2 dic, Sandbox del App Store.
+- No cuentan en: Resumen (tarjetas, gráfico, más vendidos, canales, ARPPU, pagadores), Analítica, «Pagó» de cada jugador, totales de Compras, CSV del SRI, ventas con PayPal, comisiones de creadores ni estadísticas de códigos. Ya no se facturaban.
+- No se borran: siguen en la pestaña Compras con la etiqueta PRUEBA, y el Resumen dice cuántas hay sin sumar. El jugador conserva lo entregado.
+- Se reconocen por la marca que queda al aprobarlas (`Compras::esPrueba`): Google, App Store, PayPal, Plux y Tukán Pagos. Si Tukán Pagos no contesta en qué modo está, la compra cuenta como venta.
+- La Analítica de días pasados se corrige con `bin/analitica.php` (el cron de las 0:40 rehace 35 días).
+- Dimitry dio el sí para unir e instalar (tarjeta, 24 dic 2026).
+
+## Tu estudio: un juego paralelo con equipos propios (24 dic 2026) — envivo-v85
+- Pedido de Dimitry: que el estudio tenga equipos solo del estudio (luces, cámaras, grúas, pantalla verde, pantallas LED), que se crezca desde podcasts hasta que grandes cadenas hagan ahí su noticiero, mirando cómo trabajan los estudios de verdad.
+- **Hecho:** 9 líneas de equipos con 37 mejoras, 5 etapas, 14 grabaciones, el fondo que elige el jugador, 9 problemas de estudio con mini reto y un dibujo que crece con cada mejora. Se abre con la Oficina. 10 idiomas. Detalle y fuentes: `docs/RENTA_ESTUDIO.md`.
+- **Cambia la v76:** los equipos de los eventos ya no se rentan. Las partidas conservan lo ganado y las estrellas; la renta en curso paga lo acordado.
+- Prueba: `tests/test_renta_estudio.js`.
+- **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
 
 ## Equipo caro de regalo al entrar 7 días (24 dic 2026) — envivo-v82
 - Pedido de Dimitry: un equipo bueno y normalmente caro a los 7 días de entrar, siempre.
@@ -32,7 +47,7 @@
 - **Hecho:** 9 tipos de grabación, equipos elegidos solos (o dice qué falta y por qué), paquete básico o completo, equipos ocupados mientras graban, cobro al terminar. Se abre con el Estudio propio (23 entre personas y equipos). En los 10 idiomas. Detalle: `docs/RENTA_ESTUDIO.md`.
 - Medido con el bot: con un juego sencillo de equipos para el estudio, la caja sube 6 % al día 120 y la historia tarda lo mismo.
 - Prueba: `tests/test_renta_estudio.js`.
-- Dimitry aprobó instalarla el 24 dic 2026.
+- Instalada en el servidor el 24 dic 2026. Reemplazada por la v85 (arriba).
 
 ## Desafío del día: se entienden los números (24 dic 2026) — envivo-v75
 - Pedido de Dimitry: «qué son esos números, no se entiende». Son los puntos que cuesta llevar a cada persona o equipo.
