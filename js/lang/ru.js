@@ -1577,6 +1577,17 @@
     "bodega.ex_cuenta": "Создай аккаунт, чтобы обменивать эксклюзивы на кредиты: они сохранятся на складе и в аккаунте.",
     "bodega.ex_mercado": "Перепродаётся на рынке",
     "bodega.ex_vip": "Обмен при активном VIP.",
+    // Equipos nuevos cada 15 días (docs/EQUIPOS_NUEVOS.md)
+    "novedades.chip": "Новое",
+    "novedades.titulo": "Новая техника",
+    "novedades.det": "Каждые 15 дней приходит новая техника: часть покупается за игровые деньги, часть только за кредиты 💎.",
+    "novedades.banner": "Прибыли новинки: {n}!",
+    "novedades.ver": "Смотреть",
+    "novedades.nuevo": "Новое",
+    "novedades.proxima": "Следующая техника: {fecha} (дней: {n})",
+    "novedades.proxima_manana": "Следующая техника: завтра",
+    "novedades.platino": "Платиновое издание",
+    "novedades.solo_diamantes": "Только за кредиты 💎",
     // fin de tienda v2
     // Pendientes traducidos (tools/pendientes_traduccion.js)
     "intl.curso": "Международное обучение ({m})",

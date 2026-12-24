@@ -1577,6 +1577,17 @@
     "bodega.ex_cuenta": "创建账号即可用积分兑换独家装备：保存在你的仓库和账号里。",
     "bodega.ex_mercado": "可在市场转卖",
     "bodega.ex_vip": "需激活 VIP 才能兑换。",
+    // Equipos nuevos cada 15 días (docs/EQUIPOS_NUEVOS.md)
+    "novedades.chip": "新品",
+    "novedades.titulo": "新装备",
+    "novedades.det": "每 15 天上新装备：有些用游戏资金购买，有些只能用 💎 积分兑换。",
+    "novedades.banner": "{n} 件新装备到货！",
+    "novedades.ver": "查看装备",
+    "novedades.nuevo": "新",
+    "novedades.proxima": "下一批装备：{fecha}（{n} 天后）",
+    "novedades.proxima_manana": "下一批装备：明天",
+    "novedades.platino": "白金版",
+    "novedades.solo_diamantes": "仅限 💎 积分",
     // fin de tienda v2
     // lote de traducción nov 2026
     "intl.curso": "国际培训（{m}）",

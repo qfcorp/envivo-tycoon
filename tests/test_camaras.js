@@ -58,7 +58,7 @@ function bien(c, msg) { if (c) { bien_++; console.log('✅', msg); } else { fall
   const camaras = Object.keys(G.CATALOG).filter((k) => G.CATALOG[k].cat === 'cam' && !G.CATALOG[k].premium && !G.CATALOG[k].exclusivo);
   ['misa', 'boda', 'prensa', 'barrial', 'lucha_libre', 'graduacion'].forEach((ev) => {
     camaras.forEach((k) => {
-      const s = G.newGame(11); s.rep = 100; s.money = 1e6;
+      const s = G.newGame(11); s.rep = 100; s.money = 1e6; s.temporada = { fecha: '2027-12-31' };   // con todos los equipos nuevos ya en la tienda
       G.buy(s, k);
       const c = G.addContract(s, ev) || s.contracts[0];
       if (c.type !== ev) return;

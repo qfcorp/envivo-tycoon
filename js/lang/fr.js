@@ -1577,6 +1577,17 @@
     "bodega.ex_cuenta": "Crée ton compte pour échanger des exclusivités contre des crédits : elles restent dans ton entrepôt et ton compte.",
     "bodega.ex_mercado": "Se revend sur le marché",
     "bodega.ex_vip": "S’échange avec le VIP actif.",
+    // Equipos nuevos cada 15 días (docs/EQUIPOS_NUEVOS.md)
+    "novedades.chip": "Neufs",
+    "novedades.titulo": "Nouveau matériel",
+    "novedades.det": "Tous les 15 jours arrive du nouveau matériel : certain s’achète avec l’argent du jeu, d’autre seulement avec des crédits 💎.",
+    "novedades.banner": "{n} nouveaux équipements sont arrivés !",
+    "novedades.ver": "Voir le matériel",
+    "novedades.nuevo": "Neuf",
+    "novedades.proxima": "Prochain matériel : {fecha} ({n} jours)",
+    "novedades.proxima_manana": "Prochain matériel : demain",
+    "novedades.platino": "Édition Platine",
+    "novedades.solo_diamantes": "Seulement avec des crédits 💎",
     // fin de tienda v2
     // Traducción 2026-11 (pendientes)
     "intl.curso": "Formation internationale ({m})",

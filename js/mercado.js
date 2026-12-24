@@ -53,7 +53,7 @@
       el.innerHTML = `<div class="card"><p class="small neg">${esc(error)}</p><button class="btn sm" data-merc="recargar">${T('comun.reintentar')}</button></div>`;
       return;
     }
-    const tipos = Object.keys(ctx.G.CATALOG).filter((k) => ctx.G.CATALOG[k].premium);
+    const tipos = Object.keys(ctx.G.CATALOG).filter((k) => ctx.G.CATALOG[k].premium && (!ctx.G.enVenta || ctx.G.enVenta(ctx.estado(), k)));
     const s = ctx.estado();
     const vendibles = s.equip.filter((e) => e.srvId !== undefined && !(s.currentEvent && s.currentEvent.equipIds.includes(e.id)));
     const ajenas = (datos.publicaciones || []).filter((p) => !p.mia);

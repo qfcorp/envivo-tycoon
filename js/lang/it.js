@@ -1577,6 +1577,17 @@
     "bodega.ex_cuenta": "Crea il tuo account per riscattare gli esclusivi con i crediti: restano salvati nel magazzino e nel tuo account.",
     "bodega.ex_mercado": "Si rivende al mercato",
     "bodega.ex_vip": "Si riscatta con il VIP attivo.",
+    // Equipos nuevos cada 15 días (docs/EQUIPOS_NUEVOS.md)
+    "novedades.chip": "Nuovi",
+    "novedades.titulo": "Nuove attrezzature",
+    "novedades.det": "Ogni 15 giorni arrivano nuove attrezzature: alcune si comprano con soldi del gioco, altre solo con crediti 💎.",
+    "novedades.banner": "Sono arrivate {n} nuove attrezzature!",
+    "novedades.ver": "Guarda",
+    "novedades.nuevo": "Nuovo",
+    "novedades.proxima": "Prossime attrezzature: {fecha} ({n} giorni)",
+    "novedades.proxima_manana": "Prossime attrezzature: domani",
+    "novedades.platino": "Edizione Platino",
+    "novedades.solo_diamantes": "Solo con crediti 💎",
     // fin de tienda v2
     // Traducción pendiente completada (it)
     "intl.curso": "Corso internazionale ({m})",

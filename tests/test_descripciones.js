@@ -124,7 +124,7 @@ console.log(`  ${claves.length} equipos · frase de ${Math.min(...ls)} a ${Math.
       await page.screenshot({ path: path.join(outDir, 'desc_tienda.png') });
     }
   }
-  const enVenta = await page.evaluate(() => Object.keys(window.Game.CATALOG).filter((k) => !window.Game.CATALOG[k].premium || window.Game.CATALOG[k].exclusivo).length);
+  const enVenta = await page.evaluate(() => Object.keys(window.Game.CATALOG).filter((k) => !window.Game.CATALOG[k].sale && (!window.Game.CATALOG[k].premium || window.Game.CATALOG[k].exclusivo)).length);
   ok(vistos.size >= enVenta, `se revisaron ${vistos.size} tarjetas de ${enVenta} equipos en venta`);
 
   // "?" en una tarjeta: abre la hoja con la frase y el detalle técnico
