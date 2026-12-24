@@ -13,7 +13,7 @@ const bien = (c, m) => { if (c) console.log('✅', m); else { fallas++; console.
 fs.mkdirSync(OUT, { recursive: true });
 
 async function abrir(browser, { conPase, idioma }) {
-  const srv = { creditos: 900, tengo: 0, pedidos: [], inventario: [{ id: 11, item: 'dron4k', serie: 7, origen: 'canje', estado: 'bodega' }, { id: 12, item: 'ex_monitor', serie: 3, origen: 'canje', estado: 'bodega' }] };
+  const srv = { creditos: 900, tengo: 0, pedidos: [], inventario: [{ id: 11, item: 'dron4k', serie: 7, origen: 'canje', estado: 'bodega' }, { id: 12, item: 'ex_monitor', serie: 3, origen: 'canje', estado: 'bodega' }, { id: 14, item: 'cam_pro', serie: 1, origen: 'compra', estado: 'bodega' }] };
   let pubs = [{ id: 50, item: 'grua', serie: 2, precio: 650, busca: ['dron4k', 'unidad_movil'], vendedor: 'Ana P.', mia: false }, { id: 51, item: 'unidad_movil', serie: 4, precio: 900, busca: ['vip_switcher'], vendedor: 'Luis R.', mia: false },
     { id: 52, item: 'generador', serie: 9, precio: 300, vendedor: 'Eva M.', mia: false }].map((p) => Object.assign({ vence: new Date(Date.now() + 5 * 864e5).toISOString(), estado: 'activa' }, p));
   if (!conPase) pubs = pubs.filter((p) => !p.busca);
@@ -90,6 +90,7 @@ async function vender(browser) {
   await page.click('[data-act="vender-sel"]'); await page.click('[data-act="confirm-yes"]');
   const d = await page.evaluate(() => ({ m: window.__game.state.money, n: window.__game.state.equip.length }));
   bien(d.n === antes.n - 2 && d.m === antes.m + antes.t && antes.t > 0, `Vender 2: salen de la bodega y entran $${antes.t}`);
+  bien(await page.evaluate(() => { const s = window.__game.state, G = window.Game, e = s.equip.find((x) => x.srvId === 14), m = s.money; return !!e && G.sellPrice(e) === 0 && !G.sell(s, e.id).ok && s.money === m; }), 'La cámara del Paquete de inicio (vive en el servidor) no se vende por dinero del juego');
   await page.click('#tab-bodega [data-srv="11"]');
   await page.waitForSelector('#merc-precio');
   bien(!(await page.locator('.merc-pase').count()) && await page.locator('#merc-precio').getAttribute('max') === '1350', 'Pase apagado: abre la venta por créditos con su precio máximo, sin mencionar el pase');

@@ -1,3 +1,13 @@
+## Vender equipos y cambiar los súper especiales (24 dic 2026) — envivo-v100
+- Pedido de Dimitry: un botón para vender los equipos normales, y que los súper especiales se cambien con otros jugadores con un pase de $4 que paga quien recibe.
+- **Vender equipos:** Bodega → Mis equipos → «Vender equipos». Se marcan varios y se venden juntos por dinero del juego (hasta el 40 % de lo que costaron, según su estado). Los especiales no salen ahí.
+- **Súper especiales:** su tarjeta tiene un botón que lleva al Mercado. Con el pase encendido se cambian equipo por equipo (se marcan hasta 5 que aceptarías) o se venden por créditos.
+- **Pase de cambio, $4:** sirve para **un solo cambio** (lo eligió Dimitry). No vence. Quien ofrece no lo paga.
+- **Está APAGADO: nadie puede comprarlo todavía.** Mientras tanto el mercado sigue como antes, por créditos.
+- **Arreglo de paso:** la cámara del Paquete de inicio se podía vender por dinero del juego y volvía a aparecer. Ya no.
+- **Falta, en este orden:** 1) crear `pase_cambio` en Google Play y `envivo.pase_cambio` en App Store Connect; 2) el sí de Dimitry; 3) encenderlo en Centro de Control → Productos. Reglas: `server/MERCADO.md`.
+- Pruebas: `tests/test_vender_cambiar.js` y `server/tests/pruebas_pase_cambio.php`. En los 10 idiomas.
+
 ## Eventos internacionales más seguidos y viajes con tu móvil (24 dic 2026) — envivo-v99
 - Pedido de Dimitry: «eventos internacionales más seguidos, no han salido hasta ahora» e ir a otro país con la móvil, con días, costos y un contrato que los cubra.
 - **Por qué no salían:** se abrían en el capítulo 4 y la primera tardaba 10 a 20 días más; además, con 7 ofertas en la lista la internacional no entraba.

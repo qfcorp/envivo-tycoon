@@ -475,6 +475,7 @@
     "error.ya_publicado": "Bu ekipman zaten pazarda satışta.",
     "error.maximo": "Zaten {max} ekipmanın satışta. Birini geri çek ya da satılmasını bekle.",
     "error.pase_requerido": "Başka bir oyuncudan ekipman almak için Takas Bileti gerekiyor.",
+    "error.equipo_reciente": "Bu ekipmanı kısa süre önce aldın: satın aldıktan 7 gün sonra takas edebilirsin.",
     "error.cambio_no_disponible": "Ekipman takası henüz kullanılamıyor.",
     "error.busca_invalida": "Karşılığında kabul edeceğin, benzer değerde 1 ila 5 ekipman seç.",
     "error.equipo_no_aceptado": "Sahibi bu ekipman karşılığında bunu kabul etmiyor.",

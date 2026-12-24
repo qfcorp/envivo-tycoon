@@ -598,6 +598,7 @@
     "error.ya_publicado": "That item is already listed on the market.",
     "error.maximo": "You already have {max} items listed. Withdraw one or wait for one to sell.",
     "error.pase_requerido": "To get gear from another player you need a Swap Pass.",
+    "error.equipo_reciente": "You bought this gear recently: you can swap it 7 days after the purchase.",
     "error.cambio_no_disponible": "Gear swaps aren't available yet.",
     "error.busca_invalida": "Choose 1 to 5 items of similar value that you'd accept in return.",
     "error.equipo_no_aceptado": "The owner doesn't accept that in return for this gear.",

@@ -475,6 +475,7 @@
     "error.ya_publicado": "该设备已在市场上架。",
     "error.maximo": "你已上架 {max} 件设备。请下架一件或等待售出。",
     "error.pase_requerido": "要从其他玩家处获得设备，需要交换通行证。",
+    "error.equipo_reciente": "这件设备刚购买不久：购买满 7 天后才能交换。",
     "error.cambio_no_disponible": "设备交换功能尚未开放。",
     "error.busca_invalida": "请选择 1 到 5 件价值相近、你愿意换取的设备。",
     "error.equipo_no_aceptado": "物主不接受用它来换这件设备。",

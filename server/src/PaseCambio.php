@@ -51,13 +51,17 @@ final class PaseCambio
         if ($n !== 1) throw new \RuntimeException('El pase de cambio cambió durante la operación.');
     }
 
-    /** Reembolso o contracargo: el pase sin usar se quita; si ya se usó queda un aviso. Devuelve 'quitado', 'usado' o ''. */
+    /** Reembolso o contracargo: se quita un pase sin usar; si ya usó todos queda un aviso. Devuelve 'quitado', 'usado' o ''. */
     public static function revertir(int $compra): string
     {
         $f = Db::fila('SELECT * FROM pases_cambio WHERE compra_id = ?', [$compra]);
         if (!$f || $f['estado'] === 'revertido') return '';
         Db::q("UPDATE pases_cambio SET estado = 'revertido' WHERE compra_id = ?", [$compra]);
         if ($f['estado'] !== 'usado') return 'quitado';
+        // Ya usado, pero le queda otro pase sin usar: ese pasa a pagar aquel cambio (si no, tendría un cambio gratis)
+        $n = Db::q("UPDATE pases_cambio SET estado = 'usado', usado = ?, publicacion_id = ? WHERE estado = 'libre' AND compra_id =
+                      (SELECT compra_id FROM pases_cambio WHERE jugador_id = ? AND estado = 'libre' ORDER BY creado, compra_id LIMIT 1)", [$f['usado'], $f['publicacion_id'], $f['jugador_id']])->rowCount();
+        if ($n === 1) return 'quitado';
         Db::aviso('pase_cambio_usado', 'Se devolvió el dinero de un Pase de cambio que el jugador ' . $f['jugador_id'] . ' YA usó en la publicación N° ' . $f['publicacion_id'] . ' del mercado. Revisar la cuenta.', $compra);
         return 'usado';
     }

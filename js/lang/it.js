@@ -475,6 +475,7 @@
     "error.ya_publicado": "Quell'attrezzatura è già in vendita sul mercato.",
     "error.maximo": "Hai già {max} attrezzature in vendita. Ritirane una o aspetta che venga venduta.",
     "error.pase_requerido": "Per ricevere un'attrezzatura da un altro giocatore ti serve un Pass Scambio.",
+    "error.equipo_reciente": "Hai comprato questa attrezzatura da poco: potrai scambiarla 7 giorni dopo l’acquisto.",
     "error.cambio_no_disponible": "Gli scambi di attrezzatura non sono ancora disponibili.",
     "error.busca_invalida": "Scegli da 1 a 5 attrezzature di valore simile che accetteresti in cambio.",
     "error.equipo_no_aceptado": "Il proprietario non accetta questo in cambio di quell'attrezzatura.",

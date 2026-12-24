@@ -475,6 +475,7 @@
     "error.ya_publicado": "Peralatan itu sudah dijual di pasar.",
     "error.maximo": "Kamu sudah memasang {max} peralatan. Tarik satu atau tunggu sampai ada yang terjual.",
     "error.pase_requerido": "Untuk menerima peralatan dari pemain lain, kamu perlu Pass Tukar.",
+    "error.equipo_reciente": "Kamu baru saja membeli peralatan ini: bisa ditukar 7 hari setelah pembelian.",
     "error.cambio_no_disponible": "Tukar peralatan belum tersedia.",
     "error.busca_invalida": "Pilih 1 sampai 5 peralatan bernilai mirip yang mau kamu terima sebagai gantinya.",
     "error.equipo_no_aceptado": "Pemiliknya tidak menerima itu sebagai ganti peralatan ini.",

@@ -2022,7 +2022,7 @@
       <div class="grow2"></div>
       <button class="btn sm" data-act="sell" data-id="${e.id}">${T('bodega.cancelar_alquiler', { m: M(G.sellPrice(e)) })}</button></div>`;
     }
-    const delSrv = !!(Pm && Pm.exclusivoDelServidor && Pm.exclusivoDelServidor(e));
+    const delSrv = e.srvId !== undefined && !it.premium;
     const rgo = enRiesgo(e);
     const mvI = movilInfo(e.type), mvEn = !mvI && G.montadoEn ? G.montadoEn(S, e) : null;
     const mvCard = mvI && mvI.extras ? `<div class="rq mv-trae">${movilTxt(e)}${faltan(e)}</div><button class="btn sm mv-btn" data-act="movil-abrir" data-id="${e.id}">${I('wrench', 'sm')}${T('movil.equipar')} <b class="num">${movilUsoTxt(e)}</b></button>`

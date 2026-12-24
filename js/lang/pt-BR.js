@@ -475,6 +475,7 @@
     "error.ya_publicado": "Esse equipamento já está anunciado no mercado.",
     "error.maximo": "Você já tem {max} equipamentos anunciados. Retire um ou espere um ser vendido.",
     "error.pase_requerido": "Para receber um equipamento de outro jogador você precisa de um Passe de Troca.",
+    "error.equipo_reciente": "Você comprou este equipamento há pouco: poderá trocá-lo 7 dias após a compra.",
     "error.cambio_no_disponible": "As trocas de equipamentos ainda não estão disponíveis.",
     "error.busca_invalida": "Escolha de 1 a 5 equipamentos de valor parecido que você aceitaria em troca.",
     "error.equipo_no_aceptado": "O dono não aceita isso em troca deste equipamento.",

@@ -475,6 +475,7 @@
     "error.ya_publicado": "Dieses Gerät ist schon auf dem Markt eingestellt.",
     "error.maximo": "Du hast schon {max} Geräte eingestellt. Nimm eins zurück oder warte, bis eins verkauft ist.",
     "error.pase_requerido": "Um ein Gerät von einem anderen Spieler zu bekommen, brauchst du einen Tausch-Pass.",
+    "error.equipo_reciente": "Du hast diese Technik erst kürzlich gekauft: Du kannst sie 7 Tage nach dem Kauf tauschen.",
     "error.cambio_no_disponible": "Der Tausch von Technik ist noch nicht verfügbar.",
     "error.busca_invalida": "Wähle 1 bis 5 Geräte mit ähnlichem Wert, die du dafür annehmen würdest.",
     "error.equipo_no_aceptado": "Der Besitzer nimmt das nicht im Tausch für dieses Gerät an.",

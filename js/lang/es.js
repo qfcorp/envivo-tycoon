@@ -630,6 +630,7 @@
     "error.ya_publicado": "Ese equipo ya está publicado en el mercado.",
     "error.maximo": "Ya tienes {max} equipos publicados. Retira uno o espera a que se venda.",
     "error.pase_requerido": "Para recibir un equipo de otro jugador necesitas un Pase de cambio.",
+    "error.equipo_reciente": "Compraste este equipo hace poco: podrás cambiarlo 7 días después de la compra.",
     "error.cambio_no_disponible": "Los cambios de equipo todavía no están disponibles.",
     "error.busca_invalida": "Elige de 1 a 5 equipos de valor parecido que aceptarías a cambio.",
     "error.equipo_no_aceptado": "El dueño no acepta eso a cambio de este equipo.",

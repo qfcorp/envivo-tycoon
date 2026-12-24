@@ -53,7 +53,7 @@
   async function cargar(ctx, el) {
     if (cargando) return;
     cargando = true; error = '';
-    try { datos = await ctx.Api.mercado(filtro, orden); } catch (e) { error = TL(e.message); }
+    try { datos = await ctx.Api.mercado(filtro, orden); } catch (e) { error = TL(e.message); porOfrecer = null; }
     cargando = false;
     pintar(ctx, el);
   }
@@ -112,7 +112,8 @@
     const f = el.querySelector('#merc-filtro'), o = el.querySelector('#merc-orden');
     if (f) f.onchange = () => { filtro = f.value; datos = null; pintar(ctx, el); };
     if (o) o.onchange = () => { orden = o.value; datos = null; pintar(ctx, el); };
-    if (porOfrecer !== null) {
+    if (!document.getElementById('merc-cont')) porOfrecer = null;   // se fue a otra pantalla antes de que cargara
+    if (porOfrecer !== null && el.isConnected) {
       const id = porOfrecer; porOfrecer = null;
       if (!vendibles.some((e) => e.srvId === id)) ctx.toast(T('cambio.en_uso'));
       else if (!datos.puede) ctx.toast(datos.motivo ? TL(datos.motivo) : T('mercado.motivo'));
@@ -175,6 +176,9 @@
     datos = null; pintar(ctx, el);
   }
 
+  // Si falla, se relee el estado: el pase pudo encenderse o apagarse (Centro de Control) con el juego abierto
+  const fallo = (ctx, el, e) => { ctx.toast(TL(e.message)); ctx.snd.play('error'); return despues(ctx, el); };
+
   function clic(ctx, el, b) {
     const acc = b.dataset.merc, id = Number(b.dataset.id);
     if (acc === 'recargar') { datos = null; error = ''; pintar(ctx, el); return; }
@@ -186,7 +190,7 @@
       if (cr < p.precio) { ctx.toast(T('tienda.faltan_n', { n: p.precio - cr })); ctx.snd.play('error'); return; }
       ctx.ask(`${T('mercado.comprar_q', { item: `<b>${esc(nombre(ctx, p.item))}${serie(p.serie)}</b>`, n: p.precio })}<br><span class="small muted">${T('mercado.te_quedan', { n: cr - p.precio })}${pase(ctx) ? ' ' + T('cambio.usa_pase') : ''}</span>`, T('mercado.comprar_si'), async () => {
         try { await ctx.Api.comprarMercado(id); ctx.snd.play('buy'); await despues(ctx, el, T('mercado.compra_hecha')); }
-        catch (e) { ctx.toast(TL(e.message)); ctx.snd.play('error'); datos = null; pintar(ctx, el); }
+        catch (e) { await fallo(ctx, el, e); }
       });
       return;
     }
@@ -206,7 +210,7 @@
       const busca = [...document.querySelectorAll('#merc-busca input:checked')].map((x) => x.value);
       if (!busca.length) return;
       ctx.Api.publicarCambio(id, busca).then(async () => { ctx.closeModal(); ctx.snd.play('logo'); await despues(ctx, el, T('cambio.publicado')); })
-        .catch((err) => ctx.toast(TL(err.message)));
+        .catch((err) => fallo(ctx, el, err));
       return;
     }
     if (acc === 'cambiar' || acc === 'entregar') {
@@ -217,7 +221,7 @@
       if (!e) return;
       ctx.ask(`${T('cambio.confirma', { doy: `<b>${esc(nombre(ctx, e.type))}${serie(e.serie)}</b>`, recibo: `<b>${esc(nombre(ctx, p.item))}${serie(p.serie)}</b>` })}<br><span class="small muted">${T('cambio.usa_pase')}</span>`, T('cambio.confirma_si'), async () => {
         try { await ctx.Api.cambiarMercado(id, inv); ctx.snd.play('buy'); await despues(ctx, el, T('cambio.hecho')); }
-        catch (err) { ctx.toast(TL(err.message)); ctx.snd.play('error'); datos = null; pintar(ctx, el); }
+        catch (err) { await fallo(ctx, el, err); }
       });
       return;
     }
@@ -237,7 +241,7 @@
     },
     // El botón de confirmar está en la ventana (fuera del elemento): ui.js reenvía estos clics
     clicVentana(ctx, el, b) { clic(ctx, el, b); },
-    invalidar() { datos = null; error = ''; },
+    invalidar() { datos = null; error = ''; porOfrecer = null; },
     // Desde la Bodega: abre la ventana de ese equipo cuando cargue el mercado
     ofrecer(srvId) { porOfrecer = srvId; },
   };

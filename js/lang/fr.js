@@ -475,6 +475,7 @@
     "error.ya_publicado": "Cet équipement est déjà en vente sur le marché.",
     "error.maximo": "Tu as déjà {max} équipements en vente. Retires-en un ou attends qu'il se vende.",
     "error.pase_requerido": "Pour recevoir l'équipement d'un autre joueur, il te faut un Pass d'échange.",
+    "error.equipo_reciente": "Vous avez acheté ce matériel récemment : vous pourrez l’échanger 7 jours après l’achat.",
     "error.cambio_no_disponible": "Les échanges de matériel ne sont pas encore disponibles.",
     "error.busca_invalida": "Choisis de 1 à 5 équipements de valeur proche que tu accepterais en échange.",
     "error.equipo_no_aceptado": "Le propriétaire n'accepte pas ça en échange de cet équipement.",

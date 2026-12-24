@@ -286,7 +286,19 @@ final class Mercado
         $tipos = is_array($busca) ? array_values(array_unique(array_filter($busca, 'is_string'))) : [];
         Fallo::si(!$tipos || count($tipos) > self::MAX_BUSCA, 'Elige de 1 a ' . self::MAX_BUSCA . ' equipos que aceptarías a cambio.', 400, ['codigo' => 'busca_invalida']);
         foreach ($tipos as $t) Fallo::si(!Catalogo::equipoDisponible($t) || !self::parejos($item, $t), 'Uno de los equipos que elegiste no se puede pedir a cambio de este.', 400, ['codigo' => 'busca_invalida']);
+        self::exigirAsentado($jugador, $inventarioId);
         return self::insertar($jugador, $inventarioId, max(self::PRECIO_MIN, Catalogo::valorEquipo($item)), ',' . implode(',', $tipos) . ',');
+    }
+
+    /**
+     * Un equipo recién pagado no se entrega en un cambio hasta que pasen los días de retención: el cambio es al instante, y si
+     * esa compra se devuelve (reembolso o contracargo) ya no se podría recuperar el equipo (ver seguirRastro y Compras::revertir).
+     */
+    private static function exigirAsentado(int $jugador, int $inventarioId): void
+    {
+        $reciente = Db::valor("SELECT 1 FROM mercado_retenciones r JOIN mercado_publicaciones p ON p.id = r.publicacion_id WHERE p.inventario_id = ? AND r.estado = 'retenido' AND r.libera > ? LIMIT 1", [$inventarioId, time()])
+            || Db::valor("SELECT 1 FROM inventario i JOIN compras c ON i.ref = 'compra:' || c.id WHERE i.id = ? AND c.jugador_id = ? AND COALESCE(c.pagado_en, c.creado) > CAST(? AS INTEGER) LIMIT 1", [$inventarioId, $jugador, time() - Catalogo::MERCADO_DIAS_RETENCION * 86400]);
+        Fallo::si((bool) $reciente, 'Compraste este equipo hace poco: podrás cambiarlo ' . Catalogo::MERCADO_DIAS_RETENCION . ' días después de la compra.', 409, ['codigo' => 'equipo_reciente']);
     }
 
     /** Sin el pase a la venta no hay cambios. */
@@ -323,6 +335,7 @@ final class Mercado
             $mio = Db::fila('SELECT * FROM inventario WHERE id = ?', [$inventarioId]);
             Fallo::si(!$mio || (int) $mio['jugador_id'] !== $jugador || $mio['estado'] !== 'bodega', 'Ese equipo no está en tu bodega.', 404);
             Fallo::si(!in_array($mio['item'], self::tiposBusca($p['busca']), true), 'El dueño no acepta ese equipo a cambio.', 409, ['codigo' => 'equipo_no_aceptado']);
+            self::exigirAsentado($jugador, $inventarioId);
             PaseCambio::usar($jugador, $pubId);
             $t = time();
             $n = Db::q("UPDATE mercado_publicaciones SET estado = 'vendida', cerrado = ?, comprador_id = ?, pago_vendedor = 0, comision = 0, cambio_inventario_id = ? WHERE id = ? AND estado = 'activa'",

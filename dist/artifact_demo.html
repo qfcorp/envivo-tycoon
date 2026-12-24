@@ -701,6 +701,15 @@
   .nec:empty{display:none}
   /* Unidades móviles por dentro */
   .mv-trae{line-height:1.4} .mv-p{margin:-4px 0 8px} .mv-arte{display:flex;justify-content:center;margin:4px 0}
+  .vd-it{display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:8px;cursor:pointer}
+  .vd-it input{width:22px;height:22px;flex:none;accent-color:var(--red)}
+  .vd-it .grow{min-width:0;overflow-wrap:anywhere;font-size:13.5px}
+  .vd-it .grow b,.vd-it .grow .small{display:block}
+  .vd-pie{position:sticky;bottom:0;padding:8px 0 4px;background:var(--panel)}
+  .merc-pase{border-color:var(--amber)}
+  .merc-pase.resalta{box-shadow:0 0 0 2px var(--amber)}
+  .merc-doy{display:flex;align-items:center;gap:10px;text-align:start;height:auto;white-space:normal}
+  #venderEq{margin:0 0 10px}
   .mv-btn{width:100%;margin-top:8px;white-space:normal;height:auto}
   .mv-dentro{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
   .mv-pz,.mv-fila{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);min-width:0}
@@ -1689,6 +1698,38 @@
     "fin.texto": "Your debt went over {m}. You made it to day {dia} with {eventos} covered.",
     "fin.reiniciar": "Start over",
 
+    "venta.boton": "Sell gear",
+    "venta.explica": "Pick the gear you no longer use. You get up to {p}% of what it cost: the more worn it is, the less you get. Special gear isn't listed here: it goes to the Market.",
+    "venta.elige": "Choose what to sell",
+    "venta.vender_n": { "one": "Sell {n} item for {m}", "other": "Sell {n} items for {m}" },
+    "venta.confirma": { "one": "Sell {n} item for {m}? This can't be undone.", "other": "Sell {n} items for {m}? This can't be undone." },
+    "venta.hecho": { "one": "You sold {n} item for {m}.", "other": "You sold {n} items for {m}." },
+    "bodega.cambiar": "Swap",
+    "bodega.al_mercado": "Sell to players",
+    "cambio.pase_t": "Swap Pass",
+    "cambio.pase_det": "Lets you get 1 special item from another player, with credits or by swapping one of yours. It doesn't expire. The player offering the item doesn't need it.",
+    "cambio.pase_tengo": { "one": "You have {n} pass", "other": "You have {n} passes" },
+    "cambio.pase_no_aqui": "The pass isn't sold in this app yet.",
+    "cambio.falta_pase": "You need a Swap Pass to get this gear.",
+    "cambio.usa_pase": "Uses 1 Swap Pass.",
+    "cambio.de": "From {nombre}",
+    "cambio.busca": "Swaps it for:",
+    "cambio.no_tienes": "You don't have any of that gear.",
+    "cambio.cambiar": "Swap",
+    "cambio.ofrecer_tuyo": "Offer your gear",
+    "cambio.en_uso": "That item is in an event. Finish the event first.",
+    "cambio.como": "How do you want to offer it to other players?",
+    "cambio.por_equipo": "Swap it for other gear",
+    "cambio.por_creditos": "Sell it for credits",
+    "cambio.titulo": "Swap {item}",
+    "cambio.elige": "Mark which gear you'd accept in return (up to {n}). Whoever has one swaps with you instantly. Only gear of similar value is shown.",
+    "cambio.publicar": "Offer the swap",
+    "cambio.publicado": "Your swap is now listed.",
+    "cambio.recibes": "You get: {item}",
+    "cambio.que_entregas": "Which of your items do you give in return?",
+    "cambio.confirma": "You give {doy} and get {recibo}.",
+    "cambio.confirma_si": "Yes, swap",
+    "cambio.hecho": "Swap done! The gear arrived in your storeroom.",
     "mercado.titulo": "Market",
     "mercado.vence_pronto": "expires soon",
     "mercado.vence_dh": "expires in {d}d {h}h",
@@ -1814,6 +1855,11 @@
     "error.precio": "The price must be a whole number from {min} to {max} credits.",
     "error.ya_publicado": "That item is already listed on the market.",
     "error.maximo": "You already have {max} items listed. Withdraw one or wait for one to sell.",
+    "error.pase_requerido": "To get gear from another player you need a Swap Pass.",
+    "error.equipo_reciente": "You bought this gear recently: you can swap it 7 days after the purchase.",
+    "error.cambio_no_disponible": "Gear swaps aren't available yet.",
+    "error.busca_invalida": "Choose 1 to 5 items of similar value that you'd accept in return.",
+    "error.equipo_no_aceptado": "The owner doesn't accept that in return for this gear.",
     "error.vendida": "Too late: that item has already been sold.",
     "error.vencida": "That listing has expired.",
     "error.retirada": "That listing is no longer active: the item left the market.",
@@ -6485,6 +6531,38 @@
     "fin.texto": "As dívidas passaram de {m}. Você chegou ao dia {dia} com {eventos} cobertos.",
     "fin.reiniciar": "Começar de novo",
 
+    "venta.boton": "Vender equipamentos",
+    "venta.explica": "Escolha os equipamentos que você não usa mais. Você recebe até {p}% do que custaram: quanto mais gastos, menos pagam. Os especiais não aparecem aqui: vão para o Mercado.",
+    "venta.elige": "Escolha o que vender",
+    "venta.vender_n": { "one": "Vender {n} equipamento por {m}", "other": "Vender {n} equipamentos por {m}" },
+    "venta.confirma": { "one": "Vender {n} equipamento por {m}? Não dá para desfazer.", "other": "Vender {n} equipamentos por {m}? Não dá para desfazer." },
+    "venta.hecho": { "one": "Você vendeu {n} equipamento por {m}.", "other": "Você vendeu {n} equipamentos por {m}." },
+    "bodega.cambiar": "Trocar",
+    "bodega.al_mercado": "Vender a jogadores",
+    "cambio.pase_t": "Passe de Troca",
+    "cambio.pase_det": "Serve para receber 1 equipamento especial de outro jogador, com créditos ou trocando por um seu. Não vence. Quem oferece o equipamento não precisa dele.",
+    "cambio.pase_tengo": { "one": "Você tem {n} passe", "other": "Você tem {n} passes" },
+    "cambio.pase_no_aqui": "O passe ainda não é vendido neste app.",
+    "cambio.falta_pase": "Você precisa de um Passe de Troca para receber este equipamento.",
+    "cambio.usa_pase": "Usa 1 Passe de Troca.",
+    "cambio.de": "De {nombre}",
+    "cambio.busca": "Troca por:",
+    "cambio.no_tienes": "Você não tem nenhum desses equipamentos.",
+    "cambio.cambiar": "Trocar",
+    "cambio.ofrecer_tuyo": "Oferecer um equipamento seu",
+    "cambio.en_uso": "Esse equipamento está em um evento. Termine o evento primeiro.",
+    "cambio.como": "Como você quer oferecê-lo a outros jogadores?",
+    "cambio.por_equipo": "Trocar por outro equipamento",
+    "cambio.por_creditos": "Vender por créditos",
+    "cambio.titulo": "Trocar {item}",
+    "cambio.elige": "Marque quais equipamentos você aceitaria em troca (até {n}). Quem tiver um troca com você na hora. Só aparecem equipamentos de valor parecido.",
+    "cambio.publicar": "Oferecer a troca",
+    "cambio.publicado": "Sua troca já está anunciada.",
+    "cambio.recibes": "Você recebe: {item}",
+    "cambio.que_entregas": "Qual dos seus equipamentos você entrega em troca?",
+    "cambio.confirma": "Você entrega {doy} e recebe {recibo}.",
+    "cambio.confirma_si": "Sim, trocar",
+    "cambio.hecho": "Troca feita! O equipamento chegou ao seu depósito.",
     "mercado.titulo": "Mercado",
     "mercado.vence_pronto": "vence em breve",
     "mercado.vence_dh": "vence em {d}d {h}h",
@@ -6610,6 +6688,11 @@
     "error.precio": "O preço deve ser um número inteiro de {min} a {max} créditos.",
     "error.ya_publicado": "Esse equipamento já está anunciado no mercado.",
     "error.maximo": "Você já tem {max} equipamentos anunciados. Retire um ou espere um ser vendido.",
+    "error.pase_requerido": "Para receber um equipamento de outro jogador você precisa de um Passe de Troca.",
+    "error.equipo_reciente": "Você comprou este equipamento há pouco: poderá trocá-lo 7 dias após a compra.",
+    "error.cambio_no_disponible": "As trocas de equipamentos ainda não estão disponíveis.",
+    "error.busca_invalida": "Escolha de 1 a 5 equipamentos de valor parecido que você aceitaria em troca.",
+    "error.equipo_no_aceptado": "O dono não aceita isso em troca deste equipamento.",
     "error.vendida": "Chegou tarde: esse equipamento já foi vendido.",
     "error.vencida": "Esse anúncio já expirou.",
     "error.retirada": "Esse anúncio não está mais ativo: o equipamento saiu do mercado.",
@@ -11383,6 +11466,38 @@
     "fin.texto": "Tes dettes ont dépassé {m}. Tu as tenu jusqu'au jour {dia} avec {eventos} couverts.",
     "fin.reiniciar": "Recommencer",
 
+    "venta.boton": "Vendre du matériel",
+    "venta.explica": "Choisis le matériel que tu n'utilises plus. Tu touches jusqu'à {p} % de son prix : plus il est usé, moins tu reçois. Le matériel spécial n'apparaît pas ici : il va au Marché.",
+    "venta.elige": "Choisis quoi vendre",
+    "venta.vender_n": { "one": "Vendre {n} équipement pour {m}", "other": "Vendre {n} équipements pour {m}" },
+    "venta.confirma": { "one": "Vendre {n} équipement pour {m} ? C'est définitif.", "other": "Vendre {n} équipements pour {m} ? C'est définitif." },
+    "venta.hecho": { "one": "Tu as vendu {n} équipement pour {m}.", "other": "Tu as vendu {n} équipements pour {m}." },
+    "bodega.cambiar": "Échanger",
+    "bodega.al_mercado": "Vendre aux joueurs",
+    "cambio.pase_t": "Pass d'échange",
+    "cambio.pase_det": "Il permet de recevoir 1 équipement spécial d'un autre joueur, contre des crédits ou en échange d'un des tiens. Il n'expire pas. Celui qui propose l'équipement n'en a pas besoin.",
+    "cambio.pase_tengo": { "one": "Tu as {n} pass", "other": "Tu as {n} pass" },
+    "cambio.pase_no_aqui": "Le pass n'est pas encore vendu dans cette appli.",
+    "cambio.falta_pase": "Il te faut un Pass d'échange pour recevoir cet équipement.",
+    "cambio.usa_pase": "Utilise 1 Pass d'échange.",
+    "cambio.de": "De {nombre}",
+    "cambio.busca": "L'échange contre :",
+    "cambio.no_tienes": "Tu n'as aucun de ces équipements.",
+    "cambio.cambiar": "Échanger",
+    "cambio.ofrecer_tuyo": "Proposer ton matériel",
+    "cambio.en_uso": "Cet équipement est sur un événement. Termine d'abord l'événement.",
+    "cambio.como": "Comment veux-tu le proposer aux autres joueurs ?",
+    "cambio.por_equipo": "L'échanger contre un autre équipement",
+    "cambio.por_creditos": "Le vendre contre des crédits",
+    "cambio.titulo": "Échanger {item}",
+    "cambio.elige": "Coche le matériel que tu accepterais en échange (jusqu'à {n}). Celui qui en a un l'échange avec toi aussitôt. Seul le matériel de valeur proche est affiché.",
+    "cambio.publicar": "Proposer l'échange",
+    "cambio.publicado": "Ton échange est en ligne.",
+    "cambio.recibes": "Tu reçois : {item}",
+    "cambio.que_entregas": "Lequel de tes équipements donnes-tu en échange ?",
+    "cambio.confirma": "Tu donnes {doy} et tu reçois {recibo}.",
+    "cambio.confirma_si": "Oui, échanger",
+    "cambio.hecho": "Échange effectué ! Le matériel est arrivé dans ton entrepôt.",
     "mercado.titulo": "Marché",
     "mercado.vence_pronto": "expire bientôt",
     "mercado.vence_dh": "expire dans {d} j {h} h",
@@ -11508,6 +11623,11 @@
     "error.precio": "Le prix doit être un nombre entier de {min} à {max} crédits.",
     "error.ya_publicado": "Cet équipement est déjà en vente sur le marché.",
     "error.maximo": "Tu as déjà {max} équipements en vente. Retires-en un ou attends qu'il se vende.",
+    "error.pase_requerido": "Pour recevoir l'équipement d'un autre joueur, il te faut un Pass d'échange.",
+    "error.equipo_reciente": "Vous avez acheté ce matériel récemment : vous pourrez l’échanger 7 jours après l’achat.",
+    "error.cambio_no_disponible": "Les échanges de matériel ne sont pas encore disponibles.",
+    "error.busca_invalida": "Choisis de 1 à 5 équipements de valeur proche que tu accepterais en échange.",
+    "error.equipo_no_aceptado": "Le propriétaire n'accepte pas ça en échange de cet équipement.",
     "error.vendida": "Trop tard : cet équipement a déjà été vendu.",
     "error.vencida": "Cette annonce a expiré.",
     "error.retirada": "Cette annonce n'est plus active : l'équipement a quitté le marché.",
@@ -16281,6 +16401,38 @@
     "fin.texto": "Deine Schulden lagen über {m}. Du hast bis Tag {dia} durchgehalten und {eventos} gemeistert.",
     "fin.reiniciar": "Neu starten",
 
+    "venta.boton": "Technik verkaufen",
+    "venta.explica": "Wähle die Technik, die du nicht mehr nutzt. Du bekommst bis zu {p} % vom Kaufpreis: Je abgenutzter, desto weniger. Besondere Technik steht hier nicht: Sie kommt auf den Markt.",
+    "venta.elige": "Wähle, was du verkaufst",
+    "venta.vender_n": { "one": "{n} Gerät für {m} verkaufen", "other": "{n} Geräte für {m} verkaufen" },
+    "venta.confirma": { "one": "{n} Gerät für {m} verkaufen? Das lässt sich nicht rückgängig machen.", "other": "{n} Geräte für {m} verkaufen? Das lässt sich nicht rückgängig machen." },
+    "venta.hecho": { "one": "Du hast {n} Gerät für {m} verkauft.", "other": "Du hast {n} Geräte für {m} verkauft." },
+    "bodega.cambiar": "Tauschen",
+    "bodega.al_mercado": "An Spieler verkaufen",
+    "cambio.pase_t": "Tausch-Pass",
+    "cambio.pase_det": "Damit bekommst du 1 besonderes Gerät von einem anderen Spieler, für Credits oder im Tausch gegen eins von dir. Er läuft nicht ab. Wer das Gerät anbietet, braucht ihn nicht.",
+    "cambio.pase_tengo": { "one": "Du hast {n} Pass", "other": "Du hast {n} Pässe" },
+    "cambio.pase_no_aqui": "Der Pass wird in dieser App noch nicht verkauft.",
+    "cambio.falta_pase": "Du brauchst einen Tausch-Pass, um dieses Gerät zu bekommen.",
+    "cambio.usa_pase": "Verbraucht 1 Tausch-Pass.",
+    "cambio.de": "Von {nombre}",
+    "cambio.busca": "Tauscht gegen:",
+    "cambio.no_tienes": "Du hast keins dieser Geräte.",
+    "cambio.cambiar": "Tauschen",
+    "cambio.ofrecer_tuyo": "Eigene Technik anbieten",
+    "cambio.en_uso": "Dieses Gerät ist gerade bei einem Event. Beende zuerst das Event.",
+    "cambio.como": "Wie willst du es anderen Spielern anbieten?",
+    "cambio.por_equipo": "Gegen andere Technik tauschen",
+    "cambio.por_creditos": "Für Credits verkaufen",
+    "cambio.titulo": "{item} tauschen",
+    "cambio.elige": "Markiere, welche Technik du dafür annehmen würdest (bis zu {n}). Wer so ein Gerät hat, tauscht sofort mit dir. Es erscheint nur Technik mit ähnlichem Wert.",
+    "cambio.publicar": "Tausch anbieten",
+    "cambio.publicado": "Dein Tausch ist jetzt eingestellt.",
+    "cambio.recibes": "Du bekommst: {item}",
+    "cambio.que_entregas": "Welches deiner Geräte gibst du dafür?",
+    "cambio.confirma": "Du gibst {doy} und bekommst {recibo}.",
+    "cambio.confirma_si": "Ja, tauschen",
+    "cambio.hecho": "Getauscht! Die Technik ist in deinem Lager.",
     "mercado.titulo": "Markt",
     "mercado.vence_pronto": "läuft bald ab",
     "mercado.vence_dh": "läuft ab in {d} T {h} Std",
@@ -16406,6 +16558,11 @@
     "error.precio": "Der Preis muss eine ganze Zahl von {min} bis {max} Credits sein.",
     "error.ya_publicado": "Dieses Gerät ist schon auf dem Markt eingestellt.",
     "error.maximo": "Du hast schon {max} Geräte eingestellt. Nimm eins zurück oder warte, bis eins verkauft ist.",
+    "error.pase_requerido": "Um ein Gerät von einem anderen Spieler zu bekommen, brauchst du einen Tausch-Pass.",
+    "error.equipo_reciente": "Du hast diese Technik erst kürzlich gekauft: Du kannst sie 7 Tage nach dem Kauf tauschen.",
+    "error.cambio_no_disponible": "Der Tausch von Technik ist noch nicht verfügbar.",
+    "error.busca_invalida": "Wähle 1 bis 5 Geräte mit ähnlichem Wert, die du dafür annehmen würdest.",
+    "error.equipo_no_aceptado": "Der Besitzer nimmt das nicht im Tausch für dieses Gerät an.",
     "error.vendida": "Zu spät: Dieses Gerät wurde schon verkauft.",
     "error.vencida": "Dieses Angebot ist abgelaufen.",
     "error.retirada": "Dieses Angebot ist nicht mehr aktiv: Das Gerät ist nicht mehr auf dem Markt.",
@@ -21180,6 +21337,38 @@
     "fin.texto": "I debiti hanno superato {m}. Sei arrivato al giorno {dia} con {eventos} coperti.",
     "fin.reiniciar": "Ricomincia",
 
+    "venta.boton": "Vendi attrezzatura",
+    "venta.explica": "Scegli l'attrezzatura che non usi più. Ti pagano fino al {p}% di quanto è costata: più è usurata, meno ricevi. Quella speciale non compare qui: va al Mercato.",
+    "venta.elige": "Scegli cosa vendere",
+    "venta.vender_n": { "one": "Vendi {n} attrezzo per {m}", "other": "Vendi {n} attrezzi per {m}" },
+    "venta.confirma": { "one": "Vendere {n} attrezzo per {m}? Non si può annullare.", "other": "Vendere {n} attrezzi per {m}? Non si può annullare." },
+    "venta.hecho": { "one": "Hai venduto {n} attrezzo per {m}.", "other": "Hai venduto {n} attrezzi per {m}." },
+    "bodega.cambiar": "Scambia",
+    "bodega.al_mercado": "Vendi ai giocatori",
+    "cambio.pase_t": "Pass Scambio",
+    "cambio.pase_det": "Serve per ricevere 1 attrezzatura speciale da un altro giocatore, con crediti o scambiandola con una tua. Non scade. Chi offre l'attrezzatura non ne ha bisogno.",
+    "cambio.pase_tengo": { "one": "Hai {n} pass", "other": "Hai {n} pass" },
+    "cambio.pase_no_aqui": "Il pass non è ancora in vendita in questa app.",
+    "cambio.falta_pase": "Ti serve un Pass Scambio per ricevere questa attrezzatura.",
+    "cambio.usa_pase": "Si usa 1 Pass Scambio.",
+    "cambio.de": "Da {nombre}",
+    "cambio.busca": "La scambia con:",
+    "cambio.no_tienes": "Non hai nessuna di queste attrezzature.",
+    "cambio.cambiar": "Scambia",
+    "cambio.ofrecer_tuyo": "Offri la tua attrezzatura",
+    "cambio.en_uso": "Quell'attrezzatura è impegnata in un evento. Prima finisci l'evento.",
+    "cambio.como": "Come vuoi offrirla agli altri giocatori?",
+    "cambio.por_equipo": "Scambiala con un'altra attrezzatura",
+    "cambio.por_creditos": "Vendila per crediti",
+    "cambio.titulo": "Scambia {item}",
+    "cambio.elige": "Segna quali attrezzature accetteresti in cambio (fino a {n}). Chi ne ha una la scambia con te all'istante. Compaiono solo quelle di valore simile.",
+    "cambio.publicar": "Proponi lo scambio",
+    "cambio.publicado": "Il tuo scambio è pubblicato.",
+    "cambio.recibes": "Ricevi: {item}",
+    "cambio.que_entregas": "Quale delle tue attrezzature dai in cambio?",
+    "cambio.confirma": "Dai {doy} e ricevi {recibo}.",
+    "cambio.confirma_si": "Sì, scambia",
+    "cambio.hecho": "Scambio fatto! L'attrezzatura è arrivata in magazzino.",
     "mercado.titulo": "Mercato",
     "mercado.vence_pronto": "scade presto",
     "mercado.vence_dh": "scade tra {d} g {h} h",
@@ -21305,6 +21494,11 @@
     "error.precio": "Il prezzo deve essere un numero intero da {min} a {max} crediti.",
     "error.ya_publicado": "Quell'attrezzatura è già in vendita sul mercato.",
     "error.maximo": "Hai già {max} attrezzature in vendita. Ritirane una o aspetta che venga venduta.",
+    "error.pase_requerido": "Per ricevere un'attrezzatura da un altro giocatore ti serve un Pass Scambio.",
+    "error.equipo_reciente": "Hai comprato questa attrezzatura da poco: potrai scambiarla 7 giorni dopo l’acquisto.",
+    "error.cambio_no_disponible": "Gli scambi di attrezzatura non sono ancora disponibili.",
+    "error.busca_invalida": "Scegli da 1 a 5 attrezzature di valore simile che accetteresti in cambio.",
+    "error.equipo_no_aceptado": "Il proprietario non accetta questo in cambio di quell'attrezzatura.",
     "error.vendida": "Troppo tardi: quell'attrezzatura è già stata venduta.",
     "error.vencida": "Quell'annuncio è scaduto.",
     "error.retirada": "Quell'annuncio non è più attivo: l'attrezzatura è uscita dal mercato.",
@@ -26078,6 +26272,38 @@
     "fin.texto": "Долг превысил {m}. Ты дошёл до дня {dia}, проведя {eventos}.",
     "fin.reiniciar": "Начать заново",
 
+    "venta.boton": "Продать технику",
+    "venta.explica": "Выбери технику, которой больше не пользуешься. За неё дают до {p}% от стоимости: чем сильнее износ, тем меньше. Особой техники здесь нет: она идёт на Рынок.",
+    "venta.elige": "Выбери, что продать",
+    "venta.vender_n": { "one": "Продать {n} предмет за {m}", "few": "Продать {n} предмета за {m}", "many": "Продать {n} предметов за {m}", "other": "Продать {n} предмета за {m}" },
+    "venta.confirma": { "one": "Продать {n} предмет за {m}? Это нельзя отменить.", "few": "Продать {n} предмета за {m}? Это нельзя отменить.", "many": "Продать {n} предметов за {m}? Это нельзя отменить.", "other": "Продать {n} предмета за {m}? Это нельзя отменить." },
+    "venta.hecho": { "one": "Продан {n} предмет за {m}.", "few": "Продано {n} предмета за {m}.", "many": "Продано {n} предметов за {m}.", "other": "Продано {n} предмета за {m}." },
+    "bodega.cambiar": "Обменять",
+    "bodega.al_mercado": "Продать игрокам",
+    "cambio.pase_t": "Пропуск обмена",
+    "cambio.pase_det": "Позволяет получить 1 особую технику от другого игрока за кредиты или в обмен на свою. Не сгорает. Тому, кто предлагает технику, он не нужен.",
+    "cambio.pase_tengo": { "one": "У тебя {n} пропуск", "few": "У тебя {n} пропуска", "many": "У тебя {n} пропусков", "other": "У тебя {n} пропуска" },
+    "cambio.pase_no_aqui": "Пропуск пока не продаётся в этом приложении.",
+    "cambio.falta_pase": "Чтобы получить эту технику, нужен пропуск обмена.",
+    "cambio.usa_pase": "Тратится 1 пропуск обмена.",
+    "cambio.de": "От: {nombre}",
+    "cambio.busca": "Меняет на:",
+    "cambio.no_tienes": "У тебя нет такой техники.",
+    "cambio.cambiar": "Обменять",
+    "cambio.ofrecer_tuyo": "Предложить свою технику",
+    "cambio.en_uso": "Эта техника занята на мероприятии. Сначала заверши его.",
+    "cambio.como": "Как предложить её другим игрокам?",
+    "cambio.por_equipo": "Обменять на другую технику",
+    "cambio.por_creditos": "Продать за кредиты",
+    "cambio.titulo": "Обмен: {item}",
+    "cambio.elige": "Отметь, какую технику ты готов принять взамен (до {n}). Тот, у кого она есть, сразу обменяется с тобой. Показана только техника близкой стоимости.",
+    "cambio.publicar": "Предложить обмен",
+    "cambio.publicado": "Твой обмен выставлен.",
+    "cambio.recibes": "Ты получаешь: {item}",
+    "cambio.que_entregas": "Какую свою технику отдаёшь взамен?",
+    "cambio.confirma": "Ты отдаёшь {doy} и получаешь {recibo}.",
+    "cambio.confirma_si": "Да, обменять",
+    "cambio.hecho": "Обмен прошёл! Техника уже на твоём складе.",
     "mercado.titulo": "Рынок",
     "mercado.vence_pronto": "скоро истекает",
     "mercado.vence_dh": "истекает через {d} д {h} ч",
@@ -26203,6 +26429,11 @@
     "error.precio": "Цена должна быть целым числом от {min} до {max} кредитов.",
     "error.ya_publicado": "Это оборудование уже выставлено на рынок.",
     "error.maximo": "У тебя уже выставлено {max} единиц оборудования. Сними одну или дождись продажи.",
+    "error.pase_requerido": "Чтобы получить технику от другого игрока, нужен пропуск обмена.",
+    "error.equipo_reciente": "Вы недавно купили эту технику: обменять её можно через 7 дней после покупки.",
+    "error.cambio_no_disponible": "Обмен техникой пока недоступен.",
+    "error.busca_invalida": "Выбери от 1 до 5 предметов близкой стоимости, которые готов принять взамен.",
+    "error.equipo_no_aceptado": "Владелец не принимает это в обмен на эту технику.",
     "error.vendida": "Опоздали: это оборудование уже продано.",
     "error.vencida": "Срок этого объявления истёк.",
     "error.retirada": "Это объявление уже неактивно: оборудование снято с рынка.",
@@ -30976,6 +31207,38 @@
     "fin.texto": "Borçların {m} tutarını geçti. {dia}. güne kadar geldin ve {eventos} yaptın.",
     "fin.reiniciar": "Baştan başla",
 
+    "venta.boton": "Ekipman sat",
+    "venta.explica": "Artık kullanmadığın ekipmanları seç. Fiyatının en fazla %{p} kadarını alırsın: ne kadar yıpranmışsa o kadar az. Özel ekipmanlar burada görünmez: onlar Pazara gider.",
+    "venta.elige": "Ne satacağını seç",
+    "venta.vender_n": { "one": "{n} ekipmanı {m} karşılığında sat", "other": "{n} ekipmanı {m} karşılığında sat" },
+    "venta.confirma": { "one": "{n} ekipman {m} karşılığında satılsın mı? Geri alınamaz.", "other": "{n} ekipman {m} karşılığında satılsın mı? Geri alınamaz." },
+    "venta.hecho": { "one": "{n} ekipmanı {m} karşılığında sattın.", "other": "{n} ekipmanı {m} karşılığında sattın." },
+    "bodega.cambiar": "Takas et",
+    "bodega.al_mercado": "Oyunculara sat",
+    "cambio.pase_t": "Takas Bileti",
+    "cambio.pase_det": "Başka bir oyuncudan 1 özel ekipman almanı sağlar: krediyle ya da kendi ekipmanınla takas ederek. Süresi dolmaz. Ekipmanı sunan oyuncunun buna ihtiyacı yok.",
+    "cambio.pase_tengo": { "one": "{n} biletin var", "other": "{n} biletin var" },
+    "cambio.pase_no_aqui": "Bilet bu uygulamada henüz satılmıyor.",
+    "cambio.falta_pase": "Bu ekipmanı almak için Takas Bileti gerekiyor.",
+    "cambio.usa_pase": "1 Takas Bileti kullanılır.",
+    "cambio.de": "Gönderen: {nombre}",
+    "cambio.busca": "Karşılığında istediği:",
+    "cambio.no_tienes": "Bu ekipmanların hiçbiri sende yok.",
+    "cambio.cambiar": "Takas et",
+    "cambio.ofrecer_tuyo": "Ekipmanını sun",
+    "cambio.en_uso": "Bu ekipman bir etkinlikte. Önce etkinliği bitir.",
+    "cambio.como": "Onu diğer oyunculara nasıl sunmak istersin?",
+    "cambio.por_equipo": "Başka ekipmanla takas et",
+    "cambio.por_creditos": "Krediyle sat",
+    "cambio.titulo": "Takas: {item}",
+    "cambio.elige": "Karşılığında kabul edeceğin ekipmanları işaretle (en fazla {n}). Birine sahip olan oyuncu seninle anında takas eder. Yalnızca benzer değerdeki ekipmanlar görünür.",
+    "cambio.publicar": "Takası yayınla",
+    "cambio.publicado": "Takas ilanın yayında.",
+    "cambio.recibes": "Alacağın: {item}",
+    "cambio.que_entregas": "Karşılığında hangi ekipmanını veriyorsun?",
+    "cambio.confirma": "{doy} veriyorsun, {recibo} alıyorsun.",
+    "cambio.confirma_si": "Evet, takas et",
+    "cambio.hecho": "Takas tamam! Ekipman depona geldi.",
     "mercado.titulo": "Pazar",
     "mercado.vence_pronto": "yakında sona erer",
     "mercado.vence_dh": "{d} g {h} sa içinde sona erer",
@@ -31101,6 +31364,11 @@
     "error.precio": "Fiyat {min} ile {max} kredi arasında bir tam sayı olmalı.",
     "error.ya_publicado": "Bu ekipman zaten pazarda satışta.",
     "error.maximo": "Zaten {max} ekipmanın satışta. Birini geri çek ya da satılmasını bekle.",
+    "error.pase_requerido": "Başka bir oyuncudan ekipman almak için Takas Bileti gerekiyor.",
+    "error.equipo_reciente": "Bu ekipmanı kısa süre önce aldın: satın aldıktan 7 gün sonra takas edebilirsin.",
+    "error.cambio_no_disponible": "Ekipman takası henüz kullanılamıyor.",
+    "error.busca_invalida": "Karşılığında kabul edeceğin, benzer değerde 1 ila 5 ekipman seç.",
+    "error.equipo_no_aceptado": "Sahibi bu ekipman karşılığında bunu kabul etmiyor.",
     "error.vendida": "Geç kaldın: bu ekipman zaten satıldı.",
     "error.vencida": "Bu ilanın süresi doldu.",
     "error.retirada": "Bu ilan artık aktif değil: ekipman pazardan çıktı.",
@@ -35876,6 +36144,38 @@
     "fin.texto": "Utangmu melewati {m}. Kamu bertahan sampai hari {dia} dengan {eventos} terlaksana.",
     "fin.reiniciar": "Mulai lagi",
 
+    "venta.boton": "Jual peralatan",
+    "venta.explica": "Pilih peralatan yang sudah tidak kamu pakai. Kamu dibayar sampai {p}% dari harganya: makin aus, makin sedikit. Peralatan spesial tidak muncul di sini: masuk ke Pasar.",
+    "venta.elige": "Pilih yang mau dijual",
+    "venta.vender_n": { "other": "Jual {n} peralatan seharga {m}" },
+    "venta.confirma": { "other": "Jual {n} peralatan seharga {m}? Tidak bisa dibatalkan." },
+    "venta.hecho": { "other": "Kamu menjual {n} peralatan seharga {m}." },
+    "bodega.cambiar": "Tukar",
+    "bodega.al_mercado": "Jual ke pemain",
+    "cambio.pase_t": "Pass Tukar",
+    "cambio.pase_det": "Untuk menerima 1 peralatan spesial dari pemain lain, dengan kredit atau ditukar dengan punyamu. Tidak kedaluwarsa. Pemain yang menawarkan peralatan tidak memerlukannya.",
+    "cambio.pase_tengo": { "other": "Kamu punya {n} pass" },
+    "cambio.pase_no_aqui": "Pass ini belum dijual di aplikasi ini.",
+    "cambio.falta_pase": "Kamu perlu Pass Tukar untuk menerima peralatan ini.",
+    "cambio.usa_pase": "Memakai 1 Pass Tukar.",
+    "cambio.de": "Dari {nombre}",
+    "cambio.busca": "Ditukar dengan:",
+    "cambio.no_tienes": "Kamu tidak punya satu pun peralatan itu.",
+    "cambio.cambiar": "Tukar",
+    "cambio.ofrecer_tuyo": "Tawarkan peralatanmu",
+    "cambio.en_uso": "Peralatan itu sedang dipakai di acara. Selesaikan acaranya dulu.",
+    "cambio.como": "Bagaimana kamu mau menawarkannya ke pemain lain?",
+    "cambio.por_equipo": "Tukar dengan peralatan lain",
+    "cambio.por_creditos": "Jual dengan kredit",
+    "cambio.titulo": "Tukar {item}",
+    "cambio.elige": "Tandai peralatan yang mau kamu terima sebagai gantinya (maksimal {n}). Yang punya salah satunya langsung bertukar denganmu. Hanya muncul peralatan yang nilainya mirip.",
+    "cambio.publicar": "Tawarkan pertukaran",
+    "cambio.publicado": "Tawaran tukarmu sudah dipasang.",
+    "cambio.recibes": "Kamu dapat: {item}",
+    "cambio.que_entregas": "Peralatanmu yang mana yang kamu berikan?",
+    "cambio.confirma": "Kamu memberi {doy} dan menerima {recibo}.",
+    "cambio.confirma_si": "Ya, tukar",
+    "cambio.hecho": "Berhasil ditukar! Peralatannya sudah ada di gudangmu.",
     "mercado.titulo": "Pasar",
     "mercado.vence_pronto": "segera berakhir",
     "mercado.vence_dh": "berakhir dalam {d} h {h} j",
@@ -36001,6 +36301,11 @@
     "error.precio": "Harga harus bilangan bulat dari {min} sampai {max} kredit.",
     "error.ya_publicado": "Peralatan itu sudah dijual di pasar.",
     "error.maximo": "Kamu sudah memasang {max} peralatan. Tarik satu atau tunggu sampai ada yang terjual.",
+    "error.pase_requerido": "Untuk menerima peralatan dari pemain lain, kamu perlu Pass Tukar.",
+    "error.equipo_reciente": "Kamu baru saja membeli peralatan ini: bisa ditukar 7 hari setelah pembelian.",
+    "error.cambio_no_disponible": "Tukar peralatan belum tersedia.",
+    "error.busca_invalida": "Pilih 1 sampai 5 peralatan bernilai mirip yang mau kamu terima sebagai gantinya.",
+    "error.equipo_no_aceptado": "Pemiliknya tidak menerima itu sebagai ganti peralatan ini.",
     "error.vendida": "Terlambat: peralatan itu sudah terjual.",
     "error.vencida": "Iklan itu sudah kedaluwarsa.",
     "error.retirada": "Iklan itu sudah tidak aktif: peralatannya sudah keluar dari pasar.",
@@ -40775,6 +41080,38 @@
     "fin.texto": "负债超过了 {m}。你坚持到第 {dia} 天，完成了 {eventos}。",
     "fin.reiniciar": "重新开始",
 
+    "venta.boton": "出售设备",
+    "venta.explica": "选择你不再使用的设备。最多可拿回原价的 {p}%：磨损越多，拿到的越少。特殊设备不在这里出售，请到市场。",
+    "venta.elige": "选择要出售的设备",
+    "venta.vender_n": { "other": "出售 {n} 件设备，获得 {m}" },
+    "venta.confirma": { "other": "确定以 {m} 出售 {n} 件设备吗？此操作无法撤销。" },
+    "venta.hecho": { "other": "你出售了 {n} 件设备，获得 {m}。" },
+    "bodega.cambiar": "交换",
+    "bodega.al_mercado": "卖给玩家",
+    "cambio.pase_t": "交换通行证",
+    "cambio.pase_det": "可从其他玩家处获得 1 件特殊设备，用积分购买或用你的设备交换。永不过期。提供设备的玩家不需要它。",
+    "cambio.pase_tengo": { "other": "你有 {n} 张通行证" },
+    "cambio.pase_no_aqui": "此应用暂未出售该通行证。",
+    "cambio.falta_pase": "获得这件设备需要交换通行证。",
+    "cambio.usa_pase": "使用 1 张交换通行证。",
+    "cambio.de": "来自 {nombre}",
+    "cambio.busca": "想换：",
+    "cambio.no_tienes": "这些设备你一件也没有。",
+    "cambio.cambiar": "交换",
+    "cambio.ofrecer_tuyo": "拿出你的设备",
+    "cambio.en_uso": "该设备正在活动中使用。请先结束活动。",
+    "cambio.como": "你想怎样把它提供给其他玩家？",
+    "cambio.por_equipo": "换成其他设备",
+    "cambio.por_creditos": "卖出换积分",
+    "cambio.titulo": "交换{item}",
+    "cambio.elige": "勾选你愿意换取的设备（最多 {n} 件）。拥有其中一件的玩家可立即与你交换。只显示价值相近的设备。",
+    "cambio.publicar": "发布交换",
+    "cambio.publicado": "你的交换已发布。",
+    "cambio.recibes": "你将获得：{item}",
+    "cambio.que_entregas": "你要拿哪件设备来交换？",
+    "cambio.confirma": "你交出{doy}，获得{recibo}。",
+    "cambio.confirma_si": "确定交换",
+    "cambio.hecho": "交换成功！设备已送到你的仓库。",
     "mercado.titulo": "市场",
     "mercado.vence_pronto": "即将过期",
     "mercado.vence_dh": "{d} 天 {h} 小时后过期",
@@ -40900,6 +41237,11 @@
     "error.precio": "价格必须是 {min} 到 {max} 之间的整数积分。",
     "error.ya_publicado": "该设备已在市场上架。",
     "error.maximo": "你已上架 {max} 件设备。请下架一件或等待售出。",
+    "error.pase_requerido": "要从其他玩家处获得设备，需要交换通行证。",
+    "error.equipo_reciente": "这件设备刚购买不久：购买满 7 天后才能交换。",
+    "error.cambio_no_disponible": "设备交换功能尚未开放。",
+    "error.busca_invalida": "请选择 1 到 5 件价值相近、你愿意换取的设备。",
+    "error.equipo_no_aceptado": "物主不接受用它来换这件设备。",
     "error.vendida": "来晚了：该设备已经售出。",
     "error.vencida": "该挂单已过期。",
     "error.retirada": "该挂单已失效：设备已离开市场。",
@@ -46134,6 +46476,38 @@
     'fin.reiniciar': 'Empezar de nuevo',
 
     // Mercado entre jugadores
+    'venta.boton': 'Vender equipos',
+    'venta.explica': 'Elige los equipos que ya no usas. Te pagan hasta el {p} % de lo que costaron: mientras más gastados, menos te dan. Los especiales no salen aquí: van al Mercado.',
+    'venta.elige': 'Elige qué vender',
+    'venta.vender_n': { one: 'Vender {n} equipo por {m}', other: 'Vender {n} equipos por {m}' },
+    'venta.confirma': { one: '¿Vender {n} equipo por {m}? No se puede deshacer.', other: '¿Vender {n} equipos por {m}? No se puede deshacer.' },
+    'venta.hecho': { one: 'Vendiste {n} equipo por {m}.', other: 'Vendiste {n} equipos por {m}.' },
+    'bodega.cambiar': 'Cambiar',
+    'bodega.al_mercado': 'Vender a jugadores',
+    'cambio.pase_t': 'Pase de cambio',
+    'cambio.pase_det': 'Sirve para recibir 1 equipo especial de otro jugador, con créditos o cambiándolo por uno tuyo. No vence. Quien ofrece el equipo no lo necesita.',
+    'cambio.pase_tengo': { one: 'Tienes {n} pase', other: 'Tienes {n} pases' },
+    'cambio.pase_no_aqui': 'El pase todavía no se vende en esta app.',
+    'cambio.falta_pase': 'Necesitas un Pase de cambio para recibir este equipo.',
+    'cambio.usa_pase': 'Se usa 1 Pase de cambio.',
+    'cambio.de': 'De {nombre}',
+    'cambio.busca': 'Lo cambia por:',
+    'cambio.no_tienes': 'No tienes ninguno de esos equipos.',
+    'cambio.cambiar': 'Cambiar',
+    'cambio.ofrecer_tuyo': 'Ofrecer un equipo tuyo',
+    'cambio.en_uso': 'Ese equipo está en un evento. Termina el evento primero.',
+    'cambio.como': '¿Cómo lo quieres ofrecer a otros jugadores?',
+    'cambio.por_equipo': 'Cambiarlo por otro equipo',
+    'cambio.por_creditos': 'Venderlo por créditos',
+    'cambio.titulo': 'Cambiar {item}',
+    'cambio.elige': 'Marca qué equipos aceptarías a cambio (hasta {n}). Quien tenga uno lo cambia contigo al instante. Solo salen equipos de valor parecido.',
+    'cambio.publicar': 'Ofrecer el cambio',
+    'cambio.publicado': 'Tu cambio ya está publicado.',
+    'cambio.recibes': 'Recibes: {item}',
+    'cambio.que_entregas': '¿Cuál de tus equipos entregas a cambio?',
+    'cambio.confirma': 'Entregas {doy} y recibes {recibo}.',
+    'cambio.confirma_si': 'Sí, cambiar',
+    'cambio.hecho': '¡Cambio hecho! El equipo llegó a tu bodega.',
     'mercado.titulo': 'Mercado',
     'mercado.vence_pronto': 'vence pronto',
     'mercado.vence_dh': 'vence en {d} d {h} h',
@@ -46263,6 +46637,11 @@
     "error.precio": "El precio debe ser un número entero de {min} a {max} créditos.",
     "error.ya_publicado": "Ese equipo ya está publicado en el mercado.",
     "error.maximo": "Ya tienes {max} equipos publicados. Retira uno o espera a que se venda.",
+    "error.pase_requerido": "Para recibir un equipo de otro jugador necesitas un Pase de cambio.",
+    "error.equipo_reciente": "Compraste este equipo hace poco: podrás cambiarlo 7 días después de la compra.",
+    "error.cambio_no_disponible": "Los cambios de equipo todavía no están disponibles.",
+    "error.busca_invalida": "Elige de 1 a 5 equipos de valor parecido que aceptarías a cambio.",
+    "error.equipo_no_aceptado": "El dueño no acepta eso a cambio de este equipo.",
     "error.vendida": "Llegaste tarde: ese equipo ya se vendió.",
     "error.vencida": "Esa publicación ya venció.",
     "error.retirada": "Esa publicación ya no está activa: el equipo salió del mercado.",
@@ -62821,7 +63200,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     try {
       const r = await fetch(ruta, {
         method,
-        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v99', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
+        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v100', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
           canalIOS()),   // app de iPhone (también con ?origen=ios): el servidor rechaza los pagos con dinero real
         credentials: 'same-origin',
         cache: 'no-store',
@@ -62885,6 +63264,8 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   Api.mercado = (item, orden) => req('GET', '/api/mercado?' + new URLSearchParams({ item: item || '', orden: orden || 'precio' }).toString());
   Api.publicar = (inventario_id, precio) => req('POST', '/api/mercado/publicar', { inventario_id, precio });
   Api.retirar = (publicacion_id) => req('POST', '/api/mercado/retirar', { publicacion_id });
+  Api.publicarCambio = (inventario_id, busca) => req('POST', '/api/mercado/publicar', { inventario_id, busca });
+  Api.cambiarMercado = (publicacion_id, inventario_id) => req('POST', '/api/mercado/cambiar', { publicacion_id, inventario_id });
   Api.comprarMercado = (publicacion_id) => req('POST', '/api/mercado/comprar', { publicacion_id });
 
   // Comunidad: perfil, asociaciones y chat (server/SOCIAL.md)
@@ -63036,13 +63417,14 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     if (esPremium(type)) return { ok: false, msg: tx('msg.exclusivo_tienda') };
     return buyOriginal(s, type, movilId);
   };
+  // Nada del inventario del servidor (srvId, también la cámara del Paquete de inicio) se vende aquí: volvería en la próxima sincronización
   G.sell = function (s, id) {
     const e = s.equip.find((x) => x.id === id);
-    if (e && (esPremium(e.type) || exclusivoDelServidor(e) || e.regalo)) return { ok: false, msg: tx('msg.exclusivo_no_vender') };
+    if (e && (esPremium(e.type) || e.srvId !== undefined || e.regalo)) return { ok: false, msg: tx('msg.exclusivo_no_vender') };
     return sellOriginal(s, id);
   };
   const sellPriceOriginal = G.sellPrice;
-  G.sellPrice = (e) => (esPremium(e.type) || exclusivoDelServidor(e) || e.regalo ? 0 : sellPriceOriginal(e));
+  G.sellPrice = (e) => (esPremium(e.type) || e.srvId !== undefined || e.regalo ? 0 : sellPriceOriginal(e));
   G.repairCost = costoReparar;
   G.repair = function (s, id) {
     const e = s.equip.find((x) => x.id === id);
@@ -65784,6 +66166,40 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       : `<span class="muted">· ${T('danos.reparar', { m: M(rc) })}</span>`}</div>`;
   }
 
+  /* ---------- Vender equipos normales (Bodega → Mis equipos): se eligen varios y se venden juntos ----------
+     Los especiales (créditos, VIP) no salen: se cambian o se venden a otros jugadores en el Mercado. */
+  const paseCambio = () => ((Api.estado && Api.estado.mercado) || {}).pase || null;   // null: el pase de cambio no está a la venta
+  const vendibles = () => S.equip.filter((e) => !(G.CATALOG[e.type] || {}).alquiler && G.sellPrice(e) > 0 && !(S.currentEvent && S.currentEvent.equipIds.includes(e.id)));
+  function venderBtn() {
+    const n = vendibles().length;
+    return n && !S.gameOver ? `<button class="btn sm" id="venderEq" data-act="vender-eq">${I('money', 'sm')}${T('venta.boton')}</button>` : '';
+  }
+  function abrirVender() {
+    const grupos = porCategoria(vendibles());
+    openModal(`<div class="row between"><h2>${T('venta.boton')}</h2><button class="btn sm" data-act="close" aria-label="${esc(T('comun.cerrar'))}">${I('close', 'sm')}</button></div>
+      <p class="small muted">${T('venta.explica', { p: Math.round(G.BALANCE.sellFactor * 100) })}</p>
+      <div id="venderLista">${grupos.map((g) => grupoTit(`data-cat="${esc(g.k)}"`, g.ic, g.nombre, N(g.equipos.length)) + g.equipos.map((e) => `<label class="card vd-it">
+        <input type="checkbox" data-id="${e.id}">${itemArt(e.type, 44, 'mini')}<span class="grow"><b>${esc(nmE(e))}</b><span class="small muted">${T('bodega.estado')}: ${e.condition}%</span></span><b class="num">${M(G.sellPrice(e))}</b></label>`).join('')).join('')}</div>
+      <div class="vd-pie"><button class="btn main" data-act="vender-sel" disabled>${T('venta.elige')}</button></div>`);
+    $('venderLista').onchange = () => {
+      const xs = venderElegidos(), b = $('modal').querySelector('[data-act="vender-sel"]');
+      b.disabled = !xs.length;
+      b.textContent = xs.length ? T('venta.vender_n', { n: xs.length, m: M(xs.reduce((a, e) => a + G.sellPrice(e), 0)) }) : T('venta.elige');
+    };
+  }
+  const venderElegidos = () => { const ids = [...$('modal').querySelectorAll('#venderLista input:checked')].map((x) => Number(x.dataset.id)); return vendibles().filter((e) => ids.includes(e.id)); };
+  function venderVarios() {
+    const xs = venderElegidos();
+    if (!xs.length) return;
+    ask(T('venta.confirma', { n: xs.length, m: M(xs.reduce((a, e) => a + G.sellPrice(e), 0)) }), T('bodega.vender_si'), () => {
+      let n = 0, total = 0;
+      xs.forEach((e) => { const p = G.sellPrice(e); if (G.sell(S, e.id).ok) { n++; total += p; } });
+      snd.play(n ? 'buy' : 'error');
+      if (n) toast(T('venta.hecho', { n, m: M(total) }));
+      save(); render();
+    });
+  }
+
   // Tarjeta de un equipo tuyo (Bodega → Mis equipos)
   // En la Bodega: lo que no tienes y ese equipo necesita para usarse
   const faltaCorta = (type) => { const fs = resolverFaltas(deps(type, 0), type); return fs.length ? `<div class="small neg eq-falta">${T('prep.falta_motivo', { que: fs.map((x) => esc(x.tipo === 'equipo' && x.key ? piezaNombre(x.key) : x.nombre)).join(', ') })}</div>` : ''; };
@@ -65801,7 +66217,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       <div class="grow2"></div>
       <button class="btn sm" data-act="sell" data-id="${e.id}">${T('bodega.cancelar_alquiler', { m: M(G.sellPrice(e)) })}</button></div>`;
     }
-    const delSrv = !!(Pm && Pm.exclusivoDelServidor && Pm.exclusivoDelServidor(e));
+    const delSrv = e.srvId !== undefined && !it.premium;
     const rgo = enRiesgo(e);
     const mvI = movilInfo(e.type), mvEn = !mvI && G.montadoEn ? G.montadoEn(S, e) : null;
     const mvCard = mvI && mvI.extras ? `<div class="rq mv-trae">${movilTxt(e)}${faltan(e)}</div><button class="btn sm mv-btn" data-act="movil-abrir" data-id="${e.id}">${I('wrench', 'sm')}${T('movil.equipar')} <b class="num">${movilUsoTxt(e)}</b></button>`
@@ -65814,7 +66230,8 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       <div class="cond"><span>${T('bodega.estado')}</span><b class="num ${e.condition < 40 ? 'neg' : ''}">${e.condition}%</b></div>${condBar(e.condition)}
       <div class="row2">
         <button class="btn sm ${rgo ? 'dn-rep' : ''}" data-act="repair" data-id="${e.id}" ${rc <= 0 ? 'disabled' : ''}>${I('wrench', 'sm')}${rc > 0 ? M(rc) : T('bodega.nuevo')}</button>
-        ${it.premium || delSrv || e.regalo ? `<button class="btn sm" disabled>${delSrv ? T('bodega.ex_mercado') : T('bodega.no_se_vende')}</button>` : `<button class="btn sm" data-act="sell" data-id="${e.id}">${T('bodega.vender', { m: M(G.sellPrice(e)) })}</button>`}</div></div>`;
+        ${e.srvId !== undefined && Api.estado && Api.estado.logueado && window.Mercado ? `<button class="btn sm" data-act="vista-tienda" data-k="mercado" data-srv="${e.srvId}">${I('refresh', 'sm')}${T(paseCambio() ? 'bodega.cambiar' : 'bodega.al_mercado')}</button>`
+          : it.premium || delSrv || e.regalo ? `<button class="btn sm" disabled>${delSrv ? T('bodega.ex_mercado') : T('bodega.no_se_vende')}</button>` : `<button class="btn sm" data-act="sell" data-id="${e.id}">${T('bodega.vender', { m: M(G.sellPrice(e)) })}</button>`}</div></div>`;
   }
   // Tienda de equipos: lo que se ve con la categoría, la búsqueda y el orden elegidos
   function shopHtml(cats, llena, maxEq) {
@@ -65893,7 +66310,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
         : (urge.length ? grupoTit('data-cat="reparar"', 'wrench', T('nav2.f_reparar'), N(urge.length)) + urge.map(miEquipoCard).join('') : '')
           + porCategoria(vista.filter((e) => !urge.includes(e))).map((g) => (f === 'todo' ? grupoTit(`data-cat="${esc(g.k)}"`, g.ic, g.nombre, N(g.equipos.length)) : '') + g.equipos.map(miEquipoCard).join('')).join('');
       cuerpo = `<div class="sectitle" id="tusEquipos">${T('bodega.tus_equipos', { n: S.equip.length })}</div>
-        ${capacidad}${repararTodoBodega()}
+        ${capacidad}${venderBtn()}${repararTodoBodega()}
         ${S.equip.length > 3 && fs.length > 2 ? chipsFiltro('eqFiltro', fs, f) : ''}
         ${mine ? `<div class="ggrid">${mine}</div>` : S.equip.length ? emptyState('box', T('nav2.f_vacio_t'), T('nav2.f_vacio')) : emptyState('box', T('bodega.vacia_t'), T('bodega.vacia'))}
         <p class="small muted">${T('bodega.desgaste')}</p>`;
@@ -65940,7 +66357,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   };
   const MATS_OBRA = ['cables', 'placas', 'paneles', 'credenciales', 'planos', 'chips'];
   // Productos con pantalla propia que Google Play también vende (sus precios se piden aunque no salgan en /api/estado)
-  const PLAY_EXTRA = ['pase_premium', 'pase_premium_plus', 'pack_obra_s', 'pack_obra_m', 'pack_obra_l', 'pase_copa', 'oferta_novato', 'pase_semanal'];
+  const PLAY_EXTRA = ['pase_premium', 'pase_premium_plus', 'pack_obra_s', 'pack_obra_m', 'pack_obra_l', 'pase_copa', 'oferta_novato', 'pase_semanal', 'pase_cambio'];
   const playPedidos = new Set();
   const ICO_PASE = svgIco('<path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4z"/><path d="M14.5 6.5v11" stroke-dasharray="1.6 2.2"/><path d="M8.5 10.2l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/>');
   const ICO_OBRA = svgIco('<path d="M3.5 17a8.5 8.5 0 0 1 17 0"/><path d="M2.5 17h19v2.5h-19z"/><path d="M10 8.7V5.5h4v3.2"/><path d="M8 12v5M16 12v5"/>');
@@ -66335,7 +66752,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   }
 
   function ctxMercado() {
-    return { Api, G, Pm, A, T, TL, I18N: I18, estado: () => S, toast, ask, openModal, closeModal, snd,
+    return { Api, G, Pm, A, T, TL, I18N: I18, estado: () => S, toast, ask, openModal, closeModal, snd, precioReal, botonCompra,
       sincronizar: () => { aplicarEntregas(); save(); } };
   }
   function ctxChat() {
@@ -66473,6 +66890,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   }
   // Después de una compra: el pase (premium), el nivel VIP y el Pase de Copa se ven al momento (INTEGRAR_PASE.md §7)
   function trasCompra() {
+    try { if (window.Mercado) { window.Mercado.invalidar(); if (tab === 'tienda' && vistaTienda === 'mercado') render(); } } catch (e) { /* sin mercado */ }   // pase de cambio
     try { if (window.Pase && window.Pase.recargar) window.Pase.recargar(ctxInicio()); } catch (e) { /* sin pase */ }
     try { if (window.Vip && window.Vip.invalidar) { window.Vip.invalidar(); if (window.Vip.recargar) Promise.resolve(window.Vip.recargar()).then(() => { if (tab === 'tienda') render(); }).catch(() => {}); } } catch (e) { /* sin VIP */ }
     try { if (window.Estrellas && window.Estrellas.invalidar) window.Estrellas.invalidar(); } catch (e) { /* sin estrellas */ }
@@ -68300,7 +68718,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       case 'mute': snd.toggle(); render(); break;
       case 'music': mus.toggle(); mus.init(); render(); break;
       case 'soporte': if (window.Soporte) Promise.resolve(window.Soporte.abrir(ctxSoporte())).catch(() => toast(T('err.no_completo'))); break;
-      case 'vista-tienda': vistaTienda = el.dataset.k; if (vistaTienda === 'mercado') setSub('tienda', 'mercado'); else if (sub.tienda === 'mercado') setSub('tienda', 'ofertas'); if (window.Mercado) window.Mercado.invalidar(); snd.play('tap'); render(); window.scrollTo(0, 0); break;
+      case 'vista-tienda': vistaTienda = el.dataset.k; if (vistaTienda === 'mercado') setSub('tienda', 'mercado'); else if (sub.tienda === 'mercado') setSub('tienda', 'ofertas'); if (window.Mercado) { window.Mercado.invalidar(); if (el.dataset.srv) { tab = 'tienda'; window.Mercado.ofrecer(Number(el.dataset.srv)); } } snd.play('tap'); render(); window.scrollTo(0, 0); break;
       // Navegación v2: sub-pestañas, filtros y pasos de la preparación
       case 'sub': {
         const t = el.dataset.t, k = el.dataset.k;
@@ -68486,6 +68904,8 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
         snd.play('tap'); irA('bodega', 'equipos');
         break;
       }
+      case 'vender-eq': snd.play('tap'); abrirVender(); break;
+      case 'vender-sel': venderVarios(); break;
       case 'sell': { const it = S.equip.find((x) => x.id === id); if (it) ask(T('bodega.vender_q', { item: esc(itemName(it.type)), m: M(G.sellPrice(it)) }), T('bodega.vender_si'), () => act(G.sell(S, id), 'buy')); break; }
       case 'prep': { snd.play('tap'); const pc = S.contracts.find((x) => x.id === id); if (pc) mus.go(esFuneral(pc.type) ? 'funeral' : 'preparacion'); openPrep(id); break; }
       case 'auto': { const pn = el.closest('.prep-paso'); elegirMejor(pn ? pn.dataset.paso : null); snd.play('tap'); marcarSeleccion(); renderPrep(true); break; }
@@ -71483,6 +71903,30 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   const num = (n) => (root.I18N ? root.I18N.num(n || 0) : Number(n || 0).toLocaleString('es-EC'));
   const serie = (n) => (n ? ' #' + String(n).padStart(4, '0') : '');
   let filtro = '', orden = 'precio', datos = null, cargando = false, error = '';
+  let porOfrecer = null;   // equipo que se tocó en la Bodega ("Cambiar"): se abre su ventana al cargar el mercado
+
+  /* Pase de cambio (server/src/PaseCambio.php): si está a la venta, quien recibe un equipo gasta uno. null = no está a la venta */
+  const pase = (ctx) => ((ctx.Api.estado || {}).mercado || {}).pase || null;
+  const pasesTengo = (ctx) => (pase(ctx) || {}).tengo || 0;
+  const puedeRecibir = (ctx) => (pase(ctx) ? true : !!datos.puede);   // sin pase, el botón lleva a comprarlo
+  const enUso = (s, e) => !!(s.currentEvent && s.currentEvent.equipIds.includes(e.id));
+  const mios = (ctx) => { const s = ctx.estado(); return s.equip.filter((e) => e.srvId !== undefined && !enUso(s, e)); };
+  function faltaPase(ctx, el) {
+    if (!pase(ctx) || pasesTengo(ctx) > 0) return false;
+    ctx.toast(T('cambio.falta_pase')); ctx.snd.play('error');
+    const c = el.querySelector('.merc-pase');
+    if (c) { c.classList.add('resalta'); c.scrollIntoView({ block: 'center' }); }
+    return true;
+  }
+  function tarjetaPase(ctx) {
+    const p = pase(ctx);
+    if (!p) return '';
+    const boton = ctx.botonCompra(p.producto, { usd: p.precio });
+    return `<div class="card merc-pase"><h3>${ctx.A.icon('refresh', 'sm')} ${T('cambio.pase_t')}</h3>
+      <p class="small muted">${T('cambio.pase_det')}</p>
+      <p class="small"><b>${T('cambio.pase_tengo', { n: p.tengo })}</b></p>
+      ${boton || `<p class="small muted">${T('cambio.pase_no_aqui')}</p>`}</div>`;
+  }
 
   function nombre(ctx, item) { const it = ctx.G.CATALOG[item]; return TL(it ? it.name : item); }
   function dibujo(ctx, item) {
@@ -71499,12 +71943,25 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   async function cargar(ctx, el) {
     if (cargando) return;
     cargando = true; error = '';
-    try { datos = await ctx.Api.mercado(filtro, orden); } catch (e) { error = TL(e.message); }
+    try { datos = await ctx.Api.mercado(filtro, orden); } catch (e) { error = TL(e.message); porOfrecer = null; }
     cargando = false;
     pintar(ctx, el);
   }
 
+  // Publicación de cambio: qué busca el dueño y si tienes algo de eso
+  function tarjetaCambio(ctx, p, mia) {
+    const tengo = mios(ctx).some((e) => p.busca.includes(e.type));
+    return `<div class="card prod merc-cambio"><div class="row">${dibujo(ctx, p.item)}
+        <div class="grow"><h3>${esc(nombre(ctx, p.item))}<span class="muted small">${serie(p.serie)}</span></h3>
+          <div class="small muted">${mia ? T('mercado.tu_publicacion') : T('cambio.de', { nombre: esc(p.vendedor) })} · ${vence(p.vence)}</div></div></div>
+      <p class="small" style="margin:10px 0 0"><b>${T('cambio.busca')}</b> ${p.busca.map((k) => esc(nombre(ctx, k))).join(' · ')}</p>
+      <div class="row between" style="margin-top:10px"><span class="small muted">${mia || tengo ? '' : T('cambio.no_tienes')}</span>
+        ${mia ? `<button class="btn sm" data-merc="retirar" data-id="${p.id}">${T('mercado.retirar')}</button>`
+              : `<button class="btn sm main" data-merc="cambiar" data-id="${p.id}" ${tengo ? '' : 'disabled'}>${ctx.A.icon('refresh', 'sm')}${T('cambio.cambiar')}</button>`}</div></div>`;
+  }
+
   function tarjeta(ctx, p, mia) {
+    if (p.busca) return tarjetaCambio(ctx, p, mia);
     const st = datos && datos.precios && datos.precios[p.item];
     return `<div class="card prod"><div class="row">${dibujo(ctx, p.item)}
         <div class="grow"><h3>${esc(nombre(ctx, p.item))}<span class="muted small">${serie(p.serie)}</span></h3>
@@ -71512,7 +71969,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
           ${st && st.ultimo ? `<div class="small muted">${T('mercado.ultima_venta', { n: st.ultimo })}</div>` : ''}</div></div>
       <div class="row between" style="margin-top:10px"><span class="cr">${ctx.A.icon('gem', 'sm')} ${num(p.precio)}</span>
         ${mia ? `<button class="btn sm" data-merc="retirar" data-id="${p.id}">${T('mercado.retirar')}</button>`
-              : `<button class="btn sm main" data-merc="comprar" data-id="${p.id}" ${datos.puede ? '' : 'disabled'}>${T('tienda.comprar')}</button>`}</div></div>`;
+              : `<button class="btn sm main" data-merc="comprar" data-id="${p.id}" ${puedeRecibir(ctx) ? '' : 'disabled'}>${T('tienda.comprar')}</button>`}</div></div>`;
   }
 
   function pintar(ctx, el) {
@@ -71524,10 +71981,9 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       return;
     }
     const tipos = Object.keys(ctx.G.CATALOG).filter((k) => ctx.G.CATALOG[k].premium && (!ctx.G.enVenta || ctx.G.enVenta(ctx.estado(), k)));
-    const s = ctx.estado();
-    const vendibles = s.equip.filter((e) => e.srvId !== undefined && !(s.currentEvent && s.currentEvent.equipIds.includes(e.id)));
+    const vendibles = mios(ctx);
     const ajenas = (datos.publicaciones || []).filter((p) => !p.mia);
-    el.innerHTML = `
+    el.innerHTML = `${tarjetaPase(ctx)}
       ${datos.puede ? '' : `<div class="card" style="border-color:var(--amber)"><p class="small">${ctx.A.icon('lock', 'sm')} ${esc(datos.motivo ? TL(datos.motivo) : T('mercado.motivo'))}</p></div>`}
       <div class="card">
         <label class="field">${T('mercado.equipo')}<select id="merc-filtro"><option value="">${T('mercado.todos')}</option>${tipos.map((k) => `<option value="${k}" ${k === filtro ? 'selected' : ''}>${esc(nombre(ctx, k))}</option>`).join('')}</select></label>
@@ -71538,7 +71994,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       ${ajenas.map((p) => tarjeta(ctx, p, false)).join('') || `<div class="card muted small">${T('mercado.nadie')}</div>`}
       <div class="sectitle">${T('mercado.tus_publicaciones', { n: (datos.mis_publicaciones || []).length, max: 10 })}</div>
       ${(datos.mis_publicaciones || []).map((p) => tarjeta(ctx, p, true)).join('') || `<div class="card muted small">${T('mercado.sin_publicaciones')}</div>`}
-      <div class="sectitle">${T('mercado.vender_tuyo')}</div>
+      <div class="sectitle">${T(pase(ctx) ? 'cambio.ofrecer_tuyo' : 'mercado.vender_tuyo')}</div>
       ${vendibles.map((e) => `<div class="card"><div class="row">${dibujo(ctx, e.type)}
           <div class="grow"><b>${esc(nombre(ctx, e.type))}</b><span class="muted small">${serie(e.serie)}</span></div>
           <button class="btn sm" data-merc="publicar" data-id="${e.srvId}" ${datos.puede ? '' : 'disabled'}>${T('mercado.publicar')}</button></div></div>`).join('')
@@ -71546,6 +72002,61 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     const f = el.querySelector('#merc-filtro'), o = el.querySelector('#merc-orden');
     if (f) f.onchange = () => { filtro = f.value; datos = null; pintar(ctx, el); };
     if (o) o.onchange = () => { orden = o.value; datos = null; pintar(ctx, el); };
+    if (!document.getElementById('merc-cont')) porOfrecer = null;   // se fue a otra pantalla antes de que cargara
+    if (porOfrecer !== null && el.isConnected) {
+      const id = porOfrecer; porOfrecer = null;
+      if (!vendibles.some((e) => e.srvId === id)) ctx.toast(T('cambio.en_uso'));
+      else if (!datos.puede) ctx.toast(datos.motivo ? TL(datos.motivo) : T('mercado.motivo'));
+      else ofrecer(ctx, id);
+    }
+  }
+
+  // Ofrecer un equipo: con el pase a la venta se elige entre cambiarlo o venderlo por créditos; si no, solo venderlo
+  function ofrecer(ctx, id) {
+    const e = ctx.estado().equip.find((x) => x.srvId === id);
+    if (!e) return;
+    if (!pase(ctx)) { ventanaVender(ctx, e); return; }
+    ctx.openModal(`<h2>${esc(nombre(ctx, e.type)) + serie(e.serie)}</h2>
+      <p class="small muted">${T('cambio.como')}</p>
+      <button class="btn main" data-merc="elegir-cambio" data-id="${id}">${ctx.A.icon('refresh', 'sm')}${T('cambio.por_equipo')}</button>
+      <button class="btn" data-merc="elegir-venta" data-id="${id}">${ctx.A.icon('gem', 'sm')}${T('cambio.por_creditos')}</button>
+      <button class="btn" data-act="close">${T('comun.cancelar')}</button>`);
+  }
+  function ventanaCambio(ctx, e) {
+    const max = datos.limites.max_busca, tipos = datos.aceptables[e.type] || [];
+    ctx.openModal(`<h2>${T('cambio.titulo', { item: esc(nombre(ctx, e.type)) + serie(e.serie) })}</h2>
+      <p class="small muted">${T('cambio.elige', { n: max })}</p>
+      <div id="merc-busca">${tipos.map((k) => `<label class="card vd-it"><input type="checkbox" value="${esc(k)}">${dibujo(ctx, k)}<b class="grow">${esc(nombre(ctx, k))}</b></label>`).join('')}</div>
+      <p class="small muted">${T('mercado.publicar_det', { n: datos.limites.dias })}</p>
+      <div class="vd-pie"><button class="btn main" data-merc="confirmar-cambio" data-id="${e.srvId}" disabled>${T('cambio.publicar')}</button></div>`);
+    const caja = document.getElementById('merc-busca');
+    caja.onchange = () => {
+      const n = caja.querySelectorAll('input:checked').length;
+      caja.querySelectorAll('input:not(:checked)').forEach((x) => { x.disabled = n >= max; });
+      document.querySelector('[data-merc="confirmar-cambio"]').disabled = !n;
+    };
+  }
+  function ventanaVender(ctx, e) {
+    const id = e.srvId, st = datos.precios && datos.precios[e.type];
+    const max = ((datos.limites || {}).precio_max_item || {})[e.type] || 100000;
+    const sug = Math.min(max, (st && (st.minimo_publicado || st.ultimo)) || 100);
+    ctx.openModal(`<h2>${T('mercado.vender_t', { item: esc(nombre(ctx, e.type)) + serie(e.serie) })}</h2>
+      <label class="field">${T('mercado.precio_lbl', { min: 10, max })}<input id="merc-precio" type="number" inputmode="numeric" min="10" max="${max}" step="1" value="${sug}"></label>
+      <p class="small muted" id="merc-recibes"></p>
+      <p class="small muted">${T('mercado.publicar_det', { n: 7 })}</p>
+      <button class="btn main" data-merc="confirmar-publicar" data-id="${id}">${T('mercado.publicar')}</button>
+      <button class="btn" data-act="close">${T('comun.cancelar')}</button>`);
+    const inp = document.getElementById('merc-precio'), rec = document.getElementById('merc-recibes');
+    const upd = () => { const v = Math.floor(Number(inp.value) || 0); rec.textContent = v >= 10 ? T('mercado.recibiras', { n: Math.floor(v * (1 - (datos.comision || 0.05))) }) : T('mercado.minimo', { n: 10 }); };
+    inp.oninput = upd; upd();
+  }
+  // Qué equipo tuyo entregas a cambio
+  function ventanaEntregar(ctx, p) {
+    const xs = mios(ctx).filter((e) => p.busca.includes(e.type));
+    ctx.openModal(`<h2>${T('cambio.recibes', { item: esc(nombre(ctx, p.item)) + serie(p.serie) })}</h2>
+      <p class="small muted">${T('cambio.que_entregas')}</p>
+      ${xs.map((e) => `<button class="btn merc-doy" data-merc="entregar" data-id="${p.id}" data-inv="${e.srvId}">${dibujo(ctx, e.type)}<span class="grow">${esc(nombre(ctx, e.type)) + serie(e.serie)}</span></button>`).join('')}
+      <button class="btn" data-act="close">${T('comun.cancelar')}</button>`);
   }
 
   async function despues(ctx, el, msg) {
@@ -71555,6 +72066,9 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     datos = null; pintar(ctx, el);
   }
 
+  // Si falla, se relee el estado: el pase pudo encenderse o apagarse (Centro de Control) con el juego abierto
+  const fallo = (ctx, el, e) => { ctx.toast(TL(e.message)); ctx.snd.play('error'); return despues(ctx, el); };
+
   function clic(ctx, el, b) {
     const acc = b.dataset.merc, id = Number(b.dataset.id);
     if (acc === 'recargar') { datos = null; error = ''; pintar(ctx, el); return; }
@@ -71562,10 +72076,11 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       const p = (datos.publicaciones || []).find((x) => x.id === id);
       if (!p) return;
       const cr = (ctx.Api.estado || {}).creditos || 0;
+      if (faltaPase(ctx, el)) return;
       if (cr < p.precio) { ctx.toast(T('tienda.faltan_n', { n: p.precio - cr })); ctx.snd.play('error'); return; }
-      ctx.ask(`${T('mercado.comprar_q', { item: `<b>${esc(nombre(ctx, p.item))}${serie(p.serie)}</b>`, n: p.precio })}<br><span class="small muted">${T('mercado.te_quedan', { n: cr - p.precio })}</span>`, T('mercado.comprar_si'), async () => {
+      ctx.ask(`${T('mercado.comprar_q', { item: `<b>${esc(nombre(ctx, p.item))}${serie(p.serie)}</b>`, n: p.precio })}<br><span class="small muted">${T('mercado.te_quedan', { n: cr - p.precio })}${pase(ctx) ? ' ' + T('cambio.usa_pase') : ''}</span>`, T('mercado.comprar_si'), async () => {
         try { await ctx.Api.comprarMercado(id); ctx.snd.play('buy'); await despues(ctx, el, T('mercado.compra_hecha')); }
-        catch (e) { ctx.toast(TL(e.message)); ctx.snd.play('error'); datos = null; pintar(ctx, el); }
+        catch (e) { await fallo(ctx, el, e); }
       });
       return;
     }
@@ -71575,25 +72090,35 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       });
       return;
     }
-    if (acc === 'publicar') {
+    if (acc === 'publicar') { ofrecer(ctx, id); return; }
+    if (acc === 'elegir-cambio' || acc === 'elegir-venta') {
       const e = ctx.estado().equip.find((x) => x.srvId === id);
+      if (e) (acc === 'elegir-cambio' ? ventanaCambio : ventanaVender)(ctx, e);
+      return;
+    }
+    if (acc === 'confirmar-cambio') {
+      const busca = [...document.querySelectorAll('#merc-busca input:checked')].map((x) => x.value);
+      if (!busca.length) return;
+      ctx.Api.publicarCambio(id, busca).then(async () => { ctx.closeModal(); ctx.snd.play('logo'); await despues(ctx, el, T('cambio.publicado')); })
+        .catch((err) => fallo(ctx, el, err));
+      return;
+    }
+    if (acc === 'cambiar' || acc === 'entregar') {
+      const p = (datos.publicaciones || []).find((x) => x.id === id);
+      if (!p || faltaPase(ctx, el)) return;
+      if (acc === 'cambiar') { ventanaEntregar(ctx, p); return; }
+      const inv = Number(b.dataset.inv), e = ctx.estado().equip.find((x) => x.srvId === inv);
       if (!e) return;
-      const st = datos.precios && datos.precios[e.type];
-      const sug = (st && (st.minimo_publicado || st.ultimo)) || 100;
-      ctx.openModal(`<h2>${T('mercado.vender_t', { item: esc(nombre(ctx, e.type)) + serie(e.serie) })}</h2>
-        <label class="field">${T('mercado.precio_lbl', { min: 10, max: 100000 })}<input id="merc-precio" type="number" inputmode="numeric" min="10" max="100000" step="1" value="${sug}"></label>
-        <p class="small muted" id="merc-recibes"></p>
-        <p class="small muted">${T('mercado.publicar_det', { n: 7 })}</p>
-        <button class="btn main" data-merc="confirmar-publicar" data-id="${id}">${T('mercado.publicar')}</button>
-        <button class="btn" data-act="close">${T('comun.cancelar')}</button>`);
-      const inp = document.getElementById('merc-precio'), rec = document.getElementById('merc-recibes');
-      const upd = () => { const v = Math.floor(Number(inp.value) || 0); rec.textContent = v >= 10 ? T('mercado.recibiras', { n: Math.floor(v * (1 - (datos.comision || 0.05))) }) : T('mercado.minimo', { n: 10 }); };
-      inp.oninput = upd; upd();
+      ctx.ask(`${T('cambio.confirma', { doy: `<b>${esc(nombre(ctx, e.type))}${serie(e.serie)}</b>`, recibo: `<b>${esc(nombre(ctx, p.item))}${serie(p.serie)}</b>` })}<br><span class="small muted">${T('cambio.usa_pase')}</span>`, T('cambio.confirma_si'), async () => {
+        try { await ctx.Api.cambiarMercado(id, inv); ctx.snd.play('buy'); await despues(ctx, el, T('cambio.hecho')); }
+        catch (err) { await fallo(ctx, el, err); }
+      });
       return;
     }
     if (acc === 'confirmar-publicar') {
       const v = Math.floor(Number(document.getElementById('merc-precio').value) || 0);
-      if (v < 10 || v > 100000) { ctx.toast(T('mercado.precio_rango', { min: 10, max: 100000 })); return; }
+      const max = Number(document.getElementById('merc-precio').max);
+      if (v < 10 || v > max) { ctx.toast(T('mercado.precio_rango', { min: 10, max })); return; }
       ctx.Api.publicar(id, v).then(async () => { ctx.closeModal(); ctx.snd.play('logo'); await despues(ctx, el, T('mercado.publicado')); })
         .catch((err) => ctx.toast(TL(err.message)));
     }
@@ -71606,7 +72131,9 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     },
     // El botón de confirmar está en la ventana (fuera del elemento): ui.js reenvía estos clics
     clicVentana(ctx, el, b) { clic(ctx, el, b); },
-    invalidar() { datos = null; error = ''; },
+    invalidar() { datos = null; error = ''; porOfrecer = null; },
+    // Desde la Bodega: abre la ventana de ese equipo cuando cargue el mercado
+    ofrecer(srvId) { porOfrecer = srvId; },
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
