@@ -1248,7 +1248,7 @@
   // Contrato internacional en la tarjeta: requisitos armados de nuevo (en el idioma actual) con todo tu personal y equipo
   function intlVista(c) {
     if (!c || !c.internacional || !G.requisitosInternacional) return c;
-    try { return Object.assign({}, c, { requisitos: G.requisitosInternacional(S, c, S.staff.map((p) => p.id), S.equip.map((e) => e.id)).map((r) => Object.assign({}, r, { texto: TL(r.texto) })) }); } catch (e) { return c; }
+    try { return Object.assign({}, c, { requisitos: G.requisitosInternacional(S, c, S.staff.map((p) => p.id), S.equip.filter((e) => !G.equipoOcupado(S, e, c)).map((e) => e.id)).map((r) => Object.assign({}, r, { texto: TL(r.texto) })) }); } catch (e) { return c; }
   }
   /* Estrellas esperadas de cada oferta con lo que tienes (lo que propone "Elegir lo mejor"), la recomendada y lo que falta
      para hacerla bien (auditoría 13-nov: el jugador nuevo tomaba ofertas imposibles y veía caer su fama). Mismo cálculo que
@@ -1268,6 +1268,8 @@
     return `<div class="of-est small" data-of-est="${e.stars}">${rec ? `<span class="tag green of-rec">${I('check', 'sm')}${T('of.recomendado')}</span>` : ''}
       <span class="of-esp">${T('of.esperado')} ${estrellasHtml(e.stars)}</span>${!e.puede ? `<span class="of-no-t">${T('of.no_puedes')}</span>` : ''}${falta}</div>`;
   }
+  // Clientes que quieren rentar tu estudio (js/renta_estudio.js)
+  const rentaTira = () => { try { return window.RentaEstudio ? window.RentaEstudio.tira(ctxInicio()) : ''; } catch (e) { return ''; } };
   function renderClientes() {
     const tHoy = turnoHoy();
     const { est, rec } = estimacionesOfertas();
@@ -1311,7 +1313,7 @@
       <div class="sectitle">${T('clientes.disponibles', { n: S.contracts.length })}</div>
       ${quedanProt > 0 && S.contracts.length ? `<div class="tip-prot small" id="tipProt">${I('tip', 'sm')} ${T('fama.protegida', { n: quedanProt })}</div>` : ''}
       ${tHoy ? `<div class="turnos-hoy tn-strip small"><b>${I('calendar', 'sm')} ${T('clientes.turnos', { n: tHoy.libres })}</b>${AY('dia')}${tHoy.max > 3 ? ` <span class="muted">${T('dia.vip_turnos', { n: tHoy.max })}</span>` : ''}</div>` : ''}
-      ${orden}
+      ${rentaTira()}${orden}
       ${cards || emptyState('clients', T('clientes.vacio_t'), T('clientes.vacio'))}`;
   }
 
@@ -1768,6 +1770,7 @@
   }
 
   // Tarjeta de un equipo tuyo (Bodega → Mis equipos)
+  const enEstudioTag = (cls) => ` <span class="rent ${cls || ''}">${I('rec', 'sm')}${esc(window.RentaEstudio ? window.RentaEstudio.t('chip') : '')}</span>`;
   function miEquipoCard(e) {
     const it = G.CATALOG[e.type] || { name: e.type, desc: '' };
     const r = rar(e.type);
@@ -1783,16 +1786,16 @@
       <button class="btn sm" data-act="sell" data-id="${e.id}">${T('bodega.cancelar_alquiler', { m: M(G.sellPrice(e)) })}</button></div>`;
     }
     const delSrv = !!(Pm && Pm.exclusivoDelServidor && Pm.exclusivoDelServidor(e));
-    const rgo = enRiesgo(e);
+    const rgo = enRiesgo(e), oc = G.equipoOcupado(S, e);
     return `<div class="card gear rf r-${r.key} ${it.exclusivo ? 'exq-mia' : ''} ${rgo ? 'worn' + (e.condition < 25 ? ' dn-rojo' : '') : ''}" data-eq="${e.id}">
       <div class="row between">${rtag(e.type)}<span class="row" style="gap:0">${e.serie ? `<span class="num small muted">#${String(e.serie).padStart(4, '0')}</span>` : ''}${infoBtn(e.type)}</span></div>
-      <div class="art">${itemArt(e.type, 110)}${rgo ? `<span class="dn-chip">${I('wrench', 'sm')}${T('danos.chip')}</span>` : ''}</div>
+      <div class="art">${itemArt(e.type, 110)}${rgo ? `<span class="dn-chip">${I('wrench', 'sm')}${T('danos.chip')}</span>` : ''}${oc ? enEstudioTag('rentov') : ''}</div>
       <div class="nm">${esc(nmE(e))}</div>${usoHtml(e.type)}
       <div class="grow2"></div>
       <div class="cond"><span>${T('bodega.estado')}</span><b class="num ${e.condition < 40 ? 'neg' : ''}">${e.condition}%</b></div>${condBar(e.condition)}
       <div class="row2">
         <button class="btn sm ${rgo ? 'dn-rep' : ''}" data-act="repair" data-id="${e.id}" ${rc <= 0 ? 'disabled' : ''}>${I('wrench', 'sm')}${rc > 0 ? M(rc) : T('bodega.nuevo')}</button>
-        ${it.premium || delSrv ? `<button class="btn sm" disabled>${delSrv ? T('bodega.ex_mercado') : T('bodega.no_se_vende')}</button>` : `<button class="btn sm" data-act="sell" data-id="${e.id}">${T('bodega.vender', { m: M(G.sellPrice(e)) })}</button>`}</div></div>`;
+        ${it.premium || delSrv ? `<button class="btn sm" disabled>${delSrv ? T('bodega.ex_mercado') : T('bodega.no_se_vende')}</button>` : `<button class="btn sm" data-act="sell" data-id="${e.id}" ${oc ? 'disabled' : ''}>${T('bodega.vender', { m: M(G.sellPrice(e)) })}</button>`}</div></div>`;
   }
   // Tienda de equipos: lo que se ve con la categoría, la búsqueda y el orden elegidos
   function shopHtml(cats, llena, maxEq) {
@@ -2772,7 +2775,7 @@
     if (prep && Array.isArray(prep.col)) prep.tocada = true;
     if (!prep || !prep.tocada) return;
     const d = leerPreps();
-    d[c.id] = { f: firmaPrep(c), t: Date.now(), staff: [...prep.staff], equip: [...prep.equip], staffV: S.staff.map((p) => p.id), equipV: S.equip.map((e) => e.id), col: prep.col, paso: prep.paso, cat: prep.cat };
+    d[c.id] = { f: firmaPrep(c), t: Date.now(), staff: [...prep.staff], equip: [...prep.equip], staffV: S.staff.map((p) => p.id), equipV: S.equip.filter((e) => !G.equipoOcupado(S, e, c)).map((e) => e.id), col: prep.col, paso: prep.paso, cat: prep.cat };
     Object.keys(d).sort((a, b) => (d[b].t || 0) - (d[a].t || 0)).slice(12).forEach((k) => { delete d[k]; });
     lsSet(LS_PREP, d);
   }
@@ -2800,7 +2803,7 @@
       const m = new Set(marcados), v = new Set(vistos), g = new Set(sugeridos);
       return new Set(lista.filter((x) => (v.has(x.id) ? m.has(x.id) : g.has(x.id))).map((x) => x.id));
     };
-    prep = { id: contractId, staff: elegir(S.staff, antes.staff, antes.staffV, sug.staffIds), equip: elegir(S.equip, antes.equip, antes.equipV, sug.equipIds),
+    prep = { id: contractId, staff: elegir(S.staff, antes.staff, antes.staffV, sug.staffIds), equip: elegir(S.equip.filter((e) => !G.equipoOcupado(S, e, c)), antes.equip, antes.equipV, sug.equipIds),
       paso: antes.paso, cat: antes.cat, tocada: !!antes.staff,
       // col: plan de cámaras a mano ([{ p, e, o }]) o null = automático; selCam / selPos: lo que está tocado en el plano
       col: antes.col || null, selCam: null, selPos: null };
@@ -3173,13 +3176,34 @@
     if (!plata.length) { const v = btnVer(fs); if (v) bs.push(v.replace('class="btn"', 'class="btn sm camav-b"')); }
     return h + (bs.length ? `<div class="bq-acc">${bs.join('')}</div>` : '');
   }
+  // Una cámara que no se puede usar: si la pieza ya es tuya, "Ponérselo"; si no, qué falta, qué lentes le sirven y comprarlo
+  function piezaHtml(b) {
+    const ps = piezasDe(b.equipId);
+    if (ps.length) {
+      return `<div class="small camav-t">${T('prep.pieza_tienes', { que: esc(nombresDe(ps)) })}</div>
+        <div class="bq-acc"><button class="btn sm camav-b green" data-act="poner-pieza" data-id="${b.equipId}">${I('check', 'sm')}${T('prep.pieza_poner')}</button></div>`;
+    }
+    const falta = arreglo(b.tipo, b.equipId);
+    let h = '';
+    if (b.motivo === 'sin_lente') {
+      const rq = ((G.CATALOG[b.tipo] || {}).requiere || []).find((x) => /^lente_/.test(x));
+      const sirven = rq ? G.opcionesDependencia(rq) : [];
+      const lentes = S.equip.filter((e) => /^lente_/.test((G.CATALOG[e.type] || {}).subtipo || ''));
+      if (sirven.length > 1 || (sirven.length && !falta)) h += `<div class="small camav-t">${T('prep.lente_sirven', { que: sirven.map((k) => esc(itemName(k))).join(', ') })}</div>`;
+      const enRenta = lentes.find((e) => sirven.includes(e.type) && G.equipoOcupado(S, e, contratoPrep()));
+      if (enRenta) h += `<div class="small muted">${esc(window.RentaEstudio ? window.RentaEstudio.t('ocupado_msg', { item: nmE(enRenta) }) : T('prep.lente_ocupado'))}</div>`;
+      else if (lentes.some((e) => sirven.includes(e.type))) h += `<div class="small muted">${T('prep.lente_ocupado')}</div>`;
+      else if (lentes.length) h += `<div class="small muted">${T('prep.lente_otros')}</div>`;
+    }
+    return falta + h;
+  }
   function bloqueadosHtml(camP, c, equip) {
     const bl = (camP && Array.isArray(camP.bloqueados)) ? camP.bloqueados.slice() : [];
     // Tus cámaras que no se eligieron porque no funcionarían con nada de lo que tienes
     if (c && G.cameraPlan) {
       try {
         const sel = new Set((equip || []).map((e) => e.id));
-        const todo = G.cameraPlan(S, c, S.equip.map((e) => e.id), prep ? [...prep.staff] : undefined);
+        const todo = G.cameraPlan(S, c, S.equip.filter((e) => !G.equipoOcupado(S, e, c)).map((e) => e.id), prep ? [...prep.staff] : undefined);
         (todo.bloqueados || []).forEach((b) => { if (!sel.has(b.equipId) && !bl.some((x) => x.equipId === b.equipId || (x.tipo === b.tipo && x.motivo === b.motivo))) bl.push(b); });
       } catch (err) { /* sin plan */ }
     }
@@ -3191,7 +3215,7 @@
     const camHtml = bl.map((b) => {
       const corto = b.motivo && I18 && I18.T.has('prep.bloq.' + b.motivo) ? T('prep.bloq.' + b.motivo) : (b.motivo || '').replace(/_/g, ' ');
       const e = S.equip.find((x) => x.id === b.equipId);
-      const extra = arreglo(b.tipo, b.equipId);
+      const extra = piezaHtml(b);
       return fila(b.tipo, e, b.texto || '', corto, extra);
     }).join('');
     const otrosHtml = otros.map((e) => fila(e.type, e, '', T('prep.bloq.falta'), arreglo(e.type, e.id))).join('');
@@ -3215,6 +3239,44 @@
     }
     save();
     renderPrep();
+  }
+  /* Una cámara que marcas se lleva sola el lente (y la fibra) que ya tienes en la bodega: nadie tiene que adivinar cuál le
+     queda. Si desmarcas una pieza a mano se respeta: la cámara sale en "no se pueden usar" con el botón "Ponérselo". */
+  const contratoPrep = () => (prep ? S.contracts.find((x) => x.id === prep.id) : null);
+  function bloqueadas() {
+    const c = contratoPrep();
+    try { return new Set(c ? G.cameraPlan(S, c, [...prep.equip], [...prep.staff]).bloqueados.map((b) => b.equipId) : []); } catch (e) { return new Set(); }
+  }
+  function piezasDe(camId) {
+    const c = contratoPrep();
+    try { return c ? G.piezasParaCamara(S, c, [...prep.equip], [...prep.staff], camId) : []; } catch (e) { return []; }
+  }
+  const nombresDe = (ids) => ids.map((x) => nmE(S.equip.find((e) => e.id === x))).join(', ');
+  // antes: cámaras que ya estaban sin poder usarse (esas no se tocan). Se completa la marcada y la que se quedó sin su
+  // lente porque la nueva se lo llevó.
+  function ponerPiezas(id, antes) {
+    const puestas = [];
+    [id, ...bloqueadas()].forEach((camId) => {
+      if (antes.has(camId) || !isCam(S.equip.find((e) => e.id === camId))) return;
+      const ps = piezasDe(camId);
+      ps.forEach((x) => { prep.equip.add(x); puestas.push(x); });
+      if (ps.length) prep.auto = (prep.auto || []).concat(ps.map((x) => ({ cam: camId, pieza: x })));
+    });
+    if (!puestas.length) return;
+    marcarSeleccion();
+    toast(T('prep.pieza_auto', { que: nombresDe(puestas) }));
+  }
+  // Al desmarcar la cámara se devuelve a la bodega lo que se puso solo, si ninguna otra lo está usando
+  function quitarPiezas(id) {
+    const suyas = (prep.auto || []).filter((x) => x.cam === id);
+    prep.auto = (prep.auto || []).filter((x) => x.cam !== id && x.pieza !== id);
+    suyas.forEach((x) => {
+      if (!prep.equip.has(x.pieza)) return;
+      const n = bloqueadas().size;
+      prep.equip.delete(x.pieza);
+      if (bloqueadas().size > n) prep.equip.add(x.pieza);
+    });
+    if (suyas.length) marcarSeleccion();
   }
   // Avisos de las cámaras: las que elegiste y no se usan (y por qué) y, si una posición obligatoria queda vacía o mal
   // cubierta, qué cámara ya puedes comprar para ella en la Bodega
@@ -3366,10 +3428,11 @@
       return `<button type="button" class="catchip ${k.key === f ? 'on' : ''}" aria-pressed="${k.key === f}" data-act="prep-cat" data-k="${esc(k.key)}">${k.icon ? I(k.icon, 'sm') : ''}<span>${esc(k.key === 'todo' ? k.nombre : TL(k.nombre || k.name || k.key))}</span><b>${N(n)}</b></button>`; }).join('')}</div>` : '';
     const equipList = S.equip.map((e) => {
       const it = G.CATALOG[e.type] || { name: e.type };
-      return `<label class="pick ${prep.equip.has(e.id) ? 'sel' : ''}" data-cat="${esc(catDe(e))}" ${f !== 'todo' && catDe(e) !== f ? 'hidden' : ''}>
-        <input type="checkbox" id="eq-${e.id}" data-act="tog-equip" data-id="${e.id}" ${prep.equip.has(e.id) ? 'checked' : ''}>
+      const oc = G.equipoOcupado(S, e, c);   // rentado en tu estudio (js/renta_estudio.js)
+      return `<label class="pick ${prep.equip.has(e.id) ? 'sel' : ''} ${oc ? 'ocupado' : ''}" data-cat="${esc(catDe(e))}" ${f !== 'todo' && catDe(e) !== f ? 'hidden' : ''}>
+        <input type="checkbox" id="eq-${e.id}" data-act="tog-equip" data-id="${e.id}" ${prep.equip.has(e.id) ? 'checked' : ''} ${oc ? 'disabled' : ''}>
         ${itemArt(e.type, 44, 'mini')}
-        <div class="grow" style="min-width:0"><b>${esc(nmE(e))}</b> ${rtag(e.type)}${it.alquiler ? ` <span class="rent">${T('bodega.alquiler')}</span>` : ''}${infoBtn(e.type)}${usoHtml(e.type, 'pkuso')}${it.alquiler ? '' : condBar(e.condition) + prepDano(e)}</div>
+        <div class="grow" style="min-width:0"><b>${esc(nmE(e))}</b> ${rtag(e.type)}${oc ? enEstudioTag() : ''}${it.alquiler ? ` <span class="rent">${T('bodega.alquiler')}</span>` : ''}${infoBtn(e.type)}${usoHtml(e.type, 'pkuso')}${it.alquiler ? '' : condBar(e.condition) + prepDano(e)}</div>
         <span class="num small ${e.condition < 40 ? 'neg' : 'muted'}">${it.alquiler ? '' : e.condition + '%'}</span></label>`;
     }).join('');
     const auto = `<button class="btn sm pp-auto" data-act="auto">${I('sparkle', 'sm')}${T('prep.auto')}</button>`;
@@ -3556,7 +3619,7 @@
   }
 
   /* ---------- Avisos del día (renuncias, pagos, la rival, cancelaciones…) ---------- */
-  const AV_ICON = { pago: ['money', 'g'], fama: ['trend_down', 'a'], vencidas: ['clock', 'm'], cancelacion: ['x_circle', 'r'], internacional: ['globe', 'b'],
+  const AV_ICON = { pago: ['money', 'g'], renta: ['rec', 'b'], fama: ['trend_down', 'a'], vencidas: ['clock', 'm'], cancelacion: ['x_circle', 'r'], internacional: ['globe', 'b'],
     rival: ['rival', 'r'], animo: ['sad', 'a'], renuncia: ['user_x', 'r'], sueldo: ['money', 'a'], quiebra: ['bolt', 'r'], quiebra_aviso: ['bolt', 'r'], capitulo: ['star', 'a'] };
   const avisosPend = () => (S && Array.isArray(S.avisos) ? S.avisos.filter((a) => a && a.tipo !== 'capitulo') : []);
   function tomarAvisos() { try { if (G.takeAvisos) G.takeAvisos(S); else S.avisos = []; } catch (e) { S.avisos = []; } save(); }
@@ -4222,6 +4285,9 @@
         break;
       }
       case 'combo-canjear': canjearCombo(el.dataset.k, (el.dataset.l || '').split(','), el.dataset.item || null); break;
+      case 'poner-pieza': { e.preventDefault(); const ps = prep ? piezasDe(id) : [];
+        if (ps.length) { prep.equip.add(id); ps.forEach((x) => prep.equip.add(x)); prep.auto = (prep.auto || []).concat(ps.map((x) => ({ cam: id, pieza: x }))); prep.tocada = true; toast(T('prep.pieza_auto', { que: nombresDe(ps) })); snd.play('tap'); marcarSeleccion(); renderPrep(true); }
+        break; }
       case 'buy-falta': e.preventDefault(); comprarFalta(el.dataset.k, id); break;
       case 'ir-pase-vip': {
         e.preventDefault();
@@ -4341,7 +4407,9 @@
     const id = Number(el.dataset.id);
     if (el.dataset.act === 'tog-staff' || el.dataset.act === 'tog-equip') {
       const set = el.dataset.act === 'tog-staff' ? prep.staff : prep.equip;
+      const antes = el.dataset.act === 'tog-equip' ? bloqueadas() : null;
       if (el.checked) set.add(id); else set.delete(id);
+      if (antes) { if (el.checked) ponerPiezas(id, antes); else quitarPiezas(id); }
       prep.tocada = true;
       const l = el.closest('.pick'); if (l) l.classList.toggle('sel', el.checked);
       renderPrep(true);
