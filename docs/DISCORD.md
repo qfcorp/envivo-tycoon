@@ -1,6 +1,8 @@
 # Servidor oficial de Discord de EN VIVO Tycoon
 
-> **¿Primera vez?** Empieza por `docs/DISCORD_CREAR_SERVIDOR.md`: la guía paso a paso (celular o PC) que te dice cuándo usar este script.
+> **Camino corto (recomendado):** `docs/DISCORD_RAPIDO.md`. Un solo comando en el VPS arma el servidor y lo conecta con el juego.
+
+> **¿Prefieres la guía larga?** Empieza por `docs/DISCORD_CREAR_SERVIDOR.md`: la guía paso a paso (celular o PC) que te dice cuándo usar este script.
 
 Guía para dejar listo el Discord oficial del juego, como los de Kingshot, Whiteout Survival o Rise of Kingdoms, **sin armarlo canal por canal**.
 Tú haces 3 cosas a mano (crear el servidor, crear el bot y correr un comando) y el script `discord/configurar_servidor.js` arma todo lo demás.

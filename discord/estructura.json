@@ -9,6 +9,20 @@
     "AutoMod: Discord permite máximo 6 reglas de palabras; el diseño usa 5 para dejarte 1 libre para crear a mano."
   ],
   "version": 1,
+  "inicio": {
+    "_nota": "Versión pequeña para arrancar (--inicio): con pocos jugadores, 45 canales vacíos se ven abandonados. Para abrir el resto, corre el script sin --inicio: agrega lo que falta y no borra nada.",
+    "canales": [
+      "bienvenida", "reglas", "anuncios", "novedades", "codigos-regalo", "eventos-en-curso", "estado-servidor", "faq", "vincular",
+      "soporte", "errores", "sugerencias",
+      "general-es", "general-en", "capturas",
+      "eventos-ligas", "reclutamiento",
+      "servidor-1",
+      "voz-sala",
+      "staff-general", "automod-alertas", "registro-moderacion", "avisos-de-discord"
+    ],
+    "roles_fuera": ["pt-BR", "fr", "de", "it", "ru", "tr", "id", "zh-CN"],
+    "en_lugar_de": { "mercado": { "es": "general-es", "en": "general-en" } }
+  },
   "juego": {
     "nombre": "EN VIVO Tycoon",
     "web": "https://juego.tukanec.com",
