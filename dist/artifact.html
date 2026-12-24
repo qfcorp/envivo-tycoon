@@ -48954,7 +48954,8 @@
         }
       }
       let o;
-      if (x.o === 0 || x.o === null) o = 0;
+      if (r.needs === 'piloto_dron') o = undefined;   // el dron lo vuela su piloto (sin piloto no llega aquí): no se elige a mano
+      else if (x.o === 0 || x.o === null) o = 0;
       else if (x.o !== undefined) {
         const op = Number.isInteger(x.o) ? staff.find((q) => q.id === x.o) : null;
         const rol = op ? normRole(op.role) : null;
@@ -49225,7 +49226,7 @@
       bloqueados: blocked, usados, sistema: sysCams, sinOperador: req.filter((p) => p.asignado && !p.operado).length,
       manual, error: leido && leido.error ? { motivo: leido.error[0], texto: tx('msg.col.' + leido.error[0], leido.error[1] || undefined) } : null,
       combos, puntosCombos: combos.reduce((a, x) => a + x.pts, 0), camaras,
-      colocacion: out.filter((o) => o.asignado).map((o) => Object.assign({ p: o.key, e: o.equipId, o: o.operador ? o.operador.id : 0 }, o.movida ? { x: o.x, y: o.y } : {})),
+      colocacion: out.filter((o) => o.asignado).map((o) => Object.assign({ p: o.key, e: o.equipId }, o.needs === 'piloto_dron' ? {} : { o: o.operador ? o.operador.id : 0 }, o.movida ? { x: o.x, y: o.y } : {})),
       tomasOk: req.filter((p) => p.ok).length, lugar: g ? g.lugar : null,
     };
   }
@@ -57357,6 +57358,12 @@
     'pe.ed.encaje': 'Tipo de cámara en esta posición', 'pe.ed.encaje_ideal': 'Tipo de cámara (ideal: {t})', 'pe.ed.ajuste': 'Rinde {p}%', 'pe.ed.pts': 'puntos de calidad',
     'pe.ed.combos': 'Combos y fallas del plan', 'pe.ed.sin_combos': 'Todavía sin combos: prueba otras posiciones.',
     'pe.ed.tutorial': 'Desde tu próximo evento podrás mover las cámaras tú mismo y armar combos.',
+    // Panel rápido de la cámara elegida: a dónde puede ir (la mejor primero) y flechas para moverla
+    'pe.ed.q_poner': 'Poner «{cam}» en:', 'pe.ed.q_cambiar': 'Cambiar «{cam}» a:', 'pe.ed.q_mejor': 'Mejor lugar', 'pe.ed.q_cambia': 'cambia con otra cámara',
+    'pe.ed.q_vacia': 'está libre', 'pe.ed.q_sobra': 'Tus otras cámaras ya rinden más: esta puede quedarse sin posición.',
+    'pe.ed.q_nada': 'Esta cámara no tiene otra toma en este evento.', 'pe.ed.q_mover': 'Moverla en el plano',
+    'pe.ed.q_arriba': 'Subir', 'pe.ed.q_abajo': 'Bajar', 'pe.ed.q_izq': 'Mover a la izquierda', 'pe.ed.q_der': 'Mover a la derecha', 'pe.ed.q_listo': 'Listo', 'pe.ed.q_salto': 'Ahí no se puede poner una cámara: pasó al siguiente sitio libre.',
+    'pe.ed.no_vuela': 'Aquí solo va un dron o algo que vuele', 'pe.ed.no_mini': 'Aquí solo cabe una minicámara', 'pe.ed.no_dron': 'El dron solo va en la toma aérea',
     'pe.ed.no_va': 'no va', 'pe.ed.arrastra': 'También puedes arrastrar una cámara hasta su posición.',
     'pe.ed.ninguna': 'No llevas cámaras que funcionen en este evento.',
     'pe.ed.cliente.bien': 'El cliente notó las tomas: {t}', 'pe.ed.cliente.mal': 'El cliente notó: {t}',
@@ -57701,6 +57708,24 @@
 .pe-pv.dn rect{fill:#2a1013;stroke:#ff3b3b}.pe-pv.dn text{fill:#ffb0b0}
 .pe-pv.eq rect{fill:#1e2430;stroke:#8b95a8}.pe-pv.eq text{fill:#c4ccd9}
 .pe-pv.no rect{fill:#0b0e14;stroke:#3a4150}.pe-pv.no text{fill:#8b95a8}
+.pe-ed-on .pe-dia{max-height:max(260px,42vh)}
+.pe-libre .pe-real,.pe-libre .pe-real *{touch-action:none}
+.pe-gh.pe-nova{opacity:.3}
+.pe-q{display:grid;gap:8px}
+.pe-qh{margin:0;font-size:13px;line-height:1.3;font-weight:600}
+.pe-qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.pe-qb{appearance:none;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:7px;min-height:48px;padding:5px 9px 5px 7px;border-radius:12px;border:1px solid var(--line,#2a3242);background:var(--panel2,#1e2430);color:var(--text,#e9edf5);font:inherit;text-align:start;cursor:pointer;touch-action:manipulation}
+.pe-qb.pe-qbest{border-color:var(--green,#2ecc71);background:#0f2a1c;grid-column:1/-1}
+.pe-qb b{font-size:12.5px;line-height:1.2;display:block}
+.pe-qb small{display:block;font-size:11px;line-height:1.25;color:var(--muted,#8b95a8)}
+.pe-qb.pe-qbest small{color:#8fe8b5}
+.pe-qb>i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1.5px solid currentColor;font:700 11px var(--f-mono,"JetBrains Mono",monospace)}
+.pe-qb .pe-pvl{font:700 12px var(--f-mono,"JetBrains Mono",monospace)}
+.pe-qm{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pe-qm>span{font-size:12px;color:var(--muted,#8b95a8);flex:1 0 100%}
+.pe-qf{appearance:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line,#2a3242);background:var(--panel2,#1e2430);color:var(--text,#e9edf5);display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation}
+.pe-qk{appearance:none;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--green,#2ecc71);background:#0f2a1c;color:#c9f5dc;font:inherit;font-size:13px;cursor:pointer}
+.pe-qb:focus-visible,.pe-qf:focus-visible,.pe-qk:focus-visible{outline:2px solid var(--blue,#4da3ff);outline-offset:2px}
 .pe-tray{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .pe-cc{appearance:none;display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:7px;min-height:56px;padding:6px 8px 6px 6px;border-radius:12px;border:1px solid var(--line,#2a3242);background:var(--panel2,#1e2430);color:var(--text,#e9edf5);text-align:start;cursor:pointer;position:relative;touch-action:manipulation;font:inherit}
 .pe-cc .itemart,.pe-cc svg.itemart{width:34px;height:34px}
@@ -58305,6 +58330,11 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   // Lo que se ve sobre cada posición cuando hay una cámara elegida: cuánto cambia la calidad si va ahí
   const pvTxt = (pv) => (!pv ? '' : pv.ok === false ? T('pe.ed.no_va') : pv.dq > 0 ? '+' + pv.dq : pv.dq < 0 ? String(pv.dq).replace('-', '−') : '±0');
   const pvCls = (pv) => (!pv ? '' : pv.ok === false ? 'no' : pv.dq > 0 ? 'up' : pv.dq < 0 ? 'dn' : 'eq');
+  // Por qué una cámara no puede ir en una toma (para no dejar solo "no va")
+  const noVaTxt = (p, cam) => {
+    const r = p.raw || {};
+    return r.perfil === 'aerea' ? T('pe.ed.no_vuela') : /^mini_/.test(p.key) ? T('pe.ed.no_mini') : cam && cam.cuerpo === 'dron' ? T('pe.ed.no_dron') : '';
+  };
   function marker(p, ed) {
     const s = p.spot, [x, y] = s.at, k = fitK(p);
     const info = `${T('pe.cam.n', { n: p.n })} · ${p.nombre} — ${p.asgName || vacioTxt(p)}${p.aj != null && p.asgName ? ' · ' + T('pe.ajuste', { p: Math.round(p.aj * 100) }) : ''}${p.ideal ? ' · ' + T('pe.idealp', { t: p.ideal }) : ''}`;
@@ -58354,11 +58384,12 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     const [x, y] = p.marca, k = fitK(p);
     const toma = (p.raw && p.raw.toma) || p.nombre;
     const lbl = T('pe.ed.marca', { n: p.n, toma });
-    let g = `<g class="pe-gh pe-k-${k}${ed.selPos === p.key ? ' pe-on' : ''}" data-pe-act="pos" data-k="${esc(p.key)}" tabindex="0" role="button" aria-label="${esc(lbl)}"><title>${esc(lbl)}</title>
+    const pv = ed.preview ? ed.preview[p.key] : null;
+    const nova = !!(pv && pv.ok === false);   // ahí no puede ir la cámara elegida: la marca se apaga (el motivo sale en la lista)
+    let g = `<g class="pe-gh pe-k-${k}${ed.selPos === p.key ? ' pe-on' : ''}${nova ? ' pe-nova' : ''}" data-pe-act="pos" data-k="${esc(p.key)}" tabindex="0" role="button" aria-label="${esc(lbl)}"><title>${esc(lbl)}</title>
       <circle class="pe-hit" cx="${x}" cy="${y}" r="23"/><path class="pe-tape" d="M${f1(x - 6)} ${f1(y - 6)}L${f1(x + 6)} ${f1(y + 6)}M${f1(x + 6)} ${f1(y - 6)}L${f1(x - 6)} ${f1(y + 6)}"/>
       <text class="pe-ghn" x="${f1(x + 9)}" y="${f1(y - 7)}">${p.n}</text>`;
-    const pv = ed.preview ? ed.preview[p.key] : null;
-    if (pv) {
+    if (pv && !nova) {
       const t = pvTxt(pv), w = Math.max(18, t.length * 5.6 + 8);
       const by = y < 26 ? y + 19 : y - 19, bx = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, x));
       g += `<g class="pe-pv ${pvCls(pv)}"><rect x="${f1(bx - w / 2)}" y="${f1(by - 6.5)}" width="${f1(w)}" height="13" rx="6.5"/><text x="${f1(bx)}" y="${f1(by + 0.4)}">${esc(t)}</text></g>`;
@@ -58402,7 +58433,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   /* ---------- Plan de cámaras a mano: barra (automático / tu plan), cámaras, detalle de la posición y combos ----------
      o.editable, o.modo ('auto' | 'manual'), o.delta (calidad de tu plan - automático), o.selCam (id del equipo),
      o.selPos (clave), o.preview ({ clave: { dq, ok } }), o.arte(tipo) → html, o.operadores ({ rol: [{ id, name, skill }] }),
-     o.tutorial (solo se mira). Los toques llevan data-pe-act: modo | cam | pos | op | quitar | cerrar.
+     o.tutorial (solo se mira). Los toques llevan data-pe-act: modo | cam | pos | op | quitar | mover | cerrar.
      Cámaras libres (o.geo = Game.camGeo(contrato), y la lógica da x, y de cada cámara): sel (tocar una cámara del plano),
      mapa (tocar un sitio del plano), marca (devolver la cámara a su marca); o.malPunto { x, y } marca un toque inválido. */
   const valor = (x) => {
@@ -58429,6 +58460,23 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     const marca = !o.tutorial && r.movida ? `<button type="button" class="pe-am" data-pe-act="marca" data-k="${esc(p.key)}">${esc(T('pe.ed.a_marca'))}</button>` : '';
     const quitar = o.tutorial ? '' : `<button type="button" class="pe-qt" data-pe-act="quitar" data-k="${esc(p.key)}">${esc(T('pe.ed.quitar'))}</button>`;
     return `<div class="pe-dt" aria-live="polite">${head}${nota}<ul class="pe-rz">${base}${rz}</ul>${ops}${marca || quitar ? `<div class="pe-acc">${marca}${quitar}</div>` : ''}</div>`;
+  }
+  /* Panel de la cámara elegida (justo debajo del plano): un botón por cada toma donde puede ir, la que más sube la calidad
+     primero, y flechas para moverla poco a poco si ya está en el plano. Acciones: pos (la pone ahí), mover, cerrar. */
+  const FLECHAS = [['izq', -3, 0, 'M15 5l-7 7 7 7'], ['arriba', 0, -3, 'M5 15l7-7 7 7'], ['abajo', 0, 3, 'M5 9l7 7 7-7'], ['der', 3, 0, 'M9 5l7 7-7 7']];
+  function rapido(list, cam, o) {
+    const ops = list.map((p) => ({ p, pv: (o.preview || {})[p.key] })).filter((x) => x.pv && x.pv.ok && x.p.key !== cam.en)
+      .sort((a, b) => (b.pv.dq - a.pv.dq) || (!!a.p.asgName - !!b.p.asgName) || (a.p.n - b.p.n));
+    const mejor = ops.length && (ops[0].pv.dq > 0 || (!cam.en && !ops[0].p.asgName && ops[0].pv.dq === 0)) ? ops[0] : null;
+    const bot = ops.map((x) => {
+      const toma = (x.p.raw && x.p.raw.toma) || x.p.nombre;
+      const sub = (x === mejor ? T('pe.ed.q_mejor') + ' · ' : '') + (x.p.asgName ? T('pe.ed.q_cambia') : T('pe.ed.q_vacia'));
+      return `<button type="button" class="pe-qb${x === mejor ? ' pe-qbest' : ''}" data-pe-act="pos" data-k="${esc(x.p.key)}"><i>${x.p.n}</i><span><b>${esc(toma)}</b><small>${esc(sub)}</small></span><span class="pe-pvl ${pvCls(x.pv)}">${esc(pvTxt(x.pv))}</span></button>`;
+    }).join('');
+    const nota = !ops.length ? T('pe.ed.q_nada') : !mejor && !cam.en ? T('pe.ed.q_sobra') : '';
+    const mover = o.libre && cam.en ? `<div class="pe-qm" role="group" aria-label="${esc(T('pe.ed.q_mover'))}"><span>${esc(T('pe.ed.q_mover'))}</span>${FLECHAS.map((f) => `<button type="button" class="pe-qf" data-pe-act="mover" data-k="${f[0]}" data-id="${cam.equipId}" data-dx="${f[1]}" data-dy="${f[2]}" aria-label="${esc(T('pe.ed.q_' + f[0]))}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${f[3]}"/></svg></button>`).join('')}
+      <button type="button" class="pe-qk" data-pe-act="cerrar">${esc(T('pe.ed.q_listo'))}</button></div>` : '';
+    return `<div class="pe-q">${mover}<p class="pe-qh">${esc(T(cam.en ? 'pe.ed.q_cambiar' : 'pe.ed.q_poner', { cam: cam.nombre }))}</p>${nota ? `<p class="pe-tip">${esc(nota)}</p>` : ''}${bot ? `<div class="pe-qs">${bot}</div>` : ''}</div>`;
   }
   // Partes del plan a mano: barra (automático / tu plan), aviso, bandeja de cámaras, detalle y combos
   function editor(list, plan, o) {
@@ -58458,7 +58506,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     const det = selP ? detalle(selP, plan, o) : '';
     const combos = (plan && Array.isArray(plan.combos)) ? plan.combos.filter((cb) => cb.pts) : [];
     const cb = o.tutorial ? '' : `<div><div class="pe-cbt">${esc(T('pe.ed.combos'))}</div><div class="pe-cb">${combos.length ? combos.map((x) => `<span class="${x.pts > 0 ? 'up' : 'dn'}">${esc(TLx(x.texto || x.k))}<b>${x.pts > 0 ? '+' : '−'}${Math.abs(x.pts)}</b></span>`).join('') : `<span>${esc(T('pe.ed.sin_combos'))}</span>`}</div></div>`;
-    return { top, tip, tray, det, cb, selC };
+    return { top, tip, tray, det, cb, selC, rap: selC && !o.tutorial ? rapido(list, selC, o) : '' };
   }
 
   function camaras(plan, tipoEvento, opts) {
@@ -58524,7 +58572,8 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
           if (conToma) {
             const ok = p.opcional && !p.asgName ? null : !!r.ok;
             const pista = r.pistaTexto && !(p.opcional && !p.asgName) ? r.pistaTexto : '';
-            const sub = p.asgName ? `${p.asgName + op}${pista ? ' · ' + pista : r.movida ? ' · ' + T('pe.ed.movida') : ''}` : pista || vacioTxt(p);
+            const motivo = pv && pv.ok === false ? noVaTxt(p, parts.selC) : '';
+            const sub = motivo || (p.asgName ? `${p.asgName + op}${pista ? ' · ' + pista : r.movida ? ' · ' + T('pe.ed.movida') : ''}` : pista || vacioTxt(p));
             return `<button type="button" class="pe-clr pe-k-${k}${o.selPos === p.key ? ' pe-on' : ''}" data-pe-act="pos" data-k="${esc(p.key)}" data-ok="${ok === null ? '' : ok ? '1' : '0'}" aria-pressed="${o.selPos === p.key ? 'true' : 'false'}" aria-label="${esc(`${p.n} · ${r.toma || p.nombre}: ${ok ? T('pe.tk.bien') : pista || vacioTxt(p)}`)}"><b class="pe-n">${p.n}</b>
               <span class="pe-clt"><span class="pe-tkt">${CHECK(ok === null ? undefined : ok)}<em>${esc(r.toma || p.nombre)}${p.opcional ? ` <i class="pe-tkx">${esc(T('pe.tk.extra'))}</i>` : ''}</em></span><small class="${pista && !ok ? 'pe-pista' : ''}">${esc(sub)}</small></span>${right}</button>`;
           }
@@ -58543,7 +58592,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
         // Debajo del plano, en una línea: cuántas tomas clave están bien y la primera que conviene arreglar
         const mala = conToma ? reqList.find((p) => p.raw && !p.raw.ok) : null;
         const tkl = conToma ? `<p class="pe-tkl" aria-live="polite">${CHECK(!mala)}<span><b>${esc(T('pe.tk.n', { a: nOk, t: reqList.length }))}</b>${mala ? ` · ${esc((mala.raw.toma || mala.nombre) + ': ' + (mala.raw.pistaTexto || vacioTxt(mala)))}` : ''}</span></p>` : '';
-        return `<div class="${cls}" data-pe-lugar="${v}">${head}<div class="pe-box"><div class="pe-ed pe-ed-top">${parts.top}${parts.tip}</div>${svg}${tkl}${parts.det ? `<div class="pe-ed pe-ed-det">${parts.det}</div>` : ''}${parts.tray ? `<div class="pe-ed pe-ed-tray">${parts.tray}</div>` : ''}${tk}${rowsHtml}<div class="pe-ed">${parts.cb}</div>${legend}</div></div>`;
+        return `<div class="${cls}" data-pe-lugar="${v}">${head}<div class="pe-box"><div class="pe-ed pe-ed-top">${parts.top}${parts.tip}</div>${svg}${parts.rap ? `<div class="pe-ed pe-ed-rap">${parts.rap}</div>` : ''}${tkl}${parts.det ? `<div class="pe-ed pe-ed-det">${parts.det}</div>` : ''}${parts.tray ? `<div class="pe-ed pe-ed-tray">${parts.tray}</div>` : ''}${tk}${rowsHtml}<div class="pe-ed">${parts.cb}</div>${legend}</div></div>`;
       }
       const edHtml = parts ? `<div class="pe-ed">${parts.top}${parts.tip}${parts.tray}${parts.det}${parts.cb}</div>` : '';
       return `<div class="${cls}" data-pe-lugar="${v}">${head}<div class="pe-box">${svg}${edHtml}${legend}${o.editable ? '' : '<div class="pe-det" aria-live="polite"></div>'}${rowsHtml}</div></div>`;
@@ -58705,7 +58754,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     try {
       const r = await fetch(ruta, {
         method,
-        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v73', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
+        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v75', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
           canalIOS()),   // app de iPhone (también con ?origen=ios): el servidor rechaza los pagos con dinero real
         credentials: 'same-origin',
         cache: 'no-store',
@@ -61048,11 +61097,11 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   function intlAccion(a, el, id) {
     const enPrep = prep && !S.currentEvent ? prep.id : null;
     const volver = () => { save(); if (enPrep !== null && S.contracts.some((c) => c.id === enPrep)) renderPrep(); else render(); };
-    if (a === 'intl-llevar') { if (prep) { prep.staff.add(id); snd.play('tap'); renderPrep(); } return; }
+    if (a === 'intl-llevar') { if (prep) { prep.tocada = true; prep.staff.add(id); snd.play('tap'); renderPrep(); } return; }
     if (a === 'intl-curso') {
       const r = G.cursoIntl(S, id);
       toast(TL(r.msg)); snd.play(r.ok ? 'hire' : 'error');
-      if (r.ok && prep) prep.staff.add(id);
+      if (r.ok && prep) { prep.tocada = true; prep.staff.add(id); }
       volver(); return;
     }
     if (a === 'intl-buscar') {
@@ -61063,7 +61112,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     if (a === 'intl-hire') {
       const r = G.hire(S, id);
       toast(TL(r.msg)); snd.play(r.ok ? 'hire' : 'error');
-      if (r.ok && prep) prep.staff.add(id);
+      if (r.ok && prep) { prep.tocada = true; prep.staff.add(id); }
       volver(); return;
     }
     if (a === 'intl-curso-cred') { canjearIntl('curso_intl:' + (el.dataset.k || 'director') + ':' + id, id); return; }
@@ -62418,13 +62467,48 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   }
 
   /* ---------- Preparar evento ---------- */
+  // Selecciones hechas a mano, por contrato (en este aparato, las últimas 12). La firma evita usar las de otra partida.
+  const LS_PREP = 'envivo_prep';
+  const firmaPrep = (c) => [c.type, c.client, c.pay, c.cams].join('|');
+  const leerPreps = () => { const d = lsGet(LS_PREP); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; };
+  function leerPrep(c) {
+    const d = leerPreps()[c.id];
+    return d && d.f === firmaPrep(c) && Array.isArray(d.staff) && Array.isArray(d.equip) ? d : null;
+  }
+  function recordarPrep(c) {
+    if (prep && Array.isArray(prep.col)) prep.tocada = true;
+    if (!prep || !prep.tocada) return;
+    const d = leerPreps();
+    d[c.id] = { f: firmaPrep(c), t: Date.now(), staff: [...prep.staff], equip: [...prep.equip], staffV: S.staff.map((p) => p.id), equipV: S.equip.map((e) => e.id), col: prep.col, paso: prep.paso, cat: prep.cat };
+    Object.keys(d).sort((a, b) => (d[b].t || 0) - (d[a].t || 0)).slice(12).forEach((k) => { delete d[k]; });
+    lsSet(LS_PREP, d);
+  }
+  function olvidarPrep(id) { const d = leerPreps(); if (d[id]) { delete d[id]; lsSet(LS_PREP, d); } }
+  // "Elegir lo mejor": en Personal elige solo las personas; en Equipos, solo los equipos (lo del otro paso no se toca)
+  function elegirMejor(paso) {
+    const sg = G.suggestLoadout(S, prep.id);
+    if (paso !== 'equipos') prep.staff = new Set(sg.staffIds);
+    if (paso !== 'personal') {
+      prep.equip = new Set(sg.equipIds);
+      if (Array.isArray(prep.col) && prep.col.some((x) => !prep.equip.has(x.e))) prep.col = null;
+    }
+    prep.tocada = true; prep.selCam = null; prep.selPos = null;
+  }
   function openPrep(contractId) {
     const c = S.contracts.find((x) => x.id === contractId);
     if (!c) return;
     const sug = G.suggestLoadout(S, contractId);
     // Volver a la misma preparación (tras un canje o una compra) deja el paso en el que estaba
-    const antes = prep && prep.id === contractId ? { paso: prep.paso, cat: prep.cat, col: prep.col } : {};
-    prep = { id: contractId, staff: new Set(sug.staffIds), equip: new Set(sug.equipIds), paso: antes.paso, cat: antes.cat,
+    // Lo que marcaste a mano (personas, equipos y plan de cámaras) se recuerda aunque salgas a contratar, a la Bodega o
+    // cierres la ventana; solo se suma lo nuevo que convenga (la persona o el equipo que acabas de conseguir)
+    const antes = leerPrep(c) || (prep && prep.id === contractId ? { paso: prep.paso, cat: prep.cat, col: prep.col } : {});
+    const elegir = (lista, marcados, vistos, sugeridos) => {
+      if (!Array.isArray(marcados)) return new Set(sugeridos);
+      const m = new Set(marcados), v = new Set(vistos), g = new Set(sugeridos);
+      return new Set(lista.filter((x) => (v.has(x.id) ? m.has(x.id) : g.has(x.id))).map((x) => x.id));
+    };
+    prep = { id: contractId, staff: elegir(S.staff, antes.staff, antes.staffV, sug.staffIds), equip: elegir(S.equip, antes.equip, antes.equipV, sug.equipIds),
+      paso: antes.paso, cat: antes.cat, tocada: !!antes.staff,
       // col: plan de cámaras a mano ([{ p, e, o }]) o null = automático; selCam / selPos: lo que está tocado en el plano
       col: antes.col || null, selCam: null, selPos: null };
     renderPrep();
@@ -62443,7 +62527,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     if (!prep || !Array.isArray(prep.col) || !G.cameraPlan) return null;
     let listas;
     try { listas = new Set(G.cameraPlan(S, c, [...prep.equip], [...prep.staff]).camaras.map((x) => x.equipId)); } catch (e) { return null; }
-    prep.col = prep.col.filter((x) => listas.has(x.e)).map((x) => (x.o > 0 && !prep.staff.has(x.o) ? { p: x.p, e: x.e } : x));
+    prep.col = prep.col.filter((x) => listas.has(x.e)).map((x) => (x.o > 0 && !prep.staff.has(x.o) ? Object.assign({}, x, { o: undefined }) : x));   // la cámara sigue donde la pusiste; la maneja otra persona
     return prep.col;
   }
   const colValida = (c, col) => (G.validarColocacion ? G.validarColocacion(S, c, [...prep.equip], [...prep.staff], col) : { ok: true });
@@ -62547,6 +62631,44 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     });
     return o;
   }
+  // Lo que se ve de la ventana entre la barra de pasos (arriba) y la barra fija de la calidad (abajo)
+  function areaPrep() {
+    const m = $('modal'), t = m && m.querySelector('.prep-top'), p = $('prepPie');
+    if (!m || !t || !p) return null;
+    return { m, top: Math.max(m.getBoundingClientRect().top, t.getBoundingClientRect().bottom), bot: Math.min(m.getBoundingClientRect().bottom, p.getBoundingClientRect().top) };
+  }
+  // Al elegir una cámara (la lista queda debajo del plano) el plano sube solo a la vista, entero, con su panel debajo
+  function verPlanoCams() {
+    const a = areaPrep(), svg = document.querySelector('#prepCalcC svg.pe-dia');
+    if (!a || !svg) return;
+    const r = svg.getBoundingClientRect(), q = document.querySelector('#prepCalcC .pe-ed-rap');
+    const fin = q ? q.getBoundingClientRect().bottom : r.bottom;
+    if (r.top < a.top || (fin > a.bot && r.top > a.top + 8)) a.m.scrollTop += r.top - a.top - 6;
+  }
+  // Flechas: la cámara avanza en esa dirección; si topa con un sitio prohibido, sigue hasta el siguiente sitio libre
+  function camEmpujar(c, id, dx, dy) {
+    let pl = null;
+    try { pl = G.cameraPlan(S, c, [...prep.equip], [...prep.staff], Array.isArray(prep.col) ? prep.col : null); } catch (err) { pl = null; }
+    const o = pl && pl.positions.find((p) => p.equipId === id);
+    if (!o || o.x == null) return false;
+    const lim = (v) => Math.max(3, Math.min(97, v));   // sin salirse del dibujo
+    let x = o.x, y = o.y, error = null;
+    for (;;) {
+      const nx = dx ? lim(x + dx) : x, ny = dy ? lim(y + dy) : y;
+      if ((nx === x && ny === y) || (dx && Math.sign(nx - x) !== Math.sign(dx)) || (dy && Math.sign(ny - y) !== Math.sign(dy))) break;
+      x = nx; y = ny;
+      const r = colMover(c, id, x, y);
+      if (Array.isArray(r)) {
+        prep.col = r; prep.selCam = id; snd.play('tap');
+        if (error) toast(PE ? PE.T('pe.ed.q_salto') : '');
+        return true;
+      }
+      if (!error) error = r.error;
+    }
+    if (error) toast(TL(error));
+    snd.play('error');
+    return false;
+  }
   function camAccion(el, ev) {
     if (!prep) return;
     const c = S.contracts.find((x) => x.id === prep.id);
@@ -62570,6 +62692,9 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       if (cam == null) { toast(PE ? PE.T('pe.ed.elige') : ''); return; }
       camMoverA(c, cam, pt.x, pt.y);
       foco = `g[data-pe-act="sel"][data-id="${cam}"]`;
+    } else if (a === 'mover') {
+      camEmpujar(c, id, Number(el.dataset.dx) || 0, Number(el.dataset.dy) || 0);
+      foco = `[data-pe-act="mover"][data-k="${k}"]`;
     } else if (a === 'marca') {
       const col = (Array.isArray(prep.col) ? prep.col : autoCol(c)).map((x) => Object.assign({}, x));
       const yo = col.find((x) => x.p === k);
@@ -62616,7 +62741,9 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     } else if (a === 'cerrar') {
       prep.selPos = null; prep.selCam = null;
     }
+    if (a === 'modo') prep.tocada = true;
     renderPrep(true);
+    if (a === 'cam' && prep.selCam != null) verPlanoCams();
     prep.malPunto = null;   // la marca roja del toque inválido se ve una sola vez
     if (foco) { const n = document.querySelector('#prepCalcC ' + foco) || (/data-pe-act="sel"/.test(foco) && k ? document.querySelector(`#prepCalcC [data-pe-act="pos"][data-k="${k}"]`) : null); if (n && n.focus) { try { n.focus({ preventScroll: true }); } catch (e) { n.focus(); } } }
   }
@@ -62638,12 +62765,8 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       const c = S.contracts.find((x) => x.id === prep.id);
       if (!c) return;
       colPrep(c);
-      let pl = null;
-      try { pl = G.cameraPlan(S, c, [...prep.equip], [...prep.staff], Array.isArray(prep.col) ? prep.col : null); } catch (err) { pl = null; }
-      const o = pl && pl.positions.find((p) => p.equipId === prep.selCam);
-      if (!o || o.x == null) return;
       const id = prep.selCam;
-      if (camMoverA(c, id, Math.max(0, Math.min(100, o.x + flecha[0])), Math.max(0, Math.min(100, o.y + flecha[1])))) prep.selCam = id;
+      camEmpujar(c, id, flecha[0], flecha[1]);
       renderPrep(true); prep.malPunto = null;
       const n = document.querySelector(`#prepCalcC g[data-pe-act="sel"][data-id="${id}"]`); if (n) { try { n.focus({ preventScroll: true }); } catch (err) { n.focus(); } }
       return;
@@ -62653,22 +62776,33 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     e.preventDefault();
     camAccion(el);
   });
-  // Con mouse: arrastrar una cámara (de la bandeja o del plano) hasta un sitio del plano o una marca de piso (en el
-  // celular se toca la cámara y luego el sitio)
+  // Arrastrar una cámara hasta un sitio del plano o una marca de piso: con mouse, desde la lista o el plano; con el dedo,
+  // las que ya están en el plano (en la lista el dedo desplaza la ventana: ahí se toca la cámara y luego el sitio)
   const camArrastre = { id: null, x: 0, y: 0, fantasma: null, hecho: false };
   document.addEventListener('pointerdown', (e) => {
-    const el = (e.pointerType === 'mouse' || e.pointerType === 'pen') && e.button === 0 && e.target.closest ? e.target.closest('#prepCalcC .pe-cc[data-pe-act="cam"], #prepCalcC g[data-pe-act="sel"]') : null;
+    const dedo = e.pointerType === 'touch';
+    const el = e.isPrimary !== false && e.button === 0 && e.target.closest ? e.target.closest(`${dedo ? '' : '#prepCalcC .pe-cc[data-pe-act="cam"], '}#prepCalcC g[data-pe-act="sel"]`) : null;
     if (!el || !prep) return;
     const nombre = el.matches('.pe-cc') ? (el.querySelector('b') || {}).textContent || '' : ((document.querySelector(`#prepCalcC .pe-cc[data-id="${el.dataset.id}"] b`) || {}).textContent || '');
-    Object.assign(camArrastre, { id: Number(el.dataset.id), x: e.clientX, y: e.clientY, fantasma: null, nombre });
+    Object.assign(camArrastre, { id: Number(el.dataset.id), x: e.clientX, y: e.clientY, fantasma: null, nombre, lista: el.matches('.pe-cc') });
   });
   document.addEventListener('pointermove', (e) => {
     const d = camArrastre;
     if (d.id == null) return;
     if (!d.fantasma && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
-    if (!d.fantasma) { d.fantasma = document.createElement('div'); d.fantasma.className = 'pe-drag'; d.fantasma.textContent = d.nombre; document.body.appendChild(d.fantasma); }
+    if (!d.fantasma) { d.fantasma = document.createElement('div'); d.fantasma.className = 'pe-drag'; d.fantasma.textContent = d.nombre; document.body.appendChild(d.fantasma);
+      // Desde la lista: el plano sube a la vista con las zonas donde esa cámara puede ir
+      if (d.lista && prep) { prep.selCam = d.id; prep.selPos = null; renderPrep(true); verPlanoCams(); }
+    }
     d.fantasma.style.left = e.clientX + 'px'; d.fantasma.style.top = e.clientY + 'px';
   });
+  // En el celular, arrastrar una cámara del plano no debe desplazar la ventana (touch-action no basta dentro de un SVG).
+  // Se escucha solo en el plano, para no frenar el desplazamiento del resto del juego.
+  function enlazarPlano() {
+    const svg = document.querySelector('#prepCalcC svg.pe-dia');
+    if (svg) svg.addEventListener('touchmove', (e) => { if (camArrastre.id != null && e.cancelable) e.preventDefault(); }, { passive: false });
+  }
+  document.addEventListener('pointercancel', () => { const d = camArrastre; if (d.fantasma) d.fantasma.remove(); d.id = null; d.fantasma = null; });
   document.addEventListener('pointerup', (e) => {
     const d = camArrastre;
     if (d.id == null) return;
@@ -62775,6 +62909,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   // nuevo y rehace el plan (la preparación sigue abierta)
   function comprarFalta(tipo, equipId) {
     if (!prep) return;
+    prep.tocada = true;
     const fs = resolverFaltas(deps(tipo, 0)).filter((f) => f.dinero);
     if (!fs.length) return;
     const r = comprarLista(fs.map((f) => f.dinero));
@@ -62815,6 +62950,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     const staff = S.staff.filter((p) => prep.staff.has(p.id));
     const equip = S.equip.filter((e) => prep.equip.has(e.id));
     const col = colPrep(c);
+    recordarPrep(c);
     const q = G.computeQuality(S, c, staff, equip, col);
     // Tu plan de cámaras contra el automático (en puntos de calidad, sin el tope de 100)
     let camDelta = null;
@@ -62919,6 +63055,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       if ($('prepTabla')) $('prepTabla').innerHTML = tablaHtml;
       $('prepPie').innerHTML = pieHtml;
       document.querySelectorAll('#modal .prep-paso').forEach((x) => { x.hidden = x.dataset.paso !== paso; });
+      enlazarPlano();
       return;
     }
     // Todos los pasos quedan en la ventana (las casillas siempre están); solo se ve el elegido
@@ -62957,6 +63094,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       ${panel('resumen', `<div id="prepCalcR">${calcDe.resumen}</div><div class="sectitle">${T('nav2.calidad')}</div><table id="prepTabla" class="pp-tabla">${tablaHtml}</table>`)}
       <div class="preview prep-pie" id="prepPie">${pieHtml}</div>`);
     $('modal').scrollTop = mismo ? pos : 0;
+    enlazarPlano();
   }
   // "Elegir lo mejor": se marcan las casillas y se rehace solo el cálculo
   function marcarSeleccion() {
@@ -63837,7 +63975,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       }
       case 'sell': { const it = S.equip.find((x) => x.id === id); if (it) ask(T('bodega.vender_q', { item: esc(itemName(it.type)), m: M(G.sellPrice(it)) }), T('bodega.vender_si'), () => act(G.sell(S, id), 'buy')); break; }
       case 'prep': { snd.play('tap'); const pc = S.contracts.find((x) => x.id === id); if (pc) mus.go(esFuneral(pc.type) ? 'funeral' : 'preparacion'); openPrep(id); break; }
-      case 'auto': { const sg = G.suggestLoadout(S, prep.id); prep.staff = new Set(sg.staffIds); prep.equip = new Set(sg.equipIds); prep.col = null; prep.selCam = null; prep.selPos = null; snd.play('tap'); marcarSeleccion(); renderPrep(true); break; }
+      case 'auto': { const pn = el.closest('.prep-paso'); elegirMejor(pn ? pn.dataset.paso : null); snd.play('tap'); marcarSeleccion(); renderPrep(true); break; }
       case 'go-live': {
         const cGo = S.contracts.find((x) => x.id === prep.id);
         const colGo = cGo ? colPrep(cGo) : null;
@@ -63846,6 +63984,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
         danosInicio();
         save(); render();
         snd.play('live');
+        olvidarPrep(prep.id);
         const ty = S.currentEvent.contract.type;
         AN('evento_iniciado', { tipo: ty, capitulo: S.chapter, dia: S.day });
         snd.amb(['barrial', 'ligapro', 'final', 'concierto', 'boxeo', 'lucha_libre', 'internacional_host', 'internacional_unilateral'].includes(ty) ? 'crowd' : 'room');
@@ -63910,6 +64049,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     if (el.dataset.act === 'tog-staff' || el.dataset.act === 'tog-equip') {
       const set = el.dataset.act === 'tog-staff' ? prep.staff : prep.equip;
       if (el.checked) set.add(id); else set.delete(id);
+      prep.tocada = true;
       const l = el.closest('.pick'); if (l) l.classList.toggle('sel', el.checked);
       renderPrep(true);
     }

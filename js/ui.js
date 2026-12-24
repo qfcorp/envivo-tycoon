@@ -1368,11 +1368,11 @@
   function intlAccion(a, el, id) {
     const enPrep = prep && !S.currentEvent ? prep.id : null;
     const volver = () => { save(); if (enPrep !== null && S.contracts.some((c) => c.id === enPrep)) renderPrep(); else render(); };
-    if (a === 'intl-llevar') { if (prep) { prep.staff.add(id); snd.play('tap'); renderPrep(); } return; }
+    if (a === 'intl-llevar') { if (prep) { prep.tocada = true; prep.staff.add(id); snd.play('tap'); renderPrep(); } return; }
     if (a === 'intl-curso') {
       const r = G.cursoIntl(S, id);
       toast(TL(r.msg)); snd.play(r.ok ? 'hire' : 'error');
-      if (r.ok && prep) prep.staff.add(id);
+      if (r.ok && prep) { prep.tocada = true; prep.staff.add(id); }
       volver(); return;
     }
     if (a === 'intl-buscar') {
@@ -1383,7 +1383,7 @@
     if (a === 'intl-hire') {
       const r = G.hire(S, id);
       toast(TL(r.msg)); snd.play(r.ok ? 'hire' : 'error');
-      if (r.ok && prep) prep.staff.add(id);
+      if (r.ok && prep) { prep.tocada = true; prep.staff.add(id); }
       volver(); return;
     }
     if (a === 'intl-curso-cred') { canjearIntl('curso_intl:' + (el.dataset.k || 'director') + ':' + id, id); return; }
@@ -2738,13 +2738,48 @@
   }
 
   /* ---------- Preparar evento ---------- */
+  // Selecciones hechas a mano, por contrato (en este aparato, las últimas 12). La firma evita usar las de otra partida.
+  const LS_PREP = 'envivo_prep';
+  const firmaPrep = (c) => [c.type, c.client, c.pay, c.cams].join('|');
+  const leerPreps = () => { const d = lsGet(LS_PREP); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; };
+  function leerPrep(c) {
+    const d = leerPreps()[c.id];
+    return d && d.f === firmaPrep(c) && Array.isArray(d.staff) && Array.isArray(d.equip) ? d : null;
+  }
+  function recordarPrep(c) {
+    if (prep && Array.isArray(prep.col)) prep.tocada = true;
+    if (!prep || !prep.tocada) return;
+    const d = leerPreps();
+    d[c.id] = { f: firmaPrep(c), t: Date.now(), staff: [...prep.staff], equip: [...prep.equip], staffV: S.staff.map((p) => p.id), equipV: S.equip.map((e) => e.id), col: prep.col, paso: prep.paso, cat: prep.cat };
+    Object.keys(d).sort((a, b) => (d[b].t || 0) - (d[a].t || 0)).slice(12).forEach((k) => { delete d[k]; });
+    lsSet(LS_PREP, d);
+  }
+  function olvidarPrep(id) { const d = leerPreps(); if (d[id]) { delete d[id]; lsSet(LS_PREP, d); } }
+  // "Elegir lo mejor": en Personal elige solo las personas; en Equipos, solo los equipos (lo del otro paso no se toca)
+  function elegirMejor(paso) {
+    const sg = G.suggestLoadout(S, prep.id);
+    if (paso !== 'equipos') prep.staff = new Set(sg.staffIds);
+    if (paso !== 'personal') {
+      prep.equip = new Set(sg.equipIds);
+      if (Array.isArray(prep.col) && prep.col.some((x) => !prep.equip.has(x.e))) prep.col = null;
+    }
+    prep.tocada = true; prep.selCam = null; prep.selPos = null;
+  }
   function openPrep(contractId) {
     const c = S.contracts.find((x) => x.id === contractId);
     if (!c) return;
     const sug = G.suggestLoadout(S, contractId);
     // Volver a la misma preparación (tras un canje o una compra) deja el paso en el que estaba
-    const antes = prep && prep.id === contractId ? { paso: prep.paso, cat: prep.cat, col: prep.col } : {};
-    prep = { id: contractId, staff: new Set(sug.staffIds), equip: new Set(sug.equipIds), paso: antes.paso, cat: antes.cat,
+    // Lo que marcaste a mano (personas, equipos y plan de cámaras) se recuerda aunque salgas a contratar, a la Bodega o
+    // cierres la ventana; solo se suma lo nuevo que convenga (la persona o el equipo que acabas de conseguir)
+    const antes = leerPrep(c) || (prep && prep.id === contractId ? { paso: prep.paso, cat: prep.cat, col: prep.col } : {});
+    const elegir = (lista, marcados, vistos, sugeridos) => {
+      if (!Array.isArray(marcados)) return new Set(sugeridos);
+      const m = new Set(marcados), v = new Set(vistos), g = new Set(sugeridos);
+      return new Set(lista.filter((x) => (v.has(x.id) ? m.has(x.id) : g.has(x.id))).map((x) => x.id));
+    };
+    prep = { id: contractId, staff: elegir(S.staff, antes.staff, antes.staffV, sug.staffIds), equip: elegir(S.equip, antes.equip, antes.equipV, sug.equipIds),
+      paso: antes.paso, cat: antes.cat, tocada: !!antes.staff,
       // col: plan de cámaras a mano ([{ p, e, o }]) o null = automático; selCam / selPos: lo que está tocado en el plano
       col: antes.col || null, selCam: null, selPos: null };
     renderPrep();
@@ -2763,7 +2798,7 @@
     if (!prep || !Array.isArray(prep.col) || !G.cameraPlan) return null;
     let listas;
     try { listas = new Set(G.cameraPlan(S, c, [...prep.equip], [...prep.staff]).camaras.map((x) => x.equipId)); } catch (e) { return null; }
-    prep.col = prep.col.filter((x) => listas.has(x.e)).map((x) => (x.o > 0 && !prep.staff.has(x.o) ? { p: x.p, e: x.e } : x));
+    prep.col = prep.col.filter((x) => listas.has(x.e)).map((x) => (x.o > 0 && !prep.staff.has(x.o) ? Object.assign({}, x, { o: undefined }) : x));   // la cámara sigue donde la pusiste; la maneja otra persona
     return prep.col;
   }
   const colValida = (c, col) => (G.validarColocacion ? G.validarColocacion(S, c, [...prep.equip], [...prep.staff], col) : { ok: true });
@@ -2867,6 +2902,44 @@
     });
     return o;
   }
+  // Lo que se ve de la ventana entre la barra de pasos (arriba) y la barra fija de la calidad (abajo)
+  function areaPrep() {
+    const m = $('modal'), t = m && m.querySelector('.prep-top'), p = $('prepPie');
+    if (!m || !t || !p) return null;
+    return { m, top: Math.max(m.getBoundingClientRect().top, t.getBoundingClientRect().bottom), bot: Math.min(m.getBoundingClientRect().bottom, p.getBoundingClientRect().top) };
+  }
+  // Al elegir una cámara (la lista queda debajo del plano) el plano sube solo a la vista, entero, con su panel debajo
+  function verPlanoCams() {
+    const a = areaPrep(), svg = document.querySelector('#prepCalcC svg.pe-dia');
+    if (!a || !svg) return;
+    const r = svg.getBoundingClientRect(), q = document.querySelector('#prepCalcC .pe-ed-rap');
+    const fin = q ? q.getBoundingClientRect().bottom : r.bottom;
+    if (r.top < a.top || (fin > a.bot && r.top > a.top + 8)) a.m.scrollTop += r.top - a.top - 6;
+  }
+  // Flechas: la cámara avanza en esa dirección; si topa con un sitio prohibido, sigue hasta el siguiente sitio libre
+  function camEmpujar(c, id, dx, dy) {
+    let pl = null;
+    try { pl = G.cameraPlan(S, c, [...prep.equip], [...prep.staff], Array.isArray(prep.col) ? prep.col : null); } catch (err) { pl = null; }
+    const o = pl && pl.positions.find((p) => p.equipId === id);
+    if (!o || o.x == null) return false;
+    const lim = (v) => Math.max(3, Math.min(97, v));   // sin salirse del dibujo
+    let x = o.x, y = o.y, error = null;
+    for (;;) {
+      const nx = dx ? lim(x + dx) : x, ny = dy ? lim(y + dy) : y;
+      if ((nx === x && ny === y) || (dx && Math.sign(nx - x) !== Math.sign(dx)) || (dy && Math.sign(ny - y) !== Math.sign(dy))) break;
+      x = nx; y = ny;
+      const r = colMover(c, id, x, y);
+      if (Array.isArray(r)) {
+        prep.col = r; prep.selCam = id; snd.play('tap');
+        if (error) toast(PE ? PE.T('pe.ed.q_salto') : '');
+        return true;
+      }
+      if (!error) error = r.error;
+    }
+    if (error) toast(TL(error));
+    snd.play('error');
+    return false;
+  }
   function camAccion(el, ev) {
     if (!prep) return;
     const c = S.contracts.find((x) => x.id === prep.id);
@@ -2890,6 +2963,9 @@
       if (cam == null) { toast(PE ? PE.T('pe.ed.elige') : ''); return; }
       camMoverA(c, cam, pt.x, pt.y);
       foco = `g[data-pe-act="sel"][data-id="${cam}"]`;
+    } else if (a === 'mover') {
+      camEmpujar(c, id, Number(el.dataset.dx) || 0, Number(el.dataset.dy) || 0);
+      foco = `[data-pe-act="mover"][data-k="${k}"]`;
     } else if (a === 'marca') {
       const col = (Array.isArray(prep.col) ? prep.col : autoCol(c)).map((x) => Object.assign({}, x));
       const yo = col.find((x) => x.p === k);
@@ -2936,7 +3012,9 @@
     } else if (a === 'cerrar') {
       prep.selPos = null; prep.selCam = null;
     }
+    if (a === 'modo') prep.tocada = true;
     renderPrep(true);
+    if (a === 'cam' && prep.selCam != null) verPlanoCams();
     prep.malPunto = null;   // la marca roja del toque inválido se ve una sola vez
     if (foco) { const n = document.querySelector('#prepCalcC ' + foco) || (/data-pe-act="sel"/.test(foco) && k ? document.querySelector(`#prepCalcC [data-pe-act="pos"][data-k="${k}"]`) : null); if (n && n.focus) { try { n.focus({ preventScroll: true }); } catch (e) { n.focus(); } } }
   }
@@ -2958,12 +3036,8 @@
       const c = S.contracts.find((x) => x.id === prep.id);
       if (!c) return;
       colPrep(c);
-      let pl = null;
-      try { pl = G.cameraPlan(S, c, [...prep.equip], [...prep.staff], Array.isArray(prep.col) ? prep.col : null); } catch (err) { pl = null; }
-      const o = pl && pl.positions.find((p) => p.equipId === prep.selCam);
-      if (!o || o.x == null) return;
       const id = prep.selCam;
-      if (camMoverA(c, id, Math.max(0, Math.min(100, o.x + flecha[0])), Math.max(0, Math.min(100, o.y + flecha[1])))) prep.selCam = id;
+      camEmpujar(c, id, flecha[0], flecha[1]);
       renderPrep(true); prep.malPunto = null;
       const n = document.querySelector(`#prepCalcC g[data-pe-act="sel"][data-id="${id}"]`); if (n) { try { n.focus({ preventScroll: true }); } catch (err) { n.focus(); } }
       return;
@@ -2973,22 +3047,33 @@
     e.preventDefault();
     camAccion(el);
   });
-  // Con mouse: arrastrar una cámara (de la bandeja o del plano) hasta un sitio del plano o una marca de piso (en el
-  // celular se toca la cámara y luego el sitio)
+  // Arrastrar una cámara hasta un sitio del plano o una marca de piso: con mouse, desde la lista o el plano; con el dedo,
+  // las que ya están en el plano (en la lista el dedo desplaza la ventana: ahí se toca la cámara y luego el sitio)
   const camArrastre = { id: null, x: 0, y: 0, fantasma: null, hecho: false };
   document.addEventListener('pointerdown', (e) => {
-    const el = (e.pointerType === 'mouse' || e.pointerType === 'pen') && e.button === 0 && e.target.closest ? e.target.closest('#prepCalcC .pe-cc[data-pe-act="cam"], #prepCalcC g[data-pe-act="sel"]') : null;
+    const dedo = e.pointerType === 'touch';
+    const el = e.isPrimary !== false && e.button === 0 && e.target.closest ? e.target.closest(`${dedo ? '' : '#prepCalcC .pe-cc[data-pe-act="cam"], '}#prepCalcC g[data-pe-act="sel"]`) : null;
     if (!el || !prep) return;
     const nombre = el.matches('.pe-cc') ? (el.querySelector('b') || {}).textContent || '' : ((document.querySelector(`#prepCalcC .pe-cc[data-id="${el.dataset.id}"] b`) || {}).textContent || '');
-    Object.assign(camArrastre, { id: Number(el.dataset.id), x: e.clientX, y: e.clientY, fantasma: null, nombre });
+    Object.assign(camArrastre, { id: Number(el.dataset.id), x: e.clientX, y: e.clientY, fantasma: null, nombre, lista: el.matches('.pe-cc') });
   });
   document.addEventListener('pointermove', (e) => {
     const d = camArrastre;
     if (d.id == null) return;
     if (!d.fantasma && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
-    if (!d.fantasma) { d.fantasma = document.createElement('div'); d.fantasma.className = 'pe-drag'; d.fantasma.textContent = d.nombre; document.body.appendChild(d.fantasma); }
+    if (!d.fantasma) { d.fantasma = document.createElement('div'); d.fantasma.className = 'pe-drag'; d.fantasma.textContent = d.nombre; document.body.appendChild(d.fantasma);
+      // Desde la lista: el plano sube a la vista con las zonas donde esa cámara puede ir
+      if (d.lista && prep) { prep.selCam = d.id; prep.selPos = null; renderPrep(true); verPlanoCams(); }
+    }
     d.fantasma.style.left = e.clientX + 'px'; d.fantasma.style.top = e.clientY + 'px';
   });
+  // En el celular, arrastrar una cámara del plano no debe desplazar la ventana (touch-action no basta dentro de un SVG).
+  // Se escucha solo en el plano, para no frenar el desplazamiento del resto del juego.
+  function enlazarPlano() {
+    const svg = document.querySelector('#prepCalcC svg.pe-dia');
+    if (svg) svg.addEventListener('touchmove', (e) => { if (camArrastre.id != null && e.cancelable) e.preventDefault(); }, { passive: false });
+  }
+  document.addEventListener('pointercancel', () => { const d = camArrastre; if (d.fantasma) d.fantasma.remove(); d.id = null; d.fantasma = null; });
   document.addEventListener('pointerup', (e) => {
     const d = camArrastre;
     if (d.id == null) return;
@@ -3095,6 +3180,7 @@
   // nuevo y rehace el plan (la preparación sigue abierta)
   function comprarFalta(tipo, equipId) {
     if (!prep) return;
+    prep.tocada = true;
     const fs = resolverFaltas(deps(tipo, 0)).filter((f) => f.dinero);
     if (!fs.length) return;
     const r = comprarLista(fs.map((f) => f.dinero));
@@ -3135,6 +3221,7 @@
     const staff = S.staff.filter((p) => prep.staff.has(p.id));
     const equip = S.equip.filter((e) => prep.equip.has(e.id));
     const col = colPrep(c);
+    recordarPrep(c);
     const q = G.computeQuality(S, c, staff, equip, col);
     // Tu plan de cámaras contra el automático (en puntos de calidad, sin el tope de 100)
     let camDelta = null;
@@ -3239,6 +3326,7 @@
       if ($('prepTabla')) $('prepTabla').innerHTML = tablaHtml;
       $('prepPie').innerHTML = pieHtml;
       document.querySelectorAll('#modal .prep-paso').forEach((x) => { x.hidden = x.dataset.paso !== paso; });
+      enlazarPlano();
       return;
     }
     // Todos los pasos quedan en la ventana (las casillas siempre están); solo se ve el elegido
@@ -3277,6 +3365,7 @@
       ${panel('resumen', `<div id="prepCalcR">${calcDe.resumen}</div><div class="sectitle">${T('nav2.calidad')}</div><table id="prepTabla" class="pp-tabla">${tablaHtml}</table>`)}
       <div class="preview prep-pie" id="prepPie">${pieHtml}</div>`);
     $('modal').scrollTop = mismo ? pos : 0;
+    enlazarPlano();
   }
   // "Elegir lo mejor": se marcan las casillas y se rehace solo el cálculo
   function marcarSeleccion() {
@@ -4157,7 +4246,7 @@
       }
       case 'sell': { const it = S.equip.find((x) => x.id === id); if (it) ask(T('bodega.vender_q', { item: esc(itemName(it.type)), m: M(G.sellPrice(it)) }), T('bodega.vender_si'), () => act(G.sell(S, id), 'buy')); break; }
       case 'prep': { snd.play('tap'); const pc = S.contracts.find((x) => x.id === id); if (pc) mus.go(esFuneral(pc.type) ? 'funeral' : 'preparacion'); openPrep(id); break; }
-      case 'auto': { const sg = G.suggestLoadout(S, prep.id); prep.staff = new Set(sg.staffIds); prep.equip = new Set(sg.equipIds); prep.col = null; prep.selCam = null; prep.selPos = null; snd.play('tap'); marcarSeleccion(); renderPrep(true); break; }
+      case 'auto': { const pn = el.closest('.prep-paso'); elegirMejor(pn ? pn.dataset.paso : null); snd.play('tap'); marcarSeleccion(); renderPrep(true); break; }
       case 'go-live': {
         const cGo = S.contracts.find((x) => x.id === prep.id);
         const colGo = cGo ? colPrep(cGo) : null;
@@ -4166,6 +4255,7 @@
         danosInicio();
         save(); render();
         snd.play('live');
+        olvidarPrep(prep.id);
         const ty = S.currentEvent.contract.type;
         AN('evento_iniciado', { tipo: ty, capitulo: S.chapter, dia: S.day });
         snd.amb(['barrial', 'ligapro', 'final', 'concierto', 'boxeo', 'lucha_libre', 'internacional_host', 'internacional_unilateral'].includes(ty) ? 'crowd' : 'room');
@@ -4230,6 +4320,7 @@
     if (el.dataset.act === 'tog-staff' || el.dataset.act === 'tog-equip') {
       const set = el.dataset.act === 'tog-staff' ? prep.staff : prep.equip;
       if (el.checked) set.add(id); else set.delete(id);
+      prep.tocada = true;
       const l = el.closest('.pick'); if (l) l.classList.toggle('sel', el.checked);
       renderPrep(true);
     }
