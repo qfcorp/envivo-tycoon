@@ -176,7 +176,7 @@
      mal = true si es lo más grave. "tiene" dice si el jugador ya lo tiene en la bodega (solo falta marcarlo). */
   function riesgos(s, contract, staff, equip) {
     if (!s || !contract || !equip.length || !normal(s)) return [];
-    const ev = { contract, staff, equip };
+    const ev = { contract, staff, equip: G.conDentro(s, equip, staff) }; // lo que la unidad móvil trae adentro también va
     const enBodega = (f) => s.equip.some((e) => !equip.some((x) => x.id === e.id) && f(H.itemOf(e)));
     const out = [];
     const pon = (k, c, mal) => out.push({ k, mal: !!mal, tiene: enBodega((it) => it.cat === c) });

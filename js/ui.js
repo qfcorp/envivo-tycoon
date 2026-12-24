@@ -1584,6 +1584,8 @@
     if (rq.length) meta.push(`<b>${T('bodega.necesita')}</b> ${rq.map(esc).join(' · ')}`);
     if (ac.length) meta.push(`<b>${T('bodega.acepta')}</b> ${ac.map(esc).join(' · ')}`);
     if (it.alquiler) meta.push(esc(T('bodega.alquiler_det')));
+    const mv = movilTxt(type);
+    if (mv) meta.push(mv);
     return {
       titulo: TL(it.name || type),
       top: `<div class="ay-it-top">${itemArt(type, 56, 'mini')}<h3>${esc(TL(it.name || type))}</h3></div>`,
@@ -1624,6 +1626,72 @@
     return `<div class="card nv-card" data-novedades="${esc(nv.fecha)}"><div class="nv-fila">${nv.items.map((k) => itemArt(k, 64, 'mini')).join('')}</div>
       <h3>${T('novedades.banner', { n })}</h3><button class="btn main" data-act="ir-bodega" data-k="nuevos">${I('sparkle', 'sm')}${T('novedades.ver')}</button></div>`;
   } });
+  /* ---------- Unidades móviles por dentro (G.dentroDe, G.montar) ----------
+     Cada móvil trae equipo instalado y espacios para equipo extra tuyo. Lo montado va con ella: no ocupa la bodega ni
+     suma bultos, y se marca solo al llevar la móvil. paraMovil: la móvil para la que se está comprando en la tienda. */
+  let paraMovil = null;
+  const movilInfo = (type) => (G.movilDe ? G.movilDe(type) : null);
+  const movilPorId = (id) => S.equip.find((e) => e.id === id && movilInfo(e.type)) || null;
+  const catTxt = (type) => { const it = G.CATALOG[type] || {}, c = (G.CATEGORIAS || []).find((x) => x.key === it.cat); return c ? TL(c.nombre || c.name) : itemName(type); };
+  const catIco = (type) => { const it = G.CATALOG[type] || {}, c = (G.CATEGORIAS || []).find((x) => x.key === it.cat); return I((c && c.icon) || 'box', 'sm'); };
+  // Lo de adentro sin repetir (los cables iguales, juntos): [{ type, rol, listo, n }]
+  function dentroUnico(type, staff) {
+    const out = [];
+    (G.dentroDe ? G.dentroDe(type, staff) : []).forEach((x) => { const y = out.find((z) => z.type === x.type); if (y) y.n++; else out.push(Object.assign({ n: 1 }, x)); });
+    return out;
+  }
+  // Una línea para la tienda y la ficha: qué trae y cuántos espacios tiene
+  function movilTxt(type) {
+    const m = movilInfo(type);
+    if (!m) return '';
+    return `<b>${T('movil.dentro')}</b> ${dentroUnico(type).map((x) => esc(catTxt(x.type)) + (x.n > 1 ? ` ×${x.n}` : '')).join(' · ')}${m.extras ? `<br><b>${T('movil.espacios')}</b> <span class="num">${N(m.extras)}</span>` : ''}`;
+  }
+  // En la preparación: lo de adentro, y qué está apagado porque no va quien lo maneja
+  function movilPrepHtml(e) {
+    const m = movilInfo(e.type);
+    if (!m) {
+      const v = G.montadoEn ? G.montadoEn(S, e) : null;
+      return v ? `<span class="${prep.equip.has(v.id) ? 'nec-va' : 'nec-t'}">${I('unidad_movil', 'sm')}${T(prep.equip.has(v.id) ? 'movil.va_en' : 'movil.suelto', { movil: esc(nmE(v)) })}</span>` : '';
+    }
+    const va = prep.equip.has(e.id), staff = S.staff.filter((p) => prep.staff.has(p.id)), ex = G.extrasDe(S, e.id);
+    return `<span class="nec-t">${T('movil.dentro')}</span>` + dentroUnico(e.type, staff).map((x) => (!va ? `<span class="nec-t">${esc(catTxt(x.type))}</span>`
+      : x.listo ? `<span class="nec-va">${I('check', 'sm')}${esc(catTxt(x.type))}</span>` : `<span class="nec-tienes">${I('alert', 'sm')}${T('movil.falta_rol', { que: esc(catTxt(x.type)), rol: esc(roleName(x.rol)) })}</span>`)).join('')
+      + (m.extras ? `<span class="nec-t">${T('movil.extra_n', { n: N(ex.length), max: N(m.extras) })}</span>` : '');
+  }
+  function abrirMovil(id) {
+    const v = movilPorId(id), m = v && movilInfo(v.type);
+    if (!m || !m.extras) return;
+    const ex = G.extrasDe(S, id), libres = G.espaciosMovil(S, v), ocupado = !!S.currentEvent;
+    const fila = (e, act, txt, dis) => `<div class="mv-fila">${itemArt(e.type, 40, 'mini')}<div class="grow" style="min-width:0"><b>${esc(nmE(e))}</b><div class="small muted">${esc(catTxt(e.type))} · <span class="num ${e.condition < 40 ? 'neg' : ''}">${e.condition}%</span></div></div>
+      <button class="btn sm ${act === 'movil-subir' ? 'green' : ''}" data-act="${act}" data-id="${e.id}" data-v="${id}" ${dis ? 'disabled' : ''}>${txt}</button></div>`;
+    const sueltos = porCategoria(S.equip.filter((e) => e.id !== id && G.sePuedeMontar(G.CATALOG[e.type]) && !G.montadoEn(S, e)));
+    const pos = $('overlay').classList.contains('on') && $('movilSheet') ? $('modal').scrollTop : 0;
+    openModal(`<div id="movilSheet"><div class="row between"><h2>${esc(nmE(v))}</h2><button class="btn sm" data-act="close" aria-label="${esc(T('comun.cerrar'))}">${I('close', 'sm')}</button></div>
+      <div class="mv-arte">${itemArt(v.type, 150)}</div>
+      <div class="sectitle">${T('movil.dentro_t')}</div><p class="small muted mv-p">${T('movil.dentro_det')}</p>
+      <div class="mv-dentro">${dentroUnico(v.type).map((x) => `<div class="mv-pz">${catIco(x.type)}<div><b>${esc(catTxt(x.type))}${x.n > 1 ? ` ×${x.n}` : ''}</b><small>${esc(itemName(x.type))} · ${T('bodega.calidad')} <span class="num">${N(G.CATALOG[x.type].q)}</span></small></div></div>`).join('')}</div>
+      <div class="sectitle">${T('movil.extra_t')} <b class="num" id="movilN">${N(ex.length)}/${N(m.extras)}</b></div><p class="small muted mv-p">${T('movil.extra_det')}</p>
+      ${ex.map((e) => fila(e, 'movil-bajar', T('movil.bajar'), ocupado)).join('') || `<p class="small">${T('movil.vacia')}</p>`}
+      <button class="btn main" data-act="movil-comprar" data-id="${id}" ${libres ? '' : 'disabled'}>${I('cart', 'sm')} ${T(libres ? 'movil.comprar' : 'movil.llena')}</button>
+      <div class="sectitle">${T('movil.de_bodega')}</div>
+      ${sueltos.map((g) => grupoTit(`data-cat="${esc(g.k)}"`, g.ic, g.nombre, N(g.equipos.length)) + g.equipos.map((e) => fila(e, 'movil-subir', T('movil.subir'), !libres || ocupado)).join('')).join('') || `<p class="small muted">${T('movil.nada_bodega')}</p>`}</div>`);
+    $('modal').scrollTop = pos;
+  }
+  // ¿Se está comprando para una móvil con lugar? (entonces la bodega llena no estorba)
+  const movilCompra = () => { const v = paraMovil !== null ? movilPorId(paraMovil) : null; return v && G.espaciosMovil(S, v) > 0 ? v : null; };
+  // Lo canjeado con créditos mientras se compra para una móvil también queda montado en ella (antes: ids de antes del canje)
+  function montarNuevos(antes) {
+    const v = movilCompra();
+    if (v) S.equip.filter((e) => !antes.has(e.id)).forEach((e) => { G.montar(S, v.id, e.id); });
+    if (v) save();
+  }
+  const llenaTienda = () => enBodega() >= maxEquip() && !movilCompra();
+  function movilBanner() {
+    const v = paraMovil !== null ? movilPorId(paraMovil) : null;
+    if (!v) return '';
+    return `<div class="mv-banner">${I('unidad_movil', 'sm')}<span class="grow">${T(G.espaciosMovil(S, v) ? 'movil.comprando' : 'movil.comprando_llena', { movil: `<b>${esc(nmE(v))}</b>`, n: N(G.espaciosMovil(S, v)) })}</span><button class="btn sm" data-act="movil-listo" data-id="${v.id}">${T('movil.listo')}</button></div>`;
+  }
+
   function shopCard(it, llena, maxEq) {
     const k = it.key;
     const r = rar(k);
@@ -1640,6 +1708,7 @@
       <div class="qrow">${T('bodega.calidad')} ${qPips(it.q)}</div>
       ${rq.length ? `<div class="rq"><b>${T('bodega.necesita')}</b> ${rq.map(esc).join(' · ')}</div>` : ''}
       ${ac.length ? `<div class="rq ac"><b>${T('bodega.acepta')}</b> ${ac.map(esc).join(' · ')}</div>` : ''}
+      ${movilInfo(k) ? `<div class="rq mv-trae">${movilTxt(k)}</div>` : ''}
       ${locked ? `<div class="lockwhy">${T('bodega.desbloquea', { n: it.minRep })}</div>` : ''}
       <div class="grow2"></div>
       <button class="btn ${locked || llena ? '' : 'green'}" data-act="buy" data-k="${esc(k)}" ${locked || llena || S.money < it.price ? 'disabled' : ''}>${label}</button></div>`;
@@ -1696,6 +1765,7 @@
         <div class="qrow">${T('bodega.calidad')} ${qPips(it.q)}</div>${exPerks(it)}</div></div>
       ${rq.length ? `<div class="rq"><b>${T('bodega.necesita')}</b> ${rq.map(esc).join(' · ')}</div>` : ''}
       ${ac.length ? `<div class="rq ac"><b>${T('bodega.acepta')}</b> ${ac.map(esc).join(' · ')}</div>` : ''}
+      ${movilInfo(k) ? `<div class="rq mv-trae">${movilTxt(k)}</div>` : ''}
       <div class="exq-btns">${cred}${libre}</div>
       ${it.exclusivo ? `<div class="ex-nota">${T('bodega.ex_gratis', { n: it.minRep })}</div>` : it.soloCred ? `<div class="ex-nota">${T('novedades.solo_diamantes')}</div>` : x.vip ? `<div class="ex-nota">${T('bodega.ex_vip')}</div>` : ''}</div>`;
   }
@@ -1848,10 +1918,13 @@
     }
     const delSrv = !!(Pm && Pm.exclusivoDelServidor && Pm.exclusivoDelServidor(e));
     const rgo = enRiesgo(e);
+    const mvI = movilInfo(e.type), mvEn = !mvI && G.montadoEn ? G.montadoEn(S, e) : null;
+    const mvCard = mvI && mvI.extras ? `<div class="rq mv-trae">${movilTxt(e.type)}</div><button class="btn sm mv-btn" data-act="movil-abrir" data-id="${e.id}">${I('wrench', 'sm')}${T('movil.equipar')} <b class="num">${N(G.extrasDe(S, e.id).length)}/${N(mvI.extras)}</b></button>`
+      : mvEn ? `<button class="btn sm mv-btn" data-act="movil-abrir" data-id="${mvEn.id}">${I('unidad_movil', 'sm')}<span>${T('movil.va_en', { movil: esc(nmE(mvEn)) })}</span></button>` : '';
     return `<div class="card gear rf r-${r.key} ${it.exclusivo ? 'exq-mia' : ''} ${rgo ? 'worn' + (e.condition < 25 ? ' dn-rojo' : '') : ''}" data-eq="${e.id}">
       <div class="row between">${rtag(e.type)}<span class="row" style="gap:0">${e.serie ? `<span class="num small muted">#${String(e.serie).padStart(4, '0')}</span>` : ''}${infoBtn(e.type)}</span></div>
       <div class="art">${itemArt(e.type, 110)}${rgo ? `<span class="dn-chip">${I('wrench', 'sm')}${T('danos.chip')}</span>` : ''}</div>
-      <div class="nm">${esc(nmE(e))}</div>${usoHtml(e.type)}${faltaCorta(e.type)}
+      <div class="nm">${esc(nmE(e))}</div>${usoHtml(e.type)}${faltaCorta(e.type)}${mvCard}
       <div class="grow2"></div>
       <div class="cond"><span>${T('bodega.estado')}</span><b class="num ${e.condition < 40 ? 'neg' : ''}">${e.condition}%</b></div>${condBar(e.condition)}
       <div class="row2">
@@ -1948,7 +2021,7 @@
           <div class="shop-fila"><label class="shop-busca">${ICO_BUSCA}<span class="sr">${T('nav2.buscar_eq')}</span><input type="search" id="shopBusca" enterkeyhint="search" autocomplete="off" placeholder="${esc(T('nav2.buscar_ph'))}" value="${esc(shopBusca)}" aria-label="${esc(T('nav2.buscar_eq'))}"></label>${orden}</div>
           ${chips}</div>
         ${llena ? capacidad : ''}
-        <div id="shopGrid">${shopHtml(cats, llena, maxEq)}</div>`;
+        ${movilBanner()}<div id="shopGrid">${shopHtml(cats, llenaTienda(), maxEq)}</div>`;
     } else {
       const cons = Object.keys(G.CONSUMABLES).map((k) => {
         const it = G.CONSUMABLES[k];
@@ -2625,7 +2698,9 @@
         await Api.gastar(id);
         snd.play('buy');
         await Api.refrescar();
+        const antes = new Set(S.equip.map((e) => e.id));
         aplicarEntregas();
+        montarNuevos(antes);
         render();
         // Equipo que necesita más cosas: lo que falta para que funcione
         const en = p.entrega || {};
@@ -2652,7 +2727,8 @@
 
   /* ---------- Comprar un equipo (y el lente que necesita) ---------- */
   function comprarEquipo(k) {
-    const r = act(G.buy(S, k), 'buy');
+    const mv = movilCompra();
+    const r = act(G.buy(S, k, mv ? mv.id : null), 'buy');
     if (r && r.chapterDone && !Array.isArray(S.capCompletados)) showChapterDone(r.chapterDone); else continuar();
   }
   /* ---------- Combos: lo que un equipo necesita para funcionar (G.dependencias) ----------
@@ -2800,7 +2876,8 @@
     let ultimo = null, cd = null;
     for (const k of keys) {
       const antes = new Set(S.equip.map((e) => e.id));
-      const r = G.buy(S, k);
+      const mv = prep ? null : movilCompra();
+      const r = G.buy(S, k, mv ? mv.id : null);
       ultimo = r;
       if (!r || !r.ok) break;
       if (r.chapterDone) cd = r.chapterDone;
@@ -2821,7 +2898,9 @@
     if (!hechos) return;
     snd.play('buy');
     try { await Api.refrescar(); } catch (e) { /* queda lo que ya había */ }
+    const antes = new Set(S.equip.map((e) => e.id));
     aplicarEntregas();
+    if (enPrep === null) montarNuevos(antes);
     render();
     if (enPrep !== null && S.contracts.some((c) => c.id === enPrep)) { openPrep(enPrep); return; }
     if (item && hechos === ids.length) ofrecerCombo(item, 'despues');
@@ -3553,7 +3632,10 @@
       if ($('prepTabla')) $('prepTabla').innerHTML = tablaHtml;
       areas.forEach((g) => { const n = document.querySelector(`#modal .areat[data-area="${g.k}"] b`); if (n) n.textContent = llevas(g); });
       grupos.forEach((g) => { const n = document.querySelector(`#modal .areat[data-cat="${g.k}"] b`); if (n) n.textContent = llevasEq(g); });
-      S.equip.forEach((e) => { const n = document.querySelector(`#modal [data-nec="${e.id}"]`); if (n) n.innerHTML = necHtml(e, nec[e.id]); });
+      S.equip.forEach((e) => {
+        const n = document.querySelector(`#modal [data-nec="${e.id}"]`); if (n) n.innerHTML = necHtml(e, nec[e.id]);
+        const v = document.querySelector(`#modal [data-movil="${e.id}"]`); if (v) v.innerHTML = movilPrepHtml(e);
+      });
       $('prepPie').innerHTML = pieHtml;
       document.querySelectorAll('#modal .prep-paso').forEach((x) => { x.hidden = x.dataset.paso !== paso; });
       enlazarPlano();
@@ -3578,7 +3660,7 @@
       return `<label class="pick ${prep.equip.has(e.id) ? 'sel' : ''}" data-cat="${esc(catDe(e))}" ${f !== 'todo' && catDe(e) !== f ? 'hidden' : ''}>
         <input type="checkbox" id="eq-${e.id}" data-act="tog-equip" data-id="${e.id}" ${prep.equip.has(e.id) ? 'checked' : ''}>
         ${itemArt(e.type, 44, 'mini')}
-        <div class="grow" style="min-width:0"><b>${esc(nmE(e))}</b> ${rtag(e.type)}${it.alquiler ? ` <span class="rent">${T('bodega.alquiler')}</span>` : ''}${infoBtn(e.type)}${usoHtml(e.type, 'pkuso')}<div class="nec" data-nec="${e.id}">${necHtml(e, nec[e.id])}</div>${it.alquiler ? '' : condBar(e.condition) + prepDano(e)}</div>
+        <div class="grow" style="min-width:0"><b>${esc(nmE(e))}</b> ${rtag(e.type)}${it.alquiler ? ` <span class="rent">${T('bodega.alquiler')}</span>` : ''}${infoBtn(e.type)}${usoHtml(e.type, 'pkuso')}<div class="nec" data-nec="${e.id}">${necHtml(e, nec[e.id])}</div><div class="nec" data-movil="${e.id}">${movilPrepHtml(e)}</div>${it.alquiler ? '' : condBar(e.condition) + prepDano(e)}</div>
         <span class="num small ${e.condition < 40 ? 'neg' : 'muted'}">${it.alquiler ? '' : e.condition + '%'}</span></label>`;
     };
     const equipList = grupos.map((g) => grupoTit(`data-cat="${esc(g.k)}" ${f !== 'todo' && g.k !== f ? 'hidden' : ''}`, g.ic, g.nombre, llevasEq(g)) + g.equipos.map(filaE).join('')).join('');
@@ -4465,6 +4547,14 @@
         break;
       }
       case 'buy-cons': act(G.buyConsumable(S, el.dataset.k, 1), 'buy'); break;
+      case 'movil-abrir': snd.play('tap'); abrirMovil(id); break;
+      case 'movil-subir': case 'movil-bajar': {
+        const r = act(el.dataset.act === 'movil-subir' ? G.montar(S, Number(el.dataset.v), id) : G.desmontar(S, id), 'tap');
+        if (r && r.ok) { save(); abrirMovil(Number(el.dataset.v)); }
+        break;
+      }
+      case 'movil-comprar': paraMovil = id; closeModal(); snd.play('tap'); if (catSel === 'vehicle' || catSel === 'service') catSel = 'cam'; irA('bodega', 'tienda'); break;
+      case 'movil-listo': paraMovil = null; snd.play('tap'); irA('bodega', 'equipos'); abrirMovil(id); break;
       case 'repair': act(G.repair(S, id), 'buy'); break;
       // Equipos dañados (resultado del evento, Inicio y preparación)
       case 'repair-res': act(G.repair(S, id), 'buy'); pintarDanosRes(); break;
@@ -4543,7 +4633,7 @@
     if (!S || !el || el.id !== 'shopBusca') return;
     shopBusca = String(el.value || '').slice(0, 40);
     const g = $('shopGrid');
-    if (g) g.innerHTML = shopHtml(categorias(), enBodega() >= maxEquip(), maxEquip());
+    if (g) g.innerHTML = shopHtml(categorias(), llenaTienda(), maxEquip());
     document.querySelectorAll('#tab-bodega .catrow [data-act="cat"]').forEach((b) => { const on = !shopBusca && b.dataset.k === catSel; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   });
 
@@ -4554,7 +4644,7 @@
       const u = $('rolBuscarUso'); if (u) { u.textContent = rolBuscar ? rolUso(rolBuscar) : ''; u.hidden = !rolBuscar; }
       return;
     }
-    if (el && el.id === 'shopOrden') { setSub('shopOrden', el.value); const g = $('shopGrid'); if (g) g.innerHTML = shopHtml(categorias(), enBodega() >= maxEquip(), maxEquip()); return; }
+    if (el && el.id === 'shopOrden') { setSub('shopOrden', el.value); const g = $('shopGrid'); if (g) g.innerHTML = shopHtml(categorias(), llenaTienda(), maxEquip()); return; }
     if (!el.dataset || !prep) return;
     const id = Number(el.dataset.id);
     if (el.dataset.act === 'tog-staff' || el.dataset.act === 'tog-equip') {
@@ -4562,6 +4652,9 @@
       const antes = el.dataset.act === 'tog-equip' ? bloqueadas() : null;
       if (el.checked) set.add(id); else set.delete(id);
       if (antes) { if (el.checked) ponerPiezas(id, antes); else quitarPiezas(id); }
+      // Lo que está montado en una móvil sube y baja con ella
+      const extras = antes && G.extrasDe && movilInfo((S.equip.find((x) => x.id === id) || {}).type) ? G.extrasDe(S, id) : [];
+      if (extras.length) { extras.forEach((x) => { if (el.checked) prep.equip.add(x.id); else prep.equip.delete(x.id); }); marcarSeleccion(); }
       prep.tocada = true;
       const l = el.closest('.pick'); if (l) l.classList.toggle('sel', el.checked);
       renderPrep(true);

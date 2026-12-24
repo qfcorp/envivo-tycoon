@@ -1,10 +1,17 @@
-## Problemas de producciones reales (24 dic 2026) — envivo-v95
+## Problemas de producciones reales (24 dic 2026) — envivo-v96
 - Pedido de Dimitry: que no llevar algo (por ejemplo, comunicación) traiga problemas, con casos de producciones reales.
 - **Hecho:** 11 problemas nuevos que dependen de lo que llevas, radios portátiles baratas ($180) y el aviso «Lo que te falta llevar» en Preparar evento → Equipos. Tres se resuelven jugando (memorizar cámaras, cortar a tiempo y sostener la cámara). En los 10 idiomas. Casos y fuentes: `docs/PROBLEMAS_REALES.md`.
 - **Dificultad medida:** 400 partidas simuladas antes y después: la historia la terminan 93 % y 92,8 %; quiebra 6,5 % en las dos.
 - Prueba: `tests/test_problemas_reales.js`.
 - Dimitry dio el sí para unirla e instalarla (24 dic 2026).
 - **Falta:** la próxima tanda de casos: al final de `docs/PROBLEMAS_REALES.md`.
+
+## La fama ya llega al servidor (24 dic 2026) — solo servidor
+- Error que ya venía de antes: el juego nunca mandaba la fama, así que todos tenían 0 en los rankings, las asociaciones, los duelos y la sede oficial.
+- **Arreglo:** el servidor toma la fama de cada partida que se guarda (`Social::aplicarFama`, desde `Partidas::guardar`). No hay que actualizar el juego.
+- Sigue el máximo contra trampas de +15 por día, ahora contado por cada día que pasó. Las cuentas de antes recuperan su fama al guardar.
+- Prueba: `server/tests/pruebas_partida.php`.
+- Dimitry dio el sí para unir e instalar (tarjeta, 24 dic 2026).
 
 ## La fama ya no tiene tope (24 dic 2026) — envivo-v94
 - Pedido de Dimitry: «la fama no debería tener tope, debería seguir subiendo».
@@ -28,6 +35,15 @@
 - Los Platino no dan más calidad que lo mejor de su clase: se gastan y se reparan a la mitad y ocupan menos bultos.
 - El servidor tampoco los vende antes de su fecha (hora de Ecuador).
 - **Falta:** cargar más entregas antes del **27 mar 2027**. Cómo hacerlo: `docs/EQUIPOS_NUEVOS.md`. Prueba: `tests/test_equipos_nuevos.js`.
+
+## Unidades móviles por dentro (24 dic 2026) — envivo-v95
+- Pedido de Dimitry («¿qué saco llevando la móvil? debería tener ya dentro equipo… y poder poner extra equipación»).
+- **Trae equipo adentro** y cuenta solo al llevarla: switcher, audio, intercom, monitores y encoder; las equipadas también repeticiones y gráficos (con su operador; sin él quedan apagados y no restan). No traen cámaras.
+- **Espacios para equipo extra:** Sprinto usada 4, Sprinto equipada 6, Sprinto 4K 8, tráiler HD 12, tráiler UHD 20. Bodega → la móvil → «Equipar por dentro»: subir de la bodega o comprar directo para ella. Lo montado no ocupa la bodega, no suma bultos y se marca solo al llevar la móvil.
+- «Elegir lo mejor» ya no lleva aparte lo que la móvil trae igual o mejor.
+- Los intentos en línea (duelos, copas, liga) no cambian. En los 10 idiomas.
+- Prueba: `tests/test_moviles.js`. Los equipos de cada móvil se cambian en `MOVILES` de `js/datos.js`.
+- **Instalada en el servidor** el 24 dic 2026 (PR #41).
 
 ## Empleados y equipos juntos, y qué necesita cada equipo (24 dic 2026) — envivo-v87
 - Pedido de Dimitry: «los empleados deberían estar juntos por la función que tienen», «las cámaras también, las mismas juntas, e indicar qué más necesitas para usar».
