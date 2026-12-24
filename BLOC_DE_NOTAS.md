@@ -6,11 +6,17 @@
 - No cambia reglas ni costos. 10 idiomas. Prueba: `tests/test_personal_funcion.js`.
 - **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
 
+## «Llevar lente» y elegir cuál (24 dic 2026) — envivo-v80
+- Pedido de Dimitry: «si es que tengo me debería poner ahí llevar lente y elegir qué lente en caso que sean de varias medidas».
+- **Hecho:** en «Cámaras que no se pueden usar» sale «Llevar lente»; si tienes varios modelos que le sirven, se escoge cuál. «Lentes de tus cámaras» permite cambiar el que se puso solo. El lente box lleva también su adaptador y su soporte.
+- Prueba: `tests/test_lente_auto.js`.
+- **Instalada en el servidor** el 24 dic 2026.
+
 ## El lente se pone solo o el juego dice cuál falta (24 dic 2026) — envivo-v77
 - Pedido de Dimitry: «si es que tengo me debería elegir automático o decirme qué falta».
 - **Hecho:** en la preparación, al marcar una cámara se marcan solos el lente y la fibra que ya tienes. Si no tienes, dice cuál le sirve, si los otros no encajan o si ya lo usa otra cámara, y ofrece comprarlo. Si le quitas el lente a mano, sale el botón «Ponérselo». En los 10 idiomas.
 - Prueba: `tests/test_lente_auto.js`.
-- **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
+- **Instalada en el servidor** el 24 dic 2026.
 
 ## Renta tu estudio con tus equipos (24 dic 2026) — envivo-v76
 - Pedido de Dimitry: rentar nuestro propio estudio, con el equipo que se tiene, para que clientes filmen comerciales, podcasts y eso.
