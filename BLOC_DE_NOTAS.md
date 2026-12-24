@@ -1,4 +1,4 @@
-## Imprevistos variados y mini retos (24 dic 2026) — envivo-v68
+## Imprevistos variados y mini retos (24 dic 2026) — envivo-v74
 - Pedido de Dimitry: que no salgan siempre los mismos (cable, micrófono) y que sea más interactivo.
 - **16 imprevistos nuevos que se resuelven jugando** (`js/retos.js`), con 11 juegos distintos de 9 a 20 segundos: mezclar el sonido, igualar luces, enfocar, memorizar botones, nombres con su persona, cortar a tiempo, seguir la jugada, encontrar el monitor malo o al colado, limpiar el chat de trolls, aguantar el viento, ordenar el guion, atrapar al perro y reventar globos. Quien no quiera jugar puede dejarlo a su equipo.
 - Un solo intento por reto (recargar no da otro). Perfecto suma calidad, a medias resta poco, fallar resta más.
@@ -6,6 +6,11 @@
 - La dificultad quedó como antes (`negPartida` en `js/logic.js`). En los primeros eventos y en Liga, Duelos y Festival no salen retos: el servidor repite esas jugadas.
 - 10 idiomas. Prueba: `tests/test_retos.js`. La analítica guarda qué reto se jugó y cómo salió (`m_reto_vivo`).
 - **Falta:** instalarla en el servidor (con el sí de Dimitry).
+## Personal y bodega al doble (24 dic 2026) — envivo-v70
+- Pedido de Dimitry. El cupo de personal pasa de **18 a 36** para todos los jugadores (`maxStaff` en `js/logic.js`). La escuela de personal de la sede también da el doble: +2 cada 3 mejoras, tope +6 (`js/sede.js`), o sea **42** como máximo. Vale para las partidas ya empezadas, sin hacer nada.
+- **Bodega:** de **80 a 160** equipos (`maxEquip`); la bodega de la sede da +4 cada 3 mejoras, tope +24, o sea **184** como máximo. Lo comprado con diamantes sigue sin ocupar lugar.
+- No cambian los topes de los modos en línea (Liga y Duelos 12, Copas y Festival 8): los valida el servidor y son iguales para todos.
+- Prueba: `tests/test_cupo_personal.js`.
 
 ## Discord en un solo comando (24 dic 2026)
 - Hecho: `sudo bash /var/www/envivo/discord/instalar.sh` arma el servidor (22 canales para arrancar) y lo conecta con el juego. Solo pide el token del bot. Guía corta: `docs/DISCORD_RAPIDO.md`.
