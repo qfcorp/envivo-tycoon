@@ -2333,6 +2333,11 @@
     "tema.sv_saludo": "Feliz Dia dos Namorados!",
     "tema.sv_saludo_sub": "Sua produtora se encheu de corações.",
     "tema.sv_boton": "Decoração de Dia dos Namorados",
+    "tema.fa_saludo": "Feliz fim de ano!",
+    "tema.fa_saludo_sub": "Sua produtora está pronta para a contagem regressiva.",
+    "tema.fa_nuevo": "Feliz Ano Novo {anio}!",
+    "tema.fa_nuevo_sub": "Que este ano sua produtora esteja sempre no ar.",
+    "tema.fa_boton": "Decoração de Ano Novo",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
     "pda.tag": "Produtor do Ano",

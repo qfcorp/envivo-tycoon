@@ -1939,6 +1939,11 @@
     "tema.sv_saludo": "Happy Valentine's Day!",
     "tema.sv_saludo_sub": "Your production company is full of hearts.",
     "tema.sv_boton": "Valentine's decorations",
+    "tema.fa_saludo": "Happy New Year's Eve!",
+    "tema.fa_saludo_sub": "Your production company is ready for the countdown.",
+    "tema.fa_nuevo": "Happy New Year {anio}!",
+    "tema.fa_nuevo_sub": "May your production company always be on air this year.",
+    "tema.fa_boton": "New Year decorations",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     "clip.titulo": "Your play of the day on video",
     "clip.boton": "Share video",

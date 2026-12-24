@@ -2333,6 +2333,11 @@
     "tema.sv_saludo": "С Днём святого Валентина!",
     "tema.sv_saludo_sub": "Ваша студия полна сердечек.",
     "tema.sv_boton": "Украшения ко Дню святого Валентина",
+    "tema.fa_saludo": "С наступающим Новым годом!",
+    "tema.fa_saludo_sub": "Ваша студия готова к обратному отсчёту.",
+    "tema.fa_nuevo": "С Новым {anio} годом!",
+    "tema.fa_nuevo_sub": "Пусть в этом году ваша студия всегда будет в эфире.",
+    "tema.fa_boton": "Новогодний декор",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
     "pda.tag": "Продюсер года",

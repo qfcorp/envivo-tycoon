@@ -169,14 +169,21 @@
     }).join('');
   }
   // Franjas grandes arriba de Inicio (ej. js/black_friday.js): un módulo con banner(ctx) → html; vacío = no se ve
-  // Tema navideño (js/tema.js): saludo de fiestas; sin tema activo no sale nada (el CSS también lo oculta)
+  // Ícono y textos de cada tema de temporada (js/tema.js)
+  const TEMA_UI = {
+    navidad: { ico: '🎄', saludo: 'tema.saludo', boton: 'tema.boton' },
+    finanio: { ico: '🎆', saludo: 'tema.fa_saludo', nuevo: 'tema.fa_nuevo', boton: 'tema.fa_boton' },
+    sanvalentin: { ico: '💘', saludo: 'tema.sv_saludo', boton: 'tema.sv_boton' },
+  };
+  // Tema de temporada (js/tema.js): saludo de fiestas; sin tema activo no sale nada (el CSS también lo oculta)
   const temaNavidad = () => { try { return !!(window.EnVivoTema && window.EnVivoTema.activo()); } catch (e) { return false; } };
   // En Inicio el saludo se puede cerrar (✕) y no vuelve hasta la próxima temporada; en la historia sale sin ✕
   const saludoCerrado = () => { try { return localStorage.getItem('envivo_saludo') === window.EnVivoTema.temporadaId(); } catch (e) { return false; } };
   function saludoNavidad(cerrable) {
     if (!temaNavidad() || (cerrable && saludoCerrado())) return '';
-    const sv = window.EnVivoTema.activo() === 'sanvalentin'; // San Valentín (7–14 feb): mismo saludo con sus textos
-    return `<div class="navi-saludo"><span class="navi-ico">${sv ? '💘' : '🎄'}</span><div>${T(sv ? 'tema.sv_saludo' : 'tema.saludo')}<small>${T(sv ? 'tema.sv_saludo_sub' : 'tema.saludo_sub')}</small></div>${cerrable ? '<button class="navi-x" data-act="saludo_ok" aria-label="✕">✕</button>' : ''}</div>`;
+    const Tm = window.EnVivoTema, t = TEMA_UI[Tm.activo()] || TEMA_UI.navidad;
+    const k = t.nuevo && Tm.yaEsAnioNuevo() ? t.nuevo : t.saludo; // Fin de Año: desde el 1 de enero, "¡Feliz Año!"
+    return `<div class="navi-saludo"><span class="navi-ico">${t.ico}</span><div>${T(k, { anio: String(Tm.anioNuevo()) })}<small>${T(k + '_sub')}</small></div>${cerrable ? '<button class="navi-x" data-act="saludo_ok" aria-label="✕">✕</button>' : ''}</div>`;
   }
   function bannersInicio() {
     const ctx = ctxInicio();
@@ -1182,12 +1189,12 @@
   }
 
   // Botón para instalar como app (solo si el navegador lo permite)
-  // Decoración de temporada (js/tema.js): solo se ofrece dentro de la temporada (Navidad 1 dic - 6 ene, San Valentín 7 - 14 feb)
+  // Decoración de temporada (js/tema.js): solo se ofrece dentro de la temporada (Navidad, Fin de Año, San Valentín)
   function temaBtn() {
     const Tm = window.EnVivoTema;
     if (!Tm || !Tm.enTemporada || !Tm.enTemporada()) return '';
-    const sv = Tm.cual && Tm.cual() === 'sanvalentin';
-    return `<button class="btn" data-act="tema">${sv ? '💘' : '🎄'} ${T(sv ? 'tema.sv_boton' : 'tema.boton')}: ${T(Tm.pref() === 'normal' ? 'tema.apagada' : 'tema.auto')}</button>`;
+    const t = TEMA_UI[Tm.cual()] || TEMA_UI.navidad;
+    return `<button class="btn" data-act="tema">${t.ico} ${T(t.boton)}: ${T(Tm.pref() === 'normal' ? 'tema.apagada' : 'tema.auto')}</button>`;
   }
   function installCard() {
     const P = window.PWA;
