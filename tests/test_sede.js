@@ -217,7 +217,7 @@ const pasar = (s, n) => { for (let i = 0; i < n; i++) G.nextDay(s); };
   console.log(`  Nivel 10: gastos ×${g10.toFixed(3)}, pago ×${p10.toFixed(3)}, cupos +${l10.staff} personal +${l10.equip} bodega · nivel 30: gastos ×${S.EXT.multGastos(s30).toFixed(3)}, pago ×${S.EXT.multPago(s30).toFixed(3)}, +${l30.staff}/+${l30.equip}`);
   check(g10 < 1 && g10 > 0.9 && S.EXT.multGastos(s30) >= 1 - A.bono.gastosMax, 'gastos fuera de rango');
   check(p10 > 1 && p10 < 1.05 && S.EXT.multPago(s30) <= 1 + A.bono.pagoMax, 'pago fuera de rango');
-  check(l30.staff >= 1 && l30.staff <= 3 && l30.equip <= 12, 'cupos fuera de rango');
+  check(l30.staff >= 1 && l30.staff <= 6 && l30.equip <= 24, 'cupos fuera de rango');
   check(S.listaBonos(s10).length >= 4, 'la lista de bonos debería mostrar varios bonos');
   // Taller: después del evento recupera estado a los equipos más gastados
   const tw = armar(12); tw.equip.forEach((e) => { e.condition = 50; });

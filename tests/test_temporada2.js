@@ -124,7 +124,7 @@ for (let i = 0; i < 4; i++) {
 {
   const casos = [
     [0, (c) => c.internacional, 'un contrato internacional (más seguido que de costumbre)'],
-    [1, (c) => c.rival && c.saga2 === 8, 'un contrato disputado'],
+    [1, (c) => c.rival && c.saga2r, 'un contrato disputado reforzado'], // el del capítulo o uno normal que ya había llegado (saga2.js lo refuerza y no suma otro)
     [2, (c) => c.type === 'final' && c.story && c.saga2 === 9, 'un evento de dificultad 5 de la cadena'],
     [3, (c) => c.type === 'saga2_continental' && c.story && c.saga2 === 10, 'la Final Continental'],
   ];

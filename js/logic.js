@@ -98,8 +98,8 @@
       pocas: 2,                  // "pocas ofertas": menos que esto
       llamada: { si: 2, chance: 0.5 }, // al terminar un evento (sin cerrar el día) y con menos de `si` ofertas: a veces llama un cliente
     },
-    maxStaff: 18,                // personas en la productora (contándote a ti)
-    maxEquip: 80,                // equipos en la bodega
+    maxStaff: 36,                // personas en la productora (contándote a ti); 18 hasta envivo-v67
+    maxEquip: 160,               // equipos en la bodega; 80 hasta envivo-v67
     candidates: 5,
     // Gastos fijos de cada día (ver dailyCost)
     daily: {
@@ -172,6 +172,12 @@
     // negMult (imprevistos v2): lo que restan las malas salidas de las fichas, calibrado con el bot para que la dificultad
     // quede como antes del rediseño (más opciones con riesgo, cadenas y "largo" al inicio pegaban un poco más)
     incidents: { byDiff: [1, 1, 1, 2, 3, 3], extraChance: 0.35, max: 5, severityPerDiff: 0.15, negMult: 0.85,
+                 // negPartida: con la variedad salen menos cables rotos (los que más restaban); esto deja la dificultad como antes. No toca los intentos en línea
+                 negPartida: 1.12,
+                 // Variedad (24-dic-2026, solo en la partida): lo que salió hace poco pesa menos. vistos: cuántos se recuerdan;
+                 // reciente = los últimos 5, antes = el resto; clasico = los de cable y micrófono que salían siempre
+                 vistos: 14, reciente: 0.06, antes: 0.35, clasico: 0.6, maxRetos: 2, retoSolo: 0.7,
+                 retoQ: [4, -2, -8], // calidad de un mini reto: perfecto, a medias, no salió
                  skillBase: 0.3, skillPer: 0.12 }, // imprevistos de habilidad: éxito = base + (nivel + bono del nivel) * per
     // Clientes
     // Pago: precio × factor de fama × (1 + perDiff × (dificultad - 1)). Factor de fama: repMin con 0 de fama, 1 con repFull
@@ -3253,7 +3259,7 @@
   function qSalida(f, o, s, ev, x) {
     let q = valDe(o.q, s, ev, x) || 0;
     if (f.largo || o.largo) q = q * (LARGO[(x && x.fase) || 'medio'] || 1);
-    if (q < 0) q *= BALANCE.incidents.negMult || 1;
+    if (q < 0) q *= (BALANCE.incidents.negMult || 1) * (esIntento(s) ? 1 : BALANCE.incidents.negPartida);
     return Math.round(q);
   }
   // Juega una ficha (tira los dados si tiene probabilidad)
@@ -3335,6 +3341,23 @@
   function skillCheck(s, p, ok, bad) {
     const I = BALANCE.incidents;
     return chance(s, I.skillBase + I.skillPer * (p.skill + tierBonus(p))) ? ok(p) : bad(p);
+  }
+
+  /* Variedad de los imprevistos (dimi, 24-dic-2026: "no siempre los mismos, el cable, el micrófono"). Solo en la partida:
+     en un intento en línea el sorteo no cambia (el servidor lo repite igual). s.incVistos = claves que salieron, la última al final. */
+  const FAMILIA = { cable_pisado: 'cable', pieza: 'bateria', senal: 'internet', tmp_red: 'internet', evs_bengalas: 'bengalas', evs_lluvia: 'lluvia' };
+  const CLASICOS = ['cable', 'cable_pisado', 'acople', 'bateria', 'pieza', 'entrevista'];
+  const familiaInc = (k) => FAMILIA[k] || k;
+  function pesoVariedad(s, k) {
+    if (esIntento(s)) return 1;
+    const BI = BALANCE.incidents, v = Array.isArray(s.incVistos) ? s.incVistos : [];
+    const i = v.map(familiaInc).lastIndexOf(familiaInc(k));
+    const hace = i < 0 ? Infinity : v.length - i; // 1 = el último que salió
+    return (hace <= 5 ? BI.reciente : hace <= BI.vistos ? BI.antes : 1) * (CLASICOS.includes(k) ? BI.clasico : 1);
+  }
+  function recordarImprevistos(s, claves) {
+    if (esIntento(s)) return;
+    s.incVistos = (Array.isArray(s.incVistos) ? s.incVistos : []).filter((k) => typeof k === 'string').concat(claves).slice(-BALANCE.incidents.vistos);
   }
 
   /* ---------- Evento en vivo ---------- */
@@ -3420,16 +3443,27 @@
       contract.imprevistos.filter((k, i, a) => INCIDENTS[k] && pool.includes(k) && a.indexOf(k) === i)
         .forEach((key) => { const def = INCIDENTS[key]; ev.incidents.push({ key, x: def.setup ? def.setup(s, view) : {}, done: false, result: null }); });
     } else {
+    // Mini retos (js/retos.js, solo en la partida): al menos uno por evento (si hay un solo imprevisto, casi siempre) y máximo maxRetos
+    const esReto = (k) => !!INCIDENTS[k].reto;
+    let retos = 0;
+    const conReto = !tutorial && pool.some(esReto) && (nInc > 1 || chance(s, BI.retoSolo));
     for (let i = 0; i < nInc && pool.length; i++) {
-      const ws = pool.map((k) => INCIDENTS[k].weight(s, view) * roleW(k));
+      const soloRetos = conReto && i === 0;
+      const ws = pool.map((k) => (esReto(k) ? (tutorial || (!soloRetos && retos >= BI.maxRetos) ? 0 : 1) : soloRetos ? 0 : 1) * INCIDENTS[k].weight(s, view) * roleW(k) * pesoVariedad(s, k));
       const tot = ws.reduce((a, b) => a + b, 0);
       let r = rnd(s) * tot, idx = pool.length - 1;
-      for (let j = 0; j < pool.length; j++) { r -= ws[j]; if (r <= 0) { idx = j; break; } }
+      for (let j = 0; j < pool.length; j++) { r -= ws[j]; if (r <= 0 && ws[j] > 0) { idx = j; break; } }
       const key = pool.splice(idx, 1)[0];
       const def = INCIDENTS[key];
+      if (def.reto) retos++;
       ev.incidents.push({ key, x: def.setup ? def.setup(s, view) : {}, done: false, result: null });
     }
     }
+    // El reto que se sorteó primero no tiene que salir siempre primero
+    if (ev.incidents.length > 1 && ev.incidents.some((i) => INCIDENTS[i.key].reto)) {
+      const j = randInt(s, 0, ev.incidents.length - 1), a = ev.incidents[0]; ev.incidents[0] = ev.incidents[j]; ev.incidents[j] = a;
+    }
+    recordarImprevistos(s, ev.incidents.map((i) => i.key));
     // Momento de la transmisión de cada imprevisto (lo que se pierde "por el resto del evento" pesa según cuánto falta)
     ev.incidents.forEach((inc, i) => { inc.x = inc.x || {}; inc.x.fase = faseDe(i, ev.incidents.length); });
     s.contracts = s.contracts.filter((c) => c.id !== contractId);
@@ -3500,6 +3534,8 @@
       cadena: inc.cadena || null,      // viene de una mala salida de este imprevisto
       fase: (inc.x && inc.x.fase) || 'medio',
       ctx: contextoImprevisto(s, ev, inc),
+      // Mini reto (js/retos.js): el jugador lo puede resolver con sus manos. usado = ya lo empezó (no se repite al recargar)
+      reto: def.reto && !esIntento(s) ? Object.assign({ usado: !!(inc.x && inc.x.retoUsado), diff: ev.contract.diff }, valDe(def.reto, s, view, inc.x)) : null,
       text: t.text, k: t.k, p: t.p,
       // i = posición en pantalla (lo que se manda), o = opción original. prob: probabilidad de salir bien (null = seguro).
       choices: orden.map((o, i) => {
@@ -3533,6 +3569,30 @@
       if (!best || v > best.v) best = { i: c.i, v };
     });
     return best ? best.i : (inc.choices[0] ? inc.choices[0].i : 0);
+  }
+
+  // El jugador empezó el mini reto: queda guardado para que recargar la página no dé otra oportunidad
+  function empezarReto(s) {
+    const inc = currentIncident(s);
+    if (!inc || !inc.reto || inc.reto.usado) return false;
+    const i = s.currentEvent.incidents[s.currentEvent.step];
+    i.x = Object.assign({}, i.x, { retoUsado: 1 });
+    return true;
+  }
+  /* Resuelve el imprevisto con lo que hizo el jugador en el mini reto. nota: 2 = perfecto, 1 = a medias, 0 = no salió.
+     Textos: inc.<clave>.rb (perfecto), reto.medio (a medias) e inc.<clave>.rf (no salió). */
+  function resolverReto(s, nota) {
+    const ev = s.currentEvent;
+    if (!ev || ev.step >= ev.incidents.length) return { ok: false, msg: tx('msg.no_imprevisto') };
+    const inc = ev.incidents[ev.step], def = INCIDENTS[inc.key];
+    if (!def.reto || esIntento(s) || !(inc.x && inc.x.retoUsado) || ![0, 1, 2].includes(nota)) return { ok: false, msg: tx('msg.opcion_invalida') };
+    const Q = def.retoQ || BALANCE.incidents.retoQ;
+    const r = R(Q[2 - nota], nota === 1 ? 'reto.medio' : 'inc.' + inc.key + (nota === 2 ? '.rb' : '.rf'), null);
+    r.q = Math.round(r.q * (r.q < 0 ? (BALANCE.incidents.negMult || 1) * BALANCE.incidents.negPartida * sevMult(ev, def) : 1));
+    r.op = 'reto.hacer'; r.opP = null; r.nota = nota;
+    inc.done = true; inc.result = r;
+    ev.deltas.push(r.q); ev.step++;
+    return { ok: true, q: r.q, msg: r.msg, k: r.k, p: r.p, fama: 0, din: 0, desg: null, sigue: null, nota };
   }
 
   function resolveIncident(s, choiceIndex) {
@@ -4094,6 +4154,7 @@
     cursoIntl, cursoIntlCosto, puedeCursoIntl, darCursoIntl, searchStaffIntl, ayudaIntl, intlPersonalDisponible, isIntlExp, nuevoNombre: staffName, INTL_CREDITOS: D.INTL_CREDITOS,
     buy, buyConsumable, repair, sell, repairCost, sellPrice, nextDay, shopByCategory,
     computeQuality, camGeo, suggestLoadout, estimarOferta, ofertaRecomendada, estrellasDe, lenteFaltante, dependencias, opcionesDependencia, comboDe, creditosJuego, COMBO_CREDITOS: D.COMBO_CREDITOS, camaraParaPerfil, startEvent, currentIncident, resolveIncident, finishEvent,
+    empezarReto, resolverReto, // mini retos (js/retos.js)
     elegirOpcion, // imprevistos v2: la opción razonable (bot de pruebas y fantasma de los duelos)
     crewPlan, cameraPlan, validarColocacion, CAMARAS_REGLAS: CAMR, crewReq, requisitosInternacional, normRole, baseWage,
     canonRole: normRole, // nombre anterior (lo usan premium.js y duelos.js)
