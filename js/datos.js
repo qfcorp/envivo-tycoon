@@ -343,7 +343,8 @@
     'msg.falta_dinero': 'Te falta dinero ({monto}).', 'msg.bodega_llena': 'Tu bodega está llena.',
     'msg.compraste': 'Compraste {item}.', 'msg.alquilaste': 'Reservaste {item} para tu próximo evento.', 'msg.compraste_n': 'Compraste {n} × {item}.',
     'msg.como_nuevo': 'Está como nuevo.', 'msg.reparar_cuesta': 'Reparar cuesta {monto}.', 'msg.quedo_nuevo': 'Quedó como nuevo.',
-    'msg.movil_llena': '{movil} ya no tiene espacios libres. Baja algo primero.', 'msg.movil_subio': '{item} ya va montado en {movil}.', 'msg.movil_bajo': '{item} volvió a la bodega.',
+    'msg.movil_llena': '{movil} ya no tiene espacio para ese tipo de equipo. Baja algo primero.', 'msg.movil_subio': '{item} ya va montado en {movil}.', 'msg.movil_bajo': '{item} volvió a la bodega.',
+    'msg.movil_mejoro': '{item} ya está instalado en {movil}.', 'log.movil_mejora': '{movil}: cambiaste {viejo} por {item} ({monto}).',
     'msg.vendido': 'Vendido por {monto}.', 'msg.evento_en_curso': 'Ya hay un evento en curso.', 'msg.juego_terminado': 'Juego terminado.',
     'msg.oferta_no_existe': 'Esa oferta ya no existe.', 'msg.lleva_persona': 'Lleva al menos una persona.', 'msg.lleva_camara': 'Lleva al menos una cámara.',
     'msg.intl_falta': 'El cliente extranjero exige: {req}.', 'msg.intl_viaje': 'Necesitas {monto} para pasajes y viáticos.',
@@ -1978,14 +1979,19 @@
     pw_apz_smart_2200: { sale: '2027-03-12', icon: 'ups', cat: 'power', subtipo: 'ups', q: 3, price: 1400, minRep: 12, rareza: 'profesional', durabilidad: 4, eventos: ['misa','graduacion','prensa','boda','barrial','concierto'] },
   };
   /* Unidades móviles por dentro: el equipo que cada una trae instalado (cuenta solo cuando la llevas, ver conDentro en
-     js/logic.js) y cuántos espacios tiene para equipo extra tuyo. No traen cámaras: para eso son los espacios. */
+     js/logic.js) y su lugar para equipo tuyo. No traen cámaras.
+     camaras: puestos de cámara, uno por cada cámara que maneja. La cámara, su lente y su trípode ocupan uno solo.
+     extras: espacios aparte para lo demás (generador, grúas, dron, transmisores...).
+     dentro: el equipo de fábrica, según el precio de la móvil (la más moderna trae lo mejor de cada cosa). El jugador lo
+     puede mejorar (mejorarDentro en js/logic.js). Una fibra SMPTE atiende 2 cámaras. */
+  const fibras = (n) => Array(n).fill('fib_cable_smpte_100m');
   const MOVILES = {
-    veh_sprinto_ob_usada: { extras: 4, dentro: ['sw_blackmagia_atom_tv_estudio_hd9_iso', 'audio_pro', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'enc_kilovista_p3'] },
-    unidad_movil: { extras: 6, dentro: ['switch_pro', 'au_behringa_x33_rack', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'enc_liveyou_solo_pro', 'rep_vmax_repeticion', 'gfx_kasparcg_pc'] },
-    nv_unidad_4k: { extras: 8, dentro: ['sw_rosco_carbonita_ultra', 'au_mydas_m33_live', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'enc_liveyou_lu900', 'rep_trikaster_3jugadas', 'gfx_rosco_xpresion_go', 'fib_cable_smpte_100m'] },
-    veh_trailer_ob_hd12: { extras: 12, dentro: ['sw_rosco_carbonita_ultra', 'au_mydas_m33_live', 'ic_clearkom_freehabla_3', 'mon_blackmagia_multivista_16', 'mon_referencia_shader', 'enc_liveyou_lu900', 'rep_trikaster_3jugadas', 'gfx_rosco_xpresion_go', 'fib_cable_smpte_100m', 'fib_cable_smpte_100m'] },
-    veh_trailer_ob_uhd20: { extras: 20, dentro: ['sw_glass_valley_kayena', 'au_kalrek_brio_37', 'ic_clearkom_freehabla_3', 'mon_blackmagia_multivista_16', 'mon_referencia_shader', 'enc_liveyou_lu900', 'rep_evx_xt_via', 'gfx_vizart_ar', 'fib_cable_smpte_100m', 'fib_cable_smpte_100m', 'fib_cable_smpte_100m', 'fib_cable_smpte_100m'] },
-    srv_unidad_movil_4cam: { extras: 0, dentro: ['switch_pro', 'au_behringa_x33_rack', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'rep_trikaster_3jugadas'] },
+    veh_sprinto_ob_usada: { camaras: 4, extras: 8, dentro: ['sw_blackmagia_atom_tv_estudio_hd9_iso', 'audio_pro', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'enc_kilovista_p3'] },
+    unidad_movil: { camaras: 6, extras: 12, dentro: ['switch_pro', 'au_behringa_x33_rack', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'enc_liveyou_solo_pro', 'rep_vmax_repeticion', 'gfx_kasparcg_pc'] },
+    nv_unidad_4k: { camaras: 8, extras: 16, dentro: ['sw_rosco_carbonita_ultra', 'au_mydas_m33_live', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'enc_liveyou_lu900', 'rep_trikaster_3jugadas', 'gfx_rosco_xpresion_go'].concat(fibras(4)) },
+    veh_trailer_ob_hd12: { camaras: 12, extras: 22, dentro: ['sw_rosco_carbonita_ultra', 'au_yamaka_kl5', 'ic_clearkom_freehabla_3', 'mon_blackmagia_multivista_16', 'mon_referencia_shader', 'enc_liveyou_lu900', 'rep_trikaster_3jugadas', 'gfx_rosco_xpresion_go'].concat(fibras(6)) },
+    veh_trailer_ob_uhd20: { camaras: 20, extras: 30, dentro: ['sw_glass_valley_kayena', 'au_kalrek_brio_37', 'ic_clearkom_freehabla_3', 'mon_blackmagia_multivista_16', 'mon_referencia_shader', 'enc_liveyou_lu900', 'rep_evx_xt_via', 'gfx_vizart_ar'].concat(fibras(10)) },
+    srv_unidad_movil_4cam: { camaras: 0, extras: 0, dentro: ['switch_pro', 'au_behringa_x33_rack', 'ic_hollyband_solidkom_c2', 'mon_blackmagia_multivista_16', 'rep_trikaster_3jugadas'] },
   };
   const ITEM_ALIAS = {}; // claves de equipos que cambiaron de nombre (vieja → nueva)
 

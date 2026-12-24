@@ -322,7 +322,8 @@
   function cuentaBodega(s) { return (s && Array.isArray(s.equip) ? s.equip : []).filter((e) => !esDeDiamantes(e) && !e.regalo && !montadoEn(s, e)).length; }
 
   /* ---------- Unidades móviles por dentro (js/datos.js MOVILES) ----------
-     Cada móvil trae su equipo instalado (dentro) y espacios para equipo extra (extras).
+     Cada móvil trae su equipo instalado (dentro), un puesto por cámara (camaras: cámara, lente y trípode juntos)
+     y espacios para lo demás (extras).
      - Lo de adentro no está en s.equip: se suma al calcular un evento al que va la móvil (conDentro), como piezas { fijo: true,
        movil: id }. No se vende, no pesa y se gasta y repara con la móvil. Repeticiones y gráficos solo cuentan si va su
        operador (sin él se quedan apagados y no restan).
@@ -336,14 +337,78 @@
     return (s.equip || []).find((v) => v.id === e.movil && movilDe(v.type) && movilDe(v.type).extras > 0) || null;
   }
   const extrasDe = (s, vanId) => (s.equip || []).filter((e) => e.movil === vanId && montadoEn(s, e));
-  const espaciosMovil = (s, van) => { const m = van && movilDe(van.type); return m ? Math.max(0, m.extras - extrasDe(s, van.id).length) : 0; };
+  // Qué ocupa un equipo: 'cam', 'lens' o 'tripode' van juntos en un puesto de cámara; lo demás (grúas, drones, cables...) es 'otros'
+  const APARTE = ['dron', 'dron_cine', 'grua', 'camara_aerea_cables', 'jib', 'dolly'];
+  function lugarEnMovil(it) {
+    if (!it || APARTE.includes(it.subtipo)) return 'otros';
+    return it.cat === 'cam' || it.cat === 'lens' ? it.cat : it.cat === 'support' ? 'tripode' : 'otros';
+  }
+  /* Para la pantalla: [{ k: 'cam' (puestos de cámara) u 'otros', n: ocupados, max, cant: { cam, lens, tripode } }]
+     Un puesto lleva una cámara, un lente y un trípode. Los que sobran van con los otros equipos. */
+  function puestosMovil(s, van) {
+    const m = van && movilDe(van.type);
+    if (!m) return [];
+    const cant = { cam: 0, lens: 0, tripode: 0, otros: 0 };
+    extrasDe(s, van.id).forEach((e) => { cant[lugarEnMovil(CATALOG[e.type])]++; });
+    let otros = cant.otros;
+    const en = {};
+    ['cam', 'lens', 'tripode'].forEach((k) => { en[k] = Math.min(cant[k], m.camaras); otros += cant[k] - en[k]; });
+    return [{ k: 'cam', n: Math.max(en.cam, en.lens, en.tripode), max: m.camaras, cant: en }, { k: 'otros', n: otros, max: m.extras }];
+  }
+  // Cuántos equipos más de ese tipo entran. Cámaras, solo tantas como maneja la móvil
+  function espaciosMovil(s, van, type) {
+    const [c, o] = puestosMovil(s, van), k = lugarEnMovil(CATALOG[type]);
+    if (!c) return 0;
+    const libres = Math.max(0, o.max - o.n);
+    return k === 'otros' ? libres : c.max - c.cant[k] + (k === 'cam' ? 0 : libres);
+  }
   const sePuedeMontar = (it) => !!it && !it.alquiler && it.cat !== 'vehicle' && it.cat !== 'service';
+  /* Lo de adentro se puede mejorar: van.mejoras = { ranura: tipo }. Se entrega el equipo que trae (a precio de usado) y se
+     paga la diferencia. Lo mejorado se va con la móvil: al venderla, su valor de usado se suma al precio. */
+  const ranuraDe = (it) => (it.cat === 'monitor' ? 'monitor_' + it.subtipo : it.cat);
+  function equipoDentro(van) {
+    const m = van && movilDe(van.type), mej = (van && van.mejoras) || {};
+    return (m ? m.dentro : []).filter((k) => CATALOG[k]).map((k) => {
+      const up = mej[ranuraDe(CATALOG[k])];
+      return CATALOG[up] && CATALOG[up].q > CATALOG[k].q ? up : k;
+    });
+  }
+  const usadoDe = (type, condition) => sellPrice({ type, condition });
+  // Lo que suman las mejoras al vender la móvil
+  function valorMejoras(van) {
+    const m = van && van.mejoras && movilDe(van.type);
+    if (!m) return 0;
+    const hoy = equipoDentro(van), base = m.dentro.filter((k) => CATALOG[k]);
+    return hoy.reduce((n, k, i) => n + (k === base[i] ? 0 : Math.max(0, usadoDe(k, van.condition) - usadoDe(base[i], van.condition))), 0);
+  }
+  // Por cuáles se puede cambiar una pieza de adentro: [{ type, precio, usado, paga, fama (la que pide, si te falta) }]
+  function mejorasDentro(s, van, type) {
+    const it = CATALOG[type];
+    if (!it || !movilDe(van.type) || !movilDe(van.type).extras || it.cat === 'cable' || !equipoDentro(van).includes(type)) return [];
+    return Object.keys(CATALOG).filter((k) => {
+      const x = CATALOG[k];
+      return ranuraDe(x) === ranuraDe(it) && x.q > it.q && x.price > 0 && !x.premium && !x.exclusivo && !x.alquiler && enVenta(s, k);
+    }).sort((a, b) => CATALOG[a].q - CATALOG[b].q || CATALOG[a].price - CATALOG[b].price).map((k) => {
+      const precio = CATALOG[k].price, usado = Math.min(precio, usadoDe(type, van.condition));
+      return { type: k, precio, usado, paga: precio - usado, fama: CATALOG[k].minRep > s.rep ? CATALOG[k].minRep : 0 };
+    });
+  }
+  function mejorarDentro(s, vanId, viejo, nuevo) {
+    const van = s.equip.find((e) => e.id === vanId), op = van ? mejorasDentro(s, van, viejo).find((x) => x.type === nuevo) : null;
+    if (!op || s.currentEvent) return { ok: false, msg: tx('msg.no_existe') };
+    if (op.fama) return { ok: false, msg: tx('msg.fama_para_comprar', { n: op.fama }) };
+    if (s.money < op.paga) return { ok: false, msg: tx('msg.falta_dinero', { monto: money(op.paga) }) };
+    s.money -= op.paga;
+    van.mejoras = Object.assign({}, van.mejoras, { [ranuraDe(CATALOG[nuevo])]: nuevo });
+    log(s, 'log.movil_mejora', { movil: itemP(van.type), viejo: itemP(viejo), item: itemP(nuevo), monto: money(op.paga) });
+    return { ok: true, msg: tx('msg.movil_mejoro', { item: CATALOG[nuevo].name, movil: equipName(van) }) };
+  }
   // Las piezas de adentro de una móvil que funcionan con ese personal
   function fijosDe(van, staff) {
     const m = van && movilDe(van.type);
     if (!m) return [];
     const va = (rol) => (staff || []).some((p) => normRole(p.role) === rol);
-    return m.dentro.map((type, i) => ({ id: `m${van.id}-${i}`, type, condition: van.condition, movil: van.id, fijo: true, sinGfx: !va('operador_graficos') }))
+    return equipoDentro(van).map((type, i) => ({ id: `m${van.id}-${i}`, type, condition: van.condition, movil: van.id, fijo: true, sinGfx: !va('operador_graficos') }))
       .filter((e) => { const it = CATALOG[e.type]; return it && (!DENTRO_ROL[it.cat] || va(DENTRO_ROL[it.cat])); });
   }
   function conDentro(s, equip, staff) {
@@ -352,11 +417,10 @@
     equip.forEach((e) => { if (movilDe(e.type)) f.push(...fijosDe(e, staff)); });
     return f.length ? equip.concat(f) : equip;
   }
-  /* Para la pantalla: qué trae adentro una móvil. staff (opcional): el personal que va, para saber si alguien lo maneja.
+  /* Para la pantalla: qué trae adentro una móvil ({ type, mejoras }). staff (opcional): el personal que va, para saber si alguien lo maneja.
      [{ type, rol (quién lo maneja o null), listo }] */
-  function dentroDe(type, staff) {
-    const m = movilDe(type);
-    return (m ? m.dentro : []).filter((k) => CATALOG[k]).map((k) => {
+  function dentroDe(van, staff) {
+    return equipoDentro(van).map((k) => {
       const it = CATALOG[k], rol = DENTRO_ROL[it.cat] || ROL_DE_CAT[it.cat] || (it.requiere || []).map(normRole).find((x) => ROLE_KEYS.includes(x)) || null;
       return { type: k, rol, listo: !rol || !staff || staff.some((p) => normRole(p.role) === rol) };
     });
@@ -365,7 +429,7 @@
     const van = s.equip.find((e) => e.id === vanId), e = s.equip.find((x) => x.id === equipId);
     if (!van || !movilDe(van.type) || !e || !sePuedeMontar(CATALOG[e.type])) return { ok: false, msg: tx('msg.no_existe') };
     if (e.movil === vanId) return { ok: true, msg: '' };
-    if (!espaciosMovil(s, van)) return { ok: false, msg: tx('msg.movil_llena', { movil: equipName(van) }) };
+    if (!espaciosMovil(s, van, e.type)) return { ok: false, msg: tx('msg.movil_llena', { movil: equipName(van) }) };
     e.movil = vanId;
     return { ok: true, msg: tx('msg.movil_subio', { item: equipName(e), movil: equipName(van) }) };
   }
@@ -578,7 +642,7 @@
   function sellPrice(e) {
     const it = itemOf(e);
     if (it.alquiler) return Math.round(it.price * BALANCE.rentalRefund);
-    return Math.round(it.price * BALANCE.sellFactor * e.condition / 100);
+    return Math.round(it.price * BALANCE.sellFactor * e.condition / 100) + valorMejoras(e);
   }
   const owned = (s) => s.equip.filter((e) => !itemOf(e).alquiler);
 
@@ -1214,7 +1278,7 @@
     if (it.minRep > s.rep) return { ok: false, msg: tx('msg.fama_para_comprar', { n: it.minRep }) };
     if (s.money < it.price) return { ok: false, msg: tx('msg.falta_dinero', { monto: money(it.price) }) };
     const van = movilId && sePuedeMontar(it) ? s.equip.find((e) => e.id === movilId && movilDe(e.type)) : null;
-    if (van && !espaciosMovil(s, van)) return { ok: false, msg: tx('msg.movil_llena', { movil: equipName(van) }) };
+    if (van && !espaciosMovil(s, van, type)) return { ok: false, msg: tx('msg.movil_llena', { movil: equipName(van) }) };
     if (!van && cuentaBodega(s) >= maxEquip(s)) return { ok: false, msg: tx('msg.bodega_llena') };
     s.money -= it.price;
     s.equip.push(Object.assign({ id: nextId(s), type, condition: 100 }, van ? { movil: van.id } : null));
@@ -2231,7 +2295,7 @@
     const it0 = CATALOG[type];
     if (!it0 || !s) return [];
     const mios = (s.equip || []).map((e) => CATALOG[e.type]).filter(Boolean);
-    (s.equip || []).forEach((e) => dentroDe(e.type).forEach((x) => mios.push(CATALOG[x.type])));
+    (s.equip || []).forEach((e) => dentroDe(e).forEach((x) => mios.push(CATALOG[x.type])));
     if (extra) mios.push(it0);
     const out = [];
     (it0.requiere || []).forEach((req) => {
@@ -2249,6 +2313,37 @@
       out.push({ req, tipo: 'equipo', key, precio: key ? CATALOG[key].price : 0, minRep: key ? CATALOG[key].minRep : 0,
         bloqueado: key ? CATALOG[key].minRep > s.rep : true, cat: key ? CATALOG[key].cat : (creditos[0] ? CATALOG[creditos[0]].cat : null), creditos });
     });
+    return out;
+  }
+  /* Lo que le falta a una unidad móvil para salir a trabajar, según las cámaras y equipos que lleva montados (dimi, 24-dic):
+     lentes, trípodes, fibra (una por cada 2 cámaras de sistema), lo que pide la propia móvil (generador) y lo que siempre se
+     usa (micrófonos, internet, energía y protección para la lluvia). Cuenta lo de adentro. Devuelve solo lo que falta:
+     [{ req (requisito) o cat (categoría), n (lleva), max (necesita), mios: [ids sueltos en la bodega que sirven, el mejor
+     primero], key (lo más barato de la tienda, o null), precio, fama (la que pide, si te falta) }] */
+  const CON_TRIPODE = ['consumo', 'camcorder', 'camcorder_sdi', 'estudio', 'cine', 'sistema', 'lenta'];
+  function faltaMovil(s, van) {
+    const m = van && movilDe(van.type);
+    if (!m || !m.extras) return [];
+    const lleva = equipoDentro(van).map((k) => CATALOG[k]).concat(extrasDe(s, van.id).map(itemOf));
+    const cams = lleva.filter((it) => lugarEnMovil(it) === 'cam');
+    const sueltos = s.equip.filter((e) => CATALOG[e.type] && sePuedeMontar(itemOf(e)) && !montadoEn(s, e))
+      .sort((a, b) => (itemOf(b).q * 100 + b.condition) - (itemOf(a).q * 100 + a.condition));
+    const out = [];
+    const mira = (id, da, max, extra) => {
+      const n = lleva.filter(da).length + (extra || 0);
+      if (n >= max) return;
+      const key = masBarato(s, { da })[0] || null;
+      out.push(Object.assign({}, id, { n, max, mios: sueltos.filter((e) => da(itemOf(e))).map((e) => e.id), key, precio: key ? CATALOG[key].price : 0,
+        fama: key && CATALOG[key].minRep > s.rep ? CATALOG[key].minRep : 0 }));
+    };
+    mira({ cat: 'cam' }, (it) => lugarEnMovil(it) === 'cam', 1);
+    const box = Math.min(...['lente_box', 'adaptador_lente_box', 'soporte_pesado'].map((x) => lleva.filter((it) => it.subtipo === x).length), cams.filter(CAM_SIS).length);
+    ['lente_b4', 'lente_cine', 'lente_mft', 'cable_fibra_smpte', 'adaptador_lente_box', 'soporte_pesado', 'generador'].forEach((req) => {
+      const d = DEPS[req], piden = lleva.concat(CATALOG[van.type]).filter((it) => (it.requiere || []).includes(req) && !(d.salta && d.salta(it))).length;
+      if (piden) mira({ req }, d.da, d.modo === 'uno' ? 1 : Math.ceil(piden / (d.por || 1)), req === 'lente_b4' ? box : 0);
+    });
+    mira({ cat: 'support' }, (it) => lugarEnMovil(it) === 'tripode', cams.filter((it) => CON_TRIPODE.includes(CLASE[it.subtipo])).length);
+    ['mics', 'internet', 'power', 'rain'].forEach((cat) => { if (cat !== 'power' || !out.some((x) => x.req === 'generador')) mira({ cat }, (it) => it.cat === cat, 1); });
     return out;
   }
   /* Combo con créditos (js/datos.js COMBO_CREDITOS): las piezas de la tienda y los roles que puede necesitar un equipo
@@ -4527,7 +4622,7 @@
     registrarExtension, extensiones, franjasDia, esIntento, extActivas, extSuma, maxStaff, maxEquip, cuentaBodega, esDeDiamantes, rnd, log, aviso, registrarTipoEvento,
     registrarImprevisto, incAyuda, itemOf,
     // Unidades móviles por dentro
-    movilDe, dentroDe, conDentro, montadoEn, extrasDe, espaciosMovil, sePuedeMontar, montar, desmontar,
+    movilDe, dentroDe, conDentro, montadoEn, extrasDe, puestosMovil, espaciosMovil, mejorasDentro, mejorarDentro, valorMejoras, faltaMovil, sePuedeMontar, montar, desmontar,
     // Movilización y flota
     planTransporte, vaMontado, distanciaKm, bultosDe, flota, flotaDe, esVehiculoFlota, tarifaApp, desgasteVehiculo, vehiclesDaily, publicidadFlota, topeTransporte,
   };
