@@ -120,6 +120,8 @@
   Api.mercado = (item, orden) => req('GET', '/api/mercado?' + new URLSearchParams({ item: item || '', orden: orden || 'precio' }).toString());
   Api.publicar = (inventario_id, precio) => req('POST', '/api/mercado/publicar', { inventario_id, precio });
   Api.retirar = (publicacion_id) => req('POST', '/api/mercado/retirar', { publicacion_id });
+  Api.publicarCambio = (inventario_id, busca) => req('POST', '/api/mercado/publicar', { inventario_id, busca });
+  Api.cambiarMercado = (publicacion_id, inventario_id) => req('POST', '/api/mercado/cambiar', { publicacion_id, inventario_id });
   Api.comprarMercado = (publicacion_id) => req('POST', '/api/mercado/comprar', { publicacion_id });
 
   // Comunidad: perfil, asociaciones y chat (server/SOCIAL.md)

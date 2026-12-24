@@ -130,6 +130,7 @@ try {
         '/mercado' => $soloGet() && api_mercado(),
         '/mercado/publicar' => $soloPost() && api_mercado_publicar(),
         '/mercado/retirar' => $soloPost() && api_mercado_retirar(),
+        '/mercado/cambiar' => $soloPost() && api_mercado_cambiar(),
         '/mercado/comprar' => $soloPost() && api_mercado_comprar(),
         // Servidores, perfil, asociaciones y chat (server/SOCIAL.md)
         '/perfil' => $soloPost() && Http::json(200, Social::guardarPerfil(requiere_sesion(), Http::entrada(10000))),
@@ -496,7 +497,8 @@ function api_mercado_publicar(): never
     $j = requiere_sesion();
     $in = Http::entrada(10000);
     if (Limite::contar('mercado:' . $j, 60)) Http::error(429, 'Demasiadas operaciones en el mercado. Espera unos minutos.');
-    $pub = Mercado::publicar($j, entero_de($in, 'inventario_id'), $in['precio'] ?? null);
+    $pub = array_key_exists('busca', $in) ? Mercado::publicarCambio($j, entero_de($in, 'inventario_id'), $in['busca'])   // cambio por otro equipo
+                                          : Mercado::publicar($j, entero_de($in, 'inventario_id'), $in['precio'] ?? null);
     Http::json(200, ['ok' => true, 'publicacion' => $pub, 'inventario' => Inventario::deJugador($j)]);
 }
 
@@ -505,6 +507,15 @@ function api_mercado_retirar(): never
     $j = requiere_sesion();
     $in = Http::entrada(10000);
     $item = Mercado::retirar($j, entero_de($in, 'publicacion_id'));
+    Http::json(200, ['ok' => true, 'item' => $item, 'inventario' => Inventario::deJugador($j)]);
+}
+
+function api_mercado_cambiar(): never
+{
+    $j = requiere_sesion();
+    $in = Http::entrada(10000);
+    if (Limite::contar('mercado:' . $j, 60)) Http::error(429, 'Demasiadas operaciones en el mercado. Espera unos minutos.');
+    $item = Mercado::cambiar($j, entero_de($in, 'publicacion_id'), entero_de($in, 'inventario_id'));
     Http::json(200, ['ok' => true, 'item' => $item, 'inventario' => Inventario::deJugador($j)]);
 }
 

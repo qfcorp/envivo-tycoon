@@ -181,6 +181,7 @@ final class Compras
         }
         if ($p['tipo'] === 'vip') Monedero::sumarVip($j, (int) $p['dias']);
         if ($p['tipo'] === 'tarjeta') Monedero::sumarTarjeta($j, (int) $p['dias']);
+        if ($p['tipo'] === 'pase_cambio') PaseCambio::entregar($j, $id);
         if ($p['tipo'] === 'transferencia' && $c['transferencia_id'] !== null) Transferencias::pagada((int) $c['transferencia_id'], $id);
         $cred = $c['creditos'] !== null ? (int) $c['creditos'] : (int) $p['creditos'];   // las compras viejas no guardaban los créditos
         if ($cred > 0) Monedero::mover($j, $cred, 'compra', $origen . ':' . $c['producto']);
@@ -227,6 +228,7 @@ final class Compras
                 }
                 $res[$p['tipo']] = true;
             }
+            if ($p && $p['tipo'] === 'pase_cambio') $res['pase_cambio'] = PaseCambio::revertir($id);
             Db::q("UPDATE compras SET estado = 'revertido', revertida_en = ?, revertida_tipo = ?, revertida_motivo = ?, revertida_por = ? WHERE id = ?",
                 [time(), $tipo, mb_substr($motivo, 0, 300), mb_substr($quien, 0, 80), $id]);
             // Los módulos quitan lo que dio la compra (pase, pase de copa, packs de obra, nivel VIP, cofres de regalo)

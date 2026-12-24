@@ -1942,6 +1942,40 @@
       : `<span class="muted">· ${T('danos.reparar', { m: M(rc) })}</span>`}</div>`;
   }
 
+  /* ---------- Vender equipos normales (Bodega → Mis equipos): se eligen varios y se venden juntos ----------
+     Los especiales (créditos, VIP) no salen: se cambian o se venden a otros jugadores en el Mercado. */
+  const paseCambio = () => ((Api.estado && Api.estado.mercado) || {}).pase || null;   // null: el pase de cambio no está a la venta
+  const vendibles = () => S.equip.filter((e) => !(G.CATALOG[e.type] || {}).alquiler && G.sellPrice(e) > 0 && !(S.currentEvent && S.currentEvent.equipIds.includes(e.id)));
+  function venderBtn() {
+    const n = vendibles().length;
+    return n && !S.gameOver ? `<button class="btn sm" id="venderEq" data-act="vender-eq">${I('money', 'sm')}${T('venta.boton')}</button>` : '';
+  }
+  function abrirVender() {
+    const grupos = porCategoria(vendibles());
+    openModal(`<div class="row between"><h2>${T('venta.boton')}</h2><button class="btn sm" data-act="close" aria-label="${esc(T('comun.cerrar'))}">${I('close', 'sm')}</button></div>
+      <p class="small muted">${T('venta.explica', { p: Math.round(G.BALANCE.sellFactor * 100) })}</p>
+      <div id="venderLista">${grupos.map((g) => grupoTit(`data-cat="${esc(g.k)}"`, g.ic, g.nombre, N(g.equipos.length)) + g.equipos.map((e) => `<label class="card vd-it">
+        <input type="checkbox" data-id="${e.id}">${itemArt(e.type, 44, 'mini')}<span class="grow"><b>${esc(nmE(e))}</b><span class="small muted">${T('bodega.estado')}: ${e.condition}%</span></span><b class="num">${M(G.sellPrice(e))}</b></label>`).join('')).join('')}</div>
+      <div class="vd-pie"><button class="btn main" data-act="vender-sel" disabled>${T('venta.elige')}</button></div>`);
+    $('venderLista').onchange = () => {
+      const xs = venderElegidos(), b = $('modal').querySelector('[data-act="vender-sel"]');
+      b.disabled = !xs.length;
+      b.textContent = xs.length ? T('venta.vender_n', { n: xs.length, m: M(xs.reduce((a, e) => a + G.sellPrice(e), 0)) }) : T('venta.elige');
+    };
+  }
+  const venderElegidos = () => { const ids = [...$('modal').querySelectorAll('#venderLista input:checked')].map((x) => Number(x.dataset.id)); return vendibles().filter((e) => ids.includes(e.id)); };
+  function venderVarios() {
+    const xs = venderElegidos();
+    if (!xs.length) return;
+    ask(T('venta.confirma', { n: xs.length, m: M(xs.reduce((a, e) => a + G.sellPrice(e), 0)) }), T('bodega.vender_si'), () => {
+      let n = 0, total = 0;
+      xs.forEach((e) => { const p = G.sellPrice(e); if (G.sell(S, e.id).ok) { n++; total += p; } });
+      snd.play(n ? 'buy' : 'error');
+      if (n) toast(T('venta.hecho', { n, m: M(total) }));
+      save(); render();
+    });
+  }
+
   // Tarjeta de un equipo tuyo (Bodega → Mis equipos)
   // En la Bodega: lo que no tienes y ese equipo necesita para usarse
   const faltaCorta = (type) => { const fs = resolverFaltas(deps(type, 0), type); return fs.length ? `<div class="small neg eq-falta">${T('prep.falta_motivo', { que: fs.map((x) => esc(x.tipo === 'equipo' && x.key ? piezaNombre(x.key) : x.nombre)).join(', ') })}</div>` : ''; };
@@ -1972,7 +2006,8 @@
       <div class="cond"><span>${T('bodega.estado')}</span><b class="num ${e.condition < 40 ? 'neg' : ''}">${e.condition}%</b></div>${condBar(e.condition)}
       <div class="row2">
         <button class="btn sm ${rgo ? 'dn-rep' : ''}" data-act="repair" data-id="${e.id}" ${rc <= 0 ? 'disabled' : ''}>${I('wrench', 'sm')}${rc > 0 ? M(rc) : T('bodega.nuevo')}</button>
-        ${it.premium || delSrv || e.regalo ? `<button class="btn sm" disabled>${delSrv ? T('bodega.ex_mercado') : T('bodega.no_se_vende')}</button>` : `<button class="btn sm" data-act="sell" data-id="${e.id}">${T('bodega.vender', { m: M(G.sellPrice(e)) })}</button>`}</div></div>`;
+        ${e.srvId !== undefined && Api.estado && Api.estado.logueado && window.Mercado ? `<button class="btn sm" data-act="vista-tienda" data-k="mercado" data-srv="${e.srvId}">${I('refresh', 'sm')}${T(paseCambio() ? 'bodega.cambiar' : 'bodega.al_mercado')}</button>`
+          : it.premium || delSrv || e.regalo ? `<button class="btn sm" disabled>${delSrv ? T('bodega.ex_mercado') : T('bodega.no_se_vende')}</button>` : `<button class="btn sm" data-act="sell" data-id="${e.id}">${T('bodega.vender', { m: M(G.sellPrice(e)) })}</button>`}</div></div>`;
   }
   // Tienda de equipos: lo que se ve con la categoría, la búsqueda y el orden elegidos
   function shopHtml(cats, llena, maxEq) {
@@ -2051,7 +2086,7 @@
         : (urge.length ? grupoTit('data-cat="reparar"', 'wrench', T('nav2.f_reparar'), N(urge.length)) + urge.map(miEquipoCard).join('') : '')
           + porCategoria(vista.filter((e) => !urge.includes(e))).map((g) => (f === 'todo' ? grupoTit(`data-cat="${esc(g.k)}"`, g.ic, g.nombre, N(g.equipos.length)) : '') + g.equipos.map(miEquipoCard).join('')).join('');
       cuerpo = `<div class="sectitle" id="tusEquipos">${T('bodega.tus_equipos', { n: S.equip.length })}</div>
-        ${capacidad}${repararTodoBodega()}
+        ${capacidad}${venderBtn()}${repararTodoBodega()}
         ${S.equip.length > 3 && fs.length > 2 ? chipsFiltro('eqFiltro', fs, f) : ''}
         ${mine ? `<div class="ggrid">${mine}</div>` : S.equip.length ? emptyState('box', T('nav2.f_vacio_t'), T('nav2.f_vacio')) : emptyState('box', T('bodega.vacia_t'), T('bodega.vacia'))}
         <p class="small muted">${T('bodega.desgaste')}</p>`;
@@ -2098,7 +2133,7 @@
   };
   const MATS_OBRA = ['cables', 'placas', 'paneles', 'credenciales', 'planos', 'chips'];
   // Productos con pantalla propia que Google Play también vende (sus precios se piden aunque no salgan en /api/estado)
-  const PLAY_EXTRA = ['pase_premium', 'pase_premium_plus', 'pack_obra_s', 'pack_obra_m', 'pack_obra_l', 'pase_copa', 'oferta_novato', 'pase_semanal'];
+  const PLAY_EXTRA = ['pase_premium', 'pase_premium_plus', 'pack_obra_s', 'pack_obra_m', 'pack_obra_l', 'pase_copa', 'oferta_novato', 'pase_semanal', 'pase_cambio'];
   const playPedidos = new Set();
   const ICO_PASE = svgIco('<path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4z"/><path d="M14.5 6.5v11" stroke-dasharray="1.6 2.2"/><path d="M8.5 10.2l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/>');
   const ICO_OBRA = svgIco('<path d="M3.5 17a8.5 8.5 0 0 1 17 0"/><path d="M2.5 17h19v2.5h-19z"/><path d="M10 8.7V5.5h4v3.2"/><path d="M8 12v5M16 12v5"/>');
@@ -2493,7 +2528,7 @@
   }
 
   function ctxMercado() {
-    return { Api, G, Pm, A, T, TL, I18N: I18, estado: () => S, toast, ask, openModal, closeModal, snd,
+    return { Api, G, Pm, A, T, TL, I18N: I18, estado: () => S, toast, ask, openModal, closeModal, snd, precioReal, botonCompra,
       sincronizar: () => { aplicarEntregas(); save(); } };
   }
   function ctxChat() {
@@ -2631,6 +2666,7 @@
   }
   // Después de una compra: el pase (premium), el nivel VIP y el Pase de Copa se ven al momento (INTEGRAR_PASE.md §7)
   function trasCompra() {
+    try { if (window.Mercado) { window.Mercado.invalidar(); if (tab === 'tienda' && vistaTienda === 'mercado') render(); } } catch (e) { /* sin mercado */ }   // pase de cambio
     try { if (window.Pase && window.Pase.recargar) window.Pase.recargar(ctxInicio()); } catch (e) { /* sin pase */ }
     try { if (window.Vip && window.Vip.invalidar) { window.Vip.invalidar(); if (window.Vip.recargar) Promise.resolve(window.Vip.recargar()).then(() => { if (tab === 'tienda') render(); }).catch(() => {}); } } catch (e) { /* sin VIP */ }
     try { if (window.Estrellas && window.Estrellas.invalidar) window.Estrellas.invalidar(); } catch (e) { /* sin estrellas */ }
@@ -4440,7 +4476,7 @@
       case 'mute': snd.toggle(); render(); break;
       case 'music': mus.toggle(); mus.init(); render(); break;
       case 'soporte': if (window.Soporte) Promise.resolve(window.Soporte.abrir(ctxSoporte())).catch(() => toast(T('err.no_completo'))); break;
-      case 'vista-tienda': vistaTienda = el.dataset.k; if (vistaTienda === 'mercado') setSub('tienda', 'mercado'); else if (sub.tienda === 'mercado') setSub('tienda', 'ofertas'); if (window.Mercado) window.Mercado.invalidar(); snd.play('tap'); render(); window.scrollTo(0, 0); break;
+      case 'vista-tienda': vistaTienda = el.dataset.k; if (vistaTienda === 'mercado') setSub('tienda', 'mercado'); else if (sub.tienda === 'mercado') setSub('tienda', 'ofertas'); if (window.Mercado) { window.Mercado.invalidar(); if (el.dataset.srv) { tab = 'tienda'; window.Mercado.ofrecer(Number(el.dataset.srv)); } } snd.play('tap'); render(); window.scrollTo(0, 0); break;
       // Navegación v2: sub-pestañas, filtros y pasos de la preparación
       case 'sub': {
         const t = el.dataset.t, k = el.dataset.k;
@@ -4626,6 +4662,8 @@
         snd.play('tap'); irA('bodega', 'equipos');
         break;
       }
+      case 'vender-eq': snd.play('tap'); abrirVender(); break;
+      case 'vender-sel': venderVarios(); break;
       case 'sell': { const it = S.equip.find((x) => x.id === id); if (it) ask(T('bodega.vender_q', { item: esc(itemName(it.type)), m: M(G.sellPrice(it)) }), T('bodega.vender_si'), () => act(G.sell(S, id), 'buy')); break; }
       case 'prep': { snd.play('tap'); const pc = S.contracts.find((x) => x.id === id); if (pc) mus.go(esFuneral(pc.type) ? 'funeral' : 'preparacion'); openPrep(id); break; }
       case 'auto': { const pn = el.closest('.prep-paso'); elegirMejor(pn ? pn.dataset.paso : null); snd.play('tap'); marcarSeleccion(); renderPrep(true); break; }

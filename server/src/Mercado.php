@@ -9,6 +9,9 @@ namespace EnVivo;
  * - Precio entero de 10 a 100.000 créditos; máximo 10 publicaciones activas por jugador; vencen a los 7 días y el
  *   equipo vuelve solo al dueño (al leer el mercado o el estado, y con la tarea diaria bin/tareas.php).
  * - Comprar va en UNA transacción (BEGIN IMMEDIATE): si dos compran a la vez, solo uno gana.
+ * - Pase de cambio (PaseCambio, $4): si está a la venta, quien RECIBE un equipo (comprando con créditos o cambiando) gasta un pase.
+ * - Cambio: el dueño publica un equipo y dice cuáles acepta ("busca", 1 a 5 tipos de valor parecido); quien tenga uno lo cambia al
+ *   instante, sin créditos ni comisión. Solo mientras el pase esté a la venta.
  * - El vendedor recibe floor(precio * 0,95); la comisión desaparece (queda anotada en la publicación).
  */
 final class Mercado
@@ -18,8 +21,10 @@ final class Mercado
     public const MAX_ACTIVAS = 10;
     public const DIAS = 7;
     public const POR_PAGINA = 100;
+    public const MAX_BUSCA = 5;          // tipos de equipo que puede aceptar un cambio
+    public const CAMBIO_VECES = 3;       // en un cambio, un equipo vale como mucho 3 veces lo que el otro (como el precio máximo)
 
-    /** [puede, motivo] */
+    /** [puede publicar (y comprar, si el pase de cambio no está a la venta), motivo] */
     public static function acceso(?int $jugador): array
     {
         if ($jugador === null) return [false, 'Entra a tu cuenta para usar el mercado.'];
@@ -35,6 +40,7 @@ final class Mercado
         [$puede, $motivo] = self::acceso($jugador);
         $o = ['puede' => $puede, 'motivo' => $motivo, 'comision' => Catalogo::MERCADO_COMISION];
         $b = $jugador !== null ? self::bloqueoVenta($jugador) : null;
+        if (PaseCambio::activo()) $o['pase'] = PaseCambio::resumen($jugador);   // con el pase a la venta, recibir un equipo lo exige
         if ($b !== null) $o['vender_desde'] = Db::iso($b);   // cuenta recién transferida: no puede vender hasta esa fecha
         return $o;
     }
@@ -93,6 +99,14 @@ final class Mercado
         Fallo::si(!$puede, $motivo, 403, ['codigo' => 'sin_acceso']);
     }
 
+    /** Quien recibe un equipo: con el pase a la venta, cuenta activa y un pase sin usar; si no, el acceso de siempre. */
+    private static function exigirRecibir(int $jugador): void
+    {
+        if (!PaseCambio::activo()) { self::exigirAcceso($jugador); return; }
+        Cuentas::exigirActiva($jugador);
+        PaseCambio::exigir($jugador);
+    }
+
     /** Las publicaciones vencidas vuelven a la bodega de su dueño. Devuelve cuántas vencieron. */
     public static function vencer(): int
     {
@@ -119,8 +133,12 @@ final class Mercado
     {
         return ['id' => (int) $f['id'], 'item' => $f['item'], 'nombre' => Catalogo::nombreEquipo((string) $f['item']), 'serie' => (int) $f['serie'],
                 'precio' => (int) $f['precio'], 'vendedor' => self::nombreCorto($f['vendedor_nombre'] ?? null), 'publicado' => Db::iso((int) $f['publicado']),
-                'vence' => Db::iso((int) $f['vence']), 'mia' => $jugador !== null && (int) $f['vendedor_id'] === $jugador, 'inventario_id' => (int) $f['inventario_id'], 'estado' => $f['estado']];
+                'vence' => Db::iso((int) $f['vence']), 'mia' => $jugador !== null && (int) $f['vendedor_id'] === $jugador, 'inventario_id' => (int) $f['inventario_id'], 'estado' => $f['estado']]
+             + ($f['busca'] !== null ? ['busca' => self::tiposBusca($f['busca'])] : []);   // cambio: 'precio' es solo el valor de referencia
     }
+
+    /** ",grua,dron4k," -> ['grua', 'dron4k'] */
+    private static function tiposBusca(?string $busca): array { return array_values(array_filter(explode(',', (string) $busca), fn($x) => $x !== '')); }
 
     private const SELECT = 'SELECT p.*, j.nombre AS vendedor_nombre FROM mercado_publicaciones p LEFT JOIN jugadores j ON j.id = p.vendedor_id';
 
@@ -132,13 +150,13 @@ final class Mercado
         Fallo::si($item !== '' && !Catalogo::esEquipo($item), 'Ese equipo no existe.', 400);
         $orden = $orden === 'reciente' ? 'p.id DESC' : 'p.precio ASC, p.id ASC';
         $pagina = max(1, min($pagina, 1000));
-        $donde = "p.estado = 'activa'" . ($item !== '' ? ' AND p.item = ?' : '');
+        $donde = "p.estado = 'activa'" . (PaseCambio::activo() ? '' : ' AND p.busca IS NULL') . ($item !== '' ? ' AND p.item = ?' : '');
         $par = $item !== '' ? [$item] : [];
         $filas = Db::todas(self::SELECT . " WHERE $donde ORDER BY $orden LIMIT " . (self::POR_PAGINA + 1) . ' OFFSET ' . (($pagina - 1) * self::POR_PAGINA), $par);
         $hayMas = count($filas) > self::POR_PAGINA;
         $filas = array_slice($filas, 0, self::POR_PAGINA);
         $mias = Db::todas(self::SELECT . " WHERE p.estado IN ('activa', 'congelada') AND p.vendedor_id = ? ORDER BY p.id DESC", [$jugador]);
-        $ventas = Db::todas("SELECT p.*, r.estado AS ret_estado, r.libera FROM mercado_publicaciones p LEFT JOIN mercado_retenciones r ON r.publicacion_id = p.id WHERE p.estado = 'vendida' AND p.vendedor_id = ? ORDER BY p.cerrado DESC LIMIT 10", [$jugador]);
+        $ventas = Db::todas("SELECT p.*, r.estado AS ret_estado, r.libera FROM mercado_publicaciones p LEFT JOIN mercado_retenciones r ON r.publicacion_id = p.id WHERE p.estado = 'vendida' AND p.busca IS NULL AND p.vendedor_id = ? ORDER BY p.cerrado DESC LIMIT 10", [$jugador]);
         [$ret, $prox] = self::retenido($jugador);
         return self::resumen($jugador) + [
             'ok' => true,
@@ -149,11 +167,12 @@ final class Mercado
                 'retencion' => $f['ret_estado'] ?? 'liberado', 'disponible' => $f['libera'] !== null ? Db::iso((int) $f['libera']) : null], $ventas),
             'creditos_retenidos' => $ret,
             'retenidos_liberan' => $prox === null ? null : Db::iso($prox),
+            'aceptables' => PaseCambio::activo() ? self::aceptables() : [],
             'precios' => self::precios(),
             'pagina' => $pagina,
             'hay_mas' => $hayMas,
             'limites' => ['precio_min' => self::PRECIO_MIN, 'precio_max' => self::PRECIO_MAX, 'precio_max_item' => array_map(fn($i) => self::precioMax($i), array_combine(array_keys(Catalogo::EQUIPOS), array_keys(Catalogo::EQUIPOS))),
-                          'max_activas' => self::MAX_ACTIVAS, 'dias' => self::DIAS, 'dias_retencion' => Catalogo::MERCADO_DIAS_RETENCION],
+                          'max_activas' => self::MAX_ACTIVAS, 'max_busca' => self::MAX_BUSCA, 'dias' => self::DIAS, 'dias_retencion' => Catalogo::MERCADO_DIAS_RETENCION],
         ];
     }
 
@@ -162,9 +181,9 @@ final class Mercado
     {
         $o = [];
         foreach (array_keys(Catalogo::EQUIPOS) as $it) $o[$it] = ['ultimo' => null, 'minimo_publicado' => null, 'vendidos_7d' => 0];
-        foreach (Db::todas("SELECT item, MIN(precio) AS m FROM mercado_publicaciones WHERE estado = 'activa' GROUP BY item") as $f) if (isset($o[$f['item']])) $o[$f['item']]['minimo_publicado'] = (int) $f['m'];
-        foreach (Db::todas("SELECT item, COUNT(*) AS n FROM mercado_publicaciones WHERE estado = 'vendida' AND cerrado >= ? GROUP BY item", [time() - 7 * 86400]) as $f) if (isset($o[$f['item']])) $o[$f['item']]['vendidos_7d'] = (int) $f['n'];
-        foreach (Db::todas("SELECT p.item, p.precio FROM mercado_publicaciones p WHERE p.estado = 'vendida' AND p.id = (SELECT x.id FROM mercado_publicaciones x WHERE x.item = p.item AND x.estado = 'vendida' ORDER BY x.cerrado DESC, x.id DESC LIMIT 1)") as $f) if (isset($o[$f['item']])) $o[$f['item']]['ultimo'] = (int) $f['precio'];
+        foreach (Db::todas("SELECT item, MIN(precio) AS m FROM mercado_publicaciones WHERE estado = 'activa' AND busca IS NULL GROUP BY item") as $f) if (isset($o[$f['item']])) $o[$f['item']]['minimo_publicado'] = (int) $f['m'];
+        foreach (Db::todas("SELECT item, COUNT(*) AS n FROM mercado_publicaciones WHERE estado = 'vendida' AND busca IS NULL AND cerrado >= ? GROUP BY item", [time() - 7 * 86400]) as $f) if (isset($o[$f['item']])) $o[$f['item']]['vendidos_7d'] = (int) $f['n'];
+        foreach (Db::todas("SELECT p.item, p.precio FROM mercado_publicaciones p WHERE p.estado = 'vendida' AND p.busca IS NULL AND p.id = (SELECT x.id FROM mercado_publicaciones x WHERE x.item = p.item AND x.estado = 'vendida' AND x.busca IS NULL ORDER BY x.cerrado DESC, x.id DESC LIMIT 1)") as $f) if (isset($o[$f['item']])) $o[$f['item']]['ultimo'] = (int) $f['precio'];
         return $o;
     }
 
@@ -207,16 +226,26 @@ final class Mercado
         });
     }
 
-    /** POST /api/mercado/publicar */
+    /** Una cuenta recién transferida no puede entregar equipos (ni venderlos ni cambiarlos). */
+    private static function exigirSinBloqueo(int $jugador): void
+    {
+        $b = self::bloqueoVenta($jugador);
+        Fallo::si($b !== null, 'Esta cuenta se transfirió hace poco: podrás vender en el mercado desde el ' . date('d/m/Y H:i', (int) $b) . '.', 403, ['codigo' => 'bloqueo_transferencia', 'vender_desde' => Db::iso($b)]);
+    }
+
+    /** POST /api/mercado/publicar (venta por créditos) */
     public static function publicar(int $jugador, int $inventarioId, mixed $precio): array
     {
         self::exigirAcceso($jugador);
-        $b = self::bloqueoVenta($jugador);
-        Fallo::si($b !== null, 'Esta cuenta se transfirió hace poco: podrás vender en el mercado desde el ' . date('d/m/Y H:i', (int) $b) . '.', 403, ['codigo' => 'bloqueo_transferencia', 'vender_desde' => Db::iso($b)]);
+        self::exigirSinBloqueo($jugador);
         $itemPub = (string) (Db::valor('SELECT item FROM inventario WHERE id = ? AND jugador_id = ?', [$inventarioId, $jugador]) ?? '');
-        $precio = self::precio($precio, $itemPub);
+        return self::insertar($jugador, $inventarioId, self::precio($precio, $itemPub), null);
+    }
+
+    private static function insertar(int $jugador, int $inventarioId, int $precio, ?string $busca): array
+    {
         self::vencer();
-        return Db::tx(function () use ($jugador, $inventarioId, $precio): array {
+        return Db::tx(function () use ($jugador, $inventarioId, $precio, $busca): array {
             $inv = Db::fila('SELECT * FROM inventario WHERE id = ?', [$inventarioId]);
             Fallo::si(!$inv || (int) $inv['jugador_id'] !== $jugador, 'Ese equipo no está en tu bodega.', 404);
             Fallo::si($inv['estado'] !== 'bodega', 'Ese equipo ya está publicado en el mercado.', 409, ['codigo' => 'ya_publicado']);
@@ -224,9 +253,85 @@ final class Mercado
             Fallo::si($activas >= self::MAX_ACTIVAS, 'Ya tienes ' . self::MAX_ACTIVAS . ' equipos publicados. Retira uno o espera a que se venda.', 409, ['codigo' => 'maximo']);
             $t = time();
             Db::q("UPDATE inventario SET estado = 'publicado', actualizado = ? WHERE id = ?", [$t, $inventarioId]);
-            Db::q("INSERT INTO mercado_publicaciones (inventario_id, vendedor_id, item, serie, precio, estado, publicado, vence) VALUES (?, ?, ?, ?, ?, 'activa', ?, ?)",
-                [$inventarioId, $jugador, $inv['item'], $inv['serie'], $precio, $t, $t + self::DIAS * 86400]);
+            Db::q("INSERT INTO mercado_publicaciones (inventario_id, vendedor_id, item, serie, precio, busca, estado, publicado, vence) VALUES (?, ?, ?, ?, ?, ?, 'activa', ?, ?)",
+                [$inventarioId, $jugador, $inv['item'], $inv['serie'], $precio, $busca, $t, $t + self::DIAS * 86400]);
             return self::pubJson(Db::fila(self::SELECT . ' WHERE p.id = ?', [Db::ultimoId()]), $jugador);
+        });
+    }
+
+    // ------------------------------------------------------------------ cambios (equipo por equipo)
+    /** Tipos de equipo que se pueden pedir a cambio de cada uno: los que ya salieron y valen parecido (hasta CAMBIO_VECES veces). */
+    public static function aceptables(): array
+    {
+        $tipos = array_values(array_filter(array_keys(Catalogo::EQUIPOS), [Catalogo::class, 'equipoDisponible']));
+        $o = [];
+        foreach ($tipos as $a) $o[$a] = array_values(array_filter($tipos, fn($b) => self::parejos($a, $b)));
+        return $o;
+    }
+
+    private static function parejos(string $a, string $b): bool
+    {
+        $x = Catalogo::valorEquipo($a); $y = Catalogo::valorEquipo($b);
+        return $x > 0 && $y > 0 && max($x, $y) <= self::CAMBIO_VECES * min($x, $y);
+    }
+
+    /** POST /api/mercado/publicar con "busca": ofrece el equipo a cambio de uno de esos tipos. */
+    public static function publicarCambio(int $jugador, int $inventarioId, mixed $busca): array
+    {
+        self::exigirCambios();
+        self::exigirAcceso($jugador);
+        self::exigirSinBloqueo($jugador);
+        $item = (string) (Db::valor('SELECT item FROM inventario WHERE id = ? AND jugador_id = ?', [$inventarioId, $jugador]) ?? '');
+        Fallo::si($item === '', 'Ese equipo no está en tu bodega.', 404);
+        $tipos = is_array($busca) ? array_values(array_unique(array_filter($busca, 'is_string'))) : [];
+        Fallo::si(!$tipos || count($tipos) > self::MAX_BUSCA, 'Elige de 1 a ' . self::MAX_BUSCA . ' equipos que aceptarías a cambio.', 400, ['codigo' => 'busca_invalida']);
+        foreach ($tipos as $t) Fallo::si(!Catalogo::equipoDisponible($t) || !self::parejos($item, $t), 'Uno de los equipos que elegiste no se puede pedir a cambio de este.', 400, ['codigo' => 'busca_invalida']);
+        return self::insertar($jugador, $inventarioId, max(self::PRECIO_MIN, Catalogo::valorEquipo($item)), ',' . implode(',', $tipos) . ',');
+    }
+
+    /** Sin el pase a la venta no hay cambios. */
+    private static function exigirCambios(): void
+    {
+        Fallo::si(!PaseCambio::activo(), 'Los cambios de equipo todavía no están disponibles.', 409, ['codigo' => 'cambio_no_disponible']);
+    }
+
+    /** Publicación que se quiere llevar $jugador: tiene que estar activa y ser de otro. */
+    private static function exigirDisponible(?array $p, int $jugador): void
+    {
+        Fallo::si(!$p, 'Esa publicación no existe.', 404);
+        Fallo::si($p['estado'] === 'vendida', 'Llegaste tarde: ese equipo ya se vendió.', 409, ['codigo' => 'vendida']);
+        Fallo::si($p['estado'] === 'vencida' || ($p['estado'] === 'activa' && (int) $p['vence'] <= time()), 'Esa publicación ya venció.', 410, ['codigo' => 'vencida']);
+        Fallo::si($p['estado'] === 'congelada', 'Esa publicación está en revisión: no se puede comprar ahora.', 409, ['codigo' => 'congelada']);
+        Fallo::si($p['estado'] !== 'activa', 'El vendedor retiró ese equipo del mercado.', 409, ['codigo' => 'retirada']);
+        Fallo::si((int) $p['vendedor_id'] === $jugador, 'Ese equipo es tuyo: no lo puedes comprar.', 400, ['codigo' => 'propia']);
+    }
+
+    /**
+     * POST /api/mercado/cambiar: entrega $inventarioId (de un tipo que el dueño acepta) y recibe el equipo publicado.
+     * Todo en UNA transacción: los dos equipos cambian de dueño y se gasta un pase de quien acepta, o no pasa nada.
+     */
+    public static function cambiar(int $jugador, int $pubId, int $inventarioId): array
+    {
+        self::exigirCambios();
+        self::exigirRecibir($jugador);
+        self::exigirSinBloqueo($jugador);
+        self::vencer();
+        return Db::tx(function () use ($jugador, $pubId, $inventarioId): array {
+            $p = Db::fila('SELECT * FROM mercado_publicaciones WHERE id = ?', [$pubId]);
+            self::exigirDisponible($p, $jugador);
+            Fallo::si($p['busca'] === null || $p['vendedor_id'] === null, 'Ese equipo se vende por créditos: no acepta cambios.', 409, ['codigo' => 'equipo_no_aceptado']);
+            $mio = Db::fila('SELECT * FROM inventario WHERE id = ?', [$inventarioId]);
+            Fallo::si(!$mio || (int) $mio['jugador_id'] !== $jugador || $mio['estado'] !== 'bodega', 'Ese equipo no está en tu bodega.', 404);
+            Fallo::si(!in_array($mio['item'], self::tiposBusca($p['busca']), true), 'El dueño no acepta ese equipo a cambio.', 409, ['codigo' => 'equipo_no_aceptado']);
+            PaseCambio::usar($jugador, $pubId);
+            $t = time();
+            $n = Db::q("UPDATE mercado_publicaciones SET estado = 'vendida', cerrado = ?, comprador_id = ?, pago_vendedor = 0, comision = 0, cambio_inventario_id = ? WHERE id = ? AND estado = 'activa'",
+                [$t, $jugador, $inventarioId, $pubId])->rowCount();
+            if ($n !== 1) throw new \RuntimeException('La publicación cambió durante el cambio.');
+            foreach ([[$jugador, $p['inventario_id']], [$p['vendedor_id'], $inventarioId]] as [$dueno, $inv])
+                Db::q("UPDATE inventario SET jugador_id = ?, estado = 'bodega', origen = 'mercado', entrega_id = NULL, actualizado = ? WHERE id = ?", [$dueno, $t, $inv]);
+            self::revisarMismaIp($jugador, (int) $p['vendedor_id'], $pubId);
+            return Inventario::json(Db::fila('SELECT * FROM inventario WHERE id = ?', [$p['inventario_id']]));
         });
     }
 
@@ -251,7 +356,7 @@ final class Mercado
     public static function seguirRastro(int $jugador, int $desde, int $creditos, string $origen): array
     {
         $rec = 0; $lib = 0; $falta = $creditos;
-        foreach (Db::todas("SELECT * FROM mercado_publicaciones WHERE comprador_id = ? AND estado = 'vendida' AND cerrado >= ? ORDER BY cerrado, id", [$jugador, $desde]) as $p) {
+        foreach (Db::todas("SELECT * FROM mercado_publicaciones WHERE comprador_id = ? AND estado = 'vendida' AND busca IS NULL AND cerrado >= ? ORDER BY cerrado, id", [$jugador, $desde]) as $p) {
             if ($falta <= 0) break;
             $falta -= (int) $p['precio'];
             $r = Db::fila('SELECT * FROM mercado_retenciones WHERE publicacion_id = ?', [$p['id']]);
@@ -297,19 +402,16 @@ final class Mercado
     /** POST /api/mercado/comprar. Devuelve [saldo del comprador, fila de inventario]. */
     public static function comprar(int $jugador, int $pubId): array
     {
-        self::exigirAcceso($jugador);
+        self::exigirRecibir($jugador);
         self::vencer();
         return Db::tx(function () use ($jugador, $pubId): array {
             $p = Db::fila('SELECT * FROM mercado_publicaciones WHERE id = ?', [$pubId]);
-            Fallo::si(!$p, 'Esa publicación no existe.', 404);
-            Fallo::si($p['estado'] === 'vendida', 'Llegaste tarde: ese equipo ya se vendió.', 409, ['codigo' => 'vendida']);
-            Fallo::si($p['estado'] === 'vencida' || ($p['estado'] === 'activa' && (int) $p['vence'] <= time()), 'Esa publicación ya venció.', 410, ['codigo' => 'vencida']);
-            Fallo::si($p['estado'] === 'congelada', 'Esa publicación está en revisión: no se puede comprar ahora.', 409, ['codigo' => 'congelada']);
-            Fallo::si($p['estado'] !== 'activa', 'El vendedor retiró ese equipo del mercado.', 409, ['codigo' => 'retirada']);
-            Fallo::si((int) $p['vendedor_id'] === $jugador, 'Ese equipo es tuyo: no lo puedes comprar.', 400, ['codigo' => 'propia']);
+            self::exigirDisponible($p, $jugador);
+            Fallo::si($p['busca'] !== null, 'Ese equipo no se vende por créditos: su dueño lo cambia por otro equipo.', 409, ['codigo' => 'equipo_no_aceptado']);
             $precio = (int) $p['precio'];
             $saldo = Monedero::saldo($jugador);
             Fallo::si($saldo < $precio, 'No tienes créditos suficientes: cuesta ' . $precio . ' y tienes ' . $saldo . '.', 402, ['codigo' => 'sin_creditos', 'creditos' => $saldo]);
+            if (PaseCambio::activo()) PaseCambio::usar($jugador, $pubId);
             $pago = (int) floor($precio * (1 - Catalogo::MERCADO_COMISION));
             $comision = $precio - $pago;
             $t = time();
