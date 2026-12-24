@@ -308,7 +308,7 @@ function jugarEspecial(s, tipo) {
     if (!r) { G.nextDay(s); continue; }
     jugados++;
     ok(Array.isArray(r.extras) && r.extras.some((x) => x.k === 'temp.res.progreso'), 'el resultado trae la línea de progreso');
-    if (r.extras.some((x) => x.premio)) { premios++; ok(s.money - m0 >= premio.dinero - 20000 && s.rep >= Math.min(100, f0), 'el premio suma dinero y fama'); }
+    if (r.extras.some((x) => x.premio)) { premios++; ok(s.money - m0 >= premio.dinero - 20000 && s.rep >= f0, 'el premio suma dinero y fama'); }
   }
   ok(partes, '"Ver cómo se calcula" muestra los requisitos especiales');
   ok(jugados >= meta + 1, `se jugaron ${jugados} eventos de fin de año`);

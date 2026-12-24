@@ -107,7 +107,7 @@
   function completar(s, Z, result) {
     const i = Z.cap, pr = PREMIOS[i];
     s.money += pr.dinero;
-    s.rep = Math.min(100, (s.rep || 0) + pr.fama);
+    s.rep = (s.rep || 0) + pr.fama;
     const pend = { t: 'fin', cap: i, dinero: pr.dinero, fama: pr.fama, dia: s.day, ultimo: i >= PREMIOS.length - 1 };
     if (pr.trofeo || pr.cosmetico) {
       if (!s.temporada || typeof s.temporada !== 'object') s.temporada = {};

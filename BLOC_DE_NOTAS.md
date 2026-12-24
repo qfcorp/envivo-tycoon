@@ -1,3 +1,11 @@
+## La fama ya no tiene tope (24 dic 2026) — envivo-v94
+- Pedido de Dimitry: «la fama no debería tener tope, debería seguir subiendo».
+- Antes paraba en 100. Ahora un evento de 4 o 5 estrellas siempre suma, y también los premios (temporadas, historia, duelos, Switcher en Vivo y Tu estudio). Un evento malo o pasar días sin trabajar la siguen bajando.
+- Hasta 100 sube al mismo ritmo de antes. Desde 100 cada evento de 4 o 5 estrellas da +1 o +2.
+- El pago por fama y el nivel de los candidatos se quedan en su máximo de 100, para no romper la economía.
+- Los concursos en línea no cambian. El «?» de la fama lo explica en los 10 idiomas. Prueba: `tests/test_fama_sin_tope.js`.
+- Dimitry dio el sí para unir e instalar el 24 dic 2026.
+
 ## Un «?» que explica el porcentaje de cada cámara (24 dic 2026) — envivo-v93
 - Pedido de Dimitry: «explicar qué es ese porcentaje con algún signo de pregunta».
 - **Hecho:** en Cámaras, «Tomas clave», cada cámara tiene un «?» que dice qué mide el número, de dónde sale y cómo subirlo. En las cámaras extra aclara que con 60 % ya dan todos sus puntos.

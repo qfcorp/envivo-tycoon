@@ -96,7 +96,7 @@ for (let i = 0; i < 4; i++) {
       ok(res.extras.length > 0, `capítulo ${7 + i}: el resultado del evento ${k + 1} muestra el avance`);
     }
     ok(s.money - dinero === S2.PREMIOS[i].dinero, `capítulo ${7 + i}: da su premio de dinero ($${S2.PREMIOS[i].dinero})`);
-    ok(Math.round(s.rep - fama) === Math.min(S2.PREMIOS[i].fama, 100 - fama), `capítulo ${7 + i}: da su fama`);
+    ok(Math.round(s.rep - fama) === S2.PREMIOS[i].fama, `capítulo ${7 + i}: da su fama`);
     ok(s.temporada.trofeos.length - trofeos === (S2.PREMIOS[i].trofeo ? 1 : 0), `capítulo ${7 + i}: ${S2.PREMIOS[i].trofeo ? 'da su trofeo' : 'no da trofeo'}`);
     const despues = s.money;
     S2.revisar(s, null); S2.EXT.alNuevoDia(s);

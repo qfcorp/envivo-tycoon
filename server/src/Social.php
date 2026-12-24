@@ -17,6 +17,8 @@ final class Social
     public const MAX_MIEMBROS = 20;
     public const COSTO_CREAR = 5000;
     public const FAMA_TOPE_DIA = 15;
+    /** La fama del juego no tiene tope; esto solo evita guardar un número absurdo. */
+    public const FAMA_MAX = 999999999;
     public const CIUDADES = ['Quito', 'Guayaquil', 'Cuenca', 'Manta', 'Loja', 'Ambato', 'Ibarra', 'Riobamba', 'Machala', 'Esmeraldas', 'Portoviejo', 'Latacunga'];
 
     // ------------------------------------------------------------------ servidores
@@ -82,7 +84,7 @@ final class Social
             if (array_key_exists('fama', $in)) {
                 $f = $in['fama'];
                 Fallo::si(!is_int($f) && !(is_float($f) && is_finite($f)), 'La fama debe ser un número.', 400);
-                $f = max(0, min(100, (int) floor((float) $f)));
+                $f = (int) max(0, min(self::FAMA_MAX, floor((float) $f)));
                 $hoy = Monedero::diaLocal();
                 $base = $j['fama_dia'] === $hoy ? (int) $j['fama_inicio_dia'] : (int) $j['fama_publica'];
                 $aceptada = min($f, $base + self::FAMA_TOPE_DIA);
