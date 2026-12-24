@@ -1,8 +1,16 @@
-## El lente se pone solo o el juego dice cuál falta (24 dic 2026) — envivo-v74
+## El lente se pone solo o el juego dice cuál falta (24 dic 2026) — envivo-v76
 - Pedido de Dimitry: «si es que tengo me debería elegir automático o decirme qué falta».
 - **Hecho:** en la preparación, al marcar una cámara se marcan solos el lente y la fibra que ya tienes. Si no tienes, dice cuál le sirve, si los otros no encajan o si ya lo usa otra cámara, y ofrece comprarlo. Si le quitas el lente a mano, sale el botón «Ponérselo». En los 10 idiomas.
 - Prueba: `tests/test_lente_auto.js`.
 - **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
+
+## Colocar cámaras más fácil y lo que eliges ya no se borra (24 dic 2026) — envivo-v74
+- Reportado por Dimitry con dos capturas («no puedo colocar la cámara», «cuando ya señalé los operadores luego se borran»).
+- **Error principal:** con un dron en el plan, el juego rechazaba cualquier cambio de cámaras («no va» en todas y el aviso del operador del dron). Arreglado en `js/logic.js`.
+- **Más amigable:** al elegir una cámara el plano sube solo a la vista; debajo sale un panel con las tomas donde puede ir («Mejor lugar» primero), flechas para moverla y, donde no va, el motivo. En el celular las cámaras del plano se arrastran con el dedo.
+- **Lo elegido se recuerda:** personas, equipos y plan de cámaras siguen al cerrar, ir a contratar, ir a la Bodega o recargar (en ese aparato). «Elegir lo mejor» solo cambia el paso donde se toca. Si quitas a un camarógrafo, su cámara ya no vuelve a la marca.
+- Prueba: `tests/test_colocar_facil.js` (computadora y celular).
+- **Falta:** traducir los textos nuevos (`pe.ed.q_*`, `pe.ed.no_*`) e instalarla en el servidor (con el sí de Dimitry).
 
 ## Imprevistos variados y mini retos (24 dic 2026) — envivo-v72
 - Pedido de Dimitry: que no salgan siempre los mismos (cable, micrófono) y que sea más interactivo.

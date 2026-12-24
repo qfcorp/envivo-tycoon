@@ -49,6 +49,12 @@
     'pe.ed.encaje': 'Tipo de cámara en esta posición', 'pe.ed.encaje_ideal': 'Tipo de cámara (ideal: {t})', 'pe.ed.ajuste': 'Rinde {p}%', 'pe.ed.pts': 'puntos de calidad',
     'pe.ed.combos': 'Combos y fallas del plan', 'pe.ed.sin_combos': 'Todavía sin combos: prueba otras posiciones.',
     'pe.ed.tutorial': 'Desde tu próximo evento podrás mover las cámaras tú mismo y armar combos.',
+    // Panel rápido de la cámara elegida: a dónde puede ir (la mejor primero) y flechas para moverla
+    'pe.ed.q_poner': 'Poner «{cam}» en:', 'pe.ed.q_cambiar': 'Cambiar «{cam}» a:', 'pe.ed.q_mejor': 'Mejor lugar', 'pe.ed.q_cambia': 'cambia con otra cámara',
+    'pe.ed.q_vacia': 'está libre', 'pe.ed.q_sobra': 'Tus otras cámaras ya rinden más: esta puede quedarse sin posición.',
+    'pe.ed.q_nada': 'Esta cámara no tiene otra toma en este evento.', 'pe.ed.q_mover': 'Moverla en el plano',
+    'pe.ed.q_arriba': 'Subir', 'pe.ed.q_abajo': 'Bajar', 'pe.ed.q_izq': 'Mover a la izquierda', 'pe.ed.q_der': 'Mover a la derecha', 'pe.ed.q_listo': 'Listo', 'pe.ed.q_salto': 'Ahí no se puede poner una cámara: pasó al siguiente sitio libre.',
+    'pe.ed.no_vuela': 'Aquí solo va un dron o algo que vuele', 'pe.ed.no_mini': 'Aquí solo cabe una minicámara', 'pe.ed.no_dron': 'El dron solo va en la toma aérea',
     'pe.ed.no_va': 'no va', 'pe.ed.arrastra': 'También puedes arrastrar una cámara hasta su posición.',
     'pe.ed.ninguna': 'No llevas cámaras que funcionen en este evento.',
     'pe.ed.cliente.bien': 'El cliente notó las tomas: {t}', 'pe.ed.cliente.mal': 'El cliente notó: {t}',
@@ -393,6 +399,24 @@
 .pe-pv.dn rect{fill:#2a1013;stroke:#ff3b3b}.pe-pv.dn text{fill:#ffb0b0}
 .pe-pv.eq rect{fill:#1e2430;stroke:#8b95a8}.pe-pv.eq text{fill:#c4ccd9}
 .pe-pv.no rect{fill:#0b0e14;stroke:#3a4150}.pe-pv.no text{fill:#8b95a8}
+.pe-ed-on .pe-dia{max-height:max(260px,42vh)}
+.pe-libre .pe-real,.pe-libre .pe-real *{touch-action:none}
+.pe-gh.pe-nova{opacity:.3}
+.pe-q{display:grid;gap:8px}
+.pe-qh{margin:0;font-size:13px;line-height:1.3;font-weight:600}
+.pe-qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.pe-qb{appearance:none;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:7px;min-height:48px;padding:5px 9px 5px 7px;border-radius:12px;border:1px solid var(--line,#2a3242);background:var(--panel2,#1e2430);color:var(--text,#e9edf5);font:inherit;text-align:start;cursor:pointer;touch-action:manipulation}
+.pe-qb.pe-qbest{border-color:var(--green,#2ecc71);background:#0f2a1c;grid-column:1/-1}
+.pe-qb b{font-size:12.5px;line-height:1.2;display:block}
+.pe-qb small{display:block;font-size:11px;line-height:1.25;color:var(--muted,#8b95a8)}
+.pe-qb.pe-qbest small{color:#8fe8b5}
+.pe-qb>i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1.5px solid currentColor;font:700 11px var(--f-mono,"JetBrains Mono",monospace)}
+.pe-qb .pe-pvl{font:700 12px var(--f-mono,"JetBrains Mono",monospace)}
+.pe-qm{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pe-qm>span{font-size:12px;color:var(--muted,#8b95a8);flex:1 0 100%}
+.pe-qf{appearance:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line,#2a3242);background:var(--panel2,#1e2430);color:var(--text,#e9edf5);display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation}
+.pe-qk{appearance:none;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--green,#2ecc71);background:#0f2a1c;color:#c9f5dc;font:inherit;font-size:13px;cursor:pointer}
+.pe-qb:focus-visible,.pe-qf:focus-visible,.pe-qk:focus-visible{outline:2px solid var(--blue,#4da3ff);outline-offset:2px}
 .pe-tray{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .pe-cc{appearance:none;display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:7px;min-height:56px;padding:6px 8px 6px 6px;border-radius:12px;border:1px solid var(--line,#2a3242);background:var(--panel2,#1e2430);color:var(--text,#e9edf5);text-align:start;cursor:pointer;position:relative;touch-action:manipulation;font:inherit}
 .pe-cc .itemart,.pe-cc svg.itemart{width:34px;height:34px}
@@ -997,6 +1021,11 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   // Lo que se ve sobre cada posición cuando hay una cámara elegida: cuánto cambia la calidad si va ahí
   const pvTxt = (pv) => (!pv ? '' : pv.ok === false ? T('pe.ed.no_va') : pv.dq > 0 ? '+' + pv.dq : pv.dq < 0 ? String(pv.dq).replace('-', '−') : '±0');
   const pvCls = (pv) => (!pv ? '' : pv.ok === false ? 'no' : pv.dq > 0 ? 'up' : pv.dq < 0 ? 'dn' : 'eq');
+  // Por qué una cámara no puede ir en una toma (para no dejar solo "no va")
+  const noVaTxt = (p, cam) => {
+    const r = p.raw || {};
+    return r.perfil === 'aerea' ? T('pe.ed.no_vuela') : /^mini_/.test(p.key) ? T('pe.ed.no_mini') : cam && cam.cuerpo === 'dron' ? T('pe.ed.no_dron') : '';
+  };
   function marker(p, ed) {
     const s = p.spot, [x, y] = s.at, k = fitK(p);
     const info = `${T('pe.cam.n', { n: p.n })} · ${p.nombre} — ${p.asgName || vacioTxt(p)}${p.aj != null && p.asgName ? ' · ' + T('pe.ajuste', { p: Math.round(p.aj * 100) }) : ''}${p.ideal ? ' · ' + T('pe.idealp', { t: p.ideal }) : ''}`;
@@ -1046,11 +1075,12 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     const [x, y] = p.marca, k = fitK(p);
     const toma = (p.raw && p.raw.toma) || p.nombre;
     const lbl = T('pe.ed.marca', { n: p.n, toma });
-    let g = `<g class="pe-gh pe-k-${k}${ed.selPos === p.key ? ' pe-on' : ''}" data-pe-act="pos" data-k="${esc(p.key)}" tabindex="0" role="button" aria-label="${esc(lbl)}"><title>${esc(lbl)}</title>
+    const pv = ed.preview ? ed.preview[p.key] : null;
+    const nova = !!(pv && pv.ok === false);   // ahí no puede ir la cámara elegida: la marca se apaga (el motivo sale en la lista)
+    let g = `<g class="pe-gh pe-k-${k}${ed.selPos === p.key ? ' pe-on' : ''}${nova ? ' pe-nova' : ''}" data-pe-act="pos" data-k="${esc(p.key)}" tabindex="0" role="button" aria-label="${esc(lbl)}"><title>${esc(lbl)}</title>
       <circle class="pe-hit" cx="${x}" cy="${y}" r="23"/><path class="pe-tape" d="M${f1(x - 6)} ${f1(y - 6)}L${f1(x + 6)} ${f1(y + 6)}M${f1(x + 6)} ${f1(y - 6)}L${f1(x - 6)} ${f1(y + 6)}"/>
       <text class="pe-ghn" x="${f1(x + 9)}" y="${f1(y - 7)}">${p.n}</text>`;
-    const pv = ed.preview ? ed.preview[p.key] : null;
-    if (pv) {
+    if (pv && !nova) {
       const t = pvTxt(pv), w = Math.max(18, t.length * 5.6 + 8);
       const by = y < 26 ? y + 19 : y - 19, bx = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, x));
       g += `<g class="pe-pv ${pvCls(pv)}"><rect x="${f1(bx - w / 2)}" y="${f1(by - 6.5)}" width="${f1(w)}" height="13" rx="6.5"/><text x="${f1(bx)}" y="${f1(by + 0.4)}">${esc(t)}</text></g>`;
@@ -1094,7 +1124,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
   /* ---------- Plan de cámaras a mano: barra (automático / tu plan), cámaras, detalle de la posición y combos ----------
      o.editable, o.modo ('auto' | 'manual'), o.delta (calidad de tu plan - automático), o.selCam (id del equipo),
      o.selPos (clave), o.preview ({ clave: { dq, ok } }), o.arte(tipo) → html, o.operadores ({ rol: [{ id, name, skill }] }),
-     o.tutorial (solo se mira). Los toques llevan data-pe-act: modo | cam | pos | op | quitar | cerrar.
+     o.tutorial (solo se mira). Los toques llevan data-pe-act: modo | cam | pos | op | quitar | mover | cerrar.
      Cámaras libres (o.geo = Game.camGeo(contrato), y la lógica da x, y de cada cámara): sel (tocar una cámara del plano),
      mapa (tocar un sitio del plano), marca (devolver la cámara a su marca); o.malPunto { x, y } marca un toque inválido. */
   const valor = (x) => {
@@ -1121,6 +1151,23 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     const marca = !o.tutorial && r.movida ? `<button type="button" class="pe-am" data-pe-act="marca" data-k="${esc(p.key)}">${esc(T('pe.ed.a_marca'))}</button>` : '';
     const quitar = o.tutorial ? '' : `<button type="button" class="pe-qt" data-pe-act="quitar" data-k="${esc(p.key)}">${esc(T('pe.ed.quitar'))}</button>`;
     return `<div class="pe-dt" aria-live="polite">${head}${nota}<ul class="pe-rz">${base}${rz}</ul>${ops}${marca || quitar ? `<div class="pe-acc">${marca}${quitar}</div>` : ''}</div>`;
+  }
+  /* Panel de la cámara elegida (justo debajo del plano): un botón por cada toma donde puede ir, la que más sube la calidad
+     primero, y flechas para moverla poco a poco si ya está en el plano. Acciones: pos (la pone ahí), mover, cerrar. */
+  const FLECHAS = [['izq', -3, 0, 'M15 5l-7 7 7 7'], ['arriba', 0, -3, 'M5 15l7-7 7 7'], ['abajo', 0, 3, 'M5 9l7 7 7-7'], ['der', 3, 0, 'M9 5l7 7-7 7']];
+  function rapido(list, cam, o) {
+    const ops = list.map((p) => ({ p, pv: (o.preview || {})[p.key] })).filter((x) => x.pv && x.pv.ok && x.p.key !== cam.en)
+      .sort((a, b) => (b.pv.dq - a.pv.dq) || (!!a.p.asgName - !!b.p.asgName) || (a.p.n - b.p.n));
+    const mejor = ops.length && (ops[0].pv.dq > 0 || (!cam.en && !ops[0].p.asgName && ops[0].pv.dq === 0)) ? ops[0] : null;
+    const bot = ops.map((x) => {
+      const toma = (x.p.raw && x.p.raw.toma) || x.p.nombre;
+      const sub = (x === mejor ? T('pe.ed.q_mejor') + ' · ' : '') + (x.p.asgName ? T('pe.ed.q_cambia') : T('pe.ed.q_vacia'));
+      return `<button type="button" class="pe-qb${x === mejor ? ' pe-qbest' : ''}" data-pe-act="pos" data-k="${esc(x.p.key)}"><i>${x.p.n}</i><span><b>${esc(toma)}</b><small>${esc(sub)}</small></span><span class="pe-pvl ${pvCls(x.pv)}">${esc(pvTxt(x.pv))}</span></button>`;
+    }).join('');
+    const nota = !ops.length ? T('pe.ed.q_nada') : !mejor && !cam.en ? T('pe.ed.q_sobra') : '';
+    const mover = o.libre && cam.en ? `<div class="pe-qm" role="group" aria-label="${esc(T('pe.ed.q_mover'))}"><span>${esc(T('pe.ed.q_mover'))}</span>${FLECHAS.map((f) => `<button type="button" class="pe-qf" data-pe-act="mover" data-k="${f[0]}" data-id="${cam.equipId}" data-dx="${f[1]}" data-dy="${f[2]}" aria-label="${esc(T('pe.ed.q_' + f[0]))}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${f[3]}"/></svg></button>`).join('')}
+      <button type="button" class="pe-qk" data-pe-act="cerrar">${esc(T('pe.ed.q_listo'))}</button></div>` : '';
+    return `<div class="pe-q">${mover}<p class="pe-qh">${esc(T(cam.en ? 'pe.ed.q_cambiar' : 'pe.ed.q_poner', { cam: cam.nombre }))}</p>${nota ? `<p class="pe-tip">${esc(nota)}</p>` : ''}${bot ? `<div class="pe-qs">${bot}</div>` : ''}</div>`;
   }
   // Partes del plan a mano: barra (automático / tu plan), aviso, bandeja de cámaras, detalle y combos
   function editor(list, plan, o) {
@@ -1150,7 +1197,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     const det = selP ? detalle(selP, plan, o) : '';
     const combos = (plan && Array.isArray(plan.combos)) ? plan.combos.filter((cb) => cb.pts) : [];
     const cb = o.tutorial ? '' : `<div><div class="pe-cbt">${esc(T('pe.ed.combos'))}</div><div class="pe-cb">${combos.length ? combos.map((x) => `<span class="${x.pts > 0 ? 'up' : 'dn'}">${esc(TLx(x.texto || x.k))}<b>${x.pts > 0 ? '+' : '−'}${Math.abs(x.pts)}</b></span>`).join('') : `<span>${esc(T('pe.ed.sin_combos'))}</span>`}</div></div>`;
-    return { top, tip, tray, det, cb, selC };
+    return { top, tip, tray, det, cb, selC, rap: selC && !o.tutorial ? rapido(list, selC, o) : '' };
   }
 
   function camaras(plan, tipoEvento, opts) {
@@ -1216,7 +1263,8 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
           if (conToma) {
             const ok = p.opcional && !p.asgName ? null : !!r.ok;
             const pista = r.pistaTexto && !(p.opcional && !p.asgName) ? r.pistaTexto : '';
-            const sub = p.asgName ? `${p.asgName + op}${pista ? ' · ' + pista : r.movida ? ' · ' + T('pe.ed.movida') : ''}` : pista || vacioTxt(p);
+            const motivo = pv && pv.ok === false ? noVaTxt(p, parts.selC) : '';
+            const sub = motivo || (p.asgName ? `${p.asgName + op}${pista ? ' · ' + pista : r.movida ? ' · ' + T('pe.ed.movida') : ''}` : pista || vacioTxt(p));
             return `<button type="button" class="pe-clr pe-k-${k}${o.selPos === p.key ? ' pe-on' : ''}" data-pe-act="pos" data-k="${esc(p.key)}" data-ok="${ok === null ? '' : ok ? '1' : '0'}" aria-pressed="${o.selPos === p.key ? 'true' : 'false'}" aria-label="${esc(`${p.n} · ${r.toma || p.nombre}: ${ok ? T('pe.tk.bien') : pista || vacioTxt(p)}`)}"><b class="pe-n">${p.n}</b>
               <span class="pe-clt"><span class="pe-tkt">${CHECK(ok === null ? undefined : ok)}<em>${esc(r.toma || p.nombre)}${p.opcional ? ` <i class="pe-tkx">${esc(T('pe.tk.extra'))}</i>` : ''}</em></span><small class="${pista && !ok ? 'pe-pista' : ''}">${esc(sub)}</small></span>${right}</button>`;
           }
@@ -1235,7 +1283,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
         // Debajo del plano, en una línea: cuántas tomas clave están bien y la primera que conviene arreglar
         const mala = conToma ? reqList.find((p) => p.raw && !p.raw.ok) : null;
         const tkl = conToma ? `<p class="pe-tkl" aria-live="polite">${CHECK(!mala)}<span><b>${esc(T('pe.tk.n', { a: nOk, t: reqList.length }))}</b>${mala ? ` · ${esc((mala.raw.toma || mala.nombre) + ': ' + (mala.raw.pistaTexto || vacioTxt(mala)))}` : ''}</span></p>` : '';
-        return `<div class="${cls}" data-pe-lugar="${v}">${head}<div class="pe-box"><div class="pe-ed pe-ed-top">${parts.top}${parts.tip}</div>${svg}${tkl}${parts.det ? `<div class="pe-ed pe-ed-det">${parts.det}</div>` : ''}${parts.tray ? `<div class="pe-ed pe-ed-tray">${parts.tray}</div>` : ''}${tk}${rowsHtml}<div class="pe-ed">${parts.cb}</div>${legend}</div></div>`;
+        return `<div class="${cls}" data-pe-lugar="${v}">${head}<div class="pe-box"><div class="pe-ed pe-ed-top">${parts.top}${parts.tip}</div>${svg}${parts.rap ? `<div class="pe-ed pe-ed-rap">${parts.rap}</div>` : ''}${tkl}${parts.det ? `<div class="pe-ed pe-ed-det">${parts.det}</div>` : ''}${parts.tray ? `<div class="pe-ed pe-ed-tray">${parts.tray}</div>` : ''}${tk}${rowsHtml}<div class="pe-ed">${parts.cb}</div>${legend}</div></div>`;
       }
       const edHtml = parts ? `<div class="pe-ed">${parts.top}${parts.tip}${parts.tray}${parts.det}${parts.cb}</div>` : '';
       return `<div class="${cls}" data-pe-lugar="${v}">${head}<div class="pe-box">${svg}${edHtml}${legend}${o.editable ? '' : '<div class="pe-det" aria-live="polite"></div>'}${rowsHtml}</div></div>`;
