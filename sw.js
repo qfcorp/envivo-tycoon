@@ -65,6 +65,7 @@ const SHELL = [
   './js/guia.js',       // guía "toca aquí" del primer evento
   './js/guias.js',      // guías cortas de cada sección (primera vez)
   './js/escena.js',     // franja animada del evento en vivo (opcional)
+  './js/renta_estudio.js', // rentar tu estudio con tus equipos
   './js/visitas.js',    // visitar productoras de otros jugadores
   './js/compartir.js',  // compartir por WhatsApp, calificar y novedades (opcional)
   './js/clip_video.js',  // jugada del día en video vertical (opcional)
