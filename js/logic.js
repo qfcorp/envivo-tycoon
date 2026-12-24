@@ -99,7 +99,7 @@
       llamada: { si: 2, chance: 0.5 }, // al terminar un evento (sin cerrar el día) y con menos de `si` ofertas: a veces llama un cliente
     },
     maxStaff: 36,                // personas en la productora (contándote a ti); 18 hasta envivo-v67
-    maxEquip: 80,                // equipos en la bodega
+    maxEquip: 160,               // equipos en la bodega; 80 hasta envivo-v67
     candidates: 5,
     // Gastos fijos de cada día (ver dailyCost)
     daily: {

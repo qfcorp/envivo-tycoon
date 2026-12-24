@@ -44,7 +44,7 @@
       gastos: 0.008, gastosMax: 0.15,             // bodega: −0,8 % de gastos fijos por mejora (tope −15 %)
       pago: 0.004, pagoMax: 0.08,                 // oficina comercial: +0,4 % de pago por mejora (tope +8 %)
       staffCada: 3, staffPor: 2, staffMax: 6,     // escuela: +2 lugares de personal cada 3 mejoras
-      equipCada: 3, equipPor: 2, equipMax: 12,    // bodega: +2 lugares de bodega cada 3 mejoras
+      equipCada: 3, equipPor: 4, equipMax: 24,    // bodega: +4 lugares de bodega cada 3 mejoras
       tallerCada: 3, tallerMax: 4, tallerEquipos: 3, // taller: +1 % de estado cada 3 mejoras a los 3 equipos más gastados
     },
   };

@@ -75,7 +75,7 @@ Metas: 3–5, 8–12, 15–20 y sin el máximo al día 300. Una persona que no e
 unidad móvil 0,45 (deportes), redondeado hacia abajo y con **tope total** de 0,6 × nivel hasta el nivel 10 (+6)
 y +0,3 por nivel después (+12 al nivel 30). Medido: +2 al nivel 5, +5 al 10, +12 al 30.
 Gastos fijos −0,8 % por mejora de bodega (tope −15 %); pago +0,4 % por mejora comercial (tope +8 %);
-+2 lugares de personal cada 3 mejoras de la escuela (tope +6; el cupo base es 36); +2 lugares de bodega cada 3 de bodega (tope +12);
++2 lugares de personal cada 3 mejoras de la escuela (tope +6; el cupo base es 36); +4 lugares de bodega cada 3 de bodega (tope +24; el cupo base es 160);
 taller: +1 % de estado cada 3 mejoras de bodega (tope +4 %) a los 3 equipos más gastados después de cada evento.
 
 ## Cómo ajustar

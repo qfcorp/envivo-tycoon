@@ -1,5 +1,6 @@
-## Personal al doble (24 dic 2026) — envivo-v70
+## Personal y bodega al doble (24 dic 2026) — envivo-v70
 - Pedido de Dimitry. El cupo de personal pasa de **18 a 36** para todos los jugadores (`maxStaff` en `js/logic.js`). La escuela de personal de la sede también da el doble: +2 cada 3 mejoras, tope +6 (`js/sede.js`), o sea **42** como máximo. Vale para las partidas ya empezadas, sin hacer nada.
+- **Bodega:** de **80 a 160** equipos (`maxEquip`); la bodega de la sede da +4 cada 3 mejoras, tope +24, o sea **184** como máximo. Lo comprado con diamantes sigue sin ocupar lugar.
 - No cambian los topes de los modos en línea (Liga y Duelos 12, Copas y Festival 8): los valida el servidor y son iguales para todos.
 - Prueba: `tests/test_cupo_personal.js`.
 

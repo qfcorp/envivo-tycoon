@@ -1,8 +1,9 @@
-/* Cupo de personal al doble (envivo-v70): 36 personas, hasta 42 con la escuela de personal.
+/* Cupos al doble (envivo-v70): 36 personas (42 con la escuela) y 160 equipos en la bodega (184 con la sede).
      1. Lógica: una partida guardada con 18 personas (el tope viejo) sigue contratando hasta 36 y ahí se detiene;
         la escuela suma +2 cada 3 mejoras (tope +6); la partida guardada sigue muy por debajo de los 300 KB del servidor.
      2. Pantalla (390 px): 18/36 sin el aviso de lleno, "Contratar" funciona, 36/36 con el aviso, y la preparación de un
         evento abre con las 36 personas. Sin errores de JS ni desplazamiento horizontal.
+     3. Bodega: de 80 (el tope viejo) se compra hasta 160 y ahí se detiene; la tienda deja comprar con 80 y con 160 no.
    Uso:  NODE_PATH=/opt/npm-tools/node_modules node tests/test_cupo_personal.js */
 'use strict';
 const path = require('path');
@@ -50,6 +51,26 @@ if (Sede && Sede.AJUSTE) {
   const b = Sede.AJUSTE.bono;
   bien(b.staffPor === 2 && b.staffMax === 6, 'Escuela de personal: +2 cada 3 mejoras, tope +6 (42 en total)');
 } else bien(false, 'No se pudo leer AJUSTE de js/sede.js');
+
+/* ---------- Bodega ---------- */
+function llenarBodega(s, n) {
+  const tipos = Object.keys(G.CATALOG);
+  for (let v = 0; v < 400 && G.cuentaBodega(s) < n; v++) {
+    const antes = G.cuentaBodega(s);
+    for (const k of tipos) { if (G.cuentaBodega(s) >= n) break; s.money = 1e7; G.buy(s, k); }
+    if (G.cuentaBodega(s) === antes) break;
+  }
+}
+const b80 = partidaCon(18); llenarBodega(b80, 80); b80.money = 1e6;
+bien(G.cuentaBodega(b80) === 80 && G.maxEquip(b80) === 160, `Bodega: con 80 equipos el cupo es 160 (${G.cuentaBodega(b80)}/${G.maxEquip(b80)})`);
+const gb80 = G.serialize(b80);
+const b160 = partidaCon(36); llenarBodega(b160, 999); b160.money = 1e6;
+bien(G.cuentaBodega(b160) === 160, `Bodega: se llena en 160 (${G.cuentaBodega(b160)})`);
+const noB = G.buy(b160, 'cam_basic');
+bien(!noB.ok && /llena/.test(noB.msg), `El equipo 161 no entra: "${noB.msg}"`);
+const gb160 = G.serialize(b160);
+bien(gb160.length < 150 * 1024, `La partida con 36 personas y 160 equipos pesa ${Math.round(gb160.length / 1024)} KB (tope del servidor: 300)`);
+if (Sede && Sede.AJUSTE) bien(Sede.AJUSTE.bono.equipPor === 4 && Sede.AJUSTE.bono.equipMax === 24, 'Bodega de la sede: +4 cada 3 mejoras, tope +24 (184 en total)');
 
 async function abrir(browser, partida, vp) {
   const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 2, serviceWorkers: 'block' });
@@ -114,7 +135,28 @@ const ancho = (page) => page.evaluate(() => document.documentElement.scrollWidth
     await b.page.screenshot({ path: path.join(OUT, 'cupo_prep_36.png') });
     bien(!b.errores.length, 'Sin errores de JS (36)' + b.errores.join(' | '));
     await b.ctx.close();
+
+    for (const [g, n] of [[gb80, 80], [gb160, 160]]) {
+      const c = await abrir(browser, g, { width: 390, height: 844 });
+      await c.page.click('nav button[data-tab="bodega"]'); await c.page.waitForTimeout(300);
+      await c.page.click('#tab-bodega .subnav [data-k="tienda"]'); await c.page.waitForTimeout(300);
+      const libres = await c.page.locator('#tab-bodega [data-act="buy"]:not([disabled])').count();
+      bien(n === 80 ? libres > 0 : libres === 0, `Tienda con ${n} equipos: ${n === 80 ? 'deja comprar' : 'ya no deja comprar'} (${libres} botones activos)`);
+      if (n === 80) { await c.page.locator('#tab-bodega [data-act="buy"]:not([disabled])').first().click(); await c.page.waitForTimeout(400);
+        bien(await c.page.evaluate(() => window.Game.cuentaBodega(window.__game.state)) === 81, 'El botón de comprar suma el equipo 81'); }
+      await c.page.screenshot({ path: path.join(OUT, `cupo_bodega_${n}.png`) });
+      bien(await ancho(c.page) <= 1 && !c.errores.length, `Bodega con ${n}: sin desplazamiento horizontal ni errores ${c.errores.join(' | ')}`);
+      if (n === 160) {
+        await c.page.click('nav button[data-tab="clientes"]'); await c.page.waitForTimeout(300);
+        const t0 = Date.now();
+        await c.page.locator('#tab-clientes [data-act="prep"]').first().click();
+        await c.page.waitForSelector('[data-act="tog-staff"]', { state: 'attached', timeout: 10000 });
+        const ms = Date.now() - t0;
+        bien(ms < 3000 && !c.errores.length, `La preparación abre con 36 personas y 160 equipos (${ms} ms)`);
+      }
+      await c.ctx.close();
+    }
   } finally { await browser.close(); }
-  console.log(fallas ? `\n❌ ${fallas} fallas` : '\n✅ Cupo de personal OK');
+  console.log(fallas ? `\n❌ ${fallas} fallas` : '\n✅ Cupos de personal y bodega OK');
   process.exit(fallas ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
