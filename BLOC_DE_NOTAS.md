@@ -1,4 +1,4 @@
-## Más cámaras en «Tu plan» y cámaras sin cable (24 dic 2026) — envivo-v80
+## Más cámaras en «Tu plan» y cámaras sin cable (24 dic 2026) — envivo-v82
 - Pedidos de Dimitry: «deberíamos poder poner más cámaras en el plan personal, si no qué saca tener las mismas que nos indican» y «para qué hay transmisores inalámbricos si no me deja colocar ninguna cámara inalámbricamente».
 - **Tus cámaras extra:** hasta 4 más por evento, donde el jugador quiera. Suman +2, +2, +1 y +1 de calidad (tope +6) y, con 4 o 5 estrellas, el cliente paga 3 % más por cada una. Tienen que tener quien las maneje, con vista despejada y lejos de las otras cámaras. Nunca son obligatorias y el automático no las usa.
 - **Transmisores:** antes el juego los usaba solo y sin decirlo, en cámaras al hombro. Ahora se toca la cámara y se elige «Con cable» o «Sin cable» (un transmisor por cámara). Suma +1 (tope +2) y deja entrar una cámara de mano donde el cable no puede: pasillos, afuera de la iglesia, junto a los novios, edificios de la calle, pista de autos. La cancha sigue cerrada.
@@ -6,11 +6,17 @@
 - Prueba: `tests/test_camaras_extra.js` (lógica, computadora y celular).
 - **Falta:** traducir los textos nuevos (`pos.libre*`, `cam.n.libre`, `cam.r.libre`, `cam.r.sin_cable`, `cam.p.repetida`, `msg.col.transmisor`, `msg.col.sin_tx`, `pe.ex.*`, `pe.w.*`, `res.bono_camaras`) e instalarla en el servidor.
 
+## «Llevar lente» y elegir cuál (24 dic 2026) — envivo-v80
+- Pedido de Dimitry: «si es que tengo me debería poner ahí llevar lente y elegir qué lente en caso que sean de varias medidas».
+- **Hecho:** en «Cámaras que no se pueden usar» sale «Llevar lente»; si tienes varios modelos que le sirven, se escoge cuál. «Lentes de tus cámaras» permite cambiar el que se puso solo. El lente box lleva también su adaptador y su soporte.
+- Prueba: `tests/test_lente_auto.js`.
+- **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
+
 ## El lente se pone solo o el juego dice cuál falta (24 dic 2026) — envivo-v77
 - Pedido de Dimitry: «si es que tengo me debería elegir automático o decirme qué falta».
 - **Hecho:** en la preparación, al marcar una cámara se marcan solos el lente y la fibra que ya tienes. Si no tienes, dice cuál le sirve, si los otros no encajan o si ya lo usa otra cámara, y ofrece comprarlo. Si le quitas el lente a mano, sale el botón «Ponérselo». En los 10 idiomas.
 - Prueba: `tests/test_lente_auto.js`.
-- **Falta:** unir e instalar en el servidor (con el sí de Dimitry).
+- **Instalada en el servidor** el 24 dic 2026.
 
 ## Renta tu estudio con tus equipos (24 dic 2026) — envivo-v76
 - Pedido de Dimitry: rentar nuestro propio estudio, con el equipo que se tiene, para que clientes filmen comerciales, podcasts y eso.

@@ -693,6 +693,17 @@
   .camav-t{color:var(--amber);line-height:1.35;margin:4px 0}
   .camav-b{margin:4px 0 6px}
   .bq .camav-b{margin:2px 0}
+  .lt{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+  .lt .mini{width:34px;height:34px;flex:none}
+  .lt-m{display:inline-block;font-size:10.5px;font-weight:700;color:var(--amber);border:1px solid var(--amber);border-radius:999px;padding:0 6px;margin:2px 0}
+  .lt-a{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+  .bq:has(.lt-l){flex-wrap:wrap}
+  .bq:has(.lt-l)>.grow{min-width:0;flex:1 1 55%}
+  .lt-l{flex:0 0 100%}
+  .lt-d{flex:0 0 100%}
+  .lt-d summary{display:inline-flex;list-style:none;width:auto}
+  .lt-d summary::-webkit-details-marker{display:none}
+  .bloq.lentes{border-color:var(--line);margin-top:8px}
   .bq-acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
   .combo-l{list-style:none;margin:6px 0 10px;padding:0}
   .combo-l li{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
@@ -2386,6 +2397,13 @@
     "prep.lente_sirven": "Lens that fits: {que}.",
     "prep.lente_ocupado": "The one you own is on another camera: each camera needs its own.",
     "prep.lente_otros": "The other lenses you own don't fit this camera.",
+    "prep.lente_llevar": "Bring the lens",
+    "prep.lente_llevar_c": "Bring",
+    "prep.lente_elige": "You own {n} models that fit. Which lens do you bring?",
+    "prep.lente_mejor": "Best",
+    "prep.lentes_t": "Your cameras' lenses",
+    "prep.lente_lleva": "Using: {que}",
+    "prep.lente_cambiar": "Change lens",
     "prep.falta_motivo": "Missing: {que}.",
     "prep.falta_comprar": "Buy what's missing ({m})",
     "prep.falta_compro": "Done: you bought {que}.",
@@ -7440,6 +7458,13 @@
     "prep.lente_sirven": "Lente que serve: {que}.",
     "prep.lente_ocupado": "A que você tem já está em outra câmera: cada câmera precisa da sua.",
     "prep.lente_otros": "As outras lentes que você tem não encaixam nesta câmera.",
+    "prep.lente_llevar": "Levar lente",
+    "prep.lente_llevar_c": "Levar",
+    "prep.lente_elige": "Você tem {n} modelos que servem. Qual lente vai levar?",
+    "prep.lente_mejor": "A melhor",
+    "prep.lentes_t": "Lentes das suas câmeras",
+    "prep.lente_lleva": "Leva: {que}",
+    "prep.lente_cambiar": "Trocar lente",
     "prep.falta_motivo": "Falta: {que}.",
     "prep.falta_comprar": "Comprar o que falta ({m})",
     "prep.falta_compro": "Pronto: você comprou {que}.",
@@ -12024,6 +12049,13 @@
     "prep.lente_sirven": "Objectif compatible : {que}.",
     "prep.lente_ocupado": "Le tien est déjà sur une autre caméra : chaque caméra a besoin du sien.",
     "prep.lente_otros": "Tes autres objectifs ne se montent pas sur cette caméra.",
+    "prep.lente_llevar": "Prendre l’objectif",
+    "prep.lente_llevar_c": "Prendre",
+    "prep.lente_elige": "Tu as {n} modèles compatibles. Quel objectif emportes-tu ?",
+    "prep.lente_mejor": "Le meilleur",
+    "prep.lentes_t": "Objectifs de tes caméras",
+    "prep.lente_lleva": "Monté : {que}",
+    "prep.lente_cambiar": "Changer d’objectif",
     "prep.falta_motivo": "Il manque : {que}.",
     "prep.falta_comprar": "Acheter ce qui manque ({m})",
     "prep.falta_compro": "C’est fait : tu as acheté {que}.",
@@ -16608,6 +16640,13 @@
     "prep.lente_sirven": "Passendes Objektiv: {que}.",
     "prep.lente_ocupado": "Deins steckt schon an einer anderen Kamera: Jede Kamera braucht ihr eigenes.",
     "prep.lente_otros": "Deine anderen Objektive passen nicht an diese Kamera.",
+    "prep.lente_llevar": "Objektiv mitnehmen",
+    "prep.lente_llevar_c": "Mitnehmen",
+    "prep.lente_elige": "Du hast {n} passende Modelle. Welches Objektiv nimmst du mit?",
+    "prep.lente_mejor": "Das beste",
+    "prep.lentes_t": "Objektive deiner Kameras",
+    "prep.lente_lleva": "Dabei: {que}",
+    "prep.lente_cambiar": "Objektiv wechseln",
     "prep.falta_motivo": "Es fehlt: {que}.",
     "prep.falta_comprar": "Fehlendes kaufen ({m})",
     "prep.falta_compro": "Fertig: Du hast {que} gekauft.",
@@ -21193,6 +21232,13 @@
     "prep.lente_sirven": "Obiettivo compatibile: {que}.",
     "prep.lente_ocupado": "Quello che hai è già su un'altra camera: ogni camera ha bisogno del suo.",
     "prep.lente_otros": "Gli altri obiettivi che hai non vanno su questa camera.",
+    "prep.lente_llevar": "Porta l'obiettivo",
+    "prep.lente_llevar_c": "Porta",
+    "prep.lente_elige": "Hai {n} modelli compatibili. Quale obiettivo porti?",
+    "prep.lente_mejor": "Il migliore",
+    "prep.lentes_t": "Obiettivi delle tue camere",
+    "prep.lente_lleva": "Monta: {que}",
+    "prep.lente_cambiar": "Cambia obiettivo",
     "prep.falta_motivo": "Manca: {que}.",
     "prep.falta_comprar": "Compra quello che manca ({m})",
     "prep.falta_compro": "Fatto: hai comprato {que}.",
@@ -25777,6 +25823,13 @@
     "prep.lente_sirven": "Подходящий объектив: {que}.",
     "prep.lente_ocupado": "Твой уже стоит на другой камере: каждой камере нужен свой.",
     "prep.lente_otros": "Остальные твои объективы не подходят к этой камере.",
+    "prep.lente_llevar": "Взять объектив",
+    "prep.lente_llevar_c": "Взять",
+    "prep.lente_elige": "Подходящих моделей: {n}. Какой объектив берёшь?",
+    "prep.lente_mejor": "Лучший",
+    "prep.lentes_t": "Объективы твоих камер",
+    "prep.lente_lleva": "Стоит: {que}",
+    "prep.lente_cambiar": "Сменить объектив",
     "prep.falta_motivo": "Не хватает: {que}.",
     "prep.falta_comprar": "Купить недостающее ({m})",
     "prep.falta_compro": "Готово: ты купил {que}.",
@@ -30361,6 +30414,13 @@
     "prep.lente_sirven": "Uyan lens: {que}.",
     "prep.lente_ocupado": "Sendeki lens başka bir kamerada: her kameranın kendi lensi olmalı.",
     "prep.lente_otros": "Diğer lenslerin bu kameraya uymuyor.",
+    "prep.lente_llevar": "Lensi götür",
+    "prep.lente_llevar_c": "Götür",
+    "prep.lente_elige": "Uyan {n} modelin var. Hangi lensi götürüyorsun?",
+    "prep.lente_mejor": "En iyisi",
+    "prep.lentes_t": "Kameralarının lensleri",
+    "prep.lente_lleva": "Takılı: {que}",
+    "prep.lente_cambiar": "Lensi değiştir",
     "prep.falta_motivo": "Eksik: {que}.",
     "prep.falta_comprar": "Eksikleri al ({m})",
     "prep.falta_compro": "Tamam: {que} aldın.",
@@ -34947,6 +35007,13 @@
     "prep.lente_sirven": "Lensa yang cocok: {que}.",
     "prep.lente_ocupado": "Lensa milikmu sudah dipakai kamera lain: tiap kamera butuh lensanya sendiri.",
     "prep.lente_otros": "Lensa lain milikmu tidak cocok dengan kamera ini.",
+    "prep.lente_llevar": "Bawa lensa",
+    "prep.lente_llevar_c": "Bawa",
+    "prep.lente_elige": "Kamu punya {n} model yang cocok. Lensa mana yang dibawa?",
+    "prep.lente_mejor": "Terbaik",
+    "prep.lentes_t": "Lensa kameramu",
+    "prep.lente_lleva": "Dipakai: {que}",
+    "prep.lente_cambiar": "Ganti lensa",
     "prep.falta_motivo": "Kurang: {que}.",
     "prep.falta_comprar": "Beli yang kurang ({m})",
     "prep.falta_compro": "Beres: kamu membeli {que}.",
@@ -39532,6 +39599,13 @@
     "prep.lente_sirven": "适用的镜头：{que}。",
     "prep.lente_ocupado": "你的那个已装在另一台摄像机上：每台摄像机都需要自己的镜头。",
     "prep.lente_otros": "你的其他镜头装不上这台摄像机。",
+    "prep.lente_llevar": "带上镜头",
+    "prep.lente_llevar_c": "带上",
+    "prep.lente_elige": "你有 {n} 款适用的镜头。带哪一个？",
+    "prep.lente_mejor": "最佳",
+    "prep.lentes_t": "你的摄像机镜头",
+    "prep.lente_lleva": "已装：{que}",
+    "prep.lente_cambiar": "更换镜头",
     "prep.falta_motivo": "缺少：{que}。",
     "prep.falta_comprar": "购买缺少的部分（{m}）",
     "prep.falta_compro": "搞定：你买了{que}。",
@@ -44049,6 +44123,13 @@
     "prep.lente_sirven": "Lente que le sirve: {que}.",
     "prep.lente_ocupado": "El que tienes ya lo usa otra cámara: cada cámara necesita el suyo.",
     "prep.lente_otros": "Los otros lentes que tienes no encajan en esta cámara.",
+    "prep.lente_llevar": "Llevar lente",
+    "prep.lente_llevar_c": "Llevar",
+    "prep.lente_elige": "Tienes {n} modelos que le sirven. ¿Cuál lente llevas?",
+    "prep.lente_mejor": "El mejor",
+    "prep.lentes_t": "Lentes de tus cámaras",
+    "prep.lente_lleva": "Lleva: {que}",
+    "prep.lente_cambiar": "Cambiar lente",
     "prep.falta_motivo": "Le falta: {que}.",
     "prep.falta_comprar": "Comprar lo que falta ({m})",
     "prep.falta_compro": "Listo: compraste {que}.",
@@ -49277,7 +49358,7 @@
     const req = out.filter((p) => !p.opcional);
     const cubiertas = req.filter((p) => p.asignado).length;
     const camaras = ready.map((r) => ({ equipId: r.e.id, tipo: r.e.type, nombre: equipName(r.e), clase: r.clase, cuerpo: CUERPO[r.clase] || 'mano',
-      alcance: alcanceDe(r), lente: r.lens ? r.lens.type : null, needs: r.needs, q: r.effQ, propia: transmiteSola(r), en: (out.find((o) => o.equipId === r.e.id) || {}).key || null }));
+      alcance: alcanceDe(r), lente: r.lens ? r.lens.type : null, lenteId: r.lens ? r.lens.id : null, needs: r.needs, q: r.effQ, propia: transmiteSola(r), en: (out.find((o) => o.equipId === r.e.id) || {}).key || null }));
     return {
       positions: out, cubiertas, total: req.length,
       ajusteMedio: req.length ? r2(req.reduce((a, p) => a + p.ajuste, 0) / req.length) : 0,
@@ -49418,6 +49499,35 @@
       bl = bloqueos();
     }
     return bl.some((x) => x.equipId === camId) ? [] : extra;
+  }
+  /* Los lentes TUYOS que puede llevar una cámara elegida, para que el jugador escoja: uno por modelo (el de mejor estado),
+     del mejor al más simple. [{ type, id, ids (el lente y lo que haga falta: adaptador, soporte, fibra), q, condition }]
+     cambiar = true: la cámara ya lleva un lente y se buscan otros modelos que de verdad le quedarían puestos a ella. */
+  function opcionesLente(s, c, equipIds, staffIds, camId, cambiar) {
+    const cam = (s.equip || []).find((e) => e.id === camId), it = cam && CATALOG[cam.type];
+    const rq = it && !it.incluyeLente && (it.requiere || []).find((r) => LENTE_DE[r]);
+    if (!c || !rq || equipoOcupado(s, cam, c)) return [];
+    let ids = [...new Set(equipIds.concat(camId))];
+    const actual = cambiar ? (cameraPlan(s, c, ids, staffIds).camaras.find((x) => x.equipId === camId) || {}).lenteId : null;
+    if (cambiar && !actual) return [];
+    const tipoActual = actual ? s.equip.find((e) => e.id === actual).type : null;
+    ids = ids.filter((x) => x !== actual);
+    const libres = (f) => s.equip.filter((e) => CATALOG[e.type] && !ids.includes(e.id) && !equipoOcupado(s, e, c) && f(itemOf(e))).sort((a, b) => b.condition - a.condition);
+    const modelos = new Set(), out = [];
+    libres((x) => x.subtipo === LENTE_DE[rq] || (rq === 'lente_b4' && isSystem(it) && x.subtipo === 'lente_box')).forEach((e) => {
+      if (modelos.has(e.type) || e.type === tipoActual) return;
+      modelos.add(e.type);
+      const pone = [e.id];
+      if (itemOf(e).subtipo === 'lente_box') {
+        // Cada lente box usa su adaptador y su soporte: se suma uno de cada uno si queda libre
+        ['adaptador_lente_box', 'soporte_pesado'].forEach((sub) => { const x = libres((y) => y.subtipo === sub)[0]; if (x) pone.push(x.id); });
+      }
+      const con = ids.concat(pone), resto = piezasParaCamara(s, c, con, staffIds, camId);
+      const queda = cameraPlan(s, c, con.concat(resto), staffIds).camaras.find((x) => x.equipId === camId);
+      if (!queda || ((cambiar || itemOf(e).subtipo === 'lente_box') && queda.lenteId !== e.id)) return;
+      out.push({ type: e.type, id: e.id, ids: pone.concat(resto), quita: actual, q: itemOf(e).q, condition: e.condition });
+    });
+    return out.sort((a, b) => b.q - a.q || b.condition - a.condition);
   }
   function comboDe(type) {
     const equipos = new Set(), roles = new Set();
@@ -51533,7 +51643,7 @@
     // Personal internacional
     cursoIntl, cursoIntlCosto, puedeCursoIntl, darCursoIntl, searchStaffIntl, ayudaIntl, intlPersonalDisponible, isIntlExp, nuevoNombre: staffName, INTL_CREDITOS: D.INTL_CREDITOS,
     buy, buyConsumable, repair, sell, repairCost, sellPrice, nextDay, shopByCategory,
-    computeQuality, camGeo, suggestLoadout, estimarOferta, ofertaRecomendada, estrellasDe, lenteFaltante, dependencias, opcionesDependencia, piezasParaCamara, comboDe, creditosJuego, COMBO_CREDITOS: D.COMBO_CREDITOS, camaraParaPerfil, startEvent, currentIncident, resolveIncident, finishEvent,
+    computeQuality, camGeo, suggestLoadout, estimarOferta, ofertaRecomendada, estrellasDe, lenteFaltante, dependencias, opcionesDependencia, piezasParaCamara, opcionesLente, comboDe, creditosJuego, COMBO_CREDITOS: D.COMBO_CREDITOS, camaraParaPerfil, startEvent, currentIncident, resolveIncident, finishEvent,
     empezarReto, resolverReto, // mini retos (js/retos.js)
     elegirOpcion, // imprevistos v2: la opción razonable (bot de pruebas y fantasma de los duelos)
     crewPlan, cameraPlan, validarColocacion, CAMARAS_REGLAS: CAMR, crewReq, requisitosInternacional, normRole, baseWage,
@@ -58823,7 +58933,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     try {
       const r = await fetch(ruta, {
         method,
-        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v80', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
+        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v82', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
           canalIOS()),   // app de iPhone (también con ?origen=ios): el servidor rechaza los pagos con dinero real
         credentials: 'same-origin',
         cache: 'no-store',
@@ -62969,7 +63079,44 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     return h + (bs.length ? `<div class="bq-acc">${bs.join('')}</div>` : '');
   }
   // Una cámara que no se puede usar: si la pieza ya es tuya, "Ponérselo"; si no, qué falta, qué lentes le sirven y comprarlo
+  function lentesDe(camId, cambiar) {
+    const c = contratoPrep();
+    try { return c ? G.opcionesLente(S, c, [...prep.equip], [...prep.staff], camId, !!cambiar) : []; } catch (e) { return []; }
+  }
+  // Un renglón por modelo de lente: para qué sirve, su estado y "Llevar"
+  const filasLente = (camId, ops, cambiar) => `<div class="lt-l">${ops.map((o, i) => `<div class="lt">${itemArt(o.type, 34, 'mini')}
+      <div class="grow"><b>${esc(nmE(S.equip.find((e) => e.id === o.id)))}</b>${!i && !cambiar && ops.length > 1 ? `<span class="lt-m">${T('prep.lente_mejor')}</span>` : ''}${usoHtml(o.type, 'small muted')}</div>
+      <div class="lt-a"><span class="num small muted">${o.condition}%</span><button class="btn sm ${!i && !cambiar ? 'green' : ''}" data-act="llevar-lente" data-id="${camId}" data-k="${o.id}" ${cambiar ? 'data-cambiar="1"' : ''}>${T('prep.lente_llevar_c')}</button></div></div>`).join('')}</div>`;
+  // Lentes de las cámaras que ya van, cuando tienes de varias medidas: qué lleva cada una y con cuál cambiarlo
+  function lentesHtml(camP) {
+    const f = ((camP && camP.camaras) || []).filter((x) => x.lenteId).map((x) => {
+      const ops = lentesDe(x.equipId, true);
+      if (!ops.length) return '';
+      const cam = S.equip.find((e) => e.id === x.equipId), len = S.equip.find((e) => e.id === x.lenteId);
+      return `<div class="bq">${itemArt(cam.type, 40, 'mini')}<div class="grow"><b>${esc(nmE(cam))}</b><div class="small muted">${T('prep.lente_lleva', { que: esc(nmE(len)) })}</div>
+        </div>
+        <details class="lt-d"><summary class="btn sm">${T('prep.lente_cambiar')}</summary>${filasLente(x.equipId, ops, true)}</details></div>`;
+    }).join('');
+    return f ? `<div class="bloq lentes"><div class="pe-hd"><span class="pe-ttl">${T('prep.lentes_t')}</span></div>${f}</div>` : '';
+  }
+  function llevarLente(camId, lenteId, cambiar) {
+    const o = lentesDe(camId, cambiar).find((x) => x.id === lenteId);
+    if (!o) return;
+    if (o.quita) { prep.equip.delete(o.quita); prep.auto = (prep.auto || []).filter((x) => x.pieza !== o.quita); }
+    prep.equip.add(camId);
+    o.ids.forEach((x) => prep.equip.add(x));
+    prep.auto = (prep.auto || []).concat(o.ids.map((x) => ({ cam: camId, pieza: x })));
+    prep.tocada = true;
+    toast(T('prep.pieza_auto', { que: nombresDe(o.ids) }));
+    snd.play('tap'); marcarSeleccion(); renderPrep(true);
+  }
   function piezaHtml(b) {
+    const ops = b.motivo === 'sin_lente' ? lentesDe(b.equipId) : [];
+    if (ops.length > 1) return `<div class="small camav-t">${T('prep.lente_elige', { n: ops.length })}</div>`;   // la lista va debajo, a todo el ancho
+    if (ops.length) {
+      return `<div class="small camav-t">${T('prep.pieza_tienes', { que: esc(nombresDe(ops[0].ids)) })}</div>
+        <div class="bq-acc"><button class="btn sm camav-b green" data-act="llevar-lente" data-id="${b.equipId}" data-k="${ops[0].id}">${I('check', 'sm')}${T('prep.lente_llevar')}</button></div>`;
+    }
     const ps = piezasDe(b.equipId);
     if (ps.length) {
       return `<div class="small camav-t">${T('prep.pieza_tienes', { que: esc(nombresDe(ps)) })}</div>
@@ -63001,14 +63148,16 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     }
     // Otros equipos elegidos a los que les falta algo para funcionar (no cámaras)
     const otros = [];
-    (equip || []).forEach((e) => { if (!isCam(e) && !otros.some((x) => x.type === e.type) && deps(e.type, 0).length) otros.push(e); });
+    const puestos = new Set(((camP && camP.camaras) || []).map((x) => x.lenteId));   // un lente que ya va en una cámara no está incompleto
+    (equip || []).forEach((e) => { if (!isCam(e) && !puestos.has(e.id) && !otros.some((x) => x.type === e.type) && deps(e.type, 0).length) otros.push(e); });
     if (!bl.length && !otros.length) return '';
-    const fila = (tipo, e, texto, corto, extra) => `<div class="bq">${itemArt(tipo, 40, 'mini')}<div class="grow"><b>${esc(e ? nmE(e) : TL((G.CATALOG[tipo] || {}).name || tipo))}</b>${texto ? `<div class="small muted">${esc(TL(texto))}</div>` : ''}${extra}</div><span class="bqr">${I('lock', 'sm')}${esc(corto)}</span></div>`;
+    const fila = (tipo, e, texto, corto, extra, lista) => `<div class="bq">${itemArt(tipo, 40, 'mini')}<div class="grow"><b>${esc(e ? nmE(e) : TL((G.CATALOG[tipo] || {}).name || tipo))}</b>${texto ? `<div class="small muted">${esc(TL(texto))}</div>` : ''}${extra}</div><span class="bqr">${I('lock', 'sm')}${esc(corto)}</span>${lista || ''}</div>`;
     const camHtml = bl.map((b) => {
       const corto = b.motivo && I18 && I18.T.has('prep.bloq.' + b.motivo) ? T('prep.bloq.' + b.motivo) : (b.motivo || '').replace(/_/g, ' ');
       const e = S.equip.find((x) => x.id === b.equipId);
       const extra = piezaHtml(b);
-      return fila(b.tipo, e, b.texto || '', corto, extra);
+      const ops = b.motivo === 'sin_lente' ? lentesDe(b.equipId) : [];
+      return fila(b.tipo, e, b.texto || '', corto, extra, ops.length > 1 ? filasLente(b.equipId, ops) : '');
     }).join('');
     const otrosHtml = otros.map((e) => fila(e.type, e, '', T('prep.bloq.falta'), arreglo(e.type, e.id))).join('');
     return `${bl.length ? `<div class="bloq"><div class="pe-hd"><span class="pe-ttl">${T('prep.bloqueados')}</span><span class="pe-sub">${T('prep.bloqueados_n', { n: bl.length })}</span></div>${camHtml}</div>` : ''}
@@ -63142,7 +63291,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
       : tHoy.libres === 1 ? `<p class="small muted" style="margin:6px 0 0">${I('calendar', 'sm')} ${T('prep.ultimo_turno')}</p>` : '';
     const sinOp = camP && camP.sinOperador ? `<p class="small" style="color:var(--amber);margin:6px 0 0">${I('role_camarografo', 'sm')} ${T('prep.sin_operador', { n: camP.sinOperador })}</p>` : '';
     const avisos = camAvisosHtml(c, camP, equip);
-    const bloqHtml = bloqueadosHtml(camP, c, equip);
+    const bloqHtml = bloqueadosHtml(camP, c, equip) + lentesHtml(camP);
     const camOpts = { nombreEquipo: eqName };
     if (camP && Array.isArray(camP.camaras) && G.validarColocacion) {
       Object.assign(camOpts, { editable: true, tutorial: camTutorial(), modo: col ? 'manual' : 'auto', delta: camDelta, selCam: prep.selCam, selPos: prep.selPos,
@@ -64077,6 +64226,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
         break;
       }
       case 'combo-canjear': canjearCombo(el.dataset.k, (el.dataset.l || '').split(','), el.dataset.item || null); break;
+      case 'llevar-lente': e.preventDefault(); if (prep) llevarLente(id, Number(el.dataset.k), !!el.dataset.cambiar); break;
       case 'poner-pieza': { e.preventDefault(); const ps = prep ? piezasDe(id) : [];
         if (ps.length) { prep.equip.add(id); ps.forEach((x) => prep.equip.add(x)); prep.auto = (prep.auto || []).concat(ps.map((x) => ({ cam: id, pieza: x }))); prep.tocada = true; toast(T('prep.pieza_auto', { que: nombresDe(ps) })); snd.play('tap'); marcarSeleccion(); renderPrep(true); }
         break; }
