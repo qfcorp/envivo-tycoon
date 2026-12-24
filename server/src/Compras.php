@@ -19,6 +19,15 @@ final class Compras
 
     public static function porId(int $id): ?array { return Db::fila('SELECT * FROM compras WHERE id = ?', [$id]); }
 
+    /**
+     * ¿Compra de PRUEBA? Se marca al aprobarla, en pagado_por: "PRUEBA" (Google, App Store Sandbox) o "PRUEBAS" (Plux, PayPal y
+     * Tukán Pagos en sandbox). Se entrega igual, pero nadie cobró: no cuenta como venta en el Centro de Control.
+     */
+    public static function esPrueba(array $c): bool { return str_contains((string) ($c['pagado_por'] ?? ''), 'PRUEBA'); }
+
+    /** Condición SQL "no es de prueba" (igual que esPrueba, distingue mayúsculas). $a: alias de la tabla compras. */
+    public static function sqlReal(string $a = 'compras'): string { return "instr(COALESCE($a.pagado_por, ''), 'PRUEBA') = 0"; }
+
     public static function inicioComprado(int $jugador): bool { return self::yaComprado($jugador, 'inicio'); }
 
     /** ¿Ya pagó este producto? (para los de una sola vez; una compra revertida también cuenta: no se vuelve a vender). */

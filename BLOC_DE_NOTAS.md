@@ -1,3 +1,11 @@
+## Las compras de prueba ya no se suman (24 dic 2026) — solo servidor
+- Pedido de Dimitry: que el Centro de Control no sume las compras de prueba («exacto no se suman»). Solo hay una: Fondo de crecimiento $19,99 del 2 dic, Sandbox del App Store.
+- No cuentan en: Resumen (tarjetas, gráfico, más vendidos, canales, ARPPU, pagadores), Analítica, «Pagó» de cada jugador, totales de Compras, CSV del SRI, ventas con PayPal, comisiones de creadores ni estadísticas de códigos. Ya no se facturaban.
+- No se borran: siguen en la pestaña Compras con la etiqueta PRUEBA, y el Resumen dice cuántas hay sin sumar. El jugador conserva lo entregado.
+- Se reconocen por la marca que queda al aprobarlas (`Compras::esPrueba`): Google, App Store, PayPal, Plux y Tukán Pagos. Si Tukán Pagos no contesta en qué modo está, la compra cuenta como venta.
+- La Analítica de días pasados se corrige con `bin/analitica.php` (el cron de las 0:40 rehace 35 días).
+- Dimitry dio el sí para unir e instalar (tarjeta, 24 dic 2026).
+
 ## Tu estudio: un juego paralelo con equipos propios (24 dic 2026) — envivo-v85
 - Pedido de Dimitry: que el estudio tenga equipos solo del estudio (luces, cámaras, grúas, pantalla verde, pantallas LED), que se crezca desde podcasts hasta que grandes cadenas hagan ahí su noticiero, mirando cómo trabajan los estudios de verdad.
 - **Hecho:** 9 líneas de equipos con 37 mejoras, 5 etapas, 14 grabaciones, el fondo que elige el jugador, 9 problemas de estudio con mini reto y un dibujo que crece con cada mejora. Se abre con la Oficina. 10 idiomas. Detalle y fuentes: `docs/RENTA_ESTUDIO.md`.

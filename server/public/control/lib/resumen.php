@@ -4,7 +4,7 @@ declare(strict_types=1);
 // Pestaña "Resumen": ventas, jugadores, créditos (emitidos vs. quemados), soporte y reportes, con gráficos SVG.
 defined('ENVIVO_CONTROL') || exit;
 
-use EnVivo\{Catalogo, Control, Db, Google, Plux};
+use EnVivo\{Catalogo, Compras, Control, Db, Google, Plux};
 
 /**
  * Jugadores activos: la tabla actividad (Sesiones anota un día por jugador que juega). $dias = 1 es hoy (DAU), 30 el MAU.
@@ -20,8 +20,15 @@ function cc_activos(int $dias): int
 function cc_ventas(int $desde, ?int $hasta = null): array
 {
     $f = Db::fila("SELECT COUNT(*) AS n, COALESCE(SUM(total), 0) AS t, COALESCE(SUM(subtotal), 0) AS s, COUNT(DISTINCT jugador_id) AS pagadores
-                   FROM compras WHERE estado = 'pagado' AND pagado_en >= ?" . ($hasta !== null ? ' AND pagado_en < ?' : ''), $hasta !== null ? [$desde, $hasta] : [$desde]);
+                   FROM compras WHERE " . Compras::sqlReal() . " AND estado = 'pagado' AND pagado_en >= ?" . ($hasta !== null ? ' AND pagado_en < ?' : ''), $hasta !== null ? [$desde, $hasta] : [$desde]);
     return ['n' => (int) $f['n'], 't' => (float) $f['t'], 's' => (float) $f['s'], 'pagadores' => (int) $f['pagadores']];
+}
+
+/** "Hay N compra(s) de prueba": para que se sepa que existen aunque no se sumen. */
+function cc_nota_pruebas(): string
+{
+    $n = (int) Db::valor("SELECT COUNT(*) FROM compras WHERE estado = 'pagado' AND NOT " . Compras::sqlReal());
+    return $n > 0 ? 'Compras de prueba sin sumar: <a id="nota-pruebas" href="' . e(cc_url(['t' => 'compras'])) . '">' . $n . '</a>. ' : '';
 }
 
 function cc_t_resumen(): string
@@ -37,11 +44,11 @@ function cc_t_resumen(): string
     $nuevos7 = (int) Db::valor('SELECT COUNT(*) FROM jugadores WHERE creado >= ?', [$d7]);
     $act24 = cc_activos(1);
     $act30 = cc_activos(30);
-    $pagadoresTotal = (int) Db::valor("SELECT COUNT(DISTINCT jugador_id) FROM compras WHERE estado = 'pagado'");
+    $pagadoresTotal = (int) Db::valor("SELECT COUNT(DISTINCT jugador_id) FROM compras WHERE " . Compras::sqlReal() . " AND estado = 'pagado'");
     $arppu = $vMes['pagadores'] > 0 ? $vMes['t'] / $vMes['pagadores'] : 0;
     $vip = (int) Db::valor('SELECT COUNT(*) FROM jugadores WHERE vip_hasta > ?', [$ahora]);
 
-    $h = '<h1>Resumen</h1><p class="tenue">Solo se suman compras <b>pagadas</b> (las revertidas no cuentan). Hora del juego: ' . e(date('d/m/Y H:i'))
+    $h = '<h1>Resumen</h1><p class="tenue">Solo se suman compras <b>pagadas</b> con dinero de verdad (las revertidas y las de prueba no cuentan). ' . cc_nota_pruebas() . 'Hora del juego: ' . e(date('d/m/Y H:i'))
        . ' · Pago Plux: <b>' . e(Plux::ambiente()) . (Plux::configurado() ? '' : ', sin credenciales') . '</b> · Google Play: <b>' . (Google::configurado() ? 'configurado' : 'sin configurar') . '</b>.</p>';
     if (function_exists('cc_errores_alerta')) $h .= cc_errores_alerta();   // errores nuevos del juego (lib/errores.php)
     $h .= '<div class="kpis">'
@@ -57,18 +64,18 @@ function cc_t_resumen(): string
 
     // Ventas por día (30 días)
     $dias = cc_dias(30);
-    $filas = Db::todas("SELECT pagado_en AS t, total AS v FROM compras WHERE estado = 'pagado' AND pagado_en >= ?", [$d30]);
+    $filas = Db::todas("SELECT pagado_en AS t, total AS v FROM compras WHERE " . Compras::sqlReal() . " AND estado = 'pagado' AND pagado_en >= ?", [$d30]);
     $h .= '<section class="panel">' . cc_grafico_barras('Ventas por día (últimos 30 días, con IVA)', array_values($dias),
         [['nombre' => 'Ventas', 'clase' => 's-a', 'valores' => cc_por_dia($dias, $filas)]],
         fn(float $v, bool $eje) => $eje && $v >= 10 ? '$' . cc_num($v) : cc_dinero($v), 'graf-ventas') . '</section>';
 
     // Por producto y por canal (30 días)
-    $porProd = Db::todas("SELECT producto, COUNT(*) AS n, SUM(total) AS t FROM compras WHERE estado = 'pagado' AND pagado_en >= ? GROUP BY producto ORDER BY t DESC", [$d30]);
+    $porProd = Db::todas("SELECT producto, COUNT(*) AS n, SUM(total) AS t FROM compras WHERE " . Compras::sqlReal() . " AND estado = 'pagado' AND pagado_en >= ? GROUP BY producto ORDER BY t DESC", [$d30]);
     $tot30 = array_sum(array_column($porProd, 't')) ?: 1;
     $h .= '<div class="dos"><section class="panel"><h2>Más vendidos (30 días)</h2>' . cc_barras_lista(array_map(fn($f) => [
             (Catalogo::productoCompra((string) $f['producto'])['nombre'] ?? $f['producto']), (float) $f['t'], cc_dinero($f['t']) . ' · ' . (int) $f['n'] . ' compras · ' . round(100 * $f['t'] / $tot30) . ' %'], $porProd), 'Sin ventas en 30 días.', 'mas-vendidos') . '</section>';
     if (Control::columna('compras', 'canal')) {
-        $porCanal = Db::todas("SELECT canal, COUNT(*) AS n, SUM(total) AS t FROM compras WHERE estado = 'pagado' AND pagado_en >= ? GROUP BY canal ORDER BY t DESC", [$d30]);
+        $porCanal = Db::todas("SELECT canal, COUNT(*) AS n, SUM(total) AS t FROM compras WHERE " . Compras::sqlReal() . " AND estado = 'pagado' AND pagado_en >= ? GROUP BY canal ORDER BY t DESC", [$d30]);
         $nom = ['web_plux' => 'Web (Plux)', 'web_paypal' => 'Web (PayPal)', 'google_play' => 'Google Play', 'apple' => 'App Store'];
         $h .= '<section class="panel"><h2>Por canal (30 días)</h2>' . cc_barras_lista(array_map(fn($f) => [$nom[$f['canal']] ?? $f['canal'], (float) $f['t'], cc_dinero($f['t']) . ' · ' . (int) $f['n'] . ' compras'], $porCanal), 'Sin ventas en 30 días.', 'por-canal') . '</section>';
     } else {
