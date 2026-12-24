@@ -2372,6 +2372,11 @@
     "tema.sv_saludo": "Joyeuse Saint-Valentin !",
     "tema.sv_saludo_sub": "Votre société de production est pleine de cœurs.",
     "tema.sv_boton": "Décoration de Saint-Valentin",
+    "tema.fa_saludo": "Bonnes fêtes de fin d'année !",
+    "tema.fa_saludo_sub": "Votre société de production est prête pour le compte à rebours.",
+    "tema.fa_nuevo": "Bonne année {anio} !",
+    "tema.fa_nuevo_sub": "Que votre société de production soit toujours à l'antenne cette année.",
+    "tema.fa_boton": "Décoration du Nouvel An",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
     "pda.tag": "Producteur de l’Année",

@@ -2373,6 +2373,11 @@
     "tema.sv_saludo": "Sevgililer Günün kutlu olsun!",
     "tema.sv_saludo_sub": "Yapım şirketin kalplerle doldu.",
     "tema.sv_boton": "Sevgililer Günü süslemeleri",
+    "tema.fa_saludo": "Mutlu yıllar!",
+    "tema.fa_saludo_sub": "Yapım şirketin geri sayıma hazır.",
+    "tema.fa_nuevo": "Hoş geldin {anio}!",
+    "tema.fa_nuevo_sub": "Bu yıl yapım şirketin hep yayında olsun.",
+    "tema.fa_boton": "Yılbaşı süslemeleri",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
     "pda.tag": "Yılın Yapımcısı",

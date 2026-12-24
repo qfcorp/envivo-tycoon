@@ -65,16 +65,24 @@ porque los intentos en línea nunca aplican extensiones.
 
 ## Tema navideño de la pantalla (diciembre 2026)
 
-Aparte de las temporadas de la partida, `js/tema.js` cambia la **línea gráfica** del 1 de diciembre al 6 de enero:
+Aparte de las temporadas de la partida, `js/tema.js` cambia la **línea gráfica** del 1 al 26 de diciembre (hasta el 6 de enero en la versión original):
 pone `<html data-tema="navidad">` y todo el CSS navideño vive bajo `html[data-tema="navidad"]` en `index.html`.
 La sede navideña la dibujan `js/hub.js` (`navHub`, Inicio) y `js/art.js` (`navidadSede`, `Art.hq`); los dos usan
 `Art.temaNavidad()` (en Node se puede forzar con `Art.temaNavidad(true)`). Para demos: `?tema=navidad`, `?tema=normal`
 o `?fecha=AAAA-MM-DD`. El jugador lo apaga en Inicio → ⋯ Más (`localStorage envivo_tema = 'normal'`).
 Para otra fecha se agrega su ventana en `cual()` de `js/tema.js` y su bloque de CSS con otro valor de `data-tema`.
 
+**Fin de Año (desde dic. 2026):** del 27 de diciembre al 6 de enero `js/tema.js` pone `data-tema="finanio"`: noche azul y
+dorada, destello de fuegos en vez del punto "en vivo", luces doradas y confeti. Sede propia (`finAnioSede` en `js/art.js`, la usan
+`Art.hq` y `js/hub.js`): fuegos artificiales, luces, el año que llega en dorado y el "año viejo" (monigote); desde el 1 de enero,
+globos. El saludo es "¡Feliz Fin de Año!" y desde el 1 de enero "¡Feliz Año 2027!" (el año sale solo; textos `tema.fa_*`).
+Se repite cada año sin tocar nada. Demo: `?tema=finanio` o `?fecha=2026-12-28`. Prueba: `tests/test_tema_fin_anio.js`.
+Es solo la decoración: los eventos especiales de Fin de año (26 dic – 1 ene) y Reyes (2 – 6 ene) siguen igual.
+Si la app queda abierta y cambia la fecha, el tema se actualiza al volver a ella.
+
 **San Valentín (desde feb. 2027):** del 7 al 14 de febrero `js/tema.js` pone `data-tema="sanvalentin"`: paleta rosada,
 corazón que late en vez del punto "en vivo", luces rosadas, corazones que suben y saludo "¡Feliz San Valentín!"
-(textos `tema.sv_*` en `js/lang/*.js`). La sede no cambia (solo Navidad tiene sede propia). Demo: `?tema=sanvalentin`.
+(textos `tema.sv_*` en `js/lang/*.js`). La sede no cambia (solo Navidad y Fin de Año tienen sede propia). Demo: `?tema=sanvalentin`.
 
 ## Verano y pretemporada (7 al 31 de enero, desde 2027)
 

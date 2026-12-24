@@ -2373,6 +2373,11 @@
     "tema.sv_saludo": "Selamat Hari Valentine!",
     "tema.sv_saludo_sub": "Rumah produksimu penuh dengan hati.",
     "tema.sv_boton": "Dekorasi Hari Valentine",
+    "tema.fa_saludo": "Selamat menyambut Tahun Baru!",
+    "tema.fa_saludo_sub": "Perusahaan produksimu siap untuk hitung mundur.",
+    "tema.fa_nuevo": "Selamat Tahun Baru {anio}!",
+    "tema.fa_nuevo_sub": "Semoga tahun ini perusahaan produksimu selalu mengudara.",
+    "tema.fa_boton": "Dekorasi Tahun Baru",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
     "pda.tag": "Produser Tahun Ini",

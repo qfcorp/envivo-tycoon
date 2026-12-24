@@ -353,6 +353,14 @@
     return { cielo, techo, suelo, arbol, copos: `<g class="hq-nav hqn-copos" pointer-events="none">${css}${copos}</g>` };
   }
 
+  /* --- Fin de Año en el hub (27 dic - 6 ene): el dibujo es finAnioSede de art.js con las medidas de esta escena --- */
+  function finHub(e, noche, k) {
+    const [lx, ly, lw, lh] = NAV_SIGNO[e], L = NAV_TECHO[e].luz;
+    const g = k.finAnioSede({ cielo: [0, SUELO], fuegos: [[34, 50, 17], [326, 24, 16], [112, 34, 12], [152, 40, 9], [338, 66, 10]], luces: [[8, L], [352, L]], letrero: [lx, ly, lw, lh],
+      anio: [206, 36, 1.2], piso: [16, SUELO + 26, 0.72], copos: [2, 120, 232] }, noche);
+    return { cielo: g.cielo, techo: g.fachada, suelo: g.suelo, arbol: g.arbol, copos: g.copos };
+  }
+
   /* --- la escena completa --- */
   function escena(s, info) {
     const k = K();
@@ -423,7 +431,8 @@
       const poste = `<path d="M354 ${SUELO + 26}V${SUELO - 40}h-8" stroke="#3a4150" stroke-width="2" fill="none"/>${noche ? `<g class="hqv-poste"><circle cx="346" cy="${SUELO - 38}" r="2.5" fill="#ffd27a"/><path d="M344 ${SUELO - 36}h4l14 60h-32z" fill="${U('poolW')}"/></g>` : `<circle cx="346" cy="${SUELO - 38}" r="2.5" fill="#8b95a8"/>`}`;
       const ledDef = e === 3 ? `<linearGradient id="${id}led" x1="0" x2="1"><stop offset="0" stop-color="#ff3b3b"/><stop offset=".5" stop-color="#b04dff"/><stop offset="1" stop-color="#4da3ff"/></linearGradient>` : '';
       const label = info.local || '';
-      const nav = k.temaNavidad && k.temaNavidad() ? navHub(e, noche, k) : null;
+      const tema = k.temaSede ? k.temaSede() : null;
+      const nav = tema === 'navidad' ? navHub(e, noche, k) : tema === 'finanio' ? finHub(e, noche, k) : null;
       return `<svg class="hq hub-svg" viewBox="0 0 ${VB_W} ${VB_H}" role="img" aria-label="${esc(label)}" data-etapa="${e}" data-noche="${noche ? 1 : 0}">
         ${inline}<defs>${ledDef}</defs>
         <rect width="${VB_W}" height="${SUELO}" fill="${noche ? U('night') : U('day')}"/>

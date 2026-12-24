@@ -2372,6 +2372,11 @@
     "tema.sv_saludo": "情人节快乐！",
     "tema.sv_saludo_sub": "你的制作公司充满了爱心。",
     "tema.sv_boton": "情人节装饰",
+    "tema.fa_saludo": "辞旧迎新，跨年快乐！",
+    "tema.fa_saludo_sub": "你的制作公司已准备好倒计时。",
+    "tema.fa_nuevo": "{anio}新年快乐！",
+    "tema.fa_nuevo_sub": "愿你的制作公司今年一直在直播。",
+    "tema.fa_boton": "新年装饰",
     // Textos de la lógica del juego y del servidor (clave = texto exacto en español). Pendiente.
     // Productor del Año (js/productor.js, server/INTEGRAR_PRODUCTOR.md)
     "pda.tag": "年度制作人",
