@@ -309,7 +309,7 @@
   function maxEquip(s) { return BALANCE.maxEquip + extLimite(s, 'equip'); }
   /* Lo que ocupa lugar en la bodega: lo comprado con diamantes (exclusivos, VIP, premium) NO cuenta para el tope (decisión de Dimitry) */
   function esDeDiamantes(e) { const it = CATALOG[e && e.type]; return !!(it && (it.premium || it.vip || it.exclusivo)); }
-  function cuentaBodega(s) { return (s && Array.isArray(s.equip) ? s.equip : []).filter((e) => !esDeDiamantes(e)).length; }
+  function cuentaBodega(s) { return (s && Array.isArray(s.equip) ? s.equip : []).filter((e) => !esDeDiamantes(e) && !e.regalo).length; }
   function migrarExt(s) { cadaExt(s, 'migrar', (h) => h(s)); return s; }
   const pick = (s, arr) => arr[Math.floor(rnd(s) * arr.length)];
   const chance = (s, p) => rnd(s) < p;
@@ -521,8 +521,9 @@
   // Vehículos de la flota con mantenimiento propio (mant por día): no pagan el 0,2% de seguro de equipos
   const conMant = (e) => typeof itemOf(e).mant === 'number';
   // valor: lo que vale para el seguro (Edición Exclusiva: el del mejor equipo normal de su categoría, no su precio en dinero del juego)
-  const equipValueOf = (s) => owned(s).filter((e) => !conMant(e)).reduce((a, e) => a + (typeof itemOf(e).valor === 'number' ? itemOf(e).valor : itemOf(e).price), 0);
-  function vehiclesDaily(s) { return owned(s).filter(conMant).reduce((a, e) => a + itemOf(e).mant, 0); }
+  // e.regalo: equipo regalado (día 7 del premio diario): no paga seguro ni mantenimiento, no ocupa cupo y no se vende (js/premium.js)
+  const equipValueOf = (s) => owned(s).filter((e) => !conMant(e) && !e.regalo).reduce((a, e) => a + (typeof itemOf(e).valor === 'number' ? itemOf(e).valor : itemOf(e).price), 0);
+  function vehiclesDaily(s) { return owned(s).filter((e) => conMant(e) && !e.regalo).reduce((a, e) => a + itemOf(e).mant, 0); }
   /* Publicidad de la flota rotulada: cuánto más pagan los clientes (0 a 0,06) */
   function publicidadFlota(s) {
     const P = BALANCE.transporte.publicidad;
