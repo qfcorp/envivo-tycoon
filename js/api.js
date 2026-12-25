@@ -56,7 +56,7 @@
     try {
       const r = await fetch(ruta, {
         method,
-        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v67', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
+        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v101', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
           canalIOS()),   // app de iPhone (también con ?origen=ios): el servidor rechaza los pagos con dinero real
         credentials: 'same-origin',
         cache: 'no-store',
@@ -120,6 +120,8 @@
   Api.mercado = (item, orden) => req('GET', '/api/mercado?' + new URLSearchParams({ item: item || '', orden: orden || 'precio' }).toString());
   Api.publicar = (inventario_id, precio) => req('POST', '/api/mercado/publicar', { inventario_id, precio });
   Api.retirar = (publicacion_id) => req('POST', '/api/mercado/retirar', { publicacion_id });
+  Api.publicarCambio = (inventario_id, busca) => req('POST', '/api/mercado/publicar', { inventario_id, busca });
+  Api.cambiarMercado = (publicacion_id, inventario_id) => req('POST', '/api/mercado/cambiar', { publicacion_id, inventario_id });
   Api.comprarMercado = (publicacion_id) => req('POST', '/api/mercado/comprar', { publicacion_id });
 
   // Comunidad: perfil, asociaciones y chat (server/SOCIAL.md)

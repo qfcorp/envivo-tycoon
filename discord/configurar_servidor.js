@@ -46,6 +46,7 @@ const TIPO_CANAL = { texto: 0, voz: 2, categoria: 4, anuncios: 5, escenario: 13,
 const TIPOS_VOZ = new Set([2, 13]);
 const FORO_REQUIERE_ETIQUETA = 1 << 4;
 const AUTOMOD_TIPO = { palabras: 1, spam: 3, lista_discord: 4, menciones: 5 };
+const MAX_OPCIONES_ONBOARDING = 12;   // por pregunta antes de entrar (con 13, Discord responde TOO_MANY_ONBOARDING_OPTIONS)
 const AUTOMOD_UNICO = new Set([3, 4, 5]);          // Discord permite solo una regla de estos tipos por servidor
 const AUTOMOD_PRESETS = { groserias: 1, sexual: 2, insultos: 3 };
 
@@ -801,8 +802,17 @@ class Configurador {
           this.ids.automod[def.nombre] = actual.id;
           if (!igual(this.reglaNormal(actual, d), this.reglaNormal(d, d))) {
             const { trigger_type, ...cambio } = d;   // el tipo de una regla no se puede cambiar
-            await this.api.pedir('PATCH', `/guilds/${this.g}/auto-moderation/rules/${actual.id}`, cambio, `actualizar regla AutoMod ${d.name}`);
-            this.contar('AutoMod', 'actualizado');
+            try {
+              await this.api.pedir('PATCH', `/guilds/${this.g}/auto-moderation/rules/${actual.id}`, cambio, `actualizar regla AutoMod ${d.name}`);
+              this.contar('AutoMod', 'actualizado');
+            } catch (e) {
+              // Al activar Comunidad, Discord lista una regla de menciones de fábrica que no existe de verdad (404): se crea la nuestra
+              if (e.status !== 404) throw e;
+              delete this.ids.automod[def.nombre];
+              const r = await this.api.pedir('POST', `/guilds/${this.g}/auto-moderation/rules`, d, `crear regla AutoMod ${d.name}`);
+              this.ids.automod[def.nombre] = r.id;
+              this.contar('AutoMod', 'creado');
+            }
           } else this.contar('AutoMod', 'igual');
         }
       } catch (e) {
@@ -830,6 +840,9 @@ class Configurador {
         const t = ob.plantilla_opcion_servidor;
         opciones = [...sj.lista.map((s) => ({ titulo: plantilla(t.titulo, s), descripcion: plantilla(t.descripcion, s), emoji: t.emoji,
           roles: [`servidor-${s.numero}`], canales: [`servidor-${s.numero}`] })), ...(ob.opcion_sin_servidor ? [ob.opcion_sin_servidor] : [])];
+        // Discord rechaza la pregunta entera si pasa el máximo: primero sale «Todavía no juego» (es opcional) y luego los servidores más
+        // viejos. Nadie pierde su rol: /vincular lo da igual.
+        if (opciones.length > MAX_OPCIONES_ONBOARDING) opciones = opciones.filter((o) => o !== ob.opcion_sin_servidor).slice(-MAX_OPCIONES_ONBOARDING);
       }
       const previa = (actual.prompts || []).find((p) => p.title === q.titulo);
       return {

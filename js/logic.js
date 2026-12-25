@@ -23,7 +23,7 @@
                          requiere: [...], acepta: [...], alquiler (bool, se usa en un evento y se va), eventos: [...] }
                        uso = para qué sirve, en una frase corta y sencilla (item.<clave>.uso, máx. 90 caracteres);
                        desc = el detalle técnico (item.<clave>.desc)
-     Game.ROLES[k]     { key, name, desc, siFalta, icon, wageMul, orden }  (14 roles; las claves viejas
+     Game.ROLES[k]     { key, name, uso (qué hace, frase corta), desc, siFalta, icon, wageMul, orden }  (14 roles; las claves viejas
                          cam / dir / audio / stream siguen funcionando como alias ocultos)
      Game.TIERS[k]     { key, name, mul, base, bonus, skill: [min, max] }  junior, semi_senior, senior, internacional
      Game.EVENT_TYPES[k] { name, icon, cams, diff, pay, minRep, crew: { rol: [min, ideal] }, crewReal, positions,
@@ -98,8 +98,8 @@
       pocas: 2,                  // "pocas ofertas": menos que esto
       llamada: { si: 2, chance: 0.5 }, // al terminar un evento (sin cerrar el día) y con menos de `si` ofertas: a veces llama un cliente
     },
-    maxStaff: 18,                // personas en la productora (contándote a ti)
-    maxEquip: 80,                // equipos en la bodega
+    maxStaff: 36,                // personas en la productora (contándote a ti); 18 hasta envivo-v67
+    maxEquip: 160,               // equipos en la bodega; 80 hasta envivo-v67
     candidates: 5,
     // Gastos fijos de cada día (ver dailyCost)
     daily: {
@@ -114,7 +114,7 @@
             perDiff: 0.18 },     // en eventos grandes el personal cobra más: +18% por punto de dificultad sobre 1 (jornadas largas, viáticos)
     skillUp: [0, 4, 7, 11, 16],  // eventos para pasar del nivel 1 al 2, del 2 al 3, etc.
     // Ascensos de nivel: eventos trabajados y habilidad mínima
-    promote: { semi_senior: { events: 15, skill: 2 }, senior: { events: 45, skill: 3 }, internacional: { intl: 3, skill: 4 }, wageShare: 0.35 },
+    promote: { semi_senior: { events: 15, skill: 2 }, senior: { events: 45, skill: 3 }, internacional: { intl: 6, skill: 4 }, wageShare: 0.35 },
     // Candidatos: probabilidad de cada nivel según la fama
     hiring: { semiBase: 0.15, semiPerRep: 1 / 120, seniorFrom: 18, seniorPerRep: 1 / 110, intlFrom: 45, intlBase: 0.04, intlPerRep: 1 / 600 },
     // Ánimo del equipo: los eventos grandes cansan (por punto de dificultad sobre 2); descansar un día lo recupera
@@ -136,12 +136,15 @@
     // Fama por estrellas (× (0,5 + 0,15 × dificultad)): 1★ resta poco (antes -5: con la cámara de inicio se caía a 0),
     // 2★ casi nada, 3★ o más suma. Regla del dueño: el juego debe ser fácil y nunca frustrante.
     starsRep: [0, -1.5, -0.5, 2, 4, 6],
+    // La fama no tiene tope: sigue subiendo siempre. Hasta famaPlena cuesta cada vez más; desde ahí el ritmo ya no baja
+    // y lo que depende de la fama (pago y nivel de los candidatos) se queda en su máximo, para no romper la economía
+    famaPlena: 100,
     famaPiso: 5,                 // las estrellas y el olvido nunca bajan la fama de aquí (la de inicio); duelos e internacionales sí
     diffPenalty: [0, 4, 8, 32, 42, 44], // puntos que resta la dificultad 1..5 del evento
     quality: {
       base: 25, cover: 25,       // plan de cámaras: hasta 25 puntos si cada posición tiene la cámara ideal y operador
       camPerQ: 3,              // calidad de las cámaras (calidad efectiva 1-6 × esto)
-      extraPos: 2, extraMax: 2,  // tomas extra (dron, súper lenta...) cubiertas
+      extraPos: 2, extraMax: 2, libreMax: 4,  // tomas extra (dron, súper lenta...) cubiertas
       dirSkill: 3, swPerQ: 1.1, noSwitcher: [6, 3],
       audioBase: 4, audioSkill: 2, consPerQ: 1.1, consOnly: 3, noConsole: [6, 3], micBase: 1, micPerQ: 1,
       streamBase: 6, streamSkill: 2, encoderBonus: 2, streamOnly: 3, noStream: [8, 4],
@@ -172,6 +175,12 @@
     // negMult (imprevistos v2): lo que restan las malas salidas de las fichas, calibrado con el bot para que la dificultad
     // quede como antes del rediseño (más opciones con riesgo, cadenas y "largo" al inicio pegaban un poco más)
     incidents: { byDiff: [1, 1, 1, 2, 3, 3], extraChance: 0.35, max: 5, severityPerDiff: 0.15, negMult: 0.85,
+                 // negPartida: con la variedad salen menos cables rotos (los que más restaban); esto deja la dificultad como antes. No toca los intentos en línea
+                 negPartida: 1.12,
+                 // Variedad (24-dic-2026, solo en la partida): lo que salió hace poco pesa menos. vistos: cuántos se recuerdan;
+                 // reciente = los últimos 5, antes = el resto; clasico = los de cable y micrófono que salían siempre
+                 vistos: 14, reciente: 0.06, antes: 0.35, clasico: 0.6, maxRetos: 2, retoSolo: 0.7,
+                 retoQ: [4, -2, -8], // calidad de un mini reto: perfecto, a medias, no salió
                  skillBase: 0.3, skillPer: 0.12 }, // imprevistos de habilidad: éxito = base + (nivel + bono del nivel) * per
     // Clientes
     // Pago: precio × factor de fama × (1 + perDiff × (dificultad - 1)). Factor de fama: repMin con 0 de fama, 1 con repFull
@@ -233,7 +242,16 @@
       repairFactor: 0.12,        // reparar un vehículo (mecánico) cuesta menos que un equipo de video
     },
     chapter4Earn: 6000,          // capítulo 4: ganancia neta de eventos durante el capítulo
-    intl: { fromChapter: 3, first: [10, 20], every: [18, 30], daysLeft: 5, latePayDays: 10 },
+    // (desde el capítulo 4 o, antes, con `fama` de fama). Pedido del dueño, dic. 2026: "más seguidos, no han salido hasta ahora":
+    // la primera llega en 2-5 días (antes 10-20) y las demás cada 6-10 (antes 18-30).
+    intl: { fromChapter: 3, fama: 50, famaExtra: 20, first: [2, 5], every: [6, 10], daysLeft: 5, latePayDays: 10 },
+    /* Viajes a otro país con tu unidad móvil (INTERNACIONALES con movil: true; ver costoViaje). Solo te llaman si tienes una
+       unidad móvil propia. Costos en USD: combustible (FLOTA) y peajes por km, hotel por noche y comida por día de cada
+       persona, papeles de aduana y seguro por vehículo, bus para quien no entra y flete para la carga que no entra.
+       El cliente adelanta el viaje: lo que cuesta con el equipo recomendado + un margen + los gastos fijos de los días que
+       pasas fuera. Pago = evento parecido de aquí × (días que ocupa todo el viaje) × porDia. */
+    viajeMovil: { first: [1, 3], every: [9, 14], kmDia: 650, hotel: 35, comida: 20, peajeKm: 0.05, aduana: 280, busKm: 0.06, fleteKm: 0.8,
+      margen: 1.1, porDia: 1.1, daysLeft: 6, desgasteKm: 250 },
     /* Personal internacional (reporte del dueño, oct. 2026: "¿cómo consigo personal internacional? estoy estancado"):
        - Capacitación internacional: un Semi-senior o Senior (o tú) hace un curso afuera y queda con experiencia internacional
          (1 evento internacional en su hoja de vida; el nivel Internacional sigue saliendo solo de eventos de verdad).
@@ -255,7 +273,8 @@
 
   /* ---------- Extensiones (temporadas, sede...) ----------
      Un módulo se registra con registrarExtension({ id, migrar, alNuevoDia, alTerminarEvento, bonoCalidad, multPago,
-     multGastos, limites ({ turnos, staff, equip, xpEvento }), contratosExtra, alHistoria (la historia de 6 capítulos acaba de terminar) }). Todo es opcional. Los intentos en línea (estado armado por intento.js:
+     multGastos, limites ({ turnos, staff, equip, xpEvento }), contratosExtra, cobrosDelDia (entra dinero antes de revisar la quiebra),
+     alHistoria (la historia de 6 capítulos acaba de terminar) }). Todo es opcional. Los intentos en línea (estado armado por intento.js:
      s.intento = true) NUNCA aplican extensiones: el servidor repite el intento sin ellas y tiene que dar lo mismo. */
   const extensiones = [];
   function registrarExtension(ext) {
@@ -299,7 +318,128 @@
   function maxEquip(s) { return BALANCE.maxEquip + extLimite(s, 'equip'); }
   /* Lo que ocupa lugar en la bodega: lo comprado con diamantes (exclusivos, VIP, premium) NO cuenta para el tope (decisión de Dimitry) */
   function esDeDiamantes(e) { const it = CATALOG[e && e.type]; return !!(it && (it.premium || it.vip || it.exclusivo)); }
-  function cuentaBodega(s) { return (s && Array.isArray(s.equip) ? s.equip : []).filter((e) => !esDeDiamantes(e)).length; }
+  // (lo que está montado en una unidad móvil tampoco: ocupa un espacio de la móvil)
+  function cuentaBodega(s) { return (s && Array.isArray(s.equip) ? s.equip : []).filter((e) => !esDeDiamantes(e) && !e.regalo && !montadoEn(s, e)).length; }
+
+  /* ---------- Unidades móviles por dentro (js/datos.js MOVILES) ----------
+     Cada móvil trae su equipo instalado (dentro), un puesto por cámara (camaras: cámara, lente y trípode juntos)
+     y espacios para lo demás (extras).
+     - Lo de adentro no está en s.equip: se suma al calcular un evento al que va la móvil (conDentro), como piezas { fijo: true,
+       movil: id }. No se vende, no pesa y se gasta y repara con la móvil. Repeticiones y gráficos solo cuentan si va su
+       operador (sin él se quedan apagados y no restan).
+     - Un equipo extra es un equipo tuyo de siempre con e.movil = id de la móvil: no ocupa la bodega y, si va la móvil, no
+       suma bultos. Si la móvil ya no está (se vendió), vuelve solo a contar en la bodega.
+     Los intentos en línea no usan nada de esto: el servidor los repite igual que siempre. */
+  const movilDe = (type) => (D.MOVILES || {})[type] || null;
+  const DENTRO_ROL = { replay: 'operador_repeticion', graphics: 'operador_graficos' };
+  function montadoEn(s, e) {
+    if (!e || !e.movil) return null;
+    return (s.equip || []).find((v) => v.id === e.movil && movilDe(v.type) && movilDe(v.type).extras > 0) || null;
+  }
+  const extrasDe = (s, vanId) => (s.equip || []).filter((e) => e.movil === vanId && montadoEn(s, e));
+  // Qué ocupa un equipo: 'cam', 'lens' o 'tripode' van juntos en un puesto de cámara; lo demás (grúas, drones, cables...) es 'otros'
+  const APARTE = ['dron', 'dron_cine', 'grua', 'camara_aerea_cables', 'jib', 'dolly'];
+  function lugarEnMovil(it) {
+    if (!it || APARTE.includes(it.subtipo)) return 'otros';
+    return it.cat === 'cam' || it.cat === 'lens' ? it.cat : it.cat === 'support' ? 'tripode' : 'otros';
+  }
+  /* Para la pantalla: [{ k: 'cam' (puestos de cámara) u 'otros', n: ocupados, max, cant: { cam, lens, tripode } }]
+     Un puesto lleva una cámara, un lente y un trípode. Los que sobran van con los otros equipos. */
+  function puestosMovil(s, van) {
+    const m = van && movilDe(van.type);
+    if (!m) return [];
+    const cant = { cam: 0, lens: 0, tripode: 0, otros: 0 };
+    extrasDe(s, van.id).forEach((e) => { cant[lugarEnMovil(CATALOG[e.type])]++; });
+    let otros = cant.otros;
+    const en = {};
+    ['cam', 'lens', 'tripode'].forEach((k) => { en[k] = Math.min(cant[k], m.camaras); otros += cant[k] - en[k]; });
+    return [{ k: 'cam', n: Math.max(en.cam, en.lens, en.tripode), max: m.camaras, cant: en }, { k: 'otros', n: otros, max: m.extras }];
+  }
+  // Cuántos equipos más de ese tipo entran. Cámaras, solo tantas como maneja la móvil
+  function espaciosMovil(s, van, type) {
+    const [c, o] = puestosMovil(s, van), k = lugarEnMovil(CATALOG[type]);
+    if (!c) return 0;
+    const libres = Math.max(0, o.max - o.n);
+    return k === 'otros' ? libres : c.max - c.cant[k] + (k === 'cam' ? 0 : libres);
+  }
+  const sePuedeMontar = (it) => !!it && !it.alquiler && it.cat !== 'vehicle' && it.cat !== 'service';
+  /* Lo de adentro se puede mejorar: van.mejoras = { ranura: tipo }. Se entrega el equipo que trae (a precio de usado) y se
+     paga la diferencia. Lo mejorado se va con la móvil: al venderla, su valor de usado se suma al precio. */
+  const ranuraDe = (it) => (it.cat === 'monitor' ? 'monitor_' + it.subtipo : it.cat);
+  function equipoDentro(van) {
+    const m = van && movilDe(van.type), mej = (van && van.mejoras) || {};
+    return (m ? m.dentro : []).filter((k) => CATALOG[k]).map((k) => {
+      const up = mej[ranuraDe(CATALOG[k])];
+      return CATALOG[up] && CATALOG[up].q > CATALOG[k].q ? up : k;
+    });
+  }
+  const usadoDe = (type, condition) => sellPrice({ type, condition });
+  // Lo que suman las mejoras al vender la móvil
+  function valorMejoras(van) {
+    const m = van && van.mejoras && movilDe(van.type);
+    if (!m) return 0;
+    const hoy = equipoDentro(van), base = m.dentro.filter((k) => CATALOG[k]);
+    return hoy.reduce((n, k, i) => n + (k === base[i] ? 0 : Math.max(0, usadoDe(k, van.condition) - usadoDe(base[i], van.condition))), 0);
+  }
+  // Por cuáles se puede cambiar una pieza de adentro: [{ type, precio, usado, paga, fama (la que pide, si te falta) }]
+  function mejorasDentro(s, van, type) {
+    const it = CATALOG[type];
+    if (!it || !movilDe(van.type) || !movilDe(van.type).extras || it.cat === 'cable' || !equipoDentro(van).includes(type)) return [];
+    return Object.keys(CATALOG).filter((k) => {
+      const x = CATALOG[k];
+      return ranuraDe(x) === ranuraDe(it) && x.q > it.q && x.price > 0 && !x.premium && !x.exclusivo && !x.alquiler && enVenta(s, k);
+    }).sort((a, b) => CATALOG[a].q - CATALOG[b].q || CATALOG[a].price - CATALOG[b].price).map((k) => {
+      const precio = CATALOG[k].price, usado = Math.min(precio, usadoDe(type, van.condition));
+      return { type: k, precio, usado, paga: precio - usado, fama: CATALOG[k].minRep > s.rep ? CATALOG[k].minRep : 0 };
+    });
+  }
+  function mejorarDentro(s, vanId, viejo, nuevo) {
+    const van = s.equip.find((e) => e.id === vanId), op = van ? mejorasDentro(s, van, viejo).find((x) => x.type === nuevo) : null;
+    if (!op || s.currentEvent) return { ok: false, msg: tx('msg.no_existe') };
+    if (op.fama) return { ok: false, msg: tx('msg.fama_para_comprar', { n: op.fama }) };
+    if (s.money < op.paga) return { ok: false, msg: tx('msg.falta_dinero', { monto: money(op.paga) }) };
+    s.money -= op.paga;
+    van.mejoras = Object.assign({}, van.mejoras, { [ranuraDe(CATALOG[nuevo])]: nuevo });
+    log(s, 'log.movil_mejora', { movil: itemP(van.type), viejo: itemP(viejo), item: itemP(nuevo), monto: money(op.paga) });
+    return { ok: true, msg: tx('msg.movil_mejoro', { item: CATALOG[nuevo].name, movil: equipName(van) }) };
+  }
+  // Las piezas de adentro de una móvil que funcionan con ese personal
+  function fijosDe(van, staff) {
+    const m = van && movilDe(van.type);
+    if (!m) return [];
+    const va = (rol) => (staff || []).some((p) => normRole(p.role) === rol);
+    return equipoDentro(van).map((type, i) => ({ id: `m${van.id}-${i}`, type, condition: van.condition, movil: van.id, fijo: true, sinGfx: !va('operador_graficos') }))
+      .filter((e) => { const it = CATALOG[e.type]; return it && (!DENTRO_ROL[it.cat] || va(DENTRO_ROL[it.cat])); });
+  }
+  function conDentro(s, equip, staff) {
+    if (esIntento(s) || equip.some((e) => e.fijo)) return equip;
+    const f = [];
+    equip.forEach((e) => { if (movilDe(e.type)) f.push(...fijosDe(e, staff)); });
+    return f.length ? equip.concat(f) : equip;
+  }
+  /* Para la pantalla: qué trae adentro una móvil ({ type, mejoras }). staff (opcional): el personal que va, para saber si alguien lo maneja.
+     [{ type, rol (quién lo maneja o null), listo }] */
+  function dentroDe(van, staff) {
+    return equipoDentro(van).map((k) => {
+      const it = CATALOG[k], rol = DENTRO_ROL[it.cat] || ROL_DE_CAT[it.cat] || (it.requiere || []).map(normRole).find((x) => ROLE_KEYS.includes(x)) || null;
+      return { type: k, rol, listo: !rol || !staff || staff.some((p) => normRole(p.role) === rol) };
+    });
+  }
+  function montar(s, vanId, equipId) {
+    const van = s.equip.find((e) => e.id === vanId), e = s.equip.find((x) => x.id === equipId);
+    if (!van || !movilDe(van.type) || !e || !sePuedeMontar(CATALOG[e.type])) return { ok: false, msg: tx('msg.no_existe') };
+    if (e.movil === vanId) return { ok: true, msg: '' };
+    if (!espaciosMovil(s, van, e.type)) return { ok: false, msg: tx('msg.movil_llena', { movil: equipName(van) }) };
+    e.movil = vanId;
+    return { ok: true, msg: tx('msg.movil_subio', { item: equipName(e), movil: equipName(van) }) };
+  }
+  function desmontar(s, equipId) {
+    const e = s.equip.find((x) => x.id === equipId);
+    if (!e || !e.movil) return { ok: false, msg: tx('msg.no_existe') };
+    if (montadoEn(s, e) && !esDeDiamantes(e) && !e.regalo && cuentaBodega(s) >= maxEquip(s)) return { ok: false, msg: tx('msg.bodega_llena') };
+    delete e.movil;
+    return { ok: true, msg: tx('msg.movil_bajo', { item: equipName(e) }) };
+  }
   function migrarExt(s) { cadaExt(s, 'migrar', (h) => h(s)); return s; }
   const pick = (s, arr) => arr[Math.floor(rnd(s) * arr.length)];
   const chance = (s, p) => rnd(s) < p;
@@ -357,7 +497,7 @@
   function aplicarTextos() {
     ROLE_KEYS.forEach((k) => {
       const r = ROLES[k];
-      r.name = tx('rol.' + k + '.nombre'); r.desc = tx('rol.' + k + '.desc'); r.siFalta = tx('rol.' + k + '.falta');
+      r.name = tx('rol.' + k + '.nombre'); r.desc = tx('rol.' + k + '.desc'); r.siFalta = tx('rol.' + k + '.falta'); r.uso = tx('rol.' + k + '.uso');
     });
     TIER_KEYS.forEach((k) => { TIERS[k].name = tx('nivel.' + k); });
     Object.keys(CATALOG).forEach((k) => {
@@ -502,7 +642,7 @@
   function sellPrice(e) {
     const it = itemOf(e);
     if (it.alquiler) return Math.round(it.price * BALANCE.rentalRefund);
-    return Math.round(it.price * BALANCE.sellFactor * e.condition / 100);
+    return Math.round(it.price * BALANCE.sellFactor * e.condition / 100) + valorMejoras(e);
   }
   const owned = (s) => s.equip.filter((e) => !itemOf(e).alquiler);
 
@@ -511,8 +651,9 @@
   // Vehículos de la flota con mantenimiento propio (mant por día): no pagan el 0,2% de seguro de equipos
   const conMant = (e) => typeof itemOf(e).mant === 'number';
   // valor: lo que vale para el seguro (Edición Exclusiva: el del mejor equipo normal de su categoría, no su precio en dinero del juego)
-  const equipValueOf = (s) => owned(s).filter((e) => !conMant(e)).reduce((a, e) => a + (typeof itemOf(e).valor === 'number' ? itemOf(e).valor : itemOf(e).price), 0);
-  function vehiclesDaily(s) { return owned(s).filter(conMant).reduce((a, e) => a + itemOf(e).mant, 0); }
+  // e.regalo: equipo regalado (día 7 del premio diario): no paga seguro ni mantenimiento, no ocupa cupo y no se vende (js/premium.js)
+  const equipValueOf = (s) => owned(s).filter((e) => !conMant(e) && !e.regalo).reduce((a, e) => a + (typeof itemOf(e).valor === 'number' ? itemOf(e).valor : itemOf(e).price), 0);
+  function vehiclesDaily(s) { return owned(s).filter((e) => conMant(e) && !e.regalo).reduce((a, e) => a + itemOf(e).mant, 0); }
   /* Publicidad de la flota rotulada: cuánto más pagan los clientes (0 a 0,06) */
   function publicidadFlota(s) {
     const P = BALANCE.transporte.publicidad;
@@ -574,7 +715,7 @@
      con poca fama (menos de la inicial) pagan menos; los eventos grandes pagan más por punto de dificultad */
   function payFactor(s, diff) {
     const P = BALANCE.pay;
-    const rep = s.rep || 0;
+    const rep = Math.min(s.rep || 0, BALANCE.famaPlena);
     const f = rep >= P.repFull ? 1 + (rep - P.repFull) / P.repBonus : P.repMin + (1 - P.repMin) * rep / P.repFull;
     return f * (1 + P.perDiff * Math.max(0, (diff || 1) - 1)) * (badStreak(s) ? BALANCE.trust.payMul : 1)
       * (1 + BALANCE.transporte.cotiza + publicidadFlota(s));
@@ -636,6 +777,7 @@
       hoy: { dia: 1, n: 0, pagos: 0, ganancia: 0, eventos: [] }, // turnos de hoy (varios eventos por día)
       resumenDia: null, // resumen del último día cerrado (Game.takeResumenDia)
       intlNext: 0, // día de la próxima oferta internacional (0 = todavía no se programa)
+      movilNext: 0, // lo mismo para los viajes a otro país con tu unidad móvil
       log: [],
     };
     s.staff.push({ id: nextId(s), name: tx('persona.duenio'), role: 'camarografo', tier: 'semi_senior', skill: 2, wage: 0, morale: 100, events: 0,
@@ -732,19 +874,52 @@
   }
 
   /* ---------- Contratos internacionales ---------- */
-  function intlEligible(s) {
+  // ¿Ya te pueden llamar de otro país? Desde el capítulo 4 o, antes, con mucha fama
+  function intlAbierto(s) { return !!s.storyDone || s.chapter >= BALANCE.intl.fromChapter || s.rep >= BALANCE.intl.fama; }
+  function intlEligible(s, movil) {
     const ch = s.storyDone ? CHAPTERS.length : s.chapter;
     return Object.keys(INTL_KINDS).filter((k) => {
       const K = INTL_KINDS[k];
+      if (!!K.movil !== !!movil) return false;
       if (K.storyDone && !s.storyDone) return false;
-      return ch >= K.fromChapter && s.rep >= K.minRep;
+      return s.rep >= K.minRep && (ch >= K.fromChapter || s.rep >= Math.max(BALANCE.intl.fama, K.minRep + BALANCE.intl.famaExtra));
     });
+  }
+  // Unidades móviles tuyas que pueden viajar (ni alquiladas ni en el taller)
+  const puedeViajar = (e) => !!e && !!CATALOG[e.type] && itemOf(e).cat === 'vehicle' && /^ob/.test(itemOf(e).subtipo) && !itemOf(e).alquiler && e.condition >= BALANCE.transporte.taller;
+  const movilesViaje = (s) => (s.equip || []).filter(puedeViajar);
+  // Hace espacio quitando la oferta normal que vence primero (nunca de la historia, internacionales, Temporada 2 ni de temporada)
+  function espacioOferta(s) {
+    if (s.contracts.length < BALANCE.maxContracts) return true;
+    const normal = s.contracts.filter((c) => !c.story && !c.internacional && !c.saga2 && !c.temporada).sort((a, b) => a.daysLeft - b.daysLeft)[0];
+    if (!normal) return false;
+    s.contracts = s.contracts.filter((c) => c !== normal);
+    return true;
+  }
+  /* Lo que cuesta un viaje con tu móvil para ese personal y esos equipos:
+     { km (solo ida), ida (días), dias (ida + evento + vuelta), personas, vehiculos, combustible, hotel, comida, aduana, bus, flete, total } */
+  function costoViaje(s, c, staffIds, equipIds) {
+    const V = BALANCE.viajeMovil, km = c.kmViaje, ida = Math.max(1, Math.ceil(km / V.kmDia)), dias = ida * 2 + 1;
+    const personas = staffOf(s, staffIds).length;
+    const eq = equipOf(s, equipIds);
+    const vs = eq.filter(esVehiculoFlota).map((e) => flotaDe(itemOf(e)));
+    const asientos = vs.reduce((a, f) => a + f.asientos, 0), carga = vs.reduce((a, f) => a + f.carga, 0);
+    const bultos = eq.reduce((a, e) => a + (vaMontado(s, e, equipIds) ? 0 : bultosDe(itemOf(e))), 0);
+    const sobra = Math.max(0, bultos - carga);
+    const o = { km, ida, dias, personas, vehiculos: vs.length,
+      combustible: Math.round(vs.reduce((a, f) => a + f.km + V.peajeKm, 0) * km * 2),
+      hotel: personas * V.hotel * (dias - 1), comida: personas * V.comida * dias,
+      aduana: V.aduana * vs.length,
+      bus: Math.round(Math.max(0, personas - asientos) * V.busKm * km * 2),
+      flete: Math.round(Math.ceil(sobra / BALANCE.transporte.app.carga.carga) * V.fleteKm * km * 2) };
+    o.total = o.combustible + o.hotel + o.comida + o.aduana + o.bus + o.flete;
+    return o;
   }
   function addIntlContract(s, kindKey) {
     if (s.contracts.length >= BALANCE.maxContracts) return null;
-    const keys = kindKey ? [kindKey] : intlEligible(s);
+    const keys = Array.isArray(kindKey) ? kindKey : kindKey ? [kindKey] : intlEligible(s);
     if (!keys.length) return null;
-    if (!kindKey) {
+    if (!kindKey || Array.isArray(kindKey)) {
       const ws = keys.map((k) => INTL_KINDS[k].peso);
       let r = rnd(s) * ws.reduce((a, b) => a + b, 0);
       kindKey = keys[keys.length - 1];
@@ -776,23 +951,52 @@
       repRisk: K.repRisk,
       payLaterShare: K.payLater || 0,
     };
+    if (K.movil) {
+      const V = BALANCE.viajeMovil;
+      Object.assign(c, { movilViaje: true, ciudad: opt[2], kmViaje: opt[3], daysLeft: V.daysLeft });
+      c.travelDays = Math.max(1, Math.ceil(c.kmViaje / V.kmDia)) * 2;
+      c.mult = Math.round((c.travelDays + 1) * V.porDia * K.mult * 10) / 10;
+      c.pay = Math.round(c.pay / K.mult * c.mult / 10) * 10;
+    }
     const fpi = extMult(s, 'multPago', c);
     if (fpi !== 1) c.pay = Math.round(c.pay * fpi / 10) * 10;
-    c.travelCost = Math.round(c.pay * K.travelShare / 10) * 10;
+    c.travelCost = Math.round(c.pay * (K.travelShare || 0) / 10) * 10;
     c.requisitos = requisitosInternacional(s, c, s.staff.map((p) => p.id), s.equip.map((e) => e.id));
     s.contracts.push(c);
+    if (K.movil) {
+      // El adelanto del cliente: el viaje con el equipo recomendado (con margen) y tus gastos fijos mientras estás fuera
+      const lo = suggestLoadout(s, c.id);
+      c.travelCost = costoViaje(s, c, lo.staffIds, lo.equipIds).total;
+      c.anticipo = Math.ceil((c.travelCost * BALANCE.viajeMovil.margen + dailyCost(s) * c.travelDays) / 50) * 50;
+      aviso(s, 'internacional', 'log.movil_oferta', { cliente: c.client, ciudad: c.ciudad, pais: paisP(c), monto: money(c.pay), dias: c.travelDays + 1 });
+      return c;
+    }
     aviso(s, 'internacional', 'log.intl_oferta', { cliente: c.client, pais: paisP(c), monto: money(c.pay) });
     return c;
   }
+  // Dos relojes: los internacionales de siempre (intlNext) y los viajes con tu móvil (movilNext, solo si tienes una)
   function intlTick(s) {
-    const I = BALANCE.intl;
-    const ch = s.storyDone ? CHAPTERS.length : s.chapter;
-    if (ch < I.fromChapter) return;
-    if (!s.intlNext) { s.intlNext = s.day + randInt(s, I.first[0], I.first[1]); return; }
-    if (s.day < s.intlNext) return;
-    if (s.contracts.some((c) => c.internacional)) return;
-    const c = addIntlContract(s);
-    if (c) s.intlNext = s.day + randInt(s, I.every[0], I.every[1]);
+    if (!intlAbierto(s)) return;
+    const reloj = (campo, B, movil) => {
+      // Sin fecha, o una fecha de antes (cuando tardaban hasta 30 días): se pone una cercana
+      if (!s[campo] || s[campo] > s.day + B.every[1]) { s[campo] = s.day + randInt(s, B.first[0], B.first[1]); return; }
+      if (s.day < s[campo] || s.contracts.some((c) => c.internacional && !!c.movilViaje === movil)) return;
+      const keys = intlEligible(s, movil);
+      // Con la lista llena (7 ofertas) antes no entraba nunca: ahora le deja el lugar una oferta normal
+      if (!keys.length || !espacioOferta(s)) return;
+      if (addIntlContract(s, keys)) s[campo] = s.day + randInt(s, B.every[0], B.every[1]);
+    };
+    reloj('intlNext', BALANCE.intl, false);
+    if (movilesViaje(s).length) reloj('movilNext', BALANCE.viajeMovil, true);
+  }
+  /* Para la pantalla de Clientes: { abierto, fama (la que lo abre antes del capítulo 4), oferta, dias (para la próxima; null si
+     todavía no hay fecha), movil: { tienes, taller, oferta, dias } } */
+  function estadoIntl(s) {
+    const hay = (m) => s.contracts.some((c) => c.internacional && !!c.movilViaje === m);
+    const dias = (campo, B, m) => (hay(m) || !intlEligible(s, m).length ? null : !s[campo] || s[campo] > s.day + B.every[1] ? B.first[1] + 1 : Math.max(1, s[campo] - s.day));
+    const mias = (s.equip || []).filter((e) => CATALOG[e.type] && itemOf(e).cat === 'vehicle' && /^ob/.test(itemOf(e).subtipo));
+    return { abierto: intlAbierto(s), fama: BALANCE.intl.fama, oferta: hay(false), dias: dias('intlNext', BALANCE.intl, false),
+      movil: { tienes: mias.length > 0, taller: mias.length > 0 && !movilesViaje(s).length, oferta: hay(true), dias: dias('movilNext', BALANCE.viajeMovil, true) } };
   }
 
   /* Requisitos de un contrato internacional con ese personal y esos equipos */
@@ -800,7 +1004,7 @@
     const K = c && INTL_KINDS[c.kind];
     if (!K) return [];
     const staff = s.staff.filter((p) => (staffIds || []).includes(p.id));
-    const equip = s.equip.filter((e) => (equipIds || []).includes(e.id));
+    const equip = conDentro(s, s.equip.filter((e) => (equipIds || []).includes(e.id)), staff);
     const ctx = { s, c, staff, equip };
     return K.requisitos.map((key) => {
       const R = REQUISITOS[key];
@@ -821,6 +1025,7 @@
     sistema3: { ok: (x) => eqOf(x, (it) => it.cat === 'cam' && CLASE[it.subtipo] === 'sistema').length >= 3 },
     box2: { ok: (x) => eqOf(x, (it) => it.cat === 'lens' && it.subtipo === 'lente_box').length >= 2 },
     replay5: { ok: (x) => eqOf(x, (it) => it.cat === 'replay' && it.q >= 5).length >= 1 },
+    movil_propia: { obligatorio: true, ok: (x) => x.equip.some(puedeViajar) },
     ob: { ok: (x) => eqOf(x, (it) => (it.cat === 'vehicle' && /^ob/.test(it.subtipo)) || it.subtipo === 'ob_alquiler').length >= 1 },
     generador: { ok: (x) => eqOf(x, (it) => it.subtipo === 'generador_diesel').length >= 1 },
     enlace: { ok: (x) => eqOf(x, (it) => (it.cat === 'encoder' && it.q >= 5) || it.subtipo === 'satelite').length >= 1 },
@@ -830,7 +1035,7 @@
     ptz: { ok: (x) => eqOf(x, (it) => CLASE[it.subtipo] === 'ptz').length >= 1 },
     encoder2: { ok: (x) => eqOf(x, (it) => it.cat === 'encoder').length >= 2 },
     graficos: { ok: (x) => eqOf(x, (it) => it.cat === 'graphics').length >= 1 && x.staff.some((p) => normRole(p.role) === 'operador_graficos') },
-    intercom: { ok: (x) => eqOf(x, (it) => it.cat === 'intercom' || (it.cat === 'vehicle' && /^ob/.test(it.subtipo))).length >= 1 },
+    intercom: { ok: (x) => eqOf(x, (it) => (it.cat === 'intercom' && it.subtipo !== 'radio') || (it.cat === 'vehicle' && /^ob/.test(it.subtipo))).length >= 1 },
     maletas: { ok: (x) => eqOf(x, (it) => it.cat === 'case').length >= 1 },
     bonding: { ok: (x) => eqOf(x, (it) => it.cat === 'encoder' && /bonding/.test(it.subtipo)).length >= 1 },
     iso: { ok: (x) => eqOf(x, (it) => it.cat === 'switcher' && it.q >= 2).length >= 1 },
@@ -870,7 +1075,7 @@
   /* ---------- Personal ---------- */
   function rollTier(s) {
     const H = BALANCE.hiring;
-    const rep = s.rep;
+    const rep = Math.min(s.rep, BALANCE.famaPlena);
     const pIntl = rep >= H.intlFrom ? H.intlBase + (rep - H.intlFrom) * H.intlPerRep : 0;
     const pSenior = rep >= H.seniorFrom ? (rep - H.seniorFrom) * H.seniorPerRep : 0;
     const pSemi = H.semiBase + rep * H.semiPerRep;
@@ -952,7 +1157,7 @@
   /* ---------- Personal internacional (capacitación y búsqueda) ---------- */
   // Desde el capítulo 4 (o si ya te llegó una oferta internacional)
   function intlPersonalDisponible(s) {
-    return !!(s.storyDone || s.chapter >= BALANCE.intl.fromChapter || (s.contracts || []).some((c) => c.internacional));
+    return !!(intlAbierto(s) || (s.contracts || []).some((c) => c.internacional));
   }
   const round10 = (x) => Math.round(x / 10) * 10;
   function cursoIntlCosto(p) {
@@ -1037,22 +1242,46 @@
   }
 
   /* ---------- Tienda / bodega ---------- */
+  /* Equipos nuevos cada 15 días (docs/EQUIPOS_NUEVOS.md): los del catálogo con "sale" llegan ese día. La fecha es la de la
+     partida (s.temporada.fecha, la pone la pantalla); sin fecha todavía no han llegado. */
+  const NOVEDAD_DIAS = 15;
+  const fechaDe = (s) => (s && s.temporada && typeof s.temporada.fecha === 'string' ? s.temporada.fecha : null);
+  const diasEntre = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+  function enVenta(s, key) {
+    const it = CATALOG[key];
+    if (!it || !it.sale) return !!it;
+    const f = fechaDe(s);
+    return !!f && it.sale <= f;
+  }
+  // { fecha, items } de la entrega de los últimos 15 días (o fecha null) y proxima { fecha, dias } (o null)
+  function novedades(s) {
+    const f = fechaDe(s), out = { fecha: null, items: [], proxima: null };
+    if (!f) return out;
+    const fechas = [...new Set(Object.keys(CATALOG).map((k) => CATALOG[k].sale).filter(Boolean))].sort();
+    const ult = fechas.filter((x) => x <= f).pop(), prox = fechas.find((x) => x > f);
+    if (ult && diasEntre(ult, f) < NOVEDAD_DIAS) { out.fecha = ult; out.items = Object.keys(CATALOG).filter((k) => CATALOG[k].sale === ult); }
+    if (prox) out.proxima = { fecha: prox, dias: diasEntre(f, prox) };
+    return out;
+  }
   function shopByCategory(s) {
     return CATEGORIAS.map((c) => ({
       key: c.key, nombre: c.nombre, icon: c.icon,
-      items: Object.keys(CATALOG).filter((k) => CATALOG[k].cat === c.key && !CATALOG[k].premium)
+      items: Object.keys(CATALOG).filter((k) => CATALOG[k].cat === c.key && !CATALOG[k].premium && enVenta(s, k))
         .sort((a, b) => CATALOG[a].price - CATALOG[b].price)
         .map((k) => Object.assign({}, CATALOG[k], { key: k, locked: CATALOG[k].minRep > s.rep, owned: s.equip.filter((e) => e.type === k).length })),
     })).filter((c) => c.items.length);
   }
-  function buy(s, type) {
+  // movilId (opcional): lo comprado queda montado en esa unidad móvil (no necesita lugar en la bodega)
+  function buy(s, type, movilId) {
     const it = CATALOG[type];
-    if (!it) return { ok: false, msg: tx('msg.no_existe') };
+    if (!it || !enVenta(s, type)) return { ok: false, msg: tx('msg.no_existe') };
     if (it.minRep > s.rep) return { ok: false, msg: tx('msg.fama_para_comprar', { n: it.minRep }) };
     if (s.money < it.price) return { ok: false, msg: tx('msg.falta_dinero', { monto: money(it.price) }) };
-    if (cuentaBodega(s) >= maxEquip(s)) return { ok: false, msg: tx('msg.bodega_llena') };
+    const van = movilId && sePuedeMontar(it) ? s.equip.find((e) => e.id === movilId && movilDe(e.type)) : null;
+    if (van && !espaciosMovil(s, van, type)) return { ok: false, msg: tx('msg.movil_llena', { movil: equipName(van) }) };
+    if (!van && cuentaBodega(s) >= maxEquip(s)) return { ok: false, msg: tx('msg.bodega_llena') };
     s.money -= it.price;
-    s.equip.push({ id: nextId(s), type, condition: 100 });
+    s.equip.push(Object.assign({ id: nextId(s), type, condition: 100 }, van ? { movil: van.id } : null));
     log(s, it.alquiler ? 'log.alquilaste' : 'log.compraste', { item: itemP(type), monto: money(it.price) });
     const chapterDone = checkChapter(s);
     return { ok: true, msg: tx(it.alquiler ? 'msg.alquilaste' : 'msg.compraste', { item: it.name }), chapterDone };
@@ -1148,10 +1377,11 @@
       due.forEach((p) => { s.money += p.amount; aviso(s, 'pago', 'log.pago_pendiente', { cliente: p.client, monto: money(p.amount) }); });
       s.pending = s.pending.filter((p) => p.day > s.day);
     }
+    if (!intento) cadaExt(s, 'cobrosDelDia', (h) => h(s));   // antes de revisar la quiebra: lo que entra hoy cuenta
     // Fama: si pasas días sin trabajar, la gente se olvida de ti
     const idle = s.day - (s.lastWorkDay || s.day);
     if (idle > 0 && idle % BALANCE.fameDecay.every === 0 && s.rep > 0 && s.stats.events >= BALANCE.learn.events && s.rep > BALANCE.famaPiso) {   // (protección de principiante: no en los primeros 10 eventos; nunca bajo el piso)
-      s.rep = clamp(s.rep - 1, 0, 100);
+      s.rep = Math.max(0, s.rep - 1);
       aviso(s, 'fama', 'log.olvido', { n: idle });
     }
     // Ofertas que vencen
@@ -1228,7 +1458,7 @@
         aviso(s, 'quiebra_aviso', left > 1 ? 'log.quiebra_aviso' : 'log.quiebra_aviso1', { monto: money(-bk.limit), n: left });
       }
     } else s.redDays = 0;
-    if (!s.gameOver) cadaExt(s, 'alNuevoDia', (h) => h(s));
+    if (!s.gameOver) cadaExt(s, 'alNuevoDia', (h) => h(s, !!opts.travel));   // true = día de viaje internacional
   }
 
   /* Límite de quiebra: crece con los gastos diarios (una productora grande aguanta más deuda) */
@@ -1264,7 +1494,7 @@
   const isSystem = (it) => CLASE[it.subtipo] === 'sistema' || it.subtipo === 'super_lenta';
   const isOB = (it) => (it.cat === 'vehicle' && /^ob/.test(it.subtipo)) || it.subtipo === 'ob_alquiler';
   const hasReplayGear = (equip) => equip.some((e) => itemOf(e).cat === 'replay') || equip.some((e) => itemOf(e).cat === 'switcher' && itemOf(e).subtipo === 'software' && itemOf(e).q >= 3);
-  const hasGfxGear = (equip) => equip.some((e) => itemOf(e).cat === 'graphics') || equip.some((e) => itemOf(e).cat === 'switcher' && itemOf(e).q >= 3);
+  const hasGfxGear = (equip) => equip.some((e) => itemOf(e).cat === 'graphics') || equip.some((e) => itemOf(e).cat === 'switcher' && itemOf(e).q >= 3 && !e.sinGfx);
 
   /* Plantilla de personal del contrato: { rol: [min, ideal] } (depende de lo que pide y de lo que llevas) */
   function crewReq(c, equip) {
@@ -1309,7 +1539,8 @@
 
   function crewPlan(s, c, staffIds, equipIds) {
     if (!c) return { roles: [], wages: 0, idealWages: 0, savings: 0, falta: 0, justo: 0, completo: 0 };
-    return crewPlanOf(c, staffOf(s, staffIds), equipIds ? equipOf(s, equipIds) : []);
+    const staff = staffOf(s, staffIds);
+    return crewPlanOf(c, staff, equipIds ? conDentro(s, equipOf(s, equipIds), staff) : []);
   }
   function crewPlanOf(c, staff, equip) {
     const req = crewReq(c, equip);
@@ -1365,17 +1596,26 @@
       out.push({ key: p[0], perfil: p[1], opcional: true, aMano: true, solo: p[2] || null,
         nombre: nk ? tx(nk) : p[0], ideal: nk && Object.prototype.hasOwnProperty.call(TEXTOS, nk + '.ideal') ? tx(nk + '.ideal') : '' });
     });
+    // Cámaras propias (24-dic, el dueño: "deberíamos poder poner más cámaras en el plan personal"): en cualquier evento,
+    // hasta `libreMax` cámaras más de las que pide, donde el jugador quiera. Solo en "Tu plan"; nunca son obligatorias.
+    for (let i = 1; i <= BALANCE.quality.libreMax; i++) {
+      out.push({ key: 'libre_' + i, perfil: 'libre', opcional: true, aMano: true, libre: true, solo: null,
+        nombre: tx('pos.libre', { n: i }), ideal: tx('pos.libre.ideal') });
+    }
     return out;
   }
 
+  // Puesto que maneja una cámara de esa clase (null: va sola)
+  const manejaCamara = (it, clase) => (it.alquiler || clase === 'pov' || clase === 'accion' ? null : clase === 'ptz' ? 'operador_ptz' : clase === 'dron' ? 'piloto_dron' : 'camarografo');
   /* Prepara las cámaras usables con sus lentes y accesorios */
   function readyCams(equip, staff) {
     const pool = (f) => equip.filter((e) => f(itemOf(e))).sort((a, b) => (itemOf(b).q * 100 + b.condition) - (itemOf(a).q * 100 + a.condition));
     const lenses = pool((it) => it.cat === 'lens' && it.subtipo !== 'adaptador_lente_box');
     let adapters = pool((it) => it.subtipo === 'adaptador_lente_box').length;
     let heavy = pool((it) => it.subtipo === 'soporte_pesado').length;
-    let fiberCap = pool((it) => it.subtipo === 'cable_fibra_smpte').length * 2; // un cable híbrido atiende 2 cámaras
-    let pilots = roleCount(staff, 'piloto_dron');
+    const fibras = pool((it) => it.subtipo === 'cable_fibra_smpte').length, pilotos = roleCount(staff, 'piloto_dron');
+    let fiberCap = fibras * 2; // un cable híbrido atiende 2 cámaras
+    let pilots = pilotos;      // cada piloto vuela un solo dron
     const hasReplay = equip.some((e) => itemOf(e).cat === 'replay');
     const hasRepOp = roleCount(staff, 'operador_repeticion') > 0;
     const hasGen = equip.some((e) => itemOf(e).subtipo === 'generador_diesel');
@@ -1408,12 +1648,14 @@
       if (!motivo && rq.includes('servidor_repeticion') && !hasReplay) clase = 'sistema'; // sin servidor la súper lenta es una cámara de sistema normal
       if (motivo) {
         if (lens) usedLens.delete(lens.id);
-        blocked.push({ equipId: e.id, tipo: e.type, motivo, texto: tx('bloq.' + motivo, { item: it.name }) });
+        // Llevas pilotos (o fibra), pero ya los usan otras cámaras: se dice eso y no "sin piloto"
+        const ocupado = motivo === 'sin_piloto' && pilotos ? 'piloto_ocupado' : motivo === 'sin_fibra' && fibras ? 'fibra_ocupada' : null;
+        blocked.push({ equipId: e.id, tipo: e.type, motivo, ocupado, texto: tx('bloq.' + (ocupado || motivo), { item: it.name, n: ocupado === 'piloto_ocupado' ? pilotos : fibras }) });
         return;
       }
       const effQ = lens ? Math.min(it.q, itemOf(lens).q + 1) : it.q;
       ready.push({ e, it, clase, lens, box, effQ, cond: 0.5 + e.condition / 200,
-        needs: it.alquiler || clase === 'pov' || (clase === 'accion') ? null : clase === 'ptz' ? 'operador_ptz' : clase === 'dron' ? 'piloto_dron' : 'camarografo' });
+        needs: manejaCamara(it, clase) });
     });
     const usados = [];
     ready.forEach((r) => { usados.push(r.e.id); if (r.lens) usados.push(r.lens.id); });
@@ -1429,8 +1671,8 @@
 
   function cameraPlan(s, c, equipIds, staffIds, col) {
     if (!c) return { positions: [], cubiertas: 0, total: 0, ajusteMedio: 0, bloqueados: [], usados: [], combos: [], puntosCombos: 0, camaras: [], manual: false };
-    const equip = equipOf(s, equipIds);
     const staff = staffIds ? staffOf(s, staffIds) : s.staff.slice();
+    const equip = conDentro(s, equipOf(s, equipIds), staff);
     return planCams(c, equip, staff, col);
   }
 
@@ -1448,6 +1690,7 @@
     zoomCorto: [3, 5],      // por cada nivel de alcance que falta: [posición lejana, cerrada]
     principalLarga: 1,      // deporte: principal alta con lente largo
     ptzReaccion: 3,         // robótica (PTZ) para reacciones de cerca
+    sinCable: 1, sinCableMax: 2,  // cámara que el jugador puso sin cable (con un transmisor) en cualquier otra toma
     inalambrica: 1, inalambricaMax: 2, // cámara inalámbrica al hombro o en movimiento (deportes, ring, escenario)
     dronAfuera: 2, dronAdentro: 4,
     lentaRepe: 3,           // súper lenta en su sitio con operador de repeticiones
@@ -1462,7 +1705,7 @@
     // Cámara sin operador: una fija "dejada" en su sitio todavía da el plano; una de mano o una cerrada casi no sirve
     sinOp: { fija: 0.6, robotica: 0.6, pov: 0.6, tribuna: 0.45, otra: 0.25 },
     set: 3, sinGeneral: 5,  // abierta + cerrada + reacción · sin plano general (eventos de 2+ cámaras)
-    maxColocacion: 16,
+    maxColocacion: 20,
     topeGeo: 1.15,          // ajuste máximo con lo que suma el sitio (en alto, más cerca...)
     eje: 3, ejeMax: 6,      // cámaras libres: una cerrada del otro lado de la principal (cruza el eje)
     sitio: 3, sitioMax: 6,  // cámaras libres: una cámara en un sitio mejor que su marca sugerida (por cámara, por plan)
@@ -1470,6 +1713,9 @@
     // sin ellos), bancos y cambios, y minicámaras en la red (por cámara: +1, +1 con repeticiones, +1 en LigaPrima, final
     // e internacional; tope por plan)
     var: 3, varSolo: 1, bancos: 2, miniArco: 1, miniMax: 3,
+    // Cámaras propias ("Tu plan"): puntos de la 1.ª, 2.ª, 3.ª y 4.ª que da un ángulo nuevo (cada una suma menos), separación
+    // mínima con las demás cámaras (px del plano) y propina del cliente por cada una si el evento sale bien (4+ estrellas)
+    libre: [2, 2, 1, 1], libreSep: 26, librePago: 0.03,
   };
   // La posición clave de cada evento (la que cuenta la jugada o las reacciones que no se repiten): ahí va tu mejor camarógrafo
   const CLAVE = { barrial: 'cerrada', ligapro: 'cerrada', final: 'cerrada2', internacional_host: 'cerrada2', boxeo: 'cerrada', lucha_libre: 'hombro_izq',
@@ -1517,6 +1763,18 @@
   if (GEO) Object.keys(GEO.tipoToma).forEach((k) => GEO.tipoToma[k].forEach((p) => { TOMA_DE[p] = k; }));
   const geoCache = {};
   // La geometría de un evento: lugar (zonas), y por toma: marca sugerida (en % de la cuadrícula), objetivo (px) y tipo
+  // Marca sugerida de una cámara propia: el sitio permitido, con vista a la acción, más lejos de las demás marcas
+  function sitioLibre(lugar, marcas) {
+    const T = lugar.centro, ya = Object.keys(marcas).filter((k) => marcas[k].kind !== 'aereo').map((k) => aPx(marcas[k].nx, marcas[k].ny));
+    let mejor = null, md = -1;
+    for (let y = 10; y <= 90; y += 4) for (let x = 6; x <= 94; x += 4) {
+      const P = aPx(x, y);
+      if (lugar.zonas.some((z) => (['bloqueo', 'alto', 'gente'].includes(z.t) && dentro(z, P[0], P[1])) || (z.t === 'obstaculo' && (dentro(z, P[0], P[1]) || corta(z, P, T))))) continue;
+      const d = Math.min(...ya.map((q) => Math.hypot(q[0] - P[0], q[1] - P[1])), 90) - Math.hypot(P[0] - T[0], P[1] - T[1]) / 20;
+      if (d > md) { md = d; mejor = P; }
+    }
+    return mejor ? [mejor[0], mejor[1], T[0], T[1]] : null;
+  }
   function geoEvento(c) {
     if (!GEO || !c) return null;
     const ev = GEO.eventos[c.type] || GEO.eventos.misa;
@@ -1530,10 +1788,10 @@
     const marcas = {};
     pos.forEach((p, i) => {
       const t = EVENT_TYPES[c.type] || {};
-      let m = tabla[p.key];
+      let m = tabla[p.key] || (p.libre ? sitioLibre(lugar, marcas) : null);
       if (!m) { const l = libres.shift() || [20 + (i * 23) % 320, 252]; m = [l[0], l[1], lugar.centro[0], lugar.centro[1]]; }
       const [nx, ny] = aPct(m[0], m[1]);
-      const kind = p.perfil === 'aerea' || TOMA_DE[p.key] === 'aereo' ? 'aereo' : TOMA_DE[p.key] || (/^extra_/.test(p.key) ? 'general' : 'especial');
+      const kind = p.libre ? 'libre' : p.perfil === 'aerea' || TOMA_DE[p.key] === 'aereo' ? 'aereo' : TOMA_DE[p.key] || (/^extra_/.test(p.key) ? 'general' : 'especial');
       marcas[p.key] = { nx, ny, tx: m[2], ty: m[3], kind, eje: !!(lugar.eje && t.deporte && (kind === 'general' || kind === 'cerrado') && !/^(contraplano|arco_|baja_|robotica_arco|var$|bancos$|mini_)/.test(p.key)) };
     });
     geoCache[ck] = { lugar: ev.lugar, zonas: lugar.zonas, centro: lugar.centro, eje: lugar.eje || null, marcas };
@@ -1553,13 +1811,14 @@
     return false;
   }
   // ¿Puede ir una cámara con ese cuerpo en (x, y)%? null = sí; si no, [motivo, zona]
-  function puntoInvalido(g, cuerpo, x, y) {
+  // inal: la cámara va sin cable (con transmisor o porque ya transmite sola): entra donde un cable estorba o no llega
+  function puntoInvalido(g, cuerpo, x, y, inal) {
     const [px, py] = aPx(x, y);
     // Un hueco que abre el bloqueo para ciertos cuerpos (la red de un arco: solo minicámaras)
     if (g.zonas.some((z) => z.abre && dentro(z, px, py) && (z.deja || []).includes(cuerpo))) return null;
     for (const z of g.zonas) {
       if (!dentro(z, px, py)) continue;
-      if (z.t === 'bloqueo' && !(z.deja || []).includes(cuerpo)) return ['punto', z.k];
+      if (z.t === 'bloqueo' && !(z.deja || []).includes(cuerpo) && !(inal && (z.inal || []).includes(cuerpo))) return ['punto', z.k];
       if (z.t === 'alto' && cuerpo === 'grua') return ['grua_alto', z.k];
     }
     return null;
@@ -1580,14 +1839,15 @@
     let da = Math.abs(ang(P) - ang(N)) * 180 / Math.PI; if (da > 180) da = 360 - da;
     if (d < 4) da = 0;
     const TOL = { general: 35, cerrado: 45, reaccion: 80, especial: 60 }[m.kind] || 60;
-    term('cam.g.angulo', da <= TOL ? 1 : Math.max(0.4, 1 - (da - TOL) / 150));
+    if (m.kind !== 'libre') term('cam.g.angulo', da <= TOL ? 1 : Math.max(0.4, 1 - (da - TOL) / 150));
     // Algo en medio (pilar, torre de sonido, parlante): la mitad; entre el público de pie, una fija a ras del piso
     const tapa = (Q) => g.zonas.find((z) => z.t === 'obstaculo' && corta(z, Q, T)) || null;
     const tP = tapa(P), tN = tapa(N);
-    if (tP && !tN) { term('cam.g.tapada', 0.5, { que: { k: 'cam.o.' + tP.o } }); out.tapada = tP.o; }
+    if (tP && (!tN || m.kind === 'libre')) { term('cam.g.tapada', 0.5, { que: { k: 'cam.o.' + tP.o } }); out.tapada = tP.o; }
     const fijaPiso = ['tripode', 'cine', 'riel', 'grua'].includes(cuerpo);
     const gente = (Q) => fijaPiso && !alto(Q) && g.zonas.some((z) => z.t === 'gente' && dentro(z, Q[0], Q[1]));
     if (gente(P) && !gente(N)) { term('cam.g.publico', 0.85); out.publico = true; }
+    if (m.kind === 'libre') { out.r = 1; return out; }   // una cámara propia no tiene un sitio "correcto": cualquier ángulo despejado vale
     // En alto: el plano general gana; las reacciones (caras) pierden
     const ALTO = { general: 1.12, cerrado: 1.05, reaccion: 0.94, especial: 1 }[m.kind] || 1;
     const aP = out.alto ? ALTO : 1, aN = alto(N) ? ALTO : 1;
@@ -1624,12 +1884,16 @@
     return p.nombre;
   }
 
+  const transmiteSola = (r) => INALAMBRICA.includes(r.clase) || r.it.subtipo === 'camcorder_streaming';
+  const contarTx = (equip) => equip.filter((e) => itemOf(e).subtipo === 'tx_video').length;
+
   /* Colocación a mano: posición → cámara (y operador). Lo inválido se salta y queda el primer error. */
-  function leerColocacion(pos, ready, staff, col, g) {
+  function leerColocacion(pos, ready, staff, col, g, nTx) {
     const asg = new Map();
     let error = null;
     const fail = (m, p) => { if (!error) error = [m, p || null]; };
     const camUsada = new Set(), opUsado = new Set(), ptzUso = {};
+    let txUsados = 0;
     (Array.isArray(col) ? col : []).forEach((x, n) => {
       if (n >= CAMR.maxColocacion) return fail('formato');
       if (!x || typeof x !== 'object' || typeof x.p !== 'string' || !Number.isInteger(x.e)) return fail('formato');
@@ -1640,19 +1904,28 @@
       if (!r) return fail('camara', { id: x.e });
       if (camUsada.has(r)) return fail('camara_repetida', { item: equipName(r.e) });
       if (posicionImposible(p.perfil, r.clase) || (p.solo && !p.solo.includes(CUERPO[r.clase] || 'mano'))) return fail('imposible', { item: equipName(r.e), pos: p.nombre });
+      // Conexión (opcional): w 1 = sin cable, con uno de los transmisores que llevas; 0 = con cable; sin w, lo decide el juego
+      if (x.w !== undefined && x.w !== 0 && x.w !== 1) return fail('formato');
+      const propia = transmiteSola(r);
+      if (x.w === 1 && !propia) {
+        if (r.clase === 'aerea_cables') return fail('sin_tx', { item: equipName(r.e) });
+        if (txUsados >= (nTx || 0)) return fail('transmisor', { item: equipName(r.e) });
+        txUsados++;
+      }
       // Dónde está en el plano (opcional): x, y enteros de 0 a 100; sin ellos, en la marca sugerida de la toma
       let gx = null, gy = null;
       if (x.x !== undefined || x.y !== undefined) {
         if (!Number.isInteger(x.x) || !Number.isInteger(x.y) || x.x < 0 || x.x > 100 || x.y < 0 || x.y > 100 || !g) return fail('formato');
         const m = g.marcas[p.key];
         if (!(m && m.nx === x.x && m.ny === x.y)) {
-          const mal = puntoInvalido(g, CUERPO[r.clase] || 'mano', x.x, x.y);
+          const mal = puntoInvalido(g, CUERPO[r.clase] || 'mano', x.x, x.y, propia || x.w === 1);
           if (mal) return fail(mal[0], { item: equipName(r.e), zona: { k: 'cam.z.' + mal[1] } });
           gx = x.x; gy = x.y;
         }
       }
       let o;
-      if (x.o === 0 || x.o === null) o = 0;
+      if (r.needs === 'piloto_dron') o = undefined;   // el dron lo vuela su piloto (sin piloto no llega aquí): no se elige a mano
+      else if (x.o === 0 || x.o === null) o = 0;
       else if (x.o !== undefined) {
         const op = Number.isInteger(x.o) ? staff.find((q) => q.id === x.o) : null;
         const rol = op ? normRole(op.role) : null;
@@ -1662,7 +1935,7 @@
         else { o = op.id; if (rol === 'camarografo') opUsado.add(op.id); else ptzUso[op.id] = (ptzUso[op.id] || 0) + 1; }
       }
       camUsada.add(r);
-      asg.set(p, { r, o, orden: pos.indexOf(p), x: gx, y: gy });
+      asg.set(p, { r, o, orden: pos.indexOf(p), x: gx, y: gy, w: propia ? undefined : x.w });
     });
     return { asg, error };
   }
@@ -1745,7 +2018,7 @@
     const t = EVENT_TYPES[c.type] || {};
     const manual = Array.isArray(col);
     const g = geoEvento(c);
-    const leido = manual ? leerColocacion(pos, ready, staff, col, g) : null;
+    const leido = manual ? leerColocacion(pos, ready, staff, col, g, contarTx(equip)) : null;
     const asg = manual ? leido.asg : colocarAuto(pos, ready, staff, legado);
     asignarOperadores(asg, staff);
     const usados = [];
@@ -1753,7 +2026,9 @@
     // transmisores de video vuelven inalámbrica una cámara al hombro (en el orden de las posiciones)
     const sup = (f) => equip.filter((e) => f(itemOf(e))).length;
     const S = { tripode: sup((it) => /^tripode/.test(it.subtipo)), gimbal: sup((it) => it.subtipo === 'gimbal'), steadicam: sup((it) => it.subtipo === 'steadicam'),
-      jib: sup((it) => it.subtipo === 'jib'), dolly: sup((it) => it.subtipo === 'dolly'), tx: sup((it) => it.subtipo === 'tx_video') };
+      jib: sup((it) => it.subtipo === 'jib'), dolly: sup((it) => it.subtipo === 'dolly'), tx: contarTx(equip) };
+    const txTotal = S.tx;
+    asg.forEach((a) => { if (a.w === 1) S.tx--; });   // primero, las que el jugador puso sin cable
     const repe = roleCount(staff, 'operador_repeticion') > 0;
     const cablero = roleCount(staff, 'cablero') > 0;
     const nec = GRANDE.includes(c.type) ? 2 : 1;
@@ -1769,8 +2044,8 @@
       const o = { key: p.key, nombre: p.nombre, ideal: p.ideal, perfil: p.perfil, opcional: p.opcional, toma: nombreToma(c, p, i),
         asignado: null, equipId: null, equipo: null, lente: null, q: 0, fit: 0, base: 0, ajuste: 0, mods: 0, operado: false, operador: null, razones: [],
         x: m ? m.nx : null, y: m ? m.ny : null, nx: m ? m.nx : null, ny: m ? m.ny : null, tx: m ? r2(m.tx * 100 / GW) : null, ty: m ? r2(m.ty * 100 / GH) : null,
-        kind: m ? m.kind : null, movida: false, geo: 1, lenteFalta: false, aMano: !!p.aMano,
-        nota: p.aMano ? tx(/^mini_/.test(p.key) ? 'cam.n.mini' : 'cam.n.contrario') : '' };
+        kind: m ? m.kind : null, movida: false, geo: 1, lenteFalta: false, aMano: !!p.aMano, libre: !!p.libre,
+        nota: p.libre ? tx('cam.n.libre') : p.aMano ? tx(/^mini_/.test(p.key) ? 'cam.n.mini' : 'cam.n.contrario') : '' };
       if (p.solo && p.solo.includes('mini') && !hayMini && miniTienda) Object.assign(o, { compra: miniTienda, compraTexto: tx('cam.n.comprar', { item: CATALOG[miniTienda].name }) });
       const a = asg.get(p);
       if (!a) return o;
@@ -1788,8 +2063,9 @@
       else if (supOk && p.perfil === 'grua' && S.jib > 0) { S.jib--; const d = subeA(0.85); if (d) add('cam.r.jib', d); }
       else if (supOk && p.perfil === 'riel' && S.dolly > 0) { S.dolly--; const d = subeA(0.85); if (d) add('cam.r.dolly', d); }
       const al = alcanceDe(r), cu = CUERPO[r.clase] || 'mano';
-      let inal = INALAMBRICA.includes(r.clase) || r.it.subtipo === 'camcorder_streaming';
-      if (!inal && S.tx > 0 && (cu === 'mano' || cu === 'cine') && ['hombro', 'gimbal', 'movil'].includes(p.perfil)) { S.tx--; inal = true; }
+      const propia = transmiteSola(r);
+      let inal = propia || a.w === 1;
+      if (!inal && a.w !== 0 && S.tx > 0 && (cu === 'mano' || cu === 'cine') && ['hombro', 'gimbal', 'movil'].includes(p.perfil)) { S.tx--; inal = true; }
       const op = a.op || null;
       if (op && r.needs !== 'piloto_dron' && esImportante(p, i)) {
         const pct = Math.round((op.skill + tierBonus(op) - 3) * CAMR.op);
@@ -1821,15 +2097,16 @@
       if (i === 0 && t.deporte && p.perfil === 'tribuna' && al >= 2 && a.operado) pts('cam.r.principal_larga', CAMR.principalLarga);
       if (cu === 'ptz' && esReaccion(p)) pts('cam.r.ptz_reaccion', -CAMR.ptzReaccion);
       if (inal && mueve && a.operado && ['hombro', 'gimbal', 'movil'].includes(p.perfil) && cu !== 'dron') pts('cam.r.inalambrica', CAMR.inalambrica);
+      else if (a.w === 1 && a.operado) pts('cam.r.sin_cable', CAMR.sinCable);
       if (p.perfil === 'aerea' && r.clase === 'dron') { if (c.outdoor) pts('cam.r.dron_afuera', CAMR.dronAfuera); else pts('cam.r.dron_adentro', -CAMR.dronAdentro); }
-      if (r.clase === 'lenta') { if (p.perfil !== 'lenta') pts('cam.r.lenta_fuera', -CAMR.lentaFuera); else if (repe && a.operado) pts('cam.r.lenta_repe', CAMR.lentaRepe); }
-      if (OSCURO.includes(c.type) && p.perfil !== 'pov' && p.perfil !== 'movil' && SENSOR_CHICO.includes(r.clase)) pts('cam.r.sensor_chico', -CAMR.sensorChico);
+      if (r.clase === 'lenta' && !p.libre) { if (p.perfil !== 'lenta') pts('cam.r.lenta_fuera', -CAMR.lentaFuera); else if (repe && a.operado) pts('cam.r.lenta_repe', CAMR.lentaRepe); }
+      if (OSCURO.includes(c.type) && !p.libre && p.perfil !== 'pov' && p.perfil !== 'movil' && SENSOR_CHICO.includes(r.clase)) pts('cam.r.sensor_chico', -CAMR.sensorChico);
       if (!a.operado && ['hombro', 'gimbal', 'movil'].includes(p.perfil) && r.needs) pts('cam.r.mano_sola', -CAMR.manoSola);
       if (a.operado && !inal && !cablero && (t.deporte || c.type === 'concierto') && p.perfil === 'hombro' && (cu === 'mano' || cu === 'cine')) pts('cam.r.cable', -CAMR.cable);
       if (isSystem(r.it)) sysCams++;
       usados.push(r.e.id); if (r.lens) usados.push(r.lens.id);
       return Object.assign(o, { asignado: r.e.type, equipId: r.e.id, equipo: equipName(r.e), lente: r.lens ? r.lens.type : null,
-        q: r.effQ, cond: r.cond, base: r2(base), fit: r2(fit), operado: a.operado, box: r.box, alcance: al, cuerpo: cu, inalambrica: inal,
+        q: r.effQ, cond: r.cond, base: r2(base), fit: r2(fit), operado: a.operado, box: r.box, alcance: al, cuerpo: cu, inalambrica: inal, propia, transmisor: inal && !propia, w: a.w,
         clase: r.clase, needs: r.needs, operador: op ? { id: op.id, name: nombrePersona(op), skill: op.skill, tier: op.tier || 'junior', owner: !!op.owner } : null,
         elegido: a.o, razones: R });
     });
@@ -1853,6 +2130,15 @@
       if (o.key === 'var' && o.operado) o.razones.push(repeOk ? { k: 'cam.r.var', pts: CAMR.var, p: null } : { k: 'cam.r.var_solo', pts: CAMR.varSolo, p: null });
       if (o.key === 'bancos' && o.operado) o.razones.push({ k: 'cam.r.bancos', pts: CAMR.bancos, p: null });
       if (/^mini_arco_/.test(o.key) && o.cuerpo === 'mini') o.razones.push({ k: 'cam.r.mini_arco', pts: CAMR.miniArco + (repeOk ? 1 : 0) + (GRANDE.includes(c.type) ? 1 : 0), p: null });
+    });
+    // Cámaras propias: suma cada una que alguien maneja, con vista despejada y en un ángulo nuevo (lejos de las demás)
+    let nLibres = 0;
+    out.forEach((o) => {
+      if (!o.libre || !o.asignado) return;
+      const P = aPx(o.x, o.y);
+      o.repetida = out.some((q) => q !== o && q.asignado && q.kind !== 'aereo' && q.x != null && (!q.libre || out.indexOf(q) < out.indexOf(o))
+        && Math.hypot(aPx(q.x, q.y)[0] - P[0], aPx(q.x, q.y)[1] - P[1]) < CAMR.libreSep);
+      if (o.operado && !o.repetida && sirve(o)) o.razones.push({ k: 'cam.r.libre', pts: CAMR.libre[nLibres++] || 0, p: null });
     });
     // Cámaras libres: en deportes, la principal y las cerradas del mismo lado de la cancha o del ring (si una cruza el
     // eje, la acción cambia de dirección al cortar entre ellas)
@@ -1888,6 +2174,7 @@
     out.forEach((o) => o.razones.forEach((x) => { if (typeof x.pts === 'number') suma(x.k, x.pts, o.key, x.texto); }));
     combos.forEach((cb) => {
       if (cb.k === 'cam.r.inalambrica') cb.pts = Math.min(cb.pts, CAMR.inalambricaMax);
+      if (cb.k === 'cam.r.sin_cable') cb.pts = Math.min(cb.pts, CAMR.sinCableMax);
       if (cb.k === 'cam.r.sensor_chico') cb.pts = Math.max(cb.pts, -CAMR.sensorMax);
       if (cb.k === 'cam.r.cable') cb.pts = Math.max(cb.pts, -CAMR.cableMax);
       if (cb.k === 'cam.g.eje') cb.pts = Math.max(cb.pts, -CAMR.ejeMax);
@@ -1908,22 +2195,22 @@
     // si no, lo primero que conviene arreglar
     out.forEach((o) => {
       const gk = (k) => o.razones.some((x) => x.k === k && x.pct < 0);
-      o.ok = !!(o.asignado && o.ajuste >= 0.6 && !o.lenteFalta && !o.ejeCruzado && !o.tapada);
-      o.pista = !o.asignado ? 'sin_cam' : !o.operado ? 'operador' : o.lenteFalta ? 'lente' : o.tapada ? 'tapada' : o.ejeCruzado ? 'eje'
+      o.ok = !!(o.asignado && o.ajuste >= 0.6 && !o.lenteFalta && !o.ejeCruzado && !o.tapada && !o.repetida && !(o.libre && !o.operado));
+      o.pista = !o.asignado ? 'sin_cam' : !o.operado ? 'operador' : o.lenteFalta ? 'lente' : o.tapada ? 'tapada' : o.repetida ? 'repetida' : o.ejeCruzado ? 'eje'
         : o.publico ? 'publico' : gk('cam.g.angulo') ? 'angulo' : gk('cam.g.cerca') ? 'cerca' : gk('cam.g.bajo') ? 'bajo' : o.fit < 0.6 ? 'tipo' : null;
       o.pistaTexto = o.pista ? tx('cam.p.' + o.pista, { ideal: o.ideal || '' }) : '';
     });
     const req = out.filter((p) => !p.opcional);
     const cubiertas = req.filter((p) => p.asignado).length;
     const camaras = ready.map((r) => ({ equipId: r.e.id, tipo: r.e.type, nombre: equipName(r.e), clase: r.clase, cuerpo: CUERPO[r.clase] || 'mano',
-      alcance: alcanceDe(r), lente: r.lens ? r.lens.type : null, needs: r.needs, q: r.effQ, en: (out.find((o) => o.equipId === r.e.id) || {}).key || null }));
+      alcance: alcanceDe(r), lente: r.lens ? r.lens.type : null, lenteId: r.lens ? r.lens.id : null, needs: r.needs, q: r.effQ, propia: transmiteSola(r), en: (out.find((o) => o.equipId === r.e.id) || {}).key || null }));
     return {
       positions: out, cubiertas, total: req.length,
       ajusteMedio: req.length ? r2(req.reduce((a, p) => a + p.ajuste, 0) / req.length) : 0,
       bloqueados: blocked, usados, sistema: sysCams, sinOperador: req.filter((p) => p.asignado && !p.operado).length,
       manual, error: leido && leido.error ? { motivo: leido.error[0], texto: tx('msg.col.' + leido.error[0], leido.error[1] || undefined) } : null,
-      combos, puntosCombos: combos.reduce((a, x) => a + x.pts, 0), camaras,
-      colocacion: out.filter((o) => o.asignado).map((o) => Object.assign({ p: o.key, e: o.equipId, o: o.operador ? o.operador.id : 0 }, o.movida ? { x: o.x, y: o.y } : {})),
+      libres: nLibres, tx: { total: txTotal, usados: out.filter((o) => o.transmisor).length }, combos, puntosCombos: combos.reduce((a, x) => a + x.pts, 0), camaras,
+      colocacion: out.filter((o) => o.asignado).map((o) => Object.assign({ p: o.key, e: o.equipId }, o.needs === 'piloto_dron' ? {} : { o: o.operador ? o.operador.id : 0 }, o.movida ? { x: o.x, y: o.y } : {}, o.w !== undefined ? { w: o.w } : {})),
       tomasOk: req.filter((p) => p.ok).length, lugar: g ? g.lugar : null,
     };
   }
@@ -1942,10 +2229,10 @@
       if (!e || !ids.includes(x.e)) return mal('no_llevado', { id: x.e });
       if (!CATALOG[e.type] || !isCamLike(itemOf(e))) return mal('no_camara', { item: equipName(e) });
     }
-    const equip = equipOf(s, ids);
     const staff = staffIds ? staffOf(s, staffIds) : s.staff.slice();
+    const equip = conDentro(s, equipOf(s, ids), staff);
     const { ready } = readyCams(equip, staff);
-    const { error } = leerColocacion(positionsFor(c), ready, staff, col, geoEvento(c));
+    const { error } = leerColocacion(positionsFor(c), ready, staff, col, geoEvento(c), contarTx(equip));
     return error ? mal(error[0], error[1]) : { ok: true };
   }
 
@@ -1964,7 +2251,7 @@
     const lentes = s.equip.filter((e) => CATALOG[e.type] && CATALOG[e.type].subtipo === sub).length;
     const camaras = s.equip.filter((e) => { const c = CATALOG[e.type]; return c && !c.incluyeLente && (c.requiere || []).includes(rq); }).length + (extra || 0);
     if (lentes >= camaras) return null;
-    const ops = Object.keys(CATALOG).filter((k) => enTienda(k) && CATALOG[k].subtipo === sub)
+    const ops = Object.keys(CATALOG).filter((k) => enTienda(k) && enVenta(s, k) && CATALOG[k].subtipo === sub)
       .sort((a, b) => ((CATALOG[a].minRep > s.rep) - (CATALOG[b].minRep > s.rep)) || CATALOG[a].price - CATALOG[b].price);
     const key = ops[0] || null;
     return { subtipo: sub, key, bloqueado: key ? CATALOG[key].minRep > s.rep : true, precio: key ? CATALOG[key].price : 0, minRep: key ? CATALOG[key].minRep : 0 };
@@ -1991,10 +2278,27 @@
     vehiculo_ob: { da: (it) => isOB(it), modo: 'uno' },
     generador: { da: (it) => it.subtipo === 'generador_diesel', modo: 'uno' },
   };
+  // ¿Alcanza lo que hay (tienen) para lo que piden los equipos de `piden` de ese requisito? it0: el equipo que se mira
+  function cubreReq(req, it0, piden0, tienen) {
+    const d = DEPS[req];
+    const piden = piden0.filter((it) => (it.requiere || []).includes(req) && !(d.salta && d.salta(it)));
+    let need;
+    if (d.modo === 'suma') need = piden.length;
+    else if (d.modo === 'max') { const g = {}; piden.forEach((it) => { g[it.subtipo] = (g[it.subtipo] || 0) + 1; }); need = Math.max(0, ...Object.values(g)); }
+    else need = piden.length ? 1 : 0;
+    let have = tienen.filter((it) => d.da(it)).length * (d.por || 1);
+    // Un lente box también sirve de lente B4 para una cámara de sistema (si hay con qué montarlo)
+    if (req === 'lente_b4' && isSystem(it0)) have += Math.min(tienen.filter((it) => it.subtipo === 'lente_box').length, tienen.filter(CAM_SIS).length);
+    return have >= need;
+  }
+  // Lo que cubre un requisito en la tienda: primero lo que ya desbloqueaste y lo más barato
+  const masBarato = (s, d) => Object.keys(CATALOG).filter((k) => enTienda(k) && enVenta(s, k) && d.da(CATALOG[k]))
+    .sort((a, b) => ((CATALOG[a].minRep > s.rep) - (CATALOG[b].minRep > s.rep)) || CATALOG[a].price - CATALOG[b].price);
   function dependencias(s, type, extra) {
     const it0 = CATALOG[type];
     if (!it0 || !s) return [];
     const mios = (s.equip || []).map((e) => CATALOG[e.type]).filter(Boolean);
+    (s.equip || []).forEach((e) => dentroDe(e).forEach((x) => mios.push(CATALOG[x.type])));
     if (extra) mios.push(it0);
     const out = [];
     (it0.requiere || []).forEach((req) => {
@@ -2005,22 +2309,44 @@
       }
       const d = DEPS[req];
       if (!d || (d.salta && d.salta(it0))) return;
-      const piden = mios.filter((it) => (it.requiere || []).includes(req) && !(d.salta && d.salta(it)));
-      let need;
-      if (d.modo === 'suma') need = piden.length;
-      else if (d.modo === 'max') { const g = {}; piden.forEach((it) => { g[it.subtipo] = (g[it.subtipo] || 0) + 1; }); need = Math.max(0, ...Object.values(g)); }
-      else need = piden.length ? 1 : 0;
-      let have = mios.filter((it) => d.da(it)).length * (d.por || 1);
-      // Un lente box también sirve de lente B4 para una cámara de sistema (si hay con qué montarlo)
-      if (req === 'lente_b4' && isSystem(it0)) have += Math.min(mios.filter((it) => it.subtipo === 'lente_box').length, mios.filter(CAM_SIS).length);
-      if (have >= need) return;
-      const ops = Object.keys(CATALOG).filter((k) => enTienda(k) && d.da(CATALOG[k]))
-        .sort((a, b) => ((CATALOG[a].minRep > s.rep) - (CATALOG[b].minRep > s.rep)) || CATALOG[a].price - CATALOG[b].price);
+      if (cubreReq(req, it0, mios, mios)) return;
+      const ops = masBarato(s, d);
       const key = ops[0] || null;
-      const creditos = Object.keys(CATALOG).filter((k) => { const x = CATALOG[k]; return (x.premium || x.exclusivo) && !x.vip && Number(x.creditos) > 0 && d.da(x); });
+      const creditos = Object.keys(CATALOG).filter((k) => { const x = CATALOG[k]; return enVenta(s, k) && (x.premium || x.exclusivo) && !x.vip && Number(x.creditos) > 0 && d.da(x); });
       out.push({ req, tipo: 'equipo', key, precio: key ? CATALOG[key].price : 0, minRep: key ? CATALOG[key].minRep : 0,
         bloqueado: key ? CATALOG[key].minRep > s.rep : true, cat: key ? CATALOG[key].cat : (creditos[0] ? CATALOG[creditos[0]].cat : null), creditos });
     });
+    return out;
+  }
+  /* Lo que le falta a una unidad móvil para salir a trabajar, según las cámaras y equipos que lleva montados (dimi, 24-dic):
+     lentes, trípodes, fibra (una por cada 2 cámaras de sistema), lo que pide la propia móvil (generador) y lo que siempre se
+     usa (micrófonos, internet, energía y protección para la lluvia). Cuenta lo de adentro. Devuelve solo lo que falta:
+     [{ req (requisito) o cat (categoría), n (lleva), max (necesita), mios: [ids sueltos en la bodega que sirven, el mejor
+     primero], key (lo más barato de la tienda, o null), precio, fama (la que pide, si te falta) }] */
+  const CON_TRIPODE = ['consumo', 'camcorder', 'camcorder_sdi', 'estudio', 'cine', 'sistema', 'lenta'];
+  function faltaMovil(s, van) {
+    const m = van && movilDe(van.type);
+    if (!m || !m.extras) return [];
+    const lleva = equipoDentro(van).map((k) => CATALOG[k]).concat(extrasDe(s, van.id).map(itemOf));
+    const cams = lleva.filter((it) => lugarEnMovil(it) === 'cam');
+    const sueltos = s.equip.filter((e) => CATALOG[e.type] && sePuedeMontar(itemOf(e)) && !montadoEn(s, e))
+      .sort((a, b) => (itemOf(b).q * 100 + b.condition) - (itemOf(a).q * 100 + a.condition));
+    const out = [];
+    const mira = (id, da, max, extra) => {
+      const n = lleva.filter(da).length + (extra || 0);
+      if (n >= max) return;
+      const key = masBarato(s, { da })[0] || null;
+      out.push(Object.assign({}, id, { n, max, mios: sueltos.filter((e) => da(itemOf(e))).map((e) => e.id), key, precio: key ? CATALOG[key].price : 0,
+        fama: key && CATALOG[key].minRep > s.rep ? CATALOG[key].minRep : 0 }));
+    };
+    mira({ cat: 'cam' }, (it) => lugarEnMovil(it) === 'cam', 1);
+    const box = Math.min(...['lente_box', 'adaptador_lente_box', 'soporte_pesado'].map((x) => lleva.filter((it) => it.subtipo === x).length), cams.filter(CAM_SIS).length);
+    ['lente_b4', 'lente_cine', 'lente_mft', 'cable_fibra_smpte', 'adaptador_lente_box', 'soporte_pesado', 'generador'].forEach((req) => {
+      const d = DEPS[req], piden = lleva.concat(CATALOG[van.type]).filter((it) => (it.requiere || []).includes(req) && !(d.salta && d.salta(it))).length;
+      if (piden) mira({ req }, d.da, d.modo === 'uno' ? 1 : Math.ceil(piden / (d.por || 1)), req === 'lente_b4' ? box : 0);
+    });
+    mira({ cat: 'support' }, (it) => lugarEnMovil(it) === 'tripode', cams.filter((it) => CON_TRIPODE.includes(CLASE[it.subtipo])).length);
+    ['mics', 'internet', 'power', 'rain'].forEach((cat) => { if (cat !== 'power' || !out.some((x) => x.req === 'generador')) mira({ cat }, (it) => it.cat === cat, 1); });
     return out;
   }
   /* Combo con créditos (js/datos.js COMBO_CREDITOS): las piezas de la tienda y los roles que puede necesitar un equipo
@@ -2029,6 +2355,112 @@
   function opcionesDependencia(req) {
     const d = DEPS[req];
     return d ? Object.keys(CATALOG).filter((k) => enTienda(k) && d.da(CATALOG[k])).sort() : [];
+  }
+  /* Qué necesita cada equipo tuyo para usarse en este evento y si ya va (para la lista de la preparación). Devuelve
+     { id: [{ rol | key, estado }] }: 'va' (está elegido y le alcanza), 'tienes' (es tuyo pero falta elegirlo), 'ocupado'
+     (los que tienes ya los usa otro equipo elegido) o 'falta' (no lo tienes). key = la pieza: la elegida, la tuya sin elegir o la más barata de la tienda.
+     plan: el plan de cámaras ya calculado (opcional). No cambia nada del estado. */
+  const ROL_DE_CAT = { switcher: 'director', audio: 'sonidista', encoder: 'tecnico_transmision' };
+  function rolesDeEquipo(it) {
+    const out = (it.requiere || []).map(normRole).filter((r) => ROLE_KEYS.includes(r));
+    const op = isCamLike(it) ? manejaCamara(it, CLASE[it.subtipo]) : ROL_DE_CAT[it.cat];
+    if (op && !out.includes(op)) out.push(op);
+    return out;
+  }
+  function necesidades(s, c, equipIds, staffIds, plan) {
+    const van = new Set(equipIds), genteVa = new Set(staffIds);
+    const libres = (s.equip || []).filter((e) => CATALOG[e.type]);
+    const puestos = libres.filter((e) => van.has(e.id));
+    const dentro = conDentro(s, puestos, s.staff.filter((p) => genteVa.has(p.id))).filter((e) => e.fijo);   // lo que ya trae la móvil que va
+    const pl = plan && Array.isArray(plan.bloqueados) && Array.isArray(plan.positions) ? plan : cameraPlan(s, c, [...van], [...genteVa]);
+    const bloq = {}; (pl.bloqueados || []).forEach((b) => { bloq[b.equipId] = b.motivo; });
+    const operadas = new Set((pl.positions || []).filter((p) => p.asignado && p.operado).map((p) => p.equipId));
+    const out = {};
+    libres.forEach((e) => {
+      const it = itemOf(e), va = van.has(e.id), lista = [];
+      const con = (va ? puestos : puestos.concat(e)).concat(dentro);   // lo elegido, contando este equipo
+      (it.requiere || []).forEach((req) => {
+        const d = DEPS[req];
+        if (!d || (d.salta && d.salta(it))) return;
+        const sinLente = bloq[e.id] === 'sin_lente' && !!LENTE_DE[req];
+        const alcanza = (xs) => cubreReq(req, it, con.map(itemOf), xs.map(itemOf));
+        const mia = libres.find((x) => !van.has(x.id) && x.id !== e.id && d.da(itemOf(x)));
+        let estado = 'falta', key = null;
+        // Una cámara elegida que el plan sí puede usar ya tiene sus piezas, aunque a otra igual le falten
+        if ((va && isCamLike(it) && !bloq[e.id]) || (!sinLente && alcanza(con))) { estado = 'va'; key = (con.find((x) => x.id !== e.id && d.da(itemOf(x))) || {}).type || null; }
+        else if (mia && (sinLente || alcanza(libres))) { estado = 'tienes'; key = mia.type; }
+        else { const usada = libres.find((x) => x.id !== e.id && d.da(itemOf(x))); if (usada) { estado = 'ocupado'; key = usada.type; } }
+        if (!key) key = masBarato(s, d)[0] || Object.keys(CATALOG).find((k) => d.da(CATALOG[k])) || null;   // lo que no está en la tienda también se nombra
+        if (key) lista.push({ key, estado });
+      });
+      rolesDeEquipo(it).forEach((rol) => {
+        // Camarógrafos y pilotos manejan una cámara cada uno; un operador PTZ, cuatro; los demás puestos, uno basta
+        const cam = isCamLike(it) && manejaCamara(it, CLASE[it.subtipo]) === rol;
+        const need = cam ? Math.ceil(con.filter((x) => isCamLike(itemOf(x)) && rolesDeEquipo(itemOf(x)).includes(rol)).length / (rol === 'operador_ptz' ? 4 : 1)) : 1;
+        const gente = (s.staff || []).filter((p) => normRole(p.role) === rol);
+        const llevas = gente.filter((p) => genteVa.has(p.id)).length;
+        lista.push({ rol, estado: (cam && va && operadas.has(e.id)) || llevas >= need ? 'va' : gente.length > llevas ? 'tienes' : gente.length ? 'ocupado' : 'falta' });
+      });
+      out[e.id] = lista;
+    });
+    return out;
+  }
+  /* Piezas TUYAS (de la bodega, sin marcar) que hacen funcionar una cámara elegida que no se puede usar: su lente y, si
+     también le falta, la fibra (o el generador / el servidor de repeticiones). Prueba con el plan de verdad: primero la
+     de mejor calidad. Devuelve los ids que hay que agregar, o [] si con lo que tienes no alcanza (entonces hay que comprar).
+     No cambia nada del estado. */
+  const PIEZA_DE = {
+    sin_lente: (it, cam) => (cam.requiere || []).some((r) => LENTE_DE[r] && it.subtipo === LENTE_DE[r]),
+    sin_fibra: (it) => it.subtipo === 'cable_fibra_smpte',
+    sin_generador: (it) => it.subtipo === 'generador_diesel',
+  };
+  function piezasParaCamara(s, c, equipIds, staffIds, camId) {
+    const cam = (s.equip || []).find((e) => e.id === camId);
+    if (!c || !cam || !CATALOG[cam.type]) return [];
+    const ids = [...new Set(equipIds.concat(camId))], extra = [];
+    const bloqueos = () => cameraPlan(s, c, ids.concat(extra), staffIds).bloqueados;
+    let bl = bloqueos();
+    for (let n = 0; n < 4; n++) {
+      const b = bl.find((x) => x.equipId === camId);
+      if (!b) return extra;
+      const sirve = PIEZA_DE[b.motivo];
+      if (!sirve) return [];
+      const pieza = s.equip.filter((e) => CATALOG[e.type] && !ids.includes(e.id) && !extra.includes(e.id) && sirve(itemOf(e), itemOf(cam)))
+        .sort((x, y) => (itemOf(y).q * 100 + y.condition) - (itemOf(x).q * 100 + x.condition))[0];
+      if (!pieza) return [];
+      extra.push(pieza.id);
+      bl = bloqueos();
+    }
+    return bl.some((x) => x.equipId === camId) ? [] : extra;
+  }
+  /* Los lentes TUYOS que puede llevar una cámara elegida, para que el jugador escoja: uno por modelo (el de mejor estado),
+     del mejor al más simple. [{ type, id, ids (el lente y lo que haga falta: adaptador, soporte, fibra), q, condition }]
+     cambiar = true: la cámara ya lleva un lente y se buscan otros modelos que de verdad le quedarían puestos a ella. */
+  function opcionesLente(s, c, equipIds, staffIds, camId, cambiar) {
+    const cam = (s.equip || []).find((e) => e.id === camId), it = cam && CATALOG[cam.type];
+    const rq = it && !it.incluyeLente && (it.requiere || []).find((r) => LENTE_DE[r]);
+    if (!c || !rq) return [];
+    let ids = [...new Set(equipIds.concat(camId))];
+    const actual = cambiar ? (cameraPlan(s, c, ids, staffIds).camaras.find((x) => x.equipId === camId) || {}).lenteId : null;
+    if (cambiar && !actual) return [];
+    const tipoActual = actual ? s.equip.find((e) => e.id === actual).type : null;
+    ids = ids.filter((x) => x !== actual);
+    const libres = (f) => s.equip.filter((e) => CATALOG[e.type] && !ids.includes(e.id) && f(itemOf(e))).sort((a, b) => b.condition - a.condition);
+    const modelos = new Set(), out = [];
+    libres((x) => x.subtipo === LENTE_DE[rq] || (rq === 'lente_b4' && isSystem(it) && x.subtipo === 'lente_box')).forEach((e) => {
+      if (modelos.has(e.type) || e.type === tipoActual) return;
+      modelos.add(e.type);
+      const pone = [e.id];
+      if (itemOf(e).subtipo === 'lente_box') {
+        // Cada lente box usa su adaptador y su soporte: se suma uno de cada uno si queda libre
+        ['adaptador_lente_box', 'soporte_pesado'].forEach((sub) => { const x = libres((y) => y.subtipo === sub)[0]; if (x) pone.push(x.id); });
+      }
+      const con = ids.concat(pone), resto = piezasParaCamara(s, c, con, staffIds, camId);
+      const queda = cameraPlan(s, c, con.concat(resto), staffIds).camaras.find((x) => x.equipId === camId);
+      if (!queda || ((cambiar || itemOf(e).subtipo === 'lente_box') && queda.lenteId !== e.id)) return;
+      out.push({ type: e.type, id: e.id, ids: pone.concat(resto), quita: actual, q: itemOf(e).q, condition: e.condition });
+    });
+    return out.sort((a, b) => b.q - a.q || b.condition - a.condition);
   }
   function comboDe(type) {
     const equipos = new Set(), roles = new Set();
@@ -2051,7 +2483,7 @@
   function camaraParaPerfil(s, perfil, minFit) {
     const row = FIT[perfil] || FIT.fija;
     let best = null, bf = typeof minFit === 'number' ? minFit : 0;
-    Object.keys(CATALOG).filter((k) => enTienda(k) && CATALOG[k].cat === 'cam' && CATALOG[k].minRep <= s.rep && !(CATALOG[k].requiere || []).length)
+    Object.keys(CATALOG).filter((k) => enTienda(k) && enVenta(s, k) && CATALOG[k].cat === 'cam' && CATALOG[k].minRep <= s.rep && !(CATALOG[k].requiere || []).length)
       .sort((a, b) => CATALOG[a].price - CATALOG[b].price)
       .forEach((k) => { const f = row[CLASE[CATALOG[k].subtipo]] || 0; if (f > bf + 1e-9) { bf = f; best = k; } });
     return best ? { key: best, fit: bf, precio: CATALOG[best].price } : null;
@@ -2066,6 +2498,8 @@
     let q = add('parte.base', Q.base);
     staff = staff.filter((p) => p);
     equip = equip.filter((e) => CATALOG[e.type]);
+    const propio = equip;
+    equip = conDentro(s, equip, staff);   // lo que trae adentro la unidad móvil también cuenta
     const diff = contract.diff || 1;
     const t = EVENT_TYPES[contract.type] || EVENT_TYPES.misa;
     // Plan de cámaras
@@ -2140,7 +2574,7 @@
     }
     // Intercom en eventos grandes
     if (diff >= 4 && contract.cams >= 3) {
-      const ic = equip.some((e) => itemOf(e).cat === 'intercom') || ob > 0;
+      const ic = equip.some((e) => itemOf(e).cat === 'intercom' && itemOf(e).subtipo !== 'radio') || ob > 0; // las radios no bastan
       q += add(ic ? 'parte.intercom' : 'parte.sin_intercom', ic ? Q.intercom : -Q.intercom);
     }
     // Falta de personal (roles que no se cuentan arriba)
@@ -2188,7 +2622,7 @@
     if (ex) q += add('parte.fama', ex);
     if (t.sensible) parts.push([tx('parte.sensible'), 0, 'parte.sensible']);
     cadaExt(s, 'bonoCalidad', (h) => {
-      (h(s, contract, staff, equip) || []).forEach((b) => {
+      (h(s, contract, staff, propio) || []).forEach((b) => {
         const pts = Math.round(Number(b && b.pts) || 0);
         if (!b || !b.k) return;
         parts.push([tx(b.k, b.p || undefined), pts, b.k]);
@@ -2235,16 +2669,25 @@
     // Equipos: primero las cámaras (con lentes, fibra y soportes), luego el resto
     const req0 = crewReq(c, []);
     const staffAll = s.staff.slice();
-    const plan = planCams(c, avail, staffAll);
+    // La unidad móvil (eventos medianos y grandes) va con lo que trae adentro: eso no hace falta llevarlo aparte
+    const movil = c.diff >= 3 ? avail.filter((e) => isOB(itemOf(e)) && (!c.movilViaje || puedeViajar(e))).sort((a, b) => (itemOf(b).q * 100 + b.condition) - (itemOf(a).q * 100 + a.condition))[0] || null : null;
+    const dentro = movil && !esIntento(s) ? fijosDe(movil, staffAll) : [];
+    const plan = planCams(c, avail.concat(dentro), staffAll);
     const equipIds = plan.usados.slice();
     const byCat = (f) => avail.filter((e) => !equipIds.includes(e.id) && f(itemOf(e)))
       .sort((a, b) => (itemOf(b).q * 100 + b.condition) - (itemOf(a).q * 100 + a.condition));
     const take = (f, n) => byCat(f).slice(0, n || 1).forEach((e) => equipIds.push(e.id));
+    // Lo mismo, salvo que la móvil ya traiga uno igual o mejor (un switcher por software se lleva igual: da repeticiones)
+    const takeSalvo = (f) => {
+      const mio = byCat(f)[0], q = dentro.filter((e) => f(itemOf(e))).reduce((m, e) => Math.max(m, itemOf(e).q), 0);
+      if (mio && (itemOf(mio).q > q || (itemOf(mio).subtipo === 'software' && itemOf(mio).q >= 3))) take(f);
+    };
     const usedEq = () => avail.filter((e) => equipIds.includes(e.id));
     // Accesorios de las cámaras usadas
     const cams = usedEq().filter((e) => isCamLike(itemOf(e)));
     const sys = cams.filter((e) => isSystem(itemOf(e)) && !itemOf(e).incluyeFibra).length;
-    if (sys) take((it) => it.subtipo === 'cable_fibra_smpte', Math.ceil(sys / 2));
+    const fibras = Math.ceil(sys / 2) - dentro.filter((e) => itemOf(e).subtipo === 'cable_fibra_smpte').length;
+    if (fibras > 0) take((it) => it.subtipo === 'cable_fibra_smpte', fibras);
     const boxes = plan.positions.filter((p) => p.box && p.lente).length;
     if (boxes) { take((it) => it.subtipo === 'adaptador_lente_box', boxes); take((it) => it.subtipo === 'soporte_pesado', boxes); }
     const perf = (k) => plan.positions.filter((p) => p.asignado && p.perfil === k).length;
@@ -2253,18 +2696,18 @@
     take((it) => it.subtipo === 'steadicam', perf('hombro'));
     take((it) => it.subtipo === 'jib', perf('grua'));
     take((it) => it.subtipo === 'dolly', perf('riel'));
-    if (c.cams >= 2 || c.stream) take((it) => it.cat === 'switcher');
-    if (c.diff >= 3) take((it) => isOB(it));
-    if (c.audio) { take((it) => it.cat === 'audio'); take((it) => it.cat === 'mics' && !(it.requiere || []).length); }
+    if (c.cams >= 2 || c.stream) takeSalvo((it) => it.cat === 'switcher');
+    if (movil && !equipIds.includes(movil.id)) equipIds.push(movil.id);
+    if (c.audio) { takeSalvo((it) => it.cat === 'audio'); take((it) => it.cat === 'mics' && !(it.requiere || []).length); }
     if (c.audio && (req0.microfonista || [0, 0])[1] > 0 && s.staff.some((p) => normRole(p.role) === 'microfonista')) take((it) => it.cat === 'mics' && (it.requiere || []).includes('microfonista'));
-    if (c.stream) { take((it) => it.cat === 'encoder'); take((it) => it.cat === 'internet'); }
+    if (c.stream) { takeSalvo((it) => it.cat === 'encoder'); take((it) => it.cat === 'internet'); }
     if (c.stream && c.diff >= 4) take((it) => it.subtipo === 'satelite');
     const has = (r) => s.staff.some((p) => normRole(p.role) === r);
-    if ((req0.operador_repeticion || [0, 0])[1] > 0 && has('operador_repeticion')) take((it) => it.cat === 'replay');
-    if ((req0.operador_graficos || [0, 0])[1] > 0 && has('operador_graficos')) take((it) => it.cat === 'graphics');
-    if (c.diff >= 3 && c.cams >= 3) take((it) => it.cat === 'intercom');
-    if (c.diff >= 3 && cams.length >= 3) take((it) => it.subtipo === 'multiviewer');
-    if (sys && has('shader')) take((it) => it.subtipo === 'referencia');
+    if ((req0.operador_repeticion || [0, 0])[1] > 0 && has('operador_repeticion')) takeSalvo((it) => it.cat === 'replay');
+    if ((req0.operador_graficos || [0, 0])[1] > 0 && has('operador_graficos')) takeSalvo((it) => it.cat === 'graphics');
+    if (c.cams >= 2) takeSalvo((it) => it.cat === 'intercom');
+    if (c.diff >= 3 && cams.length >= 3) takeSalvo((it) => it.subtipo === 'multiviewer');
+    if (sys && has('shader')) takeSalvo((it) => it.subtipo === 'referencia');
     if (perf('hombro') && c.diff >= 3) take((it) => it.cat === 'wireless');
     take((it) => it.cat === 'power' && (c.outdoor ? it.subtipo !== 'ups' : true));
     if (c.outdoor) take((it) => it.cat === 'rain');
@@ -2274,13 +2717,19 @@
       if (K && K.requisitos.includes('encoder2')) take((it) => it.cat === 'encoder');
       if (K && K.requisitos.includes('diadema')) take((it) => it.subtipo === 'diadema_comentarista');
     }
+    // Lo que montaste en la móvil va con ella (las cámaras y lentes ya los eligió el plan; lo que nadie sabe manejar se queda apagado)
+    if (movil && !esIntento(s)) extrasDe(s, movil.id).forEach((e) => {
+      const it = itemOf(e);
+      if (!equipIds.includes(e.id) && !isCamLike(it) && it.cat !== 'lens' && rolesDeEquipo(it).every(has)) equipIds.push(e.id);
+    });
     // Personal: la plantilla ideal con lo que llevas (los mejores de cada rol)
     const req = crewReq(c, usedEq());
     const staffIds = [];
     const owner = s.staff.find((p) => p.owner);
     if (owner) staffIds.push(owner.id);
     ROLE_KEYS.forEach((role) => {
-      const need = (req[role] || [0, 0])[1];
+      // Cada dron elegido lleva su piloto (si no, el automático dejaría uno en tierra)
+      const need = Math.max((req[role] || [0, 0])[1], role === 'piloto_dron' ? cams.filter((e) => (itemOf(e).requiere || []).includes('piloto_dron')).length : 0);
       if (!need) return;
       const already = staffIds.filter((id) => normRole(s.staff.find((p) => p.id === id).role) === role).length;
       // En un contrato internacional va primero quien tiene experiencia internacional (es requisito)
@@ -2388,12 +2837,14 @@
        opciones: [{ key, autos, fletes, asientos, carga, porViaje, precio (ida y vuelta), eta (min), ok, motivo }],
        eleccion (clave de la opción que va) , app (lo de la aplicación), combustible, total, incluido ('viaje' si va en el viaje
        internacional), soloFlota (todo va en tus vehículos) } */
+  // Montado en una móvil que también va: viaja adentro y no suma bultos
+  function vaMontado(s, e, equipIds) { const v = montadoEn(s, e); return !!v && (equipIds || []).includes(v.id); }
   function planTransporte(s, c, staffIds, equipIds, eleccion) {
     const T = TRP();
     const staff = staffOf(s, staffIds);
     const equip = equipOf(s, equipIds);
     const km = distanciaKm(s, c);
-    const bultosArr = equip.map((e) => bultosDe(itemOf(e))).filter((b) => b > 0);
+    const bultosArr = equip.map((e) => (vaMontado(s, e, equipIds) ? 0 : bultosDe(itemOf(e)))).filter((b) => b > 0);
     const personas = staff.length;
     const bultos = Math.round(bultosArr.reduce((a, b) => a + b, 0) * 10) / 10;
     const grande = bultosArr.reduce((m, b) => Math.max(m, b), 0);
@@ -2723,8 +3174,8 @@
     },
     falla: {
       weight: () => 6,
-      when: (s, ev) => ev.equip.some((e) => e.condition < BALANCE.worn),
-      setup: (s, ev) => ({ eq: pick(s, ev.equip.filter((e) => e.condition < BALANCE.worn)).id }),
+      when: (s, ev) => ev.equip.some((e) => !e.fijo && e.condition < BALANCE.worn),
+      setup: (s, ev) => ({ eq: pick(s, ev.equip.filter((e) => !e.fijo && e.condition < BALANCE.worn)).id }),
       text: (ev, x) => ['inc.falla.t', { item: itemOf(ev.equip.find((e) => e.id === x.eq) || { type: 'cam_basic' }).name }],
       ops: [
         { k: 'o0', p: 0.5, si: { q: -2, r: 'r0' }, no: { q: -12, r: 'r1' } },
@@ -2858,8 +3309,8 @@
     },
     robo: {
       weight: () => 1.2,
-      when: (s, ev) => ev.contract.diff >= 3 && ev.equip.some((e) => ['mics', 'encoder', 'internet', 'wireless'].includes(itemOf(e).cat)),
-      setup: (s, ev) => ({ eq: pick(s, ev.equip.filter((e) => ['mics', 'encoder', 'internet', 'wireless'].includes(itemOf(e).cat))).id }),
+      when: (s, ev) => ev.contract.diff >= 3 && ev.equip.some((e) => !e.fijo && ['mics', 'encoder', 'internet', 'wireless'].includes(itemOf(e).cat)),
+      setup: (s, ev) => ({ eq: pick(s, ev.equip.filter((e) => !e.fijo && ['mics', 'encoder', 'internet', 'wireless'].includes(itemOf(e).cat))).id }),
       text: (ev, x) => ['inc.robo.t', { item: itemOf(ev.equip.find((e) => e.id === x.eq) || { type: 'mics' }).name }],
       ops: [
         { k: 'o0', p: 0.5, si: { q: -3, r: 'r0' }, no: { q: -6, r: 'r1', pierde: true } },
@@ -3241,13 +3692,14 @@
     if (d.cat === 'cam') return cam1(ev, x);
     if (d.cat === 'eq') return ev.equip.find((e) => e.id === x.eq) || null;
     if (d.cat === 'dron') return ev.equip.find((e) => CLASE[itemOf(e).subtipo] === 'dron') || null;
-    return ev.equip.find((e) => itemOf(e).cat === d.cat) || null;
+    const e = ev.equip.find((x) => itemOf(x).cat === d.cat) || null;
+    return e && e.fijo ? ev.equip.find((x) => x.id === e.movil) || null : e;   // lo de adentro se gasta con su móvil
   }
   // Calidad de una salida (lo "largo" pesa según el momento de la transmisión)
   function qSalida(f, o, s, ev, x) {
     let q = valDe(o.q, s, ev, x) || 0;
     if (f.largo || o.largo) q = q * (LARGO[(x && x.fase) || 'medio'] || 1);
-    if (q < 0) q *= BALANCE.incidents.negMult || 1;
+    if (q < 0) q *= (BALANCE.incidents.negMult || 1) * (esIntento(s) ? 1 : BALANCE.incidents.negPartida);
     return Math.round(q);
   }
   // Juega una ficha (tira los dados si tiene probabilidad)
@@ -3331,6 +3783,24 @@
     return chance(s, I.skillBase + I.skillPer * (p.skill + tierBonus(p))) ? ok(p) : bad(p);
   }
 
+  /* Variedad de los imprevistos (dimi, 24-dic-2026: "no siempre los mismos, el cable, el micrófono"). Solo en la partida:
+     en un intento en línea el sorteo no cambia (el servidor lo repite igual). s.incVistos = claves que salieron, la última al final. */
+  const FAMILIA = { cable_pisado: 'cable', pieza: 'bateria', senal: 'internet', tmp_red: 'internet', evs_bengalas: 'bengalas', evs_lluvia: 'lluvia',
+    real_sin_intercom: 'rt_intercom', real_intercom_mudo: 'rt_intercom', real_al_aire: 'rt_intercom', real_router: 'internet', real_pc_congelada: 'internet', real_tribuna: 'rt_viento', real_cabina_muda: 'narrador' };
+  const CLASICOS = ['cable', 'cable_pisado', 'acople', 'bateria', 'pieza', 'entrevista'];
+  const familiaInc = (k) => FAMILIA[k] || k;
+  function pesoVariedad(s, k) {
+    if (esIntento(s)) return 1;
+    const BI = BALANCE.incidents, v = Array.isArray(s.incVistos) ? s.incVistos : [];
+    const i = v.map(familiaInc).lastIndexOf(familiaInc(k));
+    const hace = i < 0 ? Infinity : v.length - i; // 1 = el último que salió
+    return (hace <= 5 ? BI.reciente : hace <= BI.vistos ? BI.antes : 1) * (CLASICOS.includes(k) ? BI.clasico : 1);
+  }
+  function recordarImprevistos(s, claves) {
+    if (esIntento(s)) return;
+    s.incVistos = (Array.isArray(s.incVistos) ? s.incVistos : []).filter((k) => typeof k === 'string').concat(claves).slice(-BALANCE.incidents.vistos);
+  }
+
   /* ---------- Evento en vivo ---------- */
   function startEvent(s, contractId, staffIds, equipIds, colocacion) {
     if (s.currentEvent) return { ok: false, msg: tx('msg.evento_en_curso') };
@@ -3350,7 +3820,10 @@
       const reqs = requisitosInternacional(s, contract, staffIds, equipIds);
       const falta = reqs.find((r) => r.obligatorio && !r.ok);
       if (falta) return { ok: false, msg: tx('msg.intl_falta', { req: falta.texto }) };
-      if (s.money < (contract.travelCost || 0)) return { ok: false, msg: tx('msg.intl_viaje', { monto: money(contract.travelCost) }) };
+      if (contract.movilViaje) {
+        const v = costoViaje(s, contract, staffIds, equipIds), pide = v.total - (contract.anticipo || 0);
+        if (s.money < pide) return { ok: false, msg: tx('msg.intl_viaje', { monto: money(pide) }) };
+      } else if (s.money < (contract.travelCost || 0)) return { ok: false, msg: tx('msg.intl_viaje', { monto: money(contract.travelCost) }) };
     }
     // Plan de cámaras a mano (o null = automático): todo lo que se coloca tiene que ser posible
     const col = colocacion === undefined || colocacion === null ? null : colocacion;
@@ -3384,7 +3857,12 @@
     };
     // Movilización (se cobra al terminar). Los intentos en línea no la tienen: el servidor los repite sin ella.
     if (!esIntento(s)) ev.transporte = planTransporte(s, contract, ev.staffIds, ev.equipIds);
-    if (contract.internacional && contract.travelCost) {
+    if (contract.movilViaje) {
+      ev.viaje = costoViaje(s, contract, ev.staffIds, ev.equipIds);
+      ev.travelCost = ev.viaje.total; ev.anticipo = contract.anticipo || 0;
+      s.money += ev.anticipo - ev.travelCost;
+      log(s, 'log.movil_viaje', { ciudad: contract.ciudad, pais: paisP(contract), dias: ev.viaje.dias, monto: money(ev.travelCost), adelanto: money(ev.anticipo) });
+    } else if (contract.internacional && contract.travelCost) {
       s.money -= contract.travelCost;
       ev.travelCost = contract.travelCost;
       log(s, 'log.intl_viaje', { monto: money(contract.travelCost), pais: paisP(contract) });
@@ -3393,7 +3871,7 @@
     ev.mezcla = mezclar(s.seed, contract.id || 0);
     ev.clima = climaDe(s.seed, contract);
     // Elegir imprevistos
-    const view = { contract: ev.contract, staff, equip, clima: ev.clima, camPlan: esIntento(s) && !col ? null : base.cameraPlan };
+    const view = { contract: ev.contract, staff, equip: conDentro(s, equip, staff), clima: ev.clima, camPlan: esIntento(s) && !col ? null : base.cameraPlan };
     const worn = equip.filter((e) => e.condition < BALANCE.worn).length;
     const BI = BALANCE.incidents;
     const faltan = crew.roles.filter((r) => r.estado === 'falta' && r.min > 0).length;
@@ -3412,16 +3890,27 @@
       contract.imprevistos.filter((k, i, a) => INCIDENTS[k] && pool.includes(k) && a.indexOf(k) === i)
         .forEach((key) => { const def = INCIDENTS[key]; ev.incidents.push({ key, x: def.setup ? def.setup(s, view) : {}, done: false, result: null }); });
     } else {
+    // Mini retos (js/retos.js, solo en la partida): al menos uno por evento (si hay un solo imprevisto, casi siempre) y máximo maxRetos
+    const esReto = (k) => !!INCIDENTS[k].reto;
+    let retos = 0;
+    const conReto = !tutorial && pool.some(esReto) && (nInc > 1 || chance(s, BI.retoSolo));
     for (let i = 0; i < nInc && pool.length; i++) {
-      const ws = pool.map((k) => INCIDENTS[k].weight(s, view) * roleW(k));
+      const soloRetos = conReto && i === 0;
+      const ws = pool.map((k) => (esReto(k) ? (tutorial || (!soloRetos && retos >= BI.maxRetos) ? 0 : 1) : soloRetos ? 0 : 1) * INCIDENTS[k].weight(s, view) * roleW(k) * pesoVariedad(s, k));
       const tot = ws.reduce((a, b) => a + b, 0);
       let r = rnd(s) * tot, idx = pool.length - 1;
-      for (let j = 0; j < pool.length; j++) { r -= ws[j]; if (r <= 0) { idx = j; break; } }
+      for (let j = 0; j < pool.length; j++) { r -= ws[j]; if (r <= 0 && ws[j] > 0) { idx = j; break; } }
       const key = pool.splice(idx, 1)[0];
       const def = INCIDENTS[key];
+      if (def.reto) retos++;
       ev.incidents.push({ key, x: def.setup ? def.setup(s, view) : {}, done: false, result: null });
     }
     }
+    // El reto que se sorteó primero no tiene que salir siempre primero
+    if (ev.incidents.length > 1 && ev.incidents.some((i) => INCIDENTS[i.key].reto)) {
+      const j = randInt(s, 0, ev.incidents.length - 1), a = ev.incidents[0]; ev.incidents[0] = ev.incidents[j]; ev.incidents[j] = a;
+    }
+    recordarImprevistos(s, ev.incidents.map((i) => i.key));
     // Momento de la transmisión de cada imprevisto (lo que se pierde "por el resto del evento" pesa según cuánto falta)
     ev.incidents.forEach((inc, i) => { inc.x = inc.x || {}; inc.x.fase = faseDe(i, ev.incidents.length); });
     s.contracts = s.contracts.filter((c) => c.id !== contractId);
@@ -3431,10 +3920,11 @@
 
   function evView(s) {
     const ev = s.currentEvent;
+    const staff = s.staff.filter((p) => ev.staffIds.includes(p.id));
     return {
       contract: ev.contract,
-      staff: s.staff.filter((p) => ev.staffIds.includes(p.id)),
-      equip: s.equip.filter((e) => ev.equipIds.includes(e.id) && CATALOG[e.type]),
+      staff,
+      equip: conDentro(s, s.equip.filter((e) => ev.equipIds.includes(e.id) && CATALOG[e.type]), staff),
       clima: ev.clima || null,
     };
   }
@@ -3492,6 +3982,8 @@
       cadena: inc.cadena || null,      // viene de una mala salida de este imprevisto
       fase: (inc.x && inc.x.fase) || 'medio',
       ctx: contextoImprevisto(s, ev, inc),
+      // Mini reto (js/retos.js): el jugador lo puede resolver con sus manos. usado = ya lo empezó (no se repite al recargar)
+      reto: def.reto && !esIntento(s) ? Object.assign({ usado: !!(inc.x && inc.x.retoUsado), diff: ev.contract.diff }, valDe(def.reto, s, view, inc.x)) : null,
       text: t.text, k: t.k, p: t.p,
       // i = posición en pantalla (lo que se manda), o = opción original. prob: probabilidad de salir bien (null = seguro).
       choices: orden.map((o, i) => {
@@ -3525,6 +4017,30 @@
       if (!best || v > best.v) best = { i: c.i, v };
     });
     return best ? best.i : (inc.choices[0] ? inc.choices[0].i : 0);
+  }
+
+  // El jugador empezó el mini reto: queda guardado para que recargar la página no dé otra oportunidad
+  function empezarReto(s) {
+    const inc = currentIncident(s);
+    if (!inc || !inc.reto || inc.reto.usado) return false;
+    const i = s.currentEvent.incidents[s.currentEvent.step];
+    i.x = Object.assign({}, i.x, { retoUsado: 1 });
+    return true;
+  }
+  /* Resuelve el imprevisto con lo que hizo el jugador en el mini reto. nota: 2 = perfecto, 1 = a medias, 0 = no salió.
+     Textos: inc.<clave>.rb (perfecto), reto.medio (a medias) e inc.<clave>.rf (no salió). */
+  function resolverReto(s, nota) {
+    const ev = s.currentEvent;
+    if (!ev || ev.step >= ev.incidents.length) return { ok: false, msg: tx('msg.no_imprevisto') };
+    const inc = ev.incidents[ev.step], def = INCIDENTS[inc.key];
+    if (!def.reto || esIntento(s) || !(inc.x && inc.x.retoUsado) || ![0, 1, 2].includes(nota)) return { ok: false, msg: tx('msg.opcion_invalida') };
+    const Q = def.retoQ || BALANCE.incidents.retoQ;
+    const r = R(Q[2 - nota], nota === 1 ? 'reto.medio' : 'inc.' + inc.key + (nota === 2 ? '.rb' : '.rf'), null);
+    r.q = Math.round(r.q * (r.q < 0 ? (BALANCE.incidents.negMult || 1) * BALANCE.incidents.negPartida * sevMult(ev, def) : 1));
+    r.op = 'reto.hacer'; r.opP = null; r.nota = nota;
+    inc.done = true; inc.result = r;
+    ev.deltas.push(r.q); ev.step++;
+    return { ok: true, q: r.q, msg: r.msg, k: r.k, p: r.p, fama: 0, din: 0, desg: null, sigue: null, nota };
   }
 
   function resolveIncident(s, choiceIndex) {
@@ -3565,7 +4081,7 @@
     const din = s.money - din0;
     if (din) r.din = din;
     const desg = [];
-    view.equip.forEach((e) => {
+    view.equip.filter((e) => !e.fijo).forEach((e) => {
       const real = s.equip.find((y) => y.id === e.id);
       if (!real) desg.push({ type: e.type, n: -cond0[e.id], perdido: true });
       else if (real.condition < cond0[e.id]) desg.push({ type: e.type, n: real.condition - cond0[e.id] });
@@ -3613,10 +4129,13 @@
     const quality = clamp(ev.base + ev.deltas.reduce((a, b) => a + b, 0), 0, 100);
     const B = BALANCE.stars;
     const stars = quality >= B[0] ? 5 : quality >= B[1] ? 4 : quality >= B[2] ? 3 : quality >= B[3] ? 2 : 1;
-    const pay = Math.round(c.pay * payMult(c, stars, s));
+    // Cámaras propias en "Tu plan": si el evento sale bien, el cliente da una propina por cada ángulo de más
+    const nLibres = stars >= 4 && ev.cameraPlan ? clamp(ev.cameraPlan.libres || 0, 0, BALANCE.quality.libreMax) : 0;
+    const bonoCamaras = Math.round(c.pay * payMult(c, stars, s) * CAMR.librePago * nLibres);
+    const pay = Math.round(c.pay * payMult(c, stars, s)) + bonoCamaras;
     const repRaw = STARS_REP[stars] * (0.5 + c.diff * 0.15);
-    // Cuanta más fama tienes, más cuesta seguir subiendo
-    let repDelta = Math.round(repRaw > 0 ? repRaw * (1 - s.rep / 130) : repRaw);
+    // Cuanta más fama tienes, más cuesta seguir subiendo (desde famaPlena ya no cuesta más: nunca deja de subir)
+    let repDelta = Math.round(repRaw > 0 ? repRaw * (1 - Math.min(s.rep, BALANCE.famaPlena) / 130) : repRaw);
     // Imprevistos v2: lo que hicieron tus decisiones con la fama (una disculpa, un cliente molesto, una entrevista...)
     const famaImprevistos = ev.incidents.reduce((a, i) => a + ((i.result && i.result.fama) || 0), 0);
     repDelta += famaImprevistos;
@@ -3652,18 +4171,20 @@
     const transporte = Math.min(tpTotal, topeTransporte(c), Math.max(0, pay - ev.wages - (ev.travelCost || 0)));
     const cubreCliente = tpTotal - transporte;
     s.money += payNow - ev.wages - transporte;
-    s.rep = clamp(s.rep + repDelta, 0, 100);
+    s.rep = Math.max(0, s.rep + repDelta);
     s.lastWorkDay = s.day + 1; // hoy se trabajó (al cerrar el día, el día nuevo cuenta como el siguiente a un día con evento)
     // Desgaste de equipos (más en eventos grandes y en equipos frágiles), experiencia y moral del personal
     const view = evView(s);
     const W = BALANCE.wear;
     view.equip.forEach((e) => {
       const it = itemOf(e);
-      if (it.alquiler) return;
+      if (it.alquiler || e.fijo) return;
       // desgaste: multiplicador propio (Edición Exclusiva: 0,5 = se gasta la mitad)
       const k = BALANCE.wearByDurability[clamp(it.durabilidad || 3, 1, 5)] * (typeof it.desgaste === 'number' ? clamp(it.desgaste, 0.1, 1) : 1);
       e.condition = clamp(Math.round(e.condition - randInt(s, W.min + c.diff * W.perDiffMin, W.max + c.diff * W.perDiffMax) * k), 1, 100);
     });
+    // La ruta hasta otro país también gasta los vehículos que llevaste
+    if (ev.viaje) view.equip.filter(esVehiculoFlota).forEach((e) => { e.condition = clamp(e.condition - Math.round(ev.viaje.km * 2 / BALANCE.viajeMovil.desgasteKm), 1, 100); });
     // Los alquileres por evento se devuelven
     const rented = view.equip.filter((e) => itemOf(e).alquiler);
     if (rented.length) s.equip = s.equip.filter((e) => !rented.includes(e));
@@ -3703,11 +4224,11 @@
     s.chapterStats = s.chapterStats || { good: {}, duels: 0 };
     if (stars >= 4) s.chapterStats.good[c.type] = (s.chapterStats.good[c.type] || 0) + 1;
     if (duel === 'won') s.chapterStats.duels++;
-    s.chapterStats.earned = (s.chapterStats.earned || 0) + pay - ev.wages - (ev.travelCost || 0) - transporte;
+    s.chapterStats.earned = (s.chapterStats.earned || 0) + pay - ev.wages - (ev.travelCost || 0) + (ev.anticipo || 0) - transporte;
     const title = tx('res.titulo', { icon: t.icon, evento: t.name, cliente: c.client });
     const result = {
       title, type: c.type,
-      quality, stars, pay, wages: ev.wages, net: pay - ev.wages - (ev.travelCost || 0) - transporte, repDelta, ups,
+      quality, stars, pay, bonoCamaras, camarasExtra: nLibres, wages: ev.wages, net: pay - ev.wages - (ev.travelCost || 0) + (ev.anticipo || 0) - transporte, repDelta, ups,
       protegido, // la fama habría bajado, pero la protección de principiante la dejó igual (el resultado lo explica)
       protegidoQuedan: Math.max(0, BALANCE.learn.events - s.stats.events), // eventos que quedan con la protección
       // Movilización: { total, app, combustible, eleccion ('economico' | 'xl' | 'carga' | null), km, personas, bultos,
@@ -3721,7 +4242,7 @@
       incidents: ev.incidents.map((i) => { const tt = textOf(INCIDENTS[i.key], view, i.x); return { key: i.key, text: tt.text, k: tt.k, p: tt.p, result: i.result, cadena: i.cadena || null, bueno: !!INCIDENTS[i.key].bueno }; }),
       famaImprevistos, // fama que sumaron o restaron las decisiones (ya va dentro de repDelta)
       crewPlan: ev.crewPlan || null, cameraPlan: ev.cameraPlan || null,
-      internacional: !!c.internacional, travelCost: ev.travelCost || 0, travelDays: c.internacional ? (c.travelDays || 0) : 0, intlFail,
+      internacional: !!c.internacional, travelCost: ev.travelCost || 0, anticipo: ev.anticipo || 0, viaje: ev.viaje || null, travelDays: c.internacional ? (c.travelDays || 0) : 0, intlFail,
     };
     log(s, 'log.resultado', { estrellas: '⭐'.repeat(stars), evento: { k: 'ev.' + c.type }, cliente: c.client, monto: money(payNow),
       despues: payLater ? { k: 'log.resultado_despues', p: { monto: money(payLater), n: laterDays } } : '', sueldos: money(ev.wages), fama: (repDelta >= 0 ? '+' : '') + repDelta });
@@ -3756,6 +4277,8 @@
         nextDay(s);
         // Días de viaje: no puedes tomar otros contratos (los días pasan solos)
         for (let i = 0; i < result.travelDays && !s.gameOver; i++) { log(s, 'log.viajando', { pais: paisP(c) }); nextDay(s, { travel: true }); }
+        // Al volver de otro país las ofertas de antes ya vencieron: te esperan algunas nuevas
+        if (c.movilViaje && !s.gameOver) while (s.contracts.length < 3 && addContract(s)) { /* hasta 3 */ }
         // Lo que se cobró de verdad al cerrar (con los días de viaje, todos esos días)
         if (s.resumenDia) { result.dia.gastos = s.resumenDia.gastos; result.dia.dias = s.resumenDia.dias || 1; }
       } else {
@@ -3895,6 +4418,7 @@
       if (typeof s.redDays !== 'number') s.redDays = 0;
       if (!Array.isArray(s.recentStars)) s.recentStars = [];
       if (typeof s.intlNext !== 'number') s.intlNext = 0;
+      if (typeof s.movilNext !== 'number') s.movilNext = 0;
       if (!Array.isArray(s.avisos)) s.avisos = [];
       if (!Array.isArray(s.capCompletados)) s.capCompletados = [];
     });
@@ -3949,7 +4473,8 @@
     if (req.some((p) => !p.asignado)) falta.push('camaras');
     cq.parts.forEach((x) => { const f = FALTA_PARTE[x[2]]; if (f && x[1] < 0 && !falta.includes(f)) falta.push(f); });
     if (c.internacional && requisitosInternacional(s, c, lo.staffIds, lo.equipIds).some((r) => r.obligatorio && !r.ok) && !falta.includes('personal')) falta.push('personal');
-    const net = Math.round(c.pay * payMult(c, stars, s) - staff.reduce((a, p) => a + eventWage(p, c.diff), 0) - (c.travelCost || 0));
+    const net = Math.round(c.pay * payMult(c, stars, s) - staff.reduce((a, p) => a + eventWage(p, c.diff), 0)
+      - (c.movilViaje ? costoViaje(s, c, lo.staffIds, lo.equipIds).total - (c.anticipo || 0) : c.travelCost || 0));
     return { stars, esperado, net, staffIds: lo.staffIds, equipIds: lo.equipIds, falta, puede: !(stars <= 1 && falta.some((k) => FALTA_GRAVE.includes(k))) };
   }
   // La oferta recomendada: la que más rinde entre las que se pueden hacer con 2★ o más (la historia y los duelos que se
@@ -4081,11 +4606,12 @@
   const API = {
     ROLES, CATALOG, CONSUMABLES, EVENT_TYPES, CHAPTERS, INCIDENTS, CATEGORIAS, TIERS, INTL_KINDS, TEXTOS,
     ROLE_ALIAS, ROLE_KEYS, TIER_KEYS,
-    newGame, addContract, addIntlContract, marketing, refreshCandidates, hire, fire, searchStaff,
+    newGame, addContract, addIntlContract, costoViaje, estadoIntl, marketing, refreshCandidates, hire, fire, searchStaff,
     // Personal internacional
     cursoIntl, cursoIntlCosto, puedeCursoIntl, darCursoIntl, searchStaffIntl, ayudaIntl, intlPersonalDisponible, isIntlExp, nuevoNombre: staffName, INTL_CREDITOS: D.INTL_CREDITOS,
-    buy, buyConsumable, repair, sell, repairCost, sellPrice, nextDay, shopByCategory,
-    computeQuality, camGeo, suggestLoadout, estimarOferta, ofertaRecomendada, estrellasDe, lenteFaltante, dependencias, opcionesDependencia, comboDe, creditosJuego, COMBO_CREDITOS: D.COMBO_CREDITOS, camaraParaPerfil, startEvent, currentIncident, resolveIncident, finishEvent,
+    buy, buyConsumable, repair, sell, repairCost, sellPrice, nextDay, shopByCategory, enVenta, novedades,
+    computeQuality, camGeo, suggestLoadout, estimarOferta, ofertaRecomendada, estrellasDe, lenteFaltante, dependencias, necesidades, opcionesDependencia, piezasParaCamara, opcionesLente, comboDe, creditosJuego, COMBO_CREDITOS: D.COMBO_CREDITOS, camaraParaPerfil, startEvent, currentIncident, resolveIncident, finishEvent,
+    empezarReto, resolverReto, // mini retos (js/retos.js)
     elegirOpcion, // imprevistos v2: la opción razonable (bot de pruebas y fantasma de los duelos)
     crewPlan, cameraPlan, validarColocacion, CAMARAS_REGLAS: CAMR, crewReq, requisitosInternacional, normRole, baseWage,
     canonRole: normRole, // nombre anterior (lo usan premium.js y duelos.js)
@@ -4096,10 +4622,13 @@
     BALANCE, dailyCost, dailyCostBreakdown, eventWage, rivalQualityFor, SAVE_VERSION,
     staffName: nombrePersona, equipName, paisNombre, bankruptLimit, bankruptInfo, payFactor, payMult, demoGame,
     // Extensiones
+    equipoOcupado: () => false,   // solo por si una pantalla vieja (envivo-v76) sigue en la caché del navegador
     registrarExtension, extensiones, franjasDia, esIntento, extActivas, extSuma, maxStaff, maxEquip, cuentaBodega, esDeDiamantes, rnd, log, aviso, registrarTipoEvento,
     registrarImprevisto, incAyuda, itemOf,
+    // Unidades móviles por dentro
+    movilDe, dentroDe, conDentro, montadoEn, extrasDe, puestosMovil, espaciosMovil, mejorasDentro, mejorarDentro, valorMejoras, faltaMovil, sePuedeMontar, montar, desmontar,
     // Movilización y flota
-    planTransporte, distanciaKm, bultosDe, flota, flotaDe, esVehiculoFlota, tarifaApp, desgasteVehiculo, vehiclesDaily, publicidadFlota, topeTransporte,
+    planTransporte, vaMontado, distanciaKm, bultosDe, flota, flotaDe, esVehiculoFlota, tarifaApp, desgasteVehiculo, vehiclesDaily, publicidadFlota, topeTransporte,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.Game = API;

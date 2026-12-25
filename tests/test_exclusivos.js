@@ -28,6 +28,7 @@ function bien(c, msg) { if (c) { aciertos++; console.log('✅', msg); } else { f
 const PREMIUM = JSON.parse(execFileSync('php', ['-r', `require ${JSON.stringify(path.join(RAIZ, 'server/src/Catalogo.php'))};
   $m = [];
   foreach (\\EnVivo\\Catalogo::PREMIUM as $id => $x) {
+    if (!empty($x['sale'])) continue;   // los nuevos de cada 15 días: tests/test_equipos_nuevos.js
     $tipo = $x['tipo'] ?? ($x['entrega']['tipo'] === 'item' ? (!empty($x['vip']) ? 'vip' : 'equipo') : 'consumo');
     $m[] = ['id' => $id, 'nombre' => $x['nombre'], 'detalle' => $x['detalle'], 'creditos' => $x['creditos'], 'vip' => !empty($x['vip']), 'tipo' => $tipo, 'entrega' => $x['entrega']];
   }
@@ -79,7 +80,7 @@ async function abrir(browser, caso) {
     return route.fulfill({ status: 404, body: '' });
   });
   await page.addInitScript(() => { try { localStorage.setItem('envivo_guia_v1', '"hecha"'); } catch (e) { /* nada */ } });
-  await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  await page.goto(BASE + '/?fecha=2026-12-20', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__game && window.__game.state && window.Api && window.Api.disponible !== null, null, { timeout: 10000 });
   for (let k = 0; k < 4; k++) {
     const b = page.locator('#overlay.on [data-act="close"], #overlay.on [data-act="close-dia"], #overlay.on [data-act="close-story"]');
@@ -182,7 +183,7 @@ async function foto(page, nombre, sel) {
       await o.page.click('#tab-bodega .subnav [data-k="equipos"]');   // tus equipos: sub-pestaña "Mis equipos"
       await o.page.waitForSelector('#tab-bodega .exq-mia');
       const mia = await o.page.$eval('#tab-bodega .ggrid .exq-mia', (c) => ({ t: c.innerText, venta: [...c.querySelectorAll('button')].map((b) => [b.textContent.trim(), b.disabled]) }));
-      bien(/EVX XT-VIA Oro/.test(mia.t) && /#0001/.test(mia.t) && mia.venta.some(([t, d]) => /mercado/i.test(t) && d), 'Tus equipos: marco dorado, serie #0001 y "Se revende en el mercado" (no al desarmadero)');
+      bien(/EVX XT-VIA Oro/.test(mia.t) && /#0001/.test(mia.t) && mia.venta.some(([t, d]) => /Vender a jugadores/.test(t) && !d), 'Tus equipos: marco dorado, serie #0001 y "Vender a jugadores" (abre el Mercado)');
       await foto(o.page, 'mi_bodega', '#tab-bodega .exq-mia');
       const hc = await o.page.$eval('#hGem', (el) => el.textContent.replace(/\D/g, '')).catch(() => '');
       bien(hc === String(5000 - 950), `Cabecera: créditos actualizados (${hc})`);

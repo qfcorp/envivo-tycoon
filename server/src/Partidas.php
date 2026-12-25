@@ -136,6 +136,8 @@ final class Partidas
                    ON CONFLICT (jugador_id) DO UPDATE SET datos = excluded.datos, actualizado = excluded.actualizado, rev = excluded.rev, dispositivo = excluded.dispositivo',
                 [$jugador, $datos, $t, $rev + 1, $disp]);
             if ($disp !== null && (!$a || $a['dispositivo'] !== $disp)) self::marcarActivo($jugador, $disp, $t);
+            // La fama pública sale de la partida guardada (antes el juego nunca la mandaba y todos tenían 0 en los rankings)
+            if (is_int($nueva['fama'] ?? null) || is_float($nueva['fama'] ?? null)) Social::aplicarFama($jugador, (float) $nueva['fama']);
             return ['ok' => true, 'actualizado' => Db::iso($t), 'rev' => $rev + 1];
         });
     }

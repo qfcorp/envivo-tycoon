@@ -23,6 +23,8 @@ Las tablas (`diario_jugador`, `diario_reclamos`) las crea sola `Db::migrarModulo
   | 7 (grande) | $1.000 | 2 cables, 2 baterías | 5 cables, 4 placas, 3 paneles, 2 chips | 20 |
 
   Total de la semana: $3.600 de juego y 25 créditos (cuentas). Los créditos nunca se pueden cambiar por dinero.
+- **Equipo del día 7** (`EQUIPOS`, la misma lista en los dos archivos): un equipo caro distinto cada ciclo, en `premios[6].equipo` y
+  como entrega `equipo` con origen `diario:<día>`. En la partida queda con `regalo: true`: no se vende, no ocupa cupo y no paga seguro.
 - **Un reclamo por día.** Con cuenta: día de Ecuador (America/Guayaquil) del reloj del SERVIDOR; la fecha del celular no
   cuenta (`UNIQUE (jugador_id, dia)` frena dos peticiones a la vez). Invitado: día del calendario del celular, en este
   celular (`localStorage envivo_diario_v1`), sin créditos.

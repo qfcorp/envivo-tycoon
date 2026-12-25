@@ -217,7 +217,7 @@ const pasar = (s, n) => { for (let i = 0; i < n; i++) G.nextDay(s); };
   console.log(`  Nivel 10: gastos ×${g10.toFixed(3)}, pago ×${p10.toFixed(3)}, cupos +${l10.staff} personal +${l10.equip} bodega · nivel 30: gastos ×${S.EXT.multGastos(s30).toFixed(3)}, pago ×${S.EXT.multPago(s30).toFixed(3)}, +${l30.staff}/+${l30.equip}`);
   check(g10 < 1 && g10 > 0.9 && S.EXT.multGastos(s30) >= 1 - A.bono.gastosMax, 'gastos fuera de rango');
   check(p10 > 1 && p10 < 1.05 && S.EXT.multPago(s30) <= 1 + A.bono.pagoMax, 'pago fuera de rango');
-  check(l30.staff >= 1 && l30.staff <= 3 && l30.equip <= 12, 'cupos fuera de rango');
+  check(l30.staff >= 1 && l30.staff <= 6 && l30.equip <= 24, 'cupos fuera de rango');
   check(S.listaBonos(s10).length >= 4, 'la lista de bonos debería mostrar varios bonos');
   // Taller: después del evento recupera estado a los equipos más gastados
   const tw = armar(12); tw.equip.forEach((e) => { e.condition = 50; });
@@ -277,7 +277,8 @@ const WISHES = [
   ['encoder', (s) => G.countCat(s, 'encoder') < 1], ['raincover', (s) => G.countCat(s, 'rain') < 1], ['router4g', (s) => G.countCat(s, 'internet') < 1],
   ['ups', (s) => G.countCat(s, 'power') < 1], ['mics', (s) => G.countCat(s, 'mics') < 1], ['sop_tripode_basico', (s) => own(s, 'sop_tripode_basico') < 2],
   ['cam_pro', (s) => camsN(s) < 3 && s.rep >= 6], ['audio_pro', (s) => s.rep >= 10 && own(s, 'audio_pro') < 1], ['cam_cine', (s) => s.rep >= 14 && own(s, 'cam_cine') < 2],
-  ['ic_hollyband_solidkom_c2', (s) => s.rep >= 16 && G.countCat(s, 'intercom') < 1], ['gfx_kasparcg_pc', (s) => s.rep >= 18 && G.countCat(s, 'graphics') < 1],
+  ['ic_radios_motorala', (s) => G.countCat(s, 'cam') >= 2 && G.countCat(s, 'intercom') < 1],
+  ['ic_hollyband_solidkom_c2', (s) => s.rep >= 16 && !s.equip.some((e) => /^ic_(holly|clear)/.test(e.type))], ['gfx_kasparcg_pc', (s) => s.rep >= 18 && G.countCat(s, 'graphics') < 1],
   ['sw_vmax_pro_pc', (s) => s.rep >= 18 && own(s, 'sw_vmax_pro_pc') < 1], ['switch_pro', (s) => s.rep >= 28 && own(s, 'switch_pro') < 1],
   ['enc_kilovista_p3', (s) => s.rep >= 22 && own(s, 'enc_kilovista_p3') < 1], ['rep_vmax_repeticion', (s) => s.rep >= 30 && G.countCat(s, 'replay') < 1],
   ['cam_blackmagia_urso_broadcast_g3', (s) => s.rep >= 30 && own(s, 'cam_blackmagia_urso_broadcast_g3') < 2],

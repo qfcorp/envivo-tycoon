@@ -20,7 +20,7 @@
 <script async src="js/errores.js"></script>
 <script src="js/pwa.js"></script>
 <!-- /PWA -->
-<script src="js/tema.js"></script><!-- tema de temporada (Navidad): síncrono para que data-tema esté puesto antes de la primera pintura -->
+<script src="js/tema.js"></script><!-- tema de temporada (Navidad, Fin de Año, San Valentín): síncrono para que data-tema esté puesto antes de la primera pintura -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -345,6 +345,14 @@
   .gear.exq::before{height:3px;background:linear-gradient(90deg,#a77a12,#ffe9a3,#f0b829,#a77a12);opacity:1}
   .gear.exq::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#fff3c42e,transparent);transform:skewX(-18deg);animation:shimmer 3.4s ease-in-out infinite;pointer-events:none}
   .gear.exq.r-vip{--rbg:#332a0c}
+  /* Equipos nuevos cada 15 días: etiqueta "Nuevo", franja de Inicio y próxima entrega */
+  .nv-tag{font-family:var(--f-head);font-weight:800;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#04222b;background:#7fe3ff;border-radius:6px;padding:0 6px;line-height:17px;white-space:nowrap}
+  .shopc:not(.exq) .art .nv-tag{position:absolute;top:0;left:0}
+  .exb.plat{background:linear-gradient(90deg,#9fd8e8,#f2fcff 55%,#9fd8e8);border-color:#9fd8e8}
+  .nv-card{border-color:#2f7f96;background:linear-gradient(155deg,#0f2e38,var(--panel) 70%);text-align:center}
+  .nv-card h3{margin:4px 0 8px}
+  .nv-fila{display:flex;justify-content:center;gap:12px}
+  .nv-prox{text-align:center;margin-top:12px}
   .exq-top{display:flex;align-items:center;justify-content:space-between;gap:6px;position:relative;z-index:1}
   .exb{display:inline-flex;align-items:center;gap:4px;font-family:var(--f-head);font-weight:800;font-size:11.5px;letter-spacing:.9px;text-transform:uppercase;color:#1a1205;background:linear-gradient(90deg,#f0b829,#fff1b8 55%,#f0b829);border:1px solid #f0b829;border-radius:6px;padding:0 7px;line-height:18px;white-space:nowrap}
   .exb{max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -380,6 +388,7 @@
   .exq .ds.uso{-webkit-line-clamp:4}
   .gear .row.between .ay-q,.gear .exq-top .ay-q{margin-inline-start:6px}
   .pkuso{font-size:11.5px;line-height:1.3;color:var(--muted);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pkuso.pkrs{display:block;overflow:visible}
   .pick .ay-q{width:18px;height:18px;min-width:18px;font-size:11px;margin-inline-start:4px}
   .pick .ay-q::after{inset:-10px}   /* en la fila del personal la zona de toque es la fila entera; no tapar el nombre */
   .gear .grow2{flex:1}
@@ -596,6 +605,8 @@
   .lvl-internacional{color:#1a1205;background:linear-gradient(90deg,#ffd34d,#f0b829);border-color:#f0b829}
   .rolrow{display:flex;align-items:center;gap:7px;margin-top:5px;font-size:13.5px;line-height:1.25;min-width:0}
   .rolrow .rn{color:var(--text);min-width:0;overflow-wrap:anywhere}
+  .rolrow .ay-q{margin:0;flex:none}
+  .roluso{font-size:12px;line-height:1.35;color:#b4bdcc;margin-top:4px;overflow-wrap:anywhere}
   .roleic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);color:var(--amber);flex:none}
   .roleic .ico{width:14px;height:14px;margin:0}
   .exp{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px;color:var(--muted)}
@@ -608,6 +619,38 @@
   .rolesum .tag .ico{width:14px;height:14px;color:var(--amber)}
   .card.buscar select,.field select{font:inherit;font-size:15px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
   .card.buscar .field{margin-top:0}
+  .areat .ico{color:var(--amber)}
+  .areat b{font-size:13px;color:var(--text)}
+  .areat[hidden]{display:none}
+  .nec{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;line-height:1.35;margin:4px 0}
+  .nec:empty{display:none}
+  /* Unidades móviles por dentro */
+  .mv-trae{line-height:1.4} .mv-p{margin:-4px 0 8px} .mv-arte{display:flex;justify-content:center;margin:4px 0}
+  .vd-it{display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:8px;cursor:pointer}
+  .vd-it input{width:22px;height:22px;flex:none;accent-color:var(--red)}
+  .vd-it .grow{min-width:0;overflow-wrap:anywhere;font-size:13.5px}
+  .vd-it .grow b,.vd-it .grow .small{display:block}
+  .vd-pie{position:sticky;bottom:0;padding:8px 0 4px;background:var(--panel)}
+  .merc-pase{border-color:var(--amber)}
+  .merc-pase.resalta{box-shadow:0 0 0 2px var(--amber)}
+  .merc-doy{display:flex;align-items:center;gap:10px;text-align:start;height:auto;white-space:normal}
+  #venderEq{margin:0 0 10px}
+  .mv-btn{width:100%;margin-top:8px;white-space:normal;height:auto}
+  .mv-dentro{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+  .mv-pz,.mv-fila{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);min-width:0}
+  .mv-pz b,.mv-pz small{display:block} .mv-pz small{color:var(--muted);font-size:12px;line-height:1.3}
+  .mv-le{color:var(--amber)} .mv-faltas{margin-bottom:10px} .mv-falta{border-color:var(--amber)} .mv-bts{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex:none} .mv-bts .btn{width:auto;white-space:nowrap}
+  .mv-listo{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;color:var(--green)}
+  .mv-puestos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-bottom:8px}
+  .mv-pu{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px} .mv-pu>.num{font-size:18px;flex:none} .mv-pu.lleno>.num{color:var(--amber)} .mv-pu small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+  .mv-pz .grow{min-width:0} .mv-pz .btn{width:auto;flex:none}
+  .mv-fila{margin-bottom:6px} .mv-fila .btn{width:auto;flex:none}
+  .mv-banner{display:flex;align-items:center;gap:10px;padding:10px;margin:8px 0;border:1px solid var(--amber);border-radius:12px;background:var(--panel2);font-size:14px} .mv-banner .btn{width:auto;flex:none}
+  .nec>span{display:inline-flex;align-items:flex-start;gap:4px}
+  .nec .ico{width:13px;height:13px;margin:1px 0 0;flex:none}
+  .nec-t{color:var(--muted)} .nec-va{color:var(--green)} .nec-tienes{color:var(--amber)} .nec-falta,.nec-ocupado{color:#ff8a8a}
+  .ggrid .areat{grid-column:1/-1;margin:8px 0 0}
+  .sgrid .areat{grid-column:1/-1;margin:8px 0 0}
   .pkrol{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
   .pkrol .ico{width:13px;height:13px;margin:0;color:var(--amber)}
   .pkrol .lvl{font-size:10px;line-height:15px;padding:0 4px}
@@ -623,6 +666,12 @@
   .pronostico .duel{margin-top:6px}
   .duel .rbar.you i{background:linear-gradient(90deg,#25b86288,#3fdc82)}
   .bloq{background:var(--panel);border:1px solid #5a2026;border-radius:12px;padding:10px}
+  .riesgos-real{background:var(--panel2);border:1px solid var(--line);border-inline-start:3px solid var(--amber);border-radius:12px;padding:8px 11px;margin:2px 0 10px}
+  .riesgos-real b{display:flex;align-items:center;gap:6px}
+  .riesgos-real ul{margin:4px 0 0;padding-inline-start:18px}
+  .riesgos-real li{margin:3px 0}
+  .riesgos-real li.mal{color:var(--amber)}
+  .rr-tienes{display:block;color:var(--green)}
   .bq{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
   .bq:nth-child(2){border-top:0}
   .bq .mini{width:40px;height:40px}
@@ -634,6 +683,17 @@
   .camav-t{color:var(--amber);line-height:1.35;margin:4px 0}
   .camav-b{margin:4px 0 6px}
   .bq .camav-b{margin:2px 0}
+  .lt{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+  .lt .mini{width:34px;height:34px;flex:none}
+  .lt-m{display:inline-block;font-size:10.5px;font-weight:700;color:var(--amber);border:1px solid var(--amber);border-radius:999px;padding:0 6px;margin:2px 0}
+  .lt-a{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+  .bq:has(.lt-l){flex-wrap:wrap}
+  .bq:has(.lt-l)>.grow{min-width:0;flex:1 1 55%}
+  .lt-l{flex:0 0 100%}
+  .lt-d{flex:0 0 100%}
+  .lt-d summary{display:inline-flex;list-style:none;width:auto}
+  .lt-d summary::-webkit-details-marker{display:none}
+  .bloq.lentes{border-color:var(--line);margin-top:8px}
   .bq-acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
   .combo-l{list-style:none;margin:6px 0 10px;padding:0}
   .combo-l li{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
@@ -883,6 +943,18 @@
   .ofc.of-no{opacity:.72}
   .of-no-t{color:var(--amber)}
   .of-falta{display:flex;align-items:center;gap:4px;width:100%;color:var(--muted)}
+  .vm{margin-top:10px;padding:10px 12px;border:1px solid #1c3d66;border-radius:12px;background:#0f1c30}
+  .vm-t{display:flex;gap:6px;align-items:center;font-size:14.5px}
+  .vm-dias{display:flex;align-items:center;gap:6px;margin:8px 0;flex-wrap:wrap}
+  .vm-dias i{flex:0 0 14px;height:2px;background:var(--line)}
+  .vm-p{display:inline-flex;flex-direction:column;align-items:center;min-width:46px;padding:3px 6px;border-radius:8px;background:var(--panel2)}
+  .vm-p small{font-size:11px;color:var(--muted)}
+  .vm-tot{margin-left:auto;font-weight:700;color:var(--amber);font-size:13px}
+  .vm-ad{font-size:13px;line-height:1.4}.vm-ad.ok>b:last-child{color:var(--green)}.vm-ad.mal>b:last-child{color:var(--red)}
+  .vm-det{margin-top:6px}.vm-det summary{font-size:13px}.vm-det table{width:100%;font-size:13px}.vm-det p{margin:6px 0 0}
+  .vm-sum td{border-top:1px solid var(--line)}
+  .vm-est{display:grid;gap:6px;margin:0 0 8px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}
+  .vm-est>div{display:flex;gap:6px;align-items:flex-start}.vm-est b{color:var(--text)}
   .tip-prot{display:flex;gap:6px;align-items:flex-start;margin:0 0 8px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}
   #resProt{margin-top:8px}
   .rep-lista{margin:0 0 10px}
@@ -898,7 +970,7 @@
   .pick input{flex:none;margin:0}
 
   /* =====================================================================================================
-     Tema de temporada: NAVIDAD. Solo existe con <html data-tema="navidad"> (lo pone js/tema.js del 1 dic al 6 ene,
+     Tema de temporada: NAVIDAD. Solo existe con <html data-tema="navidad"> (lo pone js/tema.js del 1 al 26 dic,
      o ?tema=navidad). Fuera de la temporada nada de esto se aplica. Sin imágenes externas: SVG en data: y degradados.
      ===================================================================================================== */
   html[data-tema="navidad"]{
@@ -950,6 +1022,10 @@
     background:radial-gradient(circle at 10px 7px,#f6f6ef 0 6px,transparent 6.5px) 0 0/20px 7px repeat-x,linear-gradient(#f6f6ef,#f6f6ef) 0 6px/100% 1px no-repeat;opacity:.92}
   html[data-tema="navidad"] nav button[data-tab="tienda"]::after{content:"\1F381";position:absolute;top:1px;inset-inline-start:calc(50% + 7px);font-size:11px;line-height:1;pointer-events:none}
 
+  /* Todos los temas: las luces ocupan el borde de abajo de la barra, así que las pestañas fijas (Mi equipo / Contratar…) van más
+     abajo para que no las tapen. Y lo que cae (nieve, confeti, corazones: body::after) va detrás de tarjetas, textos y botones */
+  html[data-tema] .subnav-w,html[data-tema] .subbar{top:calc(env(safe-area-inset-top,0px) + var(--hdr-h,104px) - 4px);margin-top:-4px}
+
   /* Saludo de fiestas (Inicio y primera ventana) */
   .navi-saludo{display:none}
   html[data-tema="navidad"] .navi-saludo{display:flex;align-items:center;gap:10px;margin:8px 0 12px;padding:10px 12px;border-radius:var(--radius);
@@ -959,7 +1035,7 @@
   .navi-saludo .navi-x{margin-left:auto;align-self:flex-start;background:none;border:0;color:#ffe9b0;font-size:16px;min-width:44px;min-height:44px;margin:-10px -12px -10px auto;cursor:pointer}
 
   /* Nieve: dos capas fijas, solo con transform (sin JS ni nodos extra). Mosaico de 600px: la caída en 600px se repite sin salto. */
-  html[data-tema="navidad"] body::after{content:"";position:fixed;z-index:7;pointer-events:none;left:-40px;right:-40px;top:-600px;bottom:0;
+  html[data-tema="navidad"] body::after{content:"";position:fixed;z-index:-1;pointer-events:none;left:-40px;right:-40px;top:-600px;bottom:0;
     background-image:radial-gradient(circle,#fff 0 2px,transparent 2.8px),radial-gradient(circle,#ffffffd0 0 1.5px,transparent 2.2px),radial-gradient(circle,#ffffffaa 0 3px,transparent 4px);
     background-size:300px 300px,200px 200px,300px 300px;background-position:20px 40px,90px 10px,190px 170px;
     animation:navi-nieve 14s linear infinite;will-change:transform}
@@ -968,6 +1044,58 @@
   @media (prefers-reduced-motion:reduce){
     html[data-tema="navidad"] body::after,html[data-tema="navidad"] header::before,html[data-tema="navidad"] header::after,html[data-tema="navidad"] .tally{animation:none}
     html[data-tema="navidad"] header::after{opacity:.7}
+  }
+
+  /* =====================================================================================================
+     Tema de temporada: FIN DE AÑO. Solo con <html data-tema="finanio"> (js/tema.js del 27 de diciembre al 6 de enero,
+     o ?tema=finanio). Noche azul y dorada, luces doradas, confeti que cae y saludo. Los fuegos de la sede van en js/art.js.
+     ===================================================================================================== */
+  html[data-tema="finanio"]{
+    --bg:#0a0b1e; --panel:#15173a; --panel2:#1e2150; --line:#3a3d78;
+    --text:#f8f5ea; --muted:#b3b2d4;
+    --red:#ff4f64; --amber:#ffd36b; --green:#3fb274; --blue:#7fb4ff;
+    --oro:#ffd36b;
+    background:radial-gradient(120% 55% at 50% 0,#2c2470 0,transparent 70%),radial-gradient(90% 40% at 50% 100%,#33240c 0,transparent 70%),var(--bg);
+    background-attachment:fixed;
+  }
+  html[data-tema="finanio"] body{background:transparent}
+  html[data-tema="finanio"] body::before{box-shadow:none}
+  html[data-tema="finanio"] header{background:linear-gradient(var(--bg) 82%,#0a0b1e00);padding-bottom:16px;border-bottom:0;box-shadow:0 5px 0 -3px #8a6a22}
+  html[data-tema="finanio"] nav{background:#0e0f2af2;border-top-color:#8a6a22;position:fixed}
+  html[data-tema="finanio"] .card{background:linear-gradient(160deg,#1f2152,var(--panel) 60%);border-color:#3a3d78}
+  html[data-tema="finanio"] .chip{background:linear-gradient(160deg,#23255a,var(--panel));border-color:#4a4a80}
+  /* Botón principal dorado con letra oscura */
+  html[data-tema="finanio"] .btn.main{background:linear-gradient(180deg,#ffdf8a,#e0a52e);border-color:#fff1c4;color:#221600;box-shadow:inset 0 1px 0 #ffffff80,0 0 0 1px #0004}
+  html[data-tema="finanio"] .btn.main small{color:inherit}
+  html[data-tema="finanio"] .btn.green{background:linear-gradient(180deg,#46c07f,#238a56);border-color:#46c07f;color:#04210f}
+  html[data-tema="finanio"] .tab-on,html[data-tema="finanio"] nav button.on{color:#fff}
+  html[data-tema="finanio"] nav button.on span{color:var(--oro)}
+  html[data-tema="finanio"] .story-tag{color:var(--oro)}
+  /* El punto rojo "en vivo" se vuelve un destello de fuegos artificiales */
+  html[data-tema="finanio"] .tally{position:relative;width:11px;height:11px;border-radius:0;box-shadow:none;background:none}
+  html[data-tema="finanio"] .tally::before{content:"";position:absolute;left:-5px;top:-5px;width:21px;height:21px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cg stroke-width='2.2' stroke-linecap='round'%3E%3Cpath stroke='%23ffd36b' d='M0-5V-10M0 5V10M-5 0H-10M5 0H10'/%3E%3Cpath stroke='%23ff5a8a' d='M3.6-3.6L7-7M-3.6 3.6L-7 7M-3.6-3.6L-7-7M3.6 3.6L7 7'/%3E%3C/g%3E%3Ccircle r='2.4' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 5px #ffd36b99);animation:fa-destello 1.6s ease-in-out infinite}
+  @keyframes fa-destello{0%,100%{transform:scale(1)}50%{transform:scale(.72) rotate(22deg)}}
+  /* Luces doradas y blancas en el borde de abajo de la barra (se turnan, como las de Navidad) */
+  html[data-tema="finanio"] header::before,html[data-tema="finanio"] header::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:12px;pointer-events:none;background-repeat:repeat-x;background-size:72px 12px}
+  html[data-tema="finanio"] header::before{background-image:radial-gradient(circle at 9px 7px,#ffd36b 0 3.4px,#ffd36b55 3.5px 5.5px,transparent 6px),radial-gradient(circle at 45px 7px,#fff6d8 0 3px,#fff6d855 3.1px 5.5px,transparent 6px);animation:navi-luz 1.8s steps(1) infinite}
+  html[data-tema="finanio"] header::after{background-image:radial-gradient(circle at 27px 7px,#ff9ecb 0 3px,#ff9ecb55 3.1px 5px,transparent 5.5px),radial-gradient(circle at 63px 7px,#9db4ff 0 3.4px,#9db4ff55 3.5px 5.5px,transparent 6px);animation:navi-luz 1.8s steps(1) infinite -.9s}
+  /* Ventanas: cinta dorada arriba y fuegos en el rótulo */
+  html[data-tema="finanio"] .modal{background:linear-gradient(170deg,#272a66,var(--panel) 55%);border-color:#6a5a3a;border-top:0;position:relative}
+  html[data-tema="finanio"] .modal::before{content:"";display:block;height:6px;margin:-18px -16px 12px;background:repeating-linear-gradient(135deg,#ffd36b 0 9px,#4b3fb0 9px 18px)}
+  html[data-tema="finanio"] .story-tag::before{content:"\1F386\00a0"}
+  html[data-tema="finanio"] .story-tag::after{content:"\00a0\2728"}
+  html[data-tema="finanio"] nav button[data-tab="tienda"]::after{content:"\1F942";position:absolute;top:1px;inset-inline-start:calc(50% + 7px);font-size:11px;line-height:1;pointer-events:none}
+  /* Saludo (Inicio y primera ventana) */
+  html[data-tema="finanio"] .navi-saludo{display:flex;align-items:center;gap:10px;margin:8px 0 12px;padding:10px 12px;border-radius:var(--radius);
+    background:linear-gradient(100deg,#3a2f9a,#7a4a12);border:1px solid #ffd36b99;color:#fff;font-family:var(--f-head);font-weight:800;font-size:18px;letter-spacing:.5px}
+  html[data-tema="finanio"] .navi-saludo small{display:block;font-family:var(--f-body);font-weight:400;font-size:12.5px;letter-spacing:0;color:#ffe9b0}
+  /* Confeti que cae despacio: una capa fija, solo con transform (mosaico de 300px, cae 600px y se repite sin salto) */
+  html[data-tema="finanio"] body::after{content:"";position:fixed;z-index:-1;pointer-events:none;left:-40px;right:-40px;top:-600px;bottom:0;opacity:.6;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cg fill='%23ffd36b'%3E%3Crect x='30' y='40' width='4' height='8' transform='rotate(25 32 44)'/%3E%3Crect x='214' y='96' width='4' height='7' transform='rotate(-35 216 100)'/%3E%3Crect x='122' y='226' width='3' height='8' transform='rotate(60 124 230)'/%3E%3C/g%3E%3Cg fill='%23ff5a8a'%3E%3Crect x='96' y='118' width='4' height='7' transform='rotate(-20 98 122)'/%3E%3Crect x='262' y='250' width='3' height='8' transform='rotate(40 264 254)'/%3E%3C/g%3E%3Cg fill='%2380b4ff'%3E%3Crect x='164' y='20' width='3' height='7' transform='rotate(70 166 24)'/%3E%3Crect x='44' y='268' width='4' height='7' transform='rotate(-50 46 272)'/%3E%3C/g%3E%3Ccircle cx='186' cy='176' r='2' fill='%23fff'/%3E%3Ccircle cx='70' cy='190' r='1.6' fill='%23fff'/%3E%3C/svg%3E");
+    background-size:300px 300px;animation:fa-confeti 18s linear infinite;will-change:transform}
+  @keyframes fa-confeti{to{transform:translate3d(0,600px,0)}}
+  @media (prefers-reduced-motion:reduce){
+    html[data-tema="finanio"] body::after,html[data-tema="finanio"] header::before,html[data-tema="finanio"] header::after,html[data-tema="finanio"] .tally::before{animation:none}
   }
 
   /* =====================================================================================================
@@ -1010,7 +1138,7 @@
     background:linear-gradient(100deg,#9b1d4a,#5a1d5f);border:1px solid #ffc2d188;color:#fff;font-family:var(--f-head);font-weight:800;font-size:18px;letter-spacing:.5px}
   html[data-tema="sanvalentin"] .navi-saludo small{display:block;font-family:var(--f-body);font-weight:400;font-size:12.5px;letter-spacing:0;color:#ffd6e0}
   /* Corazones que suben despacio: dos capas fijas, solo con transform (mosaico de 600px) */
-  html[data-tema="sanvalentin"] body::after{content:"";position:fixed;z-index:7;pointer-events:none;left:-40px;right:-40px;top:0;bottom:-600px;opacity:.55;
+  html[data-tema="sanvalentin"] body::after{content:"";position:fixed;z-index:-1;pointer-events:none;left:-40px;right:-40px;top:0;bottom:-600px;opacity:.55;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cg fill='%23ff4d6d'%3E%3Cpath transform='translate(30 40) scale(.5)' d='M12 21C5 15 1 11 1 6.5 1 3.4 3.4 1 6.5 1 8.8 1 10.8 2.3 12 4.2 13.2 2.3 15.2 1 17.5 1 20.6 1 23 3.4 23 6.5 23 11 19 15 12 21z'/%3E%3Cpath transform='translate(190 170) scale(.7)' d='M12 21C5 15 1 11 1 6.5 1 3.4 3.4 1 6.5 1 8.8 1 10.8 2.3 12 4.2 13.2 2.3 15.2 1 17.5 1 20.6 1 23 3.4 23 6.5 23 11 19 15 12 21z'/%3E%3C/g%3E%3Cpath fill='%23ffc2d1' transform='translate(120 250) scale(.4)' d='M12 21C5 15 1 11 1 6.5 1 3.4 3.4 1 6.5 1 8.8 1 10.8 2.3 12 4.2 13.2 2.3 15.2 1 17.5 1 20.6 1 23 3.4 23 6.5 23 11 19 15 12 21z'/%3E%3C/svg%3E");
     background-size:300px 300px;animation:sv-sube 22s linear infinite;will-change:transform}
   @keyframes sv-sube{to{transform:translate3d(-30px,-600px,0)}}
@@ -1061,6 +1189,8 @@
 <script src="js/logic.js"></script>
 <script src="js/temporadas.js"></script>
 <script src="js/saga2.js"></script>
+<script src="js/problemas_reales.js"></script>
+<script src="js/retos.js"></script>
 <script src="js/sede.js"></script>
 <script src="js/decoracion.js"></script>
 <script src="js/art.js"></script>
@@ -1077,6 +1207,7 @@
 <script defer src="js/mercado.js"></script>
 <script defer src="js/ayuda_asoc.js"></script>
 <script defer src="js/switcher.js"></script>
+<script defer src="js/renta_estudio.js"></script>
 <script defer src="js/gran_produccion.js"></script>
 <script defer src="js/chat.js"></script>
 <script defer src="js/liga.js"></script>

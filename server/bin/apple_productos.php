@@ -44,6 +44,7 @@ const CORTOS = [
     'regreso_s' => ['Oferta de regreso', '150 créditos, dinero del juego y repuestos'],
     'regreso_m' => ['Oferta de regreso Plus', '900 créditos, dinero del juego y repuestos'],
     'regreso_l' => ['Gran oferta de regreso', '2.000 créditos, dinero del juego y repuestos'],
+    'pase_cambio' => ['Pase de cambio de equipo', 'Recibe 1 equipo especial de otro jugador'],
     'oferta_novato' => ['Oferta de novato', '200 créditos, dinero del juego y repuestos'],
 ];
 

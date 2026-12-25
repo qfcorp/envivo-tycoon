@@ -97,13 +97,16 @@ check('Días 4, 5 y 6 seguidos -> estamos en el 6', [6, 4], [$r['reclamado']['di
 Diario::$reloj = $en('2026-10-31 18:00:00');
 $antes = count($entregas($A));
 $r = Diario::reclamar($A);
-check('Día 7 (grande): $1.000 + 2 cables + 2 baterías + 4 materiales (7 entregas) + 20 créditos', [7, 1000, 7, 35],
+check('Día 7: equipo caro de la semana 1 como entrega', [Diario::EQUIPOS[0], ['equipo', Diario::EQUIPOS[0], 1]], [$r['reclamado']['equipo'], [$r['entregas'][0]['tipo'], $r['entregas'][0]['item'], $r['entregas'][0]['cantidad']]]);
+check('…y sigue a la vista el mismo hasta mañana', Diario::EQUIPOS[0], $r['diario']['premios'][6]['equipo']);
+check('Día 7 (grande): equipo + $1.000 + 2 cables + 2 baterías + 4 materiales (8 entregas) + 20 créditos', [7, 1000, 8, 35],
     [$r['reclamado']['dia'], $r['reclamado']['dinero'], count($entregas($A)) - $antes, $r['creditos']]);
 check('Con el día 7 reclamado se ve el ciclo completo (7 de 7) hasta mañana', [7, true, 1, ['reclamado', 'reclamado', 'reclamado', 'reclamado', 'reclamado', 'reclamado', 'reclamado']],
     [$r['diario']['dia'], $r['diario']['reclamado_hoy'], $r['diario']['ciclo'], array_column($r['diario']['premios'], 'estado')]);
 Diario::$reloj = $en('2026-11-01 07:00:00');
 $e = Diario::estado($A);
 check('Al día siguiente: ciclo 2, Día 1 otra vez', [2, 1, 'hoy', 7], [$e['ciclo'], $e['dia'], $e['premios'][0]['estado'], $e['total']]);
+check('Ciclo 2: el día 7 ofrece otro equipo; los demás días no traen', [Diario::EQUIPOS[1], null], [$e['premios'][6]['equipo'], $e['premios'][5]['equipo']]);
 $r = Diario::reclamar($A);
 check('Ciclo 2 día 1 -> $300', [1, 300], [$r['reclamado']['dia'], $r['reclamado']['dinero']]);
 check('Libro de créditos = saldo (10 + 5 + 20)', [35, 35], [Monedero::saldo($A), 10 + (int) array_sum(array_column($movs($A), 'cambio'))]);

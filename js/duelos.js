@@ -219,7 +219,7 @@
         if (s.premium.aplicadas.includes(en.id)) return;
         s.premium.aplicadas.push(en.id);
         const n = Math.max(0, Math.min(10, Number(en.cantidad) || 0));
-        s.rep = Math.min(100, (Number(s.rep) || 0) + n);
+        s.rep = (Number(s.rep) || 0) + n;
         const t = T('duelo.fama_recibida', { n });
         if (Array.isArray(s.log)) { s.log.unshift({ day: s.day, text: '⚔️ ' + t }); if (s.log.length > 80) s.log.length = 80; }
         hechos.push(t);

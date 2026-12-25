@@ -12,6 +12,24 @@
   'use strict';
   const G = root.Game || (typeof require !== 'undefined' ? require('./logic.js') : null);
 
+  // Avisos de lo que llega: AVISOS es el español; los demás idiomas están en js/lang/<código>.js con el prefijo «prem.»
+  const AVISOS = {
+    bodega: 'Llegó a tu bodega: {item}.',
+    salio: '{item} salió de tu bodega (mercado).',
+    recibiste: 'Recibiste {n} × {item}.',
+    unio: 'Se unió a tu equipo: {nombre} ({rol}, habilidad {h}).',
+    capacito: '{nombre} terminó la capacitación internacional: ya tiene experiencia internacional.',
+    capacitaste: 'Terminaste la capacitación internacional: ya tienes experiencia internacional.',
+    unio_intl: 'Se unió a tu equipo: {nombre} ({rol}, con experiencia internacional).',
+    dinero: 'Recibiste {m} para tu productora.',
+    reparado: 'Todos tus equipos quedaron como nuevos.',
+    vip_busca: 'VIP: {cliente} te buscó directamente.',
+  };
+  function avisoTx(k, p) {
+    try { if (root.I18N && root.I18N.T && root.I18N.T.has('prem.' + k)) return root.I18N.T('prem.' + k, p); } catch (e) { /* español */ }
+    return AVISOS[k].replace(/\{(\w+)\}/g, (m, x) => (p && p[x] !== undefined ? String(p[x]) : m));
+  }
+
   // Las claves (dron4k, grua, unidad_movil, generador, vip_*) no cambian: el servidor las usa.
   // Nombres y datos siguen el catálogo realista (docs/EQUIPOS_REALES.md, marcas parodia).
   const EXCLUSIVOS = {
@@ -37,6 +55,20 @@
     vip_satelital: { name: 'Enlace satelital portátil (flyaway) Edición VIP', icon: 'stream', creditos: 700, cat: 'internet', subtipo: 'satelite', q: 5, price: 0, minRep: 0, rareza: 'vip', durabilidad: 5,
                      eventos: ['final', 'internacional_host', 'internacional_unilateral'], premium: true, vip: true, repairBase: 2500,
                      desc: 'Tu transmisión sale por satélite: el internet nunca te deja mal.' },
+    /* Edición Platino: SOLO con créditos (docs/EQUIPOS_NUEVOS.md). Llega uno con cada entrega de equipos nuevos; sale: día en
+       que llega (el servidor lo revisa: Catalogo::PREMIUM 'sale'). Calidad igual o menor que la mejor de su categoría. */
+    nv_ptz_4k: { name: "Panasonika AW-UE160 Edición Platino (robótica 4K)", sale: '2026-12-27', soloCred: true, icon: 'cam_basic', creditos: 500, cat: 'cam', subtipo: 'ptz_broadcast', q: 5, price: 0, minRep: 0, rareza: 'exclusivo', durabilidad: 5,
+      requiere: ['operador_ptz'], desgaste: 0.5, bultos: 1, eventos: ['concierto', 'ligapro', 'final', 'lanzamiento', 'lanzamiento_autos'], premium: true, repairBase: 2700, desc: "Cámara robótica 4K de estadio, calidad 5. Necesita operador PTZ. Acabado platino: se gasta la mitad, repararla cuesta la mitad y ocupa menos en el transporte." },
+    nv_aranacam: { name: "Cámara aérea por cables Edición Platino", sale: '2027-01-11', soloCred: true, icon: 'cam_cine', creditos: 900, cat: 'cam', subtipo: 'camara_aerea_cables', q: 5, price: 0, minRep: 0, rareza: 'exclusivo', durabilidad: 5,
+      desgaste: 0.5, bultos: 3, eventos: ['final', 'ligapro', 'concierto', 'internacional_host'], premium: true, repairBase: 3500, desc: "Cámara colgada de cables que vuela sobre el público, calidad 5. Es tuya: no hay que alquilarla. Acabado platino: se gasta la mitad, repararla cuesta la mitad y ocupa menos en el transporte." },
+    nv_estabilizador: { name: "Steadikam Volante Edición Platino", sale: '2027-01-26', soloCred: true, icon: 'cam_basic', creditos: 350, cat: 'support', subtipo: 'steadicam', q: 4, price: 0, minRep: 0, rareza: 'exclusivo', durabilidad: 4,
+      desgaste: 0.5, bultos: 1, eventos: ['ligapro', 'final', 'boxeo', 'concierto', 'boda'], premium: true, repairBase: 1650, desc: "Estabilizador corporal con giro remoto, calidad 4. Acabado platino: se gasta la mitad, repararlo cuesta la mitad y ocupa menos en el transporte." },
+    nv_central_solar: { name: "Central solar portátil 5 kWh Edición Platino", sale: '2027-02-10', soloCred: true, icon: 'generador', creditos: 300, cat: 'power', subtipo: 'generador_portatil', q: 4, price: 0, minRep: 0, rareza: 'exclusivo', durabilidad: 5,
+      desgaste: 0.5, bultos: 2, eventos: ['misa', 'boda', 'concierto', 'barrial', 'irl'], premium: true, repairBase: 900, desc: "Batería grande con paneles solares, sin ruido ni humo, calidad 4. Acabado platino: se gasta la mitad, repararla cuesta la mitad y ocupa menos en el transporte." },
+    nv_dron_fpv: { name: "DGI Relámpago FPV Edición Platino (dron)", sale: '2027-02-25', soloCred: true, icon: 'dron', creditos: 550, cat: 'cam', subtipo: 'dron', q: 5, price: 0, minRep: 0, rareza: 'exclusivo', durabilidad: 3,
+      requiere: ['piloto_dron'], desgaste: 0.5, bultos: 1, eventos: ['lanzamiento_autos', 'concierto', 'final', 'barrial'], premium: true, repairBase: 2000, desc: "Dron de carreras con cámara 4K, calidad 5. Necesita piloto de dron. Acabado platino: se gasta la mitad, repararlo cuesta la mitad y ocupa menos en el transporte." },
+    nv_unidad_4k: { name: "Sprinto OB 4K Edición Platino (6 a 8 cámaras)", sale: '2027-03-12', soloCred: true, icon: 'unidad_movil', creditos: 1100, cat: 'vehicle', subtipo: 'ob_chica', q: 5, price: 0, minRep: 0, rareza: 'exclusivo', durabilidad: 5,
+      desgaste: 0.5, eventos: ['ligapro', 'concierto', 'final', 'internacional_unilateral'], premium: true, repairBase: 3800, desc: "Unidad móvil 4K con switcher, audio e intercom adentro. Cuenta como switcher de calidad 5. Acabado platino: se gasta la mitad y repararla cuesta la mitad." },
   };
   const DURABLES = ['item', 'equipo', 'personal', 'personal_intl'];   // se vuelven a entregar si empiezas partida nueva
   const VIP_DESCUENTO = 0.3;   // descuento base del Pase VIP (VIP 1); crece con el nivel (PASE_VIP)
@@ -110,17 +142,18 @@
 
   const buyOriginal = G.buy;
   const sellOriginal = G.sell;
-  G.buy = function (s, type) {
+  G.buy = function (s, type, movilId) {
     if (esPremium(type)) return { ok: false, msg: tx('msg.exclusivo_tienda') };
-    return buyOriginal(s, type);
+    return buyOriginal(s, type, movilId);
   };
+  // Nada del inventario del servidor (srvId, también la cámara del Paquete de inicio) se vende aquí: volvería en la próxima sincronización
   G.sell = function (s, id) {
     const e = s.equip.find((x) => x.id === id);
-    if (e && (esPremium(e.type) || exclusivoDelServidor(e))) return { ok: false, msg: tx('msg.exclusivo_no_vender') };
+    if (e && (esPremium(e.type) || e.srvId !== undefined || e.regalo)) return { ok: false, msg: tx('msg.exclusivo_no_vender') };
     return sellOriginal(s, id);
   };
   const sellPriceOriginal = G.sellPrice;
-  G.sellPrice = (e) => (esPremium(e.type) || exclusivoDelServidor(e) ? 0 : sellPriceOriginal(e));
+  G.sellPrice = (e) => (esPremium(e.type) || e.srvId !== undefined || e.regalo ? 0 : sellPriceOriginal(e));
   G.repairCost = costoReparar;
   G.repair = function (s, id) {
     const e = s.equip.find((x) => x.id === id);
@@ -154,6 +187,7 @@
     s.equip = s.equip.filter((e) => {
       if (e.srvId === undefined || ids.includes(e.srvId) || enUso.includes(e.id)) return true;
       quitados.push(G.CATALOG[e.type] ? G.CATALOG[e.type].name : e.type);
+      if (G.valorMejoras) s.money += G.valorMejoras(e);   // las mejoras de una móvil no van al mercado: te las pagan como usadas
       return false;
     });
     inventario.forEach((x) => {
@@ -161,8 +195,8 @@
       s.equip.push({ id: nuevoId(s), type: x.item, condition: 100, srvId: x.id, serie: x.serie });
       agregados.push(`${G.CATALOG[x.item].name}${x.serie ? ' #' + String(x.serie).padStart(4, '0') : ''}`);
     });
-    agregados.forEach((t) => anotar(s, `🎁 Llegó a tu bodega: ${t}.`));
-    quitados.forEach((t) => anotar(s, `🏷️ ${t} salió de tu bodega (mercado).`));
+    agregados.forEach((t) => anotar(s, `🎁 ${avisoTx('bodega', { item: t })}`));
+    quitados.forEach((t) => anotar(s, `🏷️ ${avisoTx('salio', { item: t })}`));
     return { agregados, quitados };
   }
   const nombreSerie = (e) => `${(G.CATALOG[e.type] || { name: e.type }).name}${e.serie ? ' #' + String(e.serie).padStart(4, '0') : ''}`;
@@ -178,20 +212,22 @@
         if (!it) return null;
         // Lo de diamantes no ocupa cupo de bodega (Game.cuentaBodega): llega siempre
         s.equip.push({ id: nuevoId(s), type: en.item, condition: 100 });
-        return `Llegó a tu bodega: ${it.name}.`;
+        return avisoTx('bodega', { item: it.name });
       }
       case 'equipo': {
         // Pieza de la tienda canjeada con créditos para completar un combo (POST /api/gastar "juego:<clave>"): va a la bodega
-        // aunque con dinero del juego todavía pida más fama
+        // aunque con dinero del juego todavía pida más fama. La del día 7 del premio diario es un regalo: no se vende
         const it = G.CATALOG[en.item];
         if (!it) return null;
-        s.equip.push({ id: nuevoId(s), type: en.item, condition: 100 });
-        return `Llegó a tu bodega: ${it.name}.`;
+        const e = { id: nuevoId(s), type: en.item, condition: 100 };
+        if (/^diario:/.test(String(en.origen || ''))) e.regalo = true;
+        s.equip.push(e);
+        return avisoTx('bodega', { item: it.name });
       }
       case 'consumible': {
         if (!G.CONSUMABLES[en.item]) return null;
         s.stock[en.item] = (s.stock[en.item] || 0) + n;
-        return `Recibiste ${n} × ${G.CONSUMABLES[en.item].name}.`;
+        return avisoTx('recibiste', { n, item: G.CONSUMABLES[en.item].name });
       }
       case 'personal': {
         if (!G.ROLES[en.item]) return null;
@@ -202,7 +238,7 @@
         const name = ESTRELLAS.find((x) => !usados.includes(x)) || `Profesional ${nuevoId(s)}`;
         s.staff.push({ id: nuevoId(s), name, role, tier, skill, wage: 25 + skill * 18, morale: 100, events: 0,
           eventos_nacionales: 0, eventos_internacionales: 0, premium: true });
-        return `Se unió a tu equipo: ${name} (${G.ROLES[role].name}, habilidad ${skill}).`;
+        return avisoTx('unio', { nombre: name, rol: G.ROLES[role].name, h: skill });
       }
       case 'curso_intl': {
         // Capacitación internacional con créditos (POST /api/gastar "curso_intl:<rol>:<id>"): cantidad = id de la persona en
@@ -213,8 +249,7 @@
           || s.staff.filter((x) => (G.normRole ? G.normRole(x.role) : x.role) === role && sinExp(x)).sort((a, b) => b.skill - a.skill)[0];
         if (!p) return null;
         if (G.darCursoIntl) G.darCursoIntl(s, p); else { p.eventos_internacionales = 1; p.cursoIntl = true; }
-        const quien = p.owner ? 'Tú' : p.name;
-        return `${quien} terminó la capacitación internacional: ya tiene experiencia internacional.`;
+        return p.owner ? avisoTx('capacitaste') : avisoTx('capacito', { nombre: p.name });
       }
       case 'personal_intl': {
         // Persona con experiencia internacional canjeada con créditos (POST /api/gastar "personal_intl:<rol>"): Semi-senior
@@ -227,15 +262,15 @@
         s.staff.push({ id: nuevoId(s), name, role, tier: 'semi_senior', skill, wage, morale: 100, events: 0,
           eventos_nacionales: 0, eventos_internacionales: 1, premium: true });
         (s.contracts || []).forEach((c) => { if (c.internacional && G.requisitosInternacional) c.requisitos = G.requisitosInternacional(s, c, s.staff.map((x) => x.id), s.equip.map((e) => e.id)); });
-        return `Se unió a tu equipo: ${name} (${G.ROLES[role].name}, con experiencia internacional).`;
+        return avisoTx('unio_intl', { nombre: name, rol: G.ROLES[role].name });
       }
       case 'dinero': {
         s.money += n;
-        return `Recibiste ${G.money(n)} para tu productora.`;
+        return avisoTx('dinero', { m: G.money(n) });
       }
       case 'reparar_todo': {
         s.equip.forEach((e) => { e.condition = 100; });
-        return 'Todos tus equipos quedaron como nuevos.';
+        return avisoTx('reparado');
       }
       default: return null;
     }
@@ -279,7 +314,7 @@
     if (p.vipDia === s.day) return false;
     p.vipDia = s.day;
     const c = G.addContract(s);
-    if (c) { c.vip = true; anotar(s, `⭐ VIP: ${c.client} te buscó directamente.`); return true; }
+    if (c) { c.vip = true; anotar(s, `⭐ ${avisoTx('vip_busca', { cliente: c.client })}`); return true; }
     return false;
   }
 

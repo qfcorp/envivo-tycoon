@@ -7,7 +7,7 @@ declare(strict_types=1);
 // del chat y cancelar transferencias de cuenta. Todo con las clases del servidor (Control, Cuentas, Sesiones, Transferencias).
 defined('ENVIVO_CONTROL') || exit;
 
-use EnVivo\{Auditoria, Catalogo, Control, Db, Fallo, Monedero, Partidas, Transferencias, Vip};
+use EnVivo\{Auditoria, Catalogo, Compras, Control, Db, Fallo, Monedero, Partidas, Transferencias, Vip};
 
 function cc_estado_cuenta(string $e): string { return cc_chip($e, ['activo' => 'ok', 'suspendido' => 'aviso', 'baneado' => 'mal'][$e] ?? ''); }
 
@@ -18,7 +18,7 @@ function cc_t_jugadores(): string
     $b = cc_get('q');
     $h = '<h1>Jugadores</h1><form method="get" action="' . CC_RUTA . '" class="buscar" role="search"><input type="hidden" name="t" value="jugadores">'
        . '<input type="search" name="q" value="' . e($b) . '" placeholder="Correo, alias, nombre o N°" aria-label="Buscar jugador" maxlength="120"><button class="btn" type="submit">Buscar</button></form>';
-    $sql = "SELECT j.*, (SELECT COALESCE(SUM(total), 0) FROM compras c WHERE c.jugador_id = j.id AND c.estado = 'pagado') AS gastado FROM jugadores j";
+    $sql = "SELECT j.*, (SELECT COALESCE(SUM(total), 0) FROM compras c WHERE c.jugador_id = j.id AND c.estado = 'pagado' AND " . Compras::sqlReal('c') . ") AS gastado FROM jugadores j";
     $p = [];
     if ($b !== '') {
         $l = '%' . addcslashes($b, '%_\\') . '%';
@@ -67,7 +67,7 @@ function cc_ficha_jugador(int $id): string
     $tarjeta = $j['tarjeta_hasta'] !== null ? (int) $j['tarjeta_hasta'] : null;
     $saldo = (int) $j['creditos'] - (int) $j['deuda'];
     $sesiones = (int) Db::valor('SELECT COUNT(*) FROM sesiones WHERE jugador_id = ? AND expira > ?', [$id, $t]);
-    $gastado = Db::fila("SELECT COUNT(*) AS n, COALESCE(SUM(total), 0) AS t FROM compras WHERE jugador_id = ? AND estado = 'pagado'", [$id]);
+    $gastado = Db::fila("SELECT COUNT(*) AS n, COALESCE(SUM(total), 0) AS t FROM compras WHERE jugador_id = ? AND estado = 'pagado' AND " . Compras::sqlReal(), [$id]);
 
     $h = '<p><a href="' . e(cc_url(['t' => 'jugadores'])) . '">← Jugadores</a></p>';
     $h .= '<h1 id="ficha-jugador">' . e($j['nombre']) . ' <span class="tenue">N° ' . $id . '</span></h1>';

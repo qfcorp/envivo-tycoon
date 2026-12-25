@@ -8,7 +8,7 @@ namespace EnVivo;
  * - Al registrarse, el jugador entra al servidor del universo más nuevo con menos jugadores activos (Universos::asignar,
  *   COPAS.md §1); si no queda cupo en ningún servidor se abre un universo nuevo.
  * - Alias: nombre público de la productora, único por servidor, 3 a 24 caracteres, pasa por el filtro.
- * - Fama pública: la manda el juego; puede subir como máximo FAMA_TOPE_DIA puntos por día (contra trampas).
+ * - Fama pública: sale de cada partida guardada (Partidas::guardar); sube como máximo FAMA_TOPE_DIA por día (contra trampas).
  * - Asociaciones: máximo 20 miembros, un jugador en una sola. Crear: gratis con VIP activo o $5.000 del juego
  *   (los descuenta el juego y manda pagado_en_juego: true).
  */
@@ -17,6 +17,8 @@ final class Social
     public const MAX_MIEMBROS = 20;
     public const COSTO_CREAR = 5000;
     public const FAMA_TOPE_DIA = 15;
+    /** La fama del juego no tiene tope; esto solo evita guardar un número absurdo. */
+    public const FAMA_MAX = 999999999;
     public const CIUDADES = ['Quito', 'Guayaquil', 'Cuenca', 'Manta', 'Loja', 'Ambato', 'Ibarra', 'Riobamba', 'Machala', 'Esmeraldas', 'Portoviejo', 'Latacunga'];
 
     // ------------------------------------------------------------------ servidores
@@ -63,6 +65,32 @@ final class Social
         return trim(preg_replace('/\s+/u', ' ', $t) ?? '');
     }
 
+    /**
+     * Pone la fama pública (rankings, asociaciones, duelos, festival, sede oficial) y devuelve la aceptada. La llaman
+     * Partidas::guardar con la fama de cada partida guardada y POST /api/perfil. Puede bajar siempre; sube como máximo
+     * FAMA_TOPE_DIA por cada día desde la última vez (la primera, desde que se creó la cuenta): así quien pasó días sin
+     * que llegara su fama no la pierde. fama_inicio_dia + FAMA_TOPE_DIA es el tope de todo ese día. Llamar dentro de Db::tx.
+     */
+    public static function aplicarFama(int $jugador, float $fama): int
+    {
+        $j = Db::fila('SELECT creado, fama_publica, fama_dia, fama_inicio_dia FROM jugadores WHERE id = ?', [$jugador]);
+        if ($j === null) return 0;
+        $f = (int) max(0, min(self::FAMA_MAX, floor($fama)));
+        $hoy = Monedero::diaLocal();
+        if ($j['fama_dia'] === $hoy) {
+            $base = (int) $j['fama_inicio_dia'];
+        } else {
+            $desde = $j['fama_dia'] ?? date('Y-m-d', (int) $j['creado']);
+            $dias = max(1, (int) round((strtotime($hoy . ' 12:00') - strtotime($desde . ' 12:00')) / 86400));
+            $base = (int) $j['fama_publica'] + self::FAMA_TOPE_DIA * ($dias - 1);
+        }
+        $aceptada = min($f, $base + self::FAMA_TOPE_DIA);
+        if ($j['fama_dia'] !== $hoy || $aceptada !== (int) $j['fama_publica']) {
+            Db::q('UPDATE jugadores SET fama_publica = ?, fama_dia = ?, fama_inicio_dia = ? WHERE id = ?', [$aceptada, $hoy, $base, $jugador]);
+        }
+        return $aceptada;
+    }
+
     /** POST /api/perfil {alias?, fama?} */
     public static function guardarPerfil(int $jugador, array $in): array
     {
@@ -82,11 +110,7 @@ final class Social
             if (array_key_exists('fama', $in)) {
                 $f = $in['fama'];
                 Fallo::si(!is_int($f) && !(is_float($f) && is_finite($f)), 'La fama debe ser un número.', 400);
-                $f = max(0, min(100, (int) floor((float) $f)));
-                $hoy = Monedero::diaLocal();
-                $base = $j['fama_dia'] === $hoy ? (int) $j['fama_inicio_dia'] : (int) $j['fama_publica'];
-                $aceptada = min($f, $base + self::FAMA_TOPE_DIA);
-                Db::q('UPDATE jugadores SET fama_publica = ?, fama_dia = ?, fama_inicio_dia = ? WHERE id = ?', [$aceptada, $hoy, $base, $jugador]);
+                $aceptada = self::aplicarFama($jugador, (float) $f);
             }
             return ['ok' => true, 'perfil' => self::perfil($jugador), 'fama_aceptada' => $aceptada];
         });

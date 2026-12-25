@@ -14,6 +14,8 @@ const fs = require('fs');
 const G = require('../js/logic.js');
 const S2 = require('../js/saga2.js');
 const B = require('./lib_bot.js');
+require('../js/problemas_reales.js'); // lo que ve un jugador de verdad: sin estos dos, la dificultad se mide más fácil de lo que es
+require('../js/retos.js');
 
 const RAIZ = path.resolve(__dirname, '..');
 const OUT = process.env.T2_SHOTS || '/home/claude/shots/temporada2';
@@ -96,7 +98,7 @@ for (let i = 0; i < 4; i++) {
       ok(res.extras.length > 0, `capítulo ${7 + i}: el resultado del evento ${k + 1} muestra el avance`);
     }
     ok(s.money - dinero === S2.PREMIOS[i].dinero, `capítulo ${7 + i}: da su premio de dinero ($${S2.PREMIOS[i].dinero})`);
-    ok(Math.round(s.rep - fama) === Math.min(S2.PREMIOS[i].fama, 100 - fama), `capítulo ${7 + i}: da su fama`);
+    ok(Math.round(s.rep - fama) === S2.PREMIOS[i].fama, `capítulo ${7 + i}: da su fama`);
     ok(s.temporada.trofeos.length - trofeos === (S2.PREMIOS[i].trofeo ? 1 : 0), `capítulo ${7 + i}: ${S2.PREMIOS[i].trofeo ? 'da su trofeo' : 'no da trofeo'}`);
     const despues = s.money;
     S2.revisar(s, null); S2.EXT.alNuevoDia(s);
@@ -124,7 +126,7 @@ for (let i = 0; i < 4; i++) {
 {
   const casos = [
     [0, (c) => c.internacional, 'un contrato internacional (más seguido que de costumbre)'],
-    [1, (c) => c.rival && c.saga2 === 8, 'un contrato disputado'],
+    [1, (c) => c.rival && c.saga2r, 'un contrato disputado reforzado'], // el del capítulo o uno normal que ya había llegado (saga2.js lo refuerza y no suma otro)
     [2, (c) => c.type === 'final' && c.story && c.saga2 === 9, 'un evento de dificultad 5 de la cadena'],
     [3, (c) => c.type === 'saga2_continental' && c.story && c.saga2 === 10, 'la Final Continental'],
   ];

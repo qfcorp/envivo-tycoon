@@ -234,7 +234,7 @@ final class Visitas
         return [
             'productora' => self::textoPublico($s['productora'] ?? '', 24),
             'dia' => self::entero($s['day'] ?? 1, 1, 1000000),
-            'fama' => self::entero($s['rep'] ?? 0, 0, 100),
+            'fama' => self::entero($s['rep'] ?? 0, 0, Social::FAMA_MAX),
             'capitulo' => self::entero($s['chapter'] ?? 0, 0, 99),
             'historia_completa' => ($s['storyDone'] ?? false) === true,
             'etapa' => $etapa,

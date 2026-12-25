@@ -565,6 +565,14 @@ final class CatalogoJuego
     'precio' => 200,
     'creditos' => 60,
   ),
+  'ic_radios_motorala' => 
+  array (
+    'cat' => 'intercom',
+    'fama' => 0,
+    'nombre' => 'Motorala Radios (6 radios)',
+    'precio' => 180,
+    'creditos' => 60,
+  ),
   'ic_hollyband_solidkom_c2' => 
   array (
     'cat' => 'intercom',
@@ -901,6 +909,102 @@ final class CatalogoJuego
     'precio' => 850,
     'creditos' => 0,
   ),
+  'cam_gopra_heroe14' => 
+  array (
+    'cat' => 'cam',
+    'fama' => 4,
+    'nombre' => 'GoPra HÉROE 14',
+    'precio' => 520,
+    'creditos' => 100,
+  ),
+  'gfx_vmax_titulos' => 
+  array (
+    'cat' => 'graphics',
+    'fama' => 12,
+    'nombre' => 'vMax Títulos Pro',
+    'precio' => 2900,
+    'creditos' => 220,
+  ),
+  'cam_dgi_ozmo_bolsillo_4' => 
+  array (
+    'cat' => 'cam',
+    'fama' => 4,
+    'nombre' => 'DGI Ozmo Bolsillo 4',
+    'precio' => 620,
+    'creditos' => 100,
+  ),
+  'ic_hollyband_solidkom_se' => 
+  array (
+    'cat' => 'intercom',
+    'fama' => 4,
+    'nombre' => 'Hollyband Solidkom SE (4 diademas)',
+    'precio' => 950,
+    'creditos' => 130,
+  ),
+  'lente_kanon_cine_18_80' => 
+  array (
+    'cat' => 'lens',
+    'fama' => 28,
+    'nombre' => 'Kanon Cine-Servo 18-80',
+    'precio' => 3900,
+    'creditos' => 250,
+  ),
+  'tx_hollyband_marte_450' => 
+  array (
+    'cat' => 'wireless',
+    'fama' => 12,
+    'nombre' => 'Hollyband Marte 450',
+    'precio' => 900,
+    'creditos' => 120,
+  ),
+  'cam_zony_fz9_cine' => 
+  array (
+    'cat' => 'cam',
+    'fama' => 28,
+    'nombre' => 'Zony FZ9 Cine',
+    'precio' => 7400,
+    'creditos' => 350,
+  ),
+  'sop_manfrotti_608' => 
+  array (
+    'cat' => 'support',
+    'fama' => 12,
+    'nombre' => 'Manfrotti 608 Nitro (trípode fluido)',
+    'precio' => 1500,
+    'creditos' => 160,
+  ),
+  'dron_dgi_micro_5_pro' => 
+  array (
+    'cat' => 'cam',
+    'fama' => 28,
+    'nombre' => 'DGI Micro 5 Pro (dron)',
+    'precio' => 1900,
+    'creditos' => 180,
+  ),
+  'enc_kilovista_p5' => 
+  array (
+    'cat' => 'encoder',
+    'fama' => 28,
+    'nombre' => 'Kilovista P5 5G',
+    'precio' => 3800,
+    'creditos' => 250,
+  ),
+  'cam_marchall_cv568_pov' => 
+  array (
+    'cat' => 'cam',
+    'fama' => 12,
+    'nombre' => 'Marchall CV568 Minicámara POV',
+    'precio' => 1300,
+    'creditos' => 150,
+  ),
+  'pw_apz_smart_2200' => 
+  array (
+    'cat' => 'power',
+    'fama' => 12,
+    'nombre' => 'APZ Smart 2200 (UPS)',
+    'precio' => 1400,
+    'creditos' => 150,
+  ),
 );
 
     /** Fama desde la que aparece cada rol entre los candidatos. */
@@ -990,6 +1094,26 @@ final class CatalogoJuego
     'roles' => 
     array (
       0 => 'operador_repeticion',
+    ),
+  ),
+  'nv_dron_fpv' => 
+  array (
+    'equipos' => 
+    array (
+    ),
+    'roles' => 
+    array (
+      0 => 'piloto_dron',
+    ),
+  ),
+  'nv_ptz_4k' => 
+  array (
+    'equipos' => 
+    array (
+    ),
+    'roles' => 
+    array (
+      0 => 'operador_ptz',
     ),
   ),
   'vip_cam8k' => 
@@ -1537,6 +1661,36 @@ final class CatalogoJuego
   array (
     'nombre' => 'Maletas Pelikano Oro con ruedas Edición Exclusiva',
     'detalle' => 'Maletas rígidas: el equipo se gasta menos en los viajes, calidad 2. Acabado dorado: se gasta la mitad, repararlo cuesta la mitad y ocupa menos en el transporte.',
+  ),
+  'nv_ptz_4k' => 
+  array (
+    'nombre' => 'Panasonika AW-UE160 Edición Platino (robótica 4K)',
+    'detalle' => 'Cámara robótica 4K de estadio, calidad 5. Necesita operador PTZ. Acabado platino: se gasta la mitad, repararla cuesta la mitad y ocupa menos en el transporte.',
+  ),
+  'nv_aranacam' => 
+  array (
+    'nombre' => 'Cámara aérea por cables Edición Platino',
+    'detalle' => 'Cámara colgada de cables que vuela sobre el público, calidad 5. Es tuya: no hay que alquilarla. Acabado platino: se gasta la mitad, repararla cuesta la mitad y ocupa menos en el transporte.',
+  ),
+  'nv_estabilizador' => 
+  array (
+    'nombre' => 'Steadikam Volante Edición Platino',
+    'detalle' => 'Estabilizador corporal con giro remoto, calidad 4. Acabado platino: se gasta la mitad, repararlo cuesta la mitad y ocupa menos en el transporte.',
+  ),
+  'nv_central_solar' => 
+  array (
+    'nombre' => 'Central solar portátil 5 kWh Edición Platino',
+    'detalle' => 'Batería grande con paneles solares, sin ruido ni humo, calidad 4. Acabado platino: se gasta la mitad, repararla cuesta la mitad y ocupa menos en el transporte.',
+  ),
+  'nv_dron_fpv' => 
+  array (
+    'nombre' => 'DGI Relámpago FPV Edición Platino (dron)',
+    'detalle' => 'Dron de carreras con cámara 4K, calidad 5. Necesita piloto de dron. Acabado platino: se gasta la mitad, repararlo cuesta la mitad y ocupa menos en el transporte.',
+  ),
+  'nv_unidad_4k' => 
+  array (
+    'nombre' => 'Sprinto OB 4K Edición Platino (6 a 8 cámaras)',
+    'detalle' => 'Unidad móvil 4K con switcher, audio e intercom adentro. Cuenta como switcher de calidad 5. Acabado platino: se gasta la mitad y repararla cuesta la mitad.',
   ),
 );
 }
