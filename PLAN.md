@@ -277,6 +277,8 @@ Plan: `docs/REALISMO.md`. Investigación: `docs/EQUIPOS_REALES.md`. Datos y text
 - 2026-12-19: **Mejoras 2027, parte 2** (versión `envivo-v62`, con la promo de referidos v59 y su arreglo v61 ya unidos): minijuego **Switcher en Vivo** (`js/switcher.js`, `tests/test_switcher.js`) y **Temporada 2** de la historia, capítulos 7–10 (`js/saga2.js`, gancho `alHistoria` en `logic.js`, `tests/test_temporada2.js`, bot en `tests/lib_bot.js`).
 - 2026-12-19: **Mejoras 2027, parte 3** (versión `envivo-v63`): temporadas Esports, Fiestas de agosto, Bodas y graduaciones y Festival de octubre (`js/temporadas.js`, `docs/TEMPORADAS.md`); **Productor del Año** entre jugadores (`server/src/ProductorAnio.php`, `ProductorApi.php`, `bin/productor.php`, `js/productor.js`, `server/INTEGRAR_PRODUCTOR.md`; pruebas `server/tests/pruebas_productor.php` y `tests/test_productor.js`).
 
+- 2026-12-20: **PayPal encendido en producción** en la tienda web con la cuenta PayPal de Tukán Tienda (mismas llaves Live, webhook propio del juego). Ver BLOC_DE_NOTAS.md.
+
 ## ⏭️ Pendiente (después del demo)
 - [ ] Dimitry: subir al VPS (`docs/DESPLIEGUE.md`), instalar respaldos y alertas (`docs/OPERACION.md`), proteger `/control/` con 2FA y lista de IPs
 - [ ] Dimitry: crear el correo de soporte y completar RUC/correo/dirección en las páginas legales; revisión de abogado (también nombres parodia)
@@ -354,7 +356,7 @@ Plan: `docs/REALISMO.md`. Investigación: `docs/EQUIPOS_REALES.md`. Datos y text
 **Regla de Dimitry (23-oct): primero terminar el JUEGO para poder probarlo y publicarlo; manuales, guías y trámites van después. El lunes: 1) varios eventos por día, 2) lo que salga al probarlo.**
 **Lo que está en main y en el servidor:** todo lo de arriba, ya probado.
 - Servidor 106/0, ensayo del VPS 87/0.
-- PayPal listo pero sin claves.
+- PayPal encendido en producción (20 dic 2026).
 - Arreglo de la barra de equipos reparados.
 
 **Hecho (26-oct): "Varios eventos por día"** — rama `varios-eventos` (ver Bitácora del 26-oct). Falta que Dimitry lo pruebe en el celular.
