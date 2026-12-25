@@ -10,7 +10,7 @@ function check(cond, msg) { if (!cond) { errors++; if (errors < 30) console.erro
 
 function validState(s, tag) {
   check(Number.isFinite(s.money), `${tag}: dinero inválido ${s.money}`);
-  check(Number.isFinite(s.rep) && s.rep >= 0 && s.rep <= 100, `${tag}: fama inválida ${s.rep}`);
+  check(Number.isFinite(s.rep) && s.rep >= 0, `${tag}: fama inválida ${s.rep}`);
   check(s.staff.some((p) => p.owner), `${tag}: desapareció el dueño`);
   s.equip.forEach((e) => check(G.CATALOG[e.type] && e.condition >= 1 && e.condition <= 100, `${tag}: equipo inválido ${JSON.stringify(e)}`));
   s.staff.forEach((p) => check(p.skill >= 1 && p.skill <= 5 && p.morale >= 0 && p.morale <= 100 && G.ROLE_KEYS.includes(p.role) && G.TIERS[p.tier], `${tag}: personal inválido ${JSON.stringify(p)}`));
@@ -37,7 +37,8 @@ const WISHES = [
   ['cam_pro', (s) => camsN(s) < 3 && s.rep >= 6],
   ['audio_pro', (s) => s.rep >= 10 && own(s, 'audio_pro') < 1],
   ['cam_cine', (s) => s.rep >= 14 && own(s, 'cam_cine') < 2],
-  ['ic_hollyband_solidkom_c2', (s) => s.rep >= 16 && G.countCat(s, 'intercom') < 1],
+  ['ic_radios_motorala', (s) => G.countCat(s, 'cam') >= 2 && G.countCat(s, 'intercom') < 1],
+  ['ic_hollyband_solidkom_c2', (s) => s.rep >= 16 && !s.equip.some((e) => /^ic_(holly|clear)/.test(e.type))],
   ['gfx_kasparcg_pc', (s) => s.rep >= 18 && G.countCat(s, 'graphics') < 1],
   ['sw_vmax_pro_pc', (s) => s.rep >= 18 && own(s, 'sw_vmax_pro_pc') < 1],
   ['switch_pro', (s) => s.rep >= 28 && own(s, 'switch_pro') < 1],
@@ -639,7 +640,7 @@ const CORTO = ['director', 'camarografo', 'camarografo', 'sonidista', 'tecnico_t
   ['cam', 'lens', 'support', 'switcher', 'replay', 'graphics', 'audio', 'mics', 'intercom', 'encoder', 'internet', 'wireless', 'cable', 'monitor', 'power', 'rain', 'case', 'vehicle', 'service']
     .forEach((k) => check(cats.includes(k) && Object.values(G.CATALOG).some((it) => it.cat === k), `categoría ${k} vacía o sin nombre`));
   G.CATEGORIAS.forEach((c) => check(typeof c.nombre === 'string' && c.nombre.length, `categoría ${c.key} sin nombre`));
-  const n = Object.keys(G.CATALOG).filter((k) => !G.CATALOG[k].exclusivo).length;   // sin la Edición Exclusiva (una por categoría)
+  const n = Object.keys(G.CATALOG).filter((k) => !G.CATALOG[k].exclusivo && !G.CATALOG[k].sale).length;   // sin la Edición Exclusiva (una por categoría) ni los que llegan cada 15 días
   check(n >= 60 && n <= 100, `catálogo con ${n} equipos`);
   Object.keys(G.CATALOG).forEach((k) => { const it = G.CATALOG[k]; check(it.name && it.desc && it.q >= 1 && it.q <= 6 && it.price > 0 && typeof it.minRep === 'number' && it.durabilidad >= 1, `equipo ${k} incompleto`); });
   ['cam_basic', 'cam_pro', 'cam_cine', 'switch_basic', 'switch_pro', 'audio_basic', 'audio_pro', 'mics', 'encoder', 'router4g', 'ups', 'raincover'].forEach((k) => check(G.CATALOG[k], `falta la clave vieja ${k}`));
@@ -972,7 +973,7 @@ if (cam3.length >= 20) {
   ['barrial', 'ligapro', 'final', 'internacional_host'].forEach((t) => {
     const c = { type: t, cams: G.EVENT_TYPES[t].cams[0] };
     const pl = G.cameraPlan(s, c, eqIds2, stIds2);
-    const am = pl.positions.filter((p) => p.aMano);
+    const am = pl.positions.filter((p) => p.aMano && !p.libre);
     check(am.map((p) => p.key).join() === 'var,bancos,mini_arco_izq,mini_arco_der' && am.every((p) => p.opcional && !p.asignado && p.nota),
       `tomas a mano: ${t} debería tener contracampo, bancos y minicámaras (sin llenar en el automático)`);
   });

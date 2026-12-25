@@ -1,5 +1,7 @@
 # Crear el Discord oficial de EN VIVO Tycoon y conectar el bot (paso a paso)
 
+> **Camino corto (recomendado):** `docs/DISCORD_RAPIDO.md`, unos 15 minutos. Esta guía larga es para hacerlo a mano.
+
 Guía para Dimitry. Un paso = una acción. Debajo de algunos pasos dice **Verás:** con lo que debe salir en la pantalla.
 Los textos para copiar y pegar (reglas, bienvenida, anuncio, descripciones de canales, preguntas del Onboarding) están en
 **`docs/DISCORD_TEXTOS.md`**.

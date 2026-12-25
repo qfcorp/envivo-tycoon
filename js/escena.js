@@ -315,7 +315,7 @@
   /* ---------- Íconos de los imprevistos ---------- */
   const ICONO = { luz: 'bolt', internet: 'wifi_off', senal: 'wifi_off', senal_irl: 'wifi_off', lluvia: 'rain', tarde: 'clock', transporte: 'clock', bateria: 'battery',
     cable: 'cable', cable_pisado: 'cable', acople: 'sound', falla: 'wrench', pieza: 'wrench', robo: 'lock', multitud: 'people', permiso: 'log', guion: 'log',
-    entrevista: 'mics', logo: 'tip', marcador: 'tip', sin_repeticion: 'replay', colores: 'tip', ptz_fija: 'cam_pro', dron: 'dron', entrada: 'people', vip: 'star', epico: 'sparkle' };
+    entrevista: 'mics', logo: 'tip', marcador: 'tip', sin_repeticion: 'replay', colores: 'tip', ptz_fija: 'cam_pro', dron: 'dron', entrada: 'people', real_sin_intercom: 'role_audio', real_al_aire: 'rec', real_intercom_mudo: 'role_audio', real_cabina_muda: 'mics', real_humedad: 'wireless', real_frecuencias: 'mics', real_pc_congelada: 'encoder', real_router: 'router4g', real_hora: 'calendar', real_tribuna: 'people', real_sin_comer: 'people', vip: 'star', epico: 'sparkle' };
   const SENAL = /^(internet|senal|senal_irl|falla|dron)$/;
   const svgI = (body) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
   const I_WARN = svgI('<path d="M12 3L2 20h20z"/><path d="M12 9v5M12 17v.1"/>');

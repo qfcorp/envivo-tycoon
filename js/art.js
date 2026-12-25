@@ -1067,7 +1067,7 @@
     analoga: ['console', { channels: 8, screen: false }], digital_chica: ['mixer_rack', { tablet: true }], digital: ['mixer_rack', { screen: true }],
     digital_superficie: ['console', { channels: 12 }], digital_grande: ['console', { channels: 16 }], broadcast: ['console', { channels: 20 }],
     dinamico: 'mic_handheld', 'mics:inalambrico': 'mic_wireless', corbatero: 'lavalier', shotgun: 'shotgun', diadema_comentarista: 'headset',
-    'intercom:inalambrico': 'intercom_wl', inalambrico_digital: 'intercom',
+    radio: 'intercom', 'intercom:inalambrico': 'intercom_wl', inalambrico_digital: 'intercom',
     // Transmisión, cables, energía, vehículos
     encoder_hw: 'encoder', bonding: 'bonding', bonding_broadcast: ['bonding', { big: true }], hotspot: 'hotspot', satelite: 'satellite', tx_video: 'wireless_tx',
     conversor_fibra: 'fiber_converter', cable_fibra_smpte: 'cable_reel', ups: 'ups', generador_portatil: 'generator_inverter', generador_diesel: 'generator',
@@ -1128,6 +1128,7 @@
     }
     if (p.vip) { p.acc = '#f0b829'; p.tag = p.tag || '8K'; }
     if (it.exclusivo) { p.acc = '#f0b829'; p.oro = true; }   // Edición Exclusiva: detalles dorados
+    if (it.soloCred) p.acc = '#7fe3ff';   // Edición Platino: detalles celestes
     return p;
   }
   const ITEM_LABEL = (type) => { const it = catalogItem(type); return it ? it.name : ''; };
@@ -1542,18 +1543,24 @@
     };
   }
   /* ---------- Sede en Navidad: nieve, guirnalda de luces, corona, arbolito y gorro de Papá Noel ----------
-     Se activa con data-tema="navidad" en <html> (js/tema.js, 1 dic - 6 ene). Seguro en Node (sin documento → apagado).
+     Se activa con data-tema="navidad" en <html> (js/tema.js, 1 - 26 dic). Seguro en Node (sin documento → apagado).
      Las pruebas lo fuerzan con Art.temaNavidad(true|false|null) o con el campo temaNavidad del estado. Clases "hqn-". */
-  let navForzada = null;
-  function temaNavidad(st) {
-    if (st && typeof st.temaNavidad === 'boolean') return st.temaNavidad;
-    if (typeof navForzada === 'boolean') return navForzada;
-    try { return typeof document !== 'undefined' && document.documentElement.getAttribute('data-tema') === 'navidad'; } catch (e) { return false; }
+  let temaForzado;   // undefined: sin forzar · 'navidad' · 'finanio' · null: apagado
+  // Qué decoración lleva la sede: 'navidad', 'finanio' (27 dic - 6 ene) o null
+  function temaSede(st) {
+    if (st && typeof st.temaNavidad === 'boolean') return st.temaNavidad ? 'navidad' : null;
+    if (temaForzado !== undefined) return temaForzado;
+    try {
+      const t = typeof document !== 'undefined' ? document.documentElement.getAttribute('data-tema') : null;
+      return t === 'navidad' || t === 'finanio' ? t : null;
+    } catch (e) { return null; }
   }
+  const temaNavidad = (st) => temaSede(st) === 'navidad';
   const NAV_CSS = '.hq .hqn-nv{animation:hqn-nv 11s linear infinite}@keyframes hqn-nv{from{transform:translate(0,-8px)}to{transform:translate(var(--dx,8px),176px)}}'
     + '.hq .hqn-luz{animation:hqn-luz 1.8s ease-in-out infinite}@keyframes hqn-luz{0%,100%{opacity:1}50%{opacity:.3}}'
     + '.hq .hqn-ast{animation:hqn-ast 2.4s ease-in-out infinite}@keyframes hqn-ast{50%{opacity:.35}}'
-    + '@media (prefers-reduced-motion:reduce){.hq [class*="hqn-"]{animation:none!important}}';
+    + '.hq .hqf-fx{transform-box:fill-box;transform-origin:center;animation:hqf-fx 3.6s ease-out infinite}@keyframes hqf-fx{0%{transform:scale(.08);opacity:0}8%{opacity:1}45%{transform:scale(1);opacity:1}75%,100%{transform:scale(1.12) translateY(3px);opacity:0}}'
+    + '@media (prefers-reduced-motion:reduce){.hq [class*="hqn-"],.hq [class*="hqf-"]{animation:none!important}}';
   const NAV_ID = 'art-hq-navidad';
   function ensureNavCss() {
     try {
@@ -1652,6 +1659,74 @@
     const css = ensureNavCss() ? '' : `<style>${NAV_CSS}</style>`;
     return { cielo, suelo, fachada, arbol, copos: `<g class="hq-nav hqn-copos">${css}${copos}</g>` };
   }
+  /* ---------- Sede en Fin de Año (27 dic - 6 ene): fuegos artificiales, luces doradas, letrero del año, confeti y el año viejo ----------
+     La usan Art.hq y js/hub.js; cada una manda su geometría en g:
+     cielo [y, alto] · fuegos [[x, y, radio]...] · luces [[x, y]...] (puntos del cable) · letrero [x, y, ancho, alto]
+     anio [x, y, escala] · piso [x, y, escala] (muñeco o globos) · copos [y de cada franja]. Clases "hqf-" y las luces "hqn-luz". */
+  function finAnioSede(g, night) {
+    const r1 = (n) => Math.round(n * 10) / 10;
+    const Tm = root.EnVivoTema;
+    const nuevo = !!(Tm && Tm.yaEsAnioNuevo && Tm.yaEsAnioNuevo());
+    const anio = Tm && Tm.anioNuevo ? Tm.anioNuevo() : null;
+    const COL = ['#ffd36b', '#fff6d8', '#ff9ecb', '#9db4ff'];
+    let k = 0;
+    const bomb = (x, y) => {
+      const c = COL[k % 4], d = ((k * 0.37) % 1.8).toFixed(2); k++;
+      return `<g class="hqn-luz" style="animation-delay:-${d}s">${night ? `<circle cx="${r1(x)}" cy="${r1(y)}" r="3.5" fill="${c}" opacity=".3"/>` : ''}<circle cx="${r1(x)}" cy="${r1(y)}" r="1.8" fill="${c}" stroke="#14171d" stroke-width=".4"/></g>`;
+    };
+    // Cielo: anochecer violeta (de día también, para que se vean los fuegos) y los fuegos, que estallan por turnos
+    const FX = ['#ffd36b', '#ff5a8a', '#6fd6ff', '#b58cff', '#7dff9a'];
+    const fuego = ([x, y, r], i) => {
+      const c = FX[i % 5], c2 = FX[(i + 2) % 5];
+      let ray = '', pun = '';
+      for (let j = 0; j < 12; j++) {
+        const a = Math.PI * j / 6, co = Math.cos(a), si = Math.sin(a), q = j % 2 ? 0.72 : 1;
+        ray += `M${r1(co * r * 0.3)} ${r1(si * r * 0.3)}L${r1(co * r * q)} ${r1(si * r * q)}`;
+        pun += `<circle cx="${r1(co * r * (q + 0.14))}" cy="${r1(si * r * (q + 0.14))}" r="1.1" fill="${c2}"/>`;
+      }
+      return `<g transform="translate(${x} ${y})"><g class="hqf-fx" style="animation-delay:-${(i * 0.83).toFixed(2)}s"><path d="${ray}" stroke="${c}" stroke-width="1.3" stroke-linecap="round" fill="none"/>${pun}<circle r="1.6" fill="#fff"/></g></g>`;
+    };
+    const cielo = `<g class="hq-fin hqf-cielo"><rect x="0" y="${g.cielo[0]}" width="360" height="${g.cielo[1]}" fill="${night ? '#1b1050' : '#1d1660'}" opacity="${night ? 0.4 : 0.72}"/>${g.fuegos.map(fuego).join('')}</g>`;
+    // Cable de luces y contorno del letrero
+    let d = '', b = '';
+    for (let i = 0; i < g.luces.length - 1; i++) {
+      const [x0, y0] = g.luces[i], [x1, y1] = g.luces[i + 1], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 25));
+      for (let j = 0; j < n; j++) {
+        const ax = x0 + (x1 - x0) * j / n, ay = y0 + (y1 - y0) * j / n, bx = x0 + (x1 - x0) * (j + 1) / n, by = y0 + (y1 - y0) * (j + 1) / n;
+        d += `M${r1(ax)} ${r1(ay)}Q${r1((ax + bx) / 2)} ${r1((ay + by) / 2 + 5)} ${r1(bx)} ${r1(by)}`;
+        b += bomb(ax, ay) + bomb((ax + bx) / 2, (ay + by) / 2 + 2.5);
+      }
+    }
+    const [lx, ly, lw, lh] = g.letrero;
+    let marco = `<rect x="${lx - 2}" y="${ly - 2}" width="${lw + 4}" height="${lh + 4}" fill="none" stroke="#ffd36b" stroke-width=".9" opacity=".9"/>`;
+    const nx = Math.max(3, Math.round(lw / 16));
+    for (let i = 0; i <= nx; i++) marco += bomb(lx - 2 + (lw + 4) * i / nx, ly - 2) + bomb(lx - 2 + (lw + 4) * i / nx, ly + lh + 2);
+    // El año en dorado
+    const [ax, ay, ae] = g.anio;
+    const letreroAnio = anio ? `<g class="hqf-anio" transform="translate(${ax} ${ay}) scale(${ae})"><rect x="-25" y="-15" width="50" height="19" rx="4" fill="#0d0b26" stroke="#ffd36b" stroke-width="1.4"/><text x="0" y="0" text-anchor="middle" font-size="16" font-family="${FONT_D}" font-weight="800" letter-spacing="1.5" fill="#ffd36b">${anio}</text></g>` : '';
+    const fachada = `<g class="hq-fin hqf-fachada"><path d="${d}" stroke="#14171d" stroke-width=".8" fill="none" opacity=".85"/>${b}${marco}${letreroAnio}</g>`;
+    // En la vereda: hasta el 31, el "año viejo" (monigote con su banda); desde el 1 de enero, globos
+    const [px, py, pe] = g.piso;
+    const viejo = '<rect x="-7" y="-12" width="5.6" height="12" rx="1.5" fill="#2c3a63"/><rect x="1.4" y="-12" width="5.6" height="12" rx="1.5" fill="#2c3a63"/><path d="M-9-2h8v3h-8zM1-2h8v3H1z" fill="#3a2a1c"/>'
+      + '<path d="M-9-31L-17-20l3 2.4 7-7zM9-31l8 11-3 2.4-7-7z" fill="#a8452f"/><rect x="-9" y="-32" width="18" height="21" rx="4" fill="#c0573b"/><path d="M-9-28h18M-9-22h18M-9-16h18M-4-32v21M4-32v21" stroke="#8c3524" stroke-width=".8"/>'
+      + '<path d="M-8.4-31L8.6-14.5l-3 3L-9-26z" fill="#ffd36b"/><circle cy="-39" r="7.4" fill="#e9c79a"/><path d="M-4.5-35.6q4.5 3 9 0" stroke="#6b3d22" stroke-width="1.1" fill="none"/><circle cx="-2.7" cy="-40.4" r="1" fill="#1d1d1d"/><circle cx="2.7" cy="-40.4" r="1" fill="#1d1d1d"/><path d="M-4.6-37.6q2.3-1.8 4.6 0 2.3-1.8 4.6 0-2.3 1.6-4.6.4-2.3 1.2-4.6-.4z" fill="#f2f2f2"/>'
+      + '<rect x="-10" y="-46" width="20" height="2.6" rx="1.3" fill="#2a2230"/><rect x="-6" y="-53" width="12" height="8" rx="1.5" fill="#2a2230"/><path d="M-6-47h12" stroke="#ffd36b" stroke-width="1.6"/>';
+    const globos = [[-9, -40, '#ffd36b'], [8, -44, '#ff5a8a'], [0, -54, '#8a7bff']].map(([x, y, c]) => `<path d="M${x} ${y + 9}Q${x / 2} -18 0-2" stroke="#c5ccd6" stroke-width=".7" fill="none"/><ellipse cx="${x}" cy="${y}" rx="7.4" ry="9" fill="${c}"/><path d="M${x - 2} ${y + 11}l2-2.4 2 2.4z" fill="${c}"/><ellipse cx="${x - 2.4}" cy="${y - 3}" rx="1.6" ry="2.6" fill="#fff" opacity=".6"/>`).join('') + '<rect x="-4" y="-4" width="8" height="5" rx="1" fill="#d42a30"/>';
+    const piso = `<g class="hq-fin ${nuevo ? 'hqf-globos' : 'hqf-viejo'}" transform="translate(${px} ${py}) scale(${pe})"><ellipse cy="1" rx="12" ry="2.2" fill="#000" opacity=".3"/>${nuevo ? globos : viejo}</g>`;
+    // Confeti que cae (misma animación que la nieve)
+    const copos = Array.from({ length: 20 }, (_, i) => {
+      const x = (i * 37 + 11) % 360, dur = 8 + (i * 7) % 6, dl = -((i * 1.7) % dur), dx = ((i % 2) ? 1 : -1) * (6 + (i % 4) * 3);
+      return `<g class="hqn-nv" style="--dx:${dx}px;animation-duration:${dur}s;animation-delay:${dl.toFixed(1)}s"><rect x="${x}" y="${g.copos[i % g.copos.length]}" width="1.8" height="3.4" fill="${FX[i % 5]}" opacity=".9" transform="rotate(${(i * 47) % 180} ${x} ${g.copos[i % g.copos.length]})"/></g>`;
+    }).join('');
+    const css = ensureNavCss() ? '' : `<style>${NAV_CSS}</style>`;
+    return { cielo, fachada, suelo: '', arbol: piso, copos: `<g class="hq-fin hqf-copos" pointer-events="none">${css}${copos}</g>` };
+  }
+  const finAnioHq = (st, stage, night) => {
+    const g = NAV_GEO[stage] || NAV_GEO[0], [lx, ly, lw, lh] = g.letrero;
+    const cos = st && st.temporada && Array.isArray(st.temporada.cosmeticos) ? st.temporada.cosmeticos : [];
+    return finAnioSede({ cielo: [-20, 170], fuegos: [[34, 14, 15], [318, 8, 14], [120, -4, 11], [232, -6, 10], [16, 62, 10], [346, 58, 9]], luces: g.luces, letrero: g.letrero,
+      anio: [lx + lw / 2, ly + lh + 13, 0.62], piso: [cos.includes('arbol') ? 22 : g.arbol, 141, 0.8], copos: [-20] }, night);
+  };
   function hq(s) {
     try {
       const st = s || {};
@@ -1735,7 +1810,8 @@
       const cosm = cosmeticosSede(st, roofX, roofY);
       const lamp = `<path d="M346 140V100" stroke="#3a4150" stroke-width="2"/><path d="M346 100h-8" stroke="#3a4150" stroke-width="2"/>${night ? `<g class="hqv-poste"><circle cx="337" cy="102" r="2.5" fill="#ffd27a"/>${cone(337, 104, 2, 36, 16, U('poolW'))}</g>` : '<circle cx="337" cy="102" r="2.5" fill="#8b95a8"/>'}`;
       const vida = vidaSede(st, stage, night, u);
-      const nav = temaNavidad(st) ? navidadSede(st, stage, night, u, roofX, roofY) : null;
+      const tema = temaSede(st);
+      const nav = tema === 'navidad' ? navidadSede(st, stage, night, u, roofX, roofY) : tema === 'finanio' ? finAnioHq(st, stage, night) : null;
       return `<svg class="hq" viewBox="0 -20 360 170" role="img" aria-label="${esc(label)}">
       <defs>${inline}${wall}</defs>
       <rect x="0" y="-20" width="360" height="170" fill="${sky}"/>
@@ -2092,7 +2168,7 @@
   }
 
   const hasIcon = (name) => Object.prototype.hasOwnProperty.call(P, name) || Object.prototype.hasOwnProperty.call(ALIAS, name);
-  root.Art = { temaNavidad: (v) => { navForzada = typeof v === 'boolean' ? v : null; return temaNavidad(); }, icon, hasIcon, portrait, hq, scene, item, avatar, rarity, RARITIES, SUBTIPOS, subtipo: (t, o) => { try { return subtipoOf(t, o); } catch (e) { return 'case'; } }, PORTRAIT_NAMES,
+  root.Art = { temaNavidad: (v) => { temaForzado = v === true ? 'navidad' : v === false ? null : undefined; return temaNavidad(); }, temaFinAnio: (v) => { temaForzado = v === true ? 'finanio' : v === false ? null : undefined; return temaSede() === 'finanio'; }, icon, hasIcon, portrait, hq, scene, item, avatar, rarity, RARITIES, SUBTIPOS, subtipo: (t, o) => { try { return subtipoOf(t, o); } catch (e) { return 'case'; } }, PORTRAIT_NAMES,
     // Piezas para dibujar la sede por dentro (js/hub.js): las mismas de Art.hq
-    _k: { temaNavidad, navidadSede, ensureNavCss, NAV_CSS, U, uid, lin, esc, FONT_D, FONT_B, vanSide, sceneCam, droneSmall, vidaSede, cosmeticosSede, ensureShared, sharedDefs, catalogItem } };
+    _k: { temaNavidad, temaSede, navidadSede, finAnioSede, ensureNavCss, NAV_CSS, U, uid, lin, esc, FONT_D, FONT_B, vanSide, sceneCam, droneSmall, vidaSede, cosmeticosSede, ensureShared, sharedDefs, catalogItem } };
 })(typeof window !== 'undefined' ? window : globalThis);

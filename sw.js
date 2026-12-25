@@ -9,7 +9,7 @@
    Al cambiar archivos del juego, sube el número de VERSION (y el de js/api.js, X-EnVivo-Version) para que se actualicen. */
 'use strict';
 
-const VERSION = 'envivo-v66';
+const VERSION = 'envivo-v101';
 const SHELL_CACHE = VERSION + '-shell';
 const FONT_CACHE = VERSION + '-fonts';
 
@@ -19,7 +19,9 @@ const SHELL = [
   './js/datos.js',
   './js/logic.js',
   './js/temporadas.js', // eventos especiales por fecha (Navidad, Fin de año, Halloween...)
+  './js/retos.js',     // mini retos: imprevistos que se resuelven jugando
   './js/saga2.js', // Temporada 2 de la historia (capítulos 7 a 10)
+  './js/problemas_reales.js', // problemas de producciones reales (extensión)
   './js/sede.js',       // mejoras de la sede (extensión)
   './js/decoracion.js', // decoración del local (extensión)
   './js/logros.js',     // logros y libro de combos (extensión)
@@ -39,7 +41,7 @@ const SHELL = [
   './js/cuenta.js',     // borrar la cuenta y aceptar términos (Google Play)
   './js/analitica.js',  // analítica propia (opcional)
   './js/pwa.js',
-  './js/tema.js',      // tema de temporada (Navidad)
+  './js/tema.js',      // tema de temporada (Navidad, Fin de Año, San Valentín)
   './js/errores.js',   // reporte de errores del juego (opcional)
   './js/api.js',
   './js/premium.js',
@@ -65,6 +67,7 @@ const SHELL = [
   './js/guia.js',       // guía "toca aquí" del primer evento
   './js/guias.js',      // guías cortas de cada sección (primera vez)
   './js/escena.js',     // franja animada del evento en vivo (opcional)
+  './js/renta_estudio.js', // tu estudio: juego paralelo con equipos propios
   './js/visitas.js',    // visitar productoras de otros jugadores
   './js/compartir.js',  // compartir por WhatsApp, calificar y novedades (opcional)
   './js/clip_video.js',  // jugada del día en video vertical (opcional)

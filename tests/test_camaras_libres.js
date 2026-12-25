@@ -552,7 +552,7 @@ async function servir(ctx) {
       }
       const p0 = await plano(page);
       let r = await leer(page);
-      const am = p0.positions.filter((p) => p.aMano);
+      const am = p0.positions.filter((p) => p.aMano && !p.libre);
       bien(am.map((p) => p.key).join() === 'var,bancos,mini_arco_izq,mini_arco_der' && am.every((p) => !p.asignado) && ['var', 'bancos', 'mini_arco_izq', 'mini_arco_der'].every((k) => r.filas.some((f) => f.k === k)),
         `Fútbol: la lista de tomas trae «Contracampo VAR», «Bancos técnicos y cambios» y las dos minicámaras del arco, vacías en el automático (${r.filas.map((f) => f.k).join(', ')})`);
       // Con la minicámara elegida, la red de cada arco se ve en verde; con la de cine, el arco no se puede usar

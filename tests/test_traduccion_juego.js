@@ -49,17 +49,19 @@ const SOLO_MARCA = [
   'item.sw_blackmagia_atom_mini_pro.nombre', 'item.sw_blackmagia_atom_mini_extremo_iso_g3.nombre', 'item.sw_blackmagia_atom_tv_estudio_hd9_iso.nombre',
   'item.rep_trikaster_3jugadas.nombre', 'item.rep_evx_xt_nano.nombre', 'item.gfx_rosco_xpresion_go.nombre', 'item.mon_blackmagia_multivista_16.nombre',
   'item.audio_basic.nombre', 'item.encoder.nombre', 'item.enc_liveyou_solo_pro.nombre', 'item.router4g.nombre', 'item.tx_terradek_rayo_6.nombre',
-  'item.ups.nombre',
+  'item.ups.nombre', 'item.cam_gopra_heroe14.nombre', 'item.gfx_vmax_titulos.nombre', 'item.cam_dgi_ozmo_bolsillo_4.nombre', 'item.lente_kanon_cine_18_80.nombre',
+  'item.tx_hollyband_marte_450.nombre', 'item.cam_zony_fz9_cine.nombre', 'item.enc_kilovista_p5.nombre', 'item.pw_apz_smart_2200.nombre',
 ];
 // Tecnicismos que se dicen igual (PTZ, Junior, Senior) y coincidencias reales de cada idioma
 const IGUAL_TODOS = ['pos.prensa.abierta_ptz.ideal', 'pos.internacional_host.comcam.ideal', 'nivel.junior', 'nivel.senior',
   // Nombres de países que se escriben igual en varios idiomas
   'pais.argentina', 'pais.chile', 'pais.colombia', 'pais.mexico', 'pais.estados_unidos', 'pais.peru'];
 const IGUAL_IDIOMA = {
-  en: ['cat.switcher', 'item.sop_gimbal_dgi_rz4_pro.nombre'],
-  'pt-BR': ['nivel.internacional', 'cap.0.prog', 'req.box2', 'req.bonding', 'toma.contraplano', 'toma.comcam', 'toma.prensa.abierta_ptz', 'toma.graduacion.lateral_diplomas', 'ctx.cliente_exigente'],
+  en: ['reto.oficio_chef', 'cat.switcher', 'item.sop_gimbal_dgi_rz4_pro.nombre'],
+  'pt-BR': ['reto.canal_voz', 'reto.canal_musica', 'reto.canal_publico', 'reto.oficio_chef', 'reto.oficio_astronauta', 'reto.oficio_profesor', 'nivel.internacional', 'cap.0.prog', 'req.box2', 'req.bonding', 'toma.contraplano', 'toma.comcam', 'toma.prensa.abierta_ptz', 'toma.graduacion.lateral_diplomas', 'ctx.cliente_exigente'],
+  fr: ['reto.oficio_chef'],
   de: ['cat.intercom'],
-  it: ['cap.5.fama', 'cam.z.edificio', 'cam.z.tribuna'],
+  it: ['reto.oficio_artista', 'reto.oficio_chef', 'reto.oficio_astronauta', 'reto.oficio_profesor', 'cap.5.fama', 'cam.z.edificio', 'cam.z.tribuna'],
 };
 // En zh-CN, textos sin ningún carácter chino permitidos (marcas y la sigla PTZ)
 const ZH_LATIN_OK = SOLO_MARCA.filter((k) => !/^item\.(lente_kanon_kx21x8_2|lente_kanon_cx25ex7_5|lente_box_|enc_liveyou_solo_pro|router4g|ups)\./.test(k))

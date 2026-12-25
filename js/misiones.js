@@ -269,7 +269,7 @@
     'err.red': '没有网络，请再试一次。', 'err.misiones_vencidas': '这些任务已过期，看看今天的吧。', 'err.mision_invalida': '这个任务已经不可用了。',
     'err.limite_intentos': '操作太频繁，请稍等。', 'err.error': '领取失败，请再试一次。',
   };
-  /* Textos de los premios por constancia: SOLO español (regla de Dimitry: se traducen al final, con la versión aprobada). */
+  /* Textos de los premios por constancia: TX es el español; los demás idiomas están en js/lang/<código>.js con el prefijo «mision.». */
   const TX = {
     'f.titulo': 'Premios por constancia', 'f.sub': 'Gratis: solo juega tus misiones',
     'f.regla': 'Un día cuenta cuando abres el cofre de 60 puntos (3 misiones del día).',
@@ -285,7 +285,14 @@
     'ex.ex_mics': 'Micrófonos inalámbricos Oro', 'ex.ex_monitor': 'Monitor OLED Oro 24"', 'ex.ex_wireless': 'Video inalámbrico Oro',
     meses: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
   };
-  const tx = (k, p) => { const v = TX[k] !== undefined ? String(TX[k]) : k; return p ? v.replace(/\{(\w+)\}/g, (m, x) => (p[x] !== undefined && p[x] !== null ? String(p[x]) : m)) : v; };
+  const tx = (k, p) => { try { if (root.I18N && root.I18N.T && root.I18N.T.has('mision.' + k)) return root.I18N.T('mision.' + k, p); } catch (e) { /* español */ } const v = TX[k] !== undefined ? String(TX[k]) : k; return p ? v.replace(/\{(\w+)\}/g, (m, x) => (p[x] !== undefined && p[x] !== null ? String(p[x]) : m)) : v; };
+  // Nombre del mes (1-12) en el idioma elegido; en español, la lista de TX
+  function nombreMes(n) {
+    if (!(n >= 1 && n <= 12)) return '';
+    const c = idioma();
+    if (c !== 'es') { try { return new Intl.DateTimeFormat(c, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, n - 1, 15))); } catch (e) { /* español */ } }
+    return TX.meses[n - 1];
+  }
   const TITULO_PL = { es: 'Misiones', en: 'Missions', 'pt-BR': 'Missões', fr: 'Missions', de: 'Missionen', it: 'Missioni', ru: 'Задания', tr: 'Görevler', id: 'Misi', 'zh-CN': '任务' };
 
   function idioma() { try { const c = root.I18N && root.I18N.idioma; return c && TRAD[c] ? c : 'es'; } catch (e) { return 'es'; } }
@@ -737,7 +744,7 @@
     // Mes
     const am = activosMes(m);
     const tope = HITOS_MES[HITOS_MES.length - 1];
-    const nomMes = TX.meses[Number(m.mes.p.slice(5, 7)) - 1] || m.mes.p;
+    const nomMes = nombreMes(Number(m.mes.p.slice(5, 7))) || m.mes.p;
     const hitos = HITOS_MES.map((h) => {
       const id = 'mes' + h;
       const hecho = !!m.mes.r[id];

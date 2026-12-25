@@ -85,9 +85,9 @@
 
   /* ---------- Límites (de la lógica si los exporta) ---------- */
   const BAL = () => G.BALANCE || {};
-  const maxStaff = () => { try { if (G.maxStaff && S) return G.maxStaff(S); } catch (e) { /* abajo */ } return BAL().maxStaff || 18; };
+  const maxStaff = () => { try { if (G.maxStaff && S) return G.maxStaff(S); } catch (e) { /* abajo */ } return BAL().maxStaff || 36; };
   const enBodega = () => { try { if (G.cuentaBodega && S) return G.cuentaBodega(S); } catch (e) { /* abajo */ } return S ? S.equip.length : 0; };
-  const maxEquip = () => { try { if (G.maxEquip && S) return G.maxEquip(S); } catch (e) { /* abajo */ } return BAL().maxEquip || 80; };
+  const maxEquip = () => { try { if (G.maxEquip && S) return G.maxEquip(S); } catch (e) { /* abajo */ } return BAL().maxEquip || 160; };
   // Límite de quiebra: crece con los gastos diarios (G.bankruptLimit); con una lógica vieja, el fijo
   const bankruptAt = () => { try { if (G.bankruptLimit && S) return G.bankruptLimit(S); } catch (e) { /* abajo */ } return typeof BAL().bankruptAt === 'number' ? BAL().bankruptAt : -300; };
   const bkInfo = () => { try { return G.bankruptInfo && S ? G.bankruptInfo(S) : null; } catch (e) { return null; } };
@@ -169,14 +169,21 @@
     }).join('');
   }
   // Franjas grandes arriba de Inicio (ej. js/black_friday.js): un módulo con banner(ctx) → html; vacío = no se ve
-  // Tema navideño (js/tema.js): saludo de fiestas; sin tema activo no sale nada (el CSS también lo oculta)
+  // Ícono y textos de cada tema de temporada (js/tema.js)
+  const TEMA_UI = {
+    navidad: { ico: '🎄', saludo: 'tema.saludo', boton: 'tema.boton' },
+    finanio: { ico: '🎆', saludo: 'tema.fa_saludo', nuevo: 'tema.fa_nuevo', boton: 'tema.fa_boton' },
+    sanvalentin: { ico: '💘', saludo: 'tema.sv_saludo', boton: 'tema.sv_boton' },
+  };
+  // Tema de temporada (js/tema.js): saludo de fiestas; sin tema activo no sale nada (el CSS también lo oculta)
   const temaNavidad = () => { try { return !!(window.EnVivoTema && window.EnVivoTema.activo()); } catch (e) { return false; } };
   // En Inicio el saludo se puede cerrar (✕) y no vuelve hasta la próxima temporada; en la historia sale sin ✕
   const saludoCerrado = () => { try { return localStorage.getItem('envivo_saludo') === window.EnVivoTema.temporadaId(); } catch (e) { return false; } };
   function saludoNavidad(cerrable) {
     if (!temaNavidad() || (cerrable && saludoCerrado())) return '';
-    const sv = window.EnVivoTema.activo() === 'sanvalentin'; // San Valentín (7–14 feb): mismo saludo con sus textos
-    return `<div class="navi-saludo"><span class="navi-ico">${sv ? '💘' : '🎄'}</span><div>${T(sv ? 'tema.sv_saludo' : 'tema.saludo')}<small>${T(sv ? 'tema.sv_saludo_sub' : 'tema.saludo_sub')}</small></div>${cerrable ? '<button class="navi-x" data-act="saludo_ok" aria-label="✕">✕</button>' : ''}</div>`;
+    const Tm = window.EnVivoTema, t = TEMA_UI[Tm.activo()] || TEMA_UI.navidad;
+    const k = t.nuevo && Tm.yaEsAnioNuevo() ? t.nuevo : t.saludo; // Fin de Año: desde el 1 de enero, "¡Feliz Año!"
+    return `<div class="navi-saludo"><span class="navi-ico">${t.ico}</span><div>${T(k, { anio: String(Tm.anioNuevo()) })}<small>${T(k + '_sub')}</small></div>${cerrable ? '<button class="navi-x" data-act="saludo_ok" aria-label="✕">✕</button>' : ''}</div>`;
   }
   function bannersInicio() {
     const ctx = ctxInicio();
@@ -1182,12 +1189,12 @@
   }
 
   // Botón para instalar como app (solo si el navegador lo permite)
-  // Decoración de temporada (js/tema.js): solo se ofrece dentro de la temporada (Navidad 1 dic - 6 ene, San Valentín 7 - 14 feb)
+  // Decoración de temporada (js/tema.js): solo se ofrece dentro de la temporada (Navidad, Fin de Año, San Valentín)
   function temaBtn() {
     const Tm = window.EnVivoTema;
     if (!Tm || !Tm.enTemporada || !Tm.enTemporada()) return '';
-    const sv = Tm.cual && Tm.cual() === 'sanvalentin';
-    return `<button class="btn" data-act="tema">${sv ? '💘' : '🎄'} ${T(sv ? 'tema.sv_boton' : 'tema.boton')}: ${T(Tm.pref() === 'normal' ? 'tema.apagada' : 'tema.auto')}</button>`;
+    const t = TEMA_UI[Tm.cual()] || TEMA_UI.navidad;
+    return `<button class="btn" data-act="tema">${t.ico} ${T(t.boton)}: ${T(Tm.pref() === 'normal' ? 'tema.apagada' : 'tema.auto')}</button>`;
   }
   function installCard() {
     const P = window.PWA;
@@ -1248,7 +1255,36 @@
   // Contrato internacional en la tarjeta: requisitos armados de nuevo (en el idioma actual) con todo tu personal y equipo
   function intlVista(c) {
     if (!c || !c.internacional || !G.requisitosInternacional) return c;
-    try { return Object.assign({}, c, { requisitos: G.requisitosInternacional(S, c, S.staff.map((p) => p.id), S.equip.map((e) => e.id)).map((r) => Object.assign({}, r, { texto: TL(r.texto) })) }); } catch (e) { return c; }
+    try { return Object.assign({}, c, c.movilViaje ? { travelCost: null } : null, { requisitos: G.requisitosInternacional(S, c, S.staff.map((p) => p.id), S.equip.map((e) => e.id)).map((r) => Object.assign({}, r, { texto: TL(r.texto) })) }); } catch (e) { return c; }
+  }
+  /* Viaje a otro país con tu unidad móvil: la ruta, los días y cada costo, y si el adelanto del cliente lo cubre.
+     lo: { staffIds, equipIds } que van. abierto = true en la preparación (los costos siempre a la vista). */
+  function viajeMovilHtml(c, lo, abierto) {
+    if (!c || !c.movilViaje || !G.costoViaje || !lo) return '';
+    const v = G.costoViaje(S, c, lo.staffIds, lo.equipIds), queda = (c.anticipo || 0) - v.total;
+    const fila = (ic, k, p, m) => (m > 0 ? `<tr><td>${I(ic, 'sm')} ${T('vm.' + k, p)}</td><td>${M(m)}</td></tr>` : '');
+    const paso = (a, b) => `<span class="vm-p"><b class="num">${a}</b><small>${b}</small></span>`;
+    return `<div class="vm" data-vm="${c.id}">
+      <div class="vm-t">${I('unidad_movil', 'sm')} <b>${T('vm.ruta', { ciudad: esc(c.ciudad), km: N(v.km) })}</b></div>
+      <div class="vm-dias">${paso(v.ida, T('vm.ida'))}<i></i>${paso(1, T('vm.evento'))}<i></i>${paso(v.ida, T('vm.vuelta'))}<span class="vm-tot">${T('vm.dias', { n: v.dias })}</span></div>
+      <div class="vm-ad ${queda >= 0 ? 'ok' : 'mal'}">${T('vm.adelanto', { a: `<b class="num">${M(c.anticipo)}</b>`, m: `<b class="num">${M(v.total)}</b>` })}
+        <b>${queda >= 0 ? T('vm.sobra', { m: M(queda) }) : T('vm.falta', { m: M(-queda) })}</b></div>
+      <details class="vm-det" ${abierto ? 'open' : ''}><summary>${T('vm.costos')}</summary><table>
+        ${fila('unidad_movil', 'combustible', { n: v.vehiculos }, v.combustible)}${fila('calendar', 'hotel', { p: v.personas, n: v.dias - 1 }, v.hotel)}
+        ${fila('people', 'comida', { p: v.personas, n: v.dias }, v.comida)}${fila('flag', 'aduana', { n: v.vehiculos }, v.aduana)}
+        ${fila('people', 'bus', null, v.bus)}${fila('box', 'flete', null, v.flete)}
+        <tr class="vm-sum"><td><b>${T('vm.total')}</b></td><td><b>${M(v.total)}</b></td></tr></table>
+        <p class="small muted">${T('vm.nota')}</p></details></div>`;
+  }
+  // Clientes: cuándo llega el próximo internacional y qué hace falta para que te llamen de otros países
+  function estadoIntlHtml() {
+    if (!G.estadoIntl || !S.stats || S.stats.events < 3) return '';
+    let e = null; try { e = G.estadoIntl(S); } catch (x) { return ''; }
+    const cuando = (o, d) => (o ? T('vm.hay') : d === null ? T('vm.sin_fecha') : T('vm.en_dias', { n: d }));
+    const filas = !e.abierto ? `<div>${I('lock', 'sm')} ${T('vm.cerrado', { f: e.fama, n: N(S.rep) })}</div>`
+      : `<div>${I('globe', 'sm')} <span><b>${T('vm.intl')}</b> ${cuando(e.oferta, e.dias)}</span></div>
+        <div>${I('unidad_movil', 'sm')} <span><b>${T('vm.movil')}</b> ${!e.movil.tienes ? T('vm.sin_movil') : e.movil.taller ? T('vm.taller') : cuando(e.movil.oferta, e.movil.dias)}</span></div>`;
+    return `<div class="vm-est small" id="vmEstado">${filas}</div>`;
   }
   /* Estrellas esperadas de cada oferta con lo que tienes (lo que propone "Elegir lo mejor"), la recomendada y lo que falta
      para hacerla bien (auditoría 13-nov: el jugador nuevo tomaba ofertas imposibles y veía caer su fama). Mismo cálculo que
@@ -1268,6 +1304,8 @@
     return `<div class="of-est small" data-of-est="${e.stars}">${rec ? `<span class="tag green of-rec">${I('check', 'sm')}${T('of.recomendado')}</span>` : ''}
       <span class="of-esp">${T('of.esperado')} ${estrellasHtml(e.stars)}</span>${!e.puede ? `<span class="of-no-t">${T('of.no_puedes')}</span>` : ''}${falta}</div>`;
   }
+  // Clientes que quieren grabar en tu estudio (js/renta_estudio.js)
+  const rentaTira = () => { try { return window.RentaEstudio ? window.RentaEstudio.tira(ctxInicio()) : ''; } catch (e) { return ''; } };
   function renderClientes() {
     const tHoy = turnoHoy();
     const { est, rec } = estimacionesOfertas();
@@ -1289,7 +1327,7 @@
           <div class="pay">${M(c.pay)}</div></div>
         <div style="margin-top:6px">${reqTags(c)}${todoDia}</div>
         ${ofertaEstHtml(c, e, c.id === rec)}
-        ${PE ? PE.internacional(intlVista(c)) : ''}${c.internacional ? ayudaIntlHtml(c) : ''}
+        ${viajeMovilHtml(c, e)}${PE ? PE.internacional(intlVista(c)) : ''}${c.internacional ? ayudaIntlHtml(c) : ''}
         ${c.rival && typeof c.rivalQuality === 'number' ? `<div class="duel small" style="margin-top:8px"><div class="row between"><span>${I('rival', 'sm')} ${T('clientes.mega_promete')} <b class="num">${c.rivalQuality}</b></span><span class="muted">${T('clientes.superala')}</span></div><div class="bar mega"><i style="width:${c.rivalQuality}%"></i></div></div>` : ''}
         <div class="of-pie">
           <span class="of-meta small"><span>${T('clientes.dificultad')} ${starsTxt(c.diff)}</span>
@@ -1311,7 +1349,7 @@
       <div class="sectitle">${T('clientes.disponibles', { n: S.contracts.length })}</div>
       ${quedanProt > 0 && S.contracts.length ? `<div class="tip-prot small" id="tipProt">${I('tip', 'sm')} ${T('fama.protegida', { n: quedanProt })}</div>` : ''}
       ${tHoy ? `<div class="turnos-hoy tn-strip small"><b>${I('calendar', 'sm')} ${T('clientes.turnos', { n: tHoy.libres })}</b>${AY('dia')}${tHoy.max > 3 ? ` <span class="muted">${T('dia.vip_turnos', { n: tHoy.max })}</span>` : ''}</div>` : ''}
-      ${orden}
+      ${rentaTira()}${estadoIntlHtml()}${orden}
       ${cards || emptyState('clients', T('clientes.vacio_t'), T('clientes.vacio'))}`;
   }
 
@@ -1361,11 +1399,11 @@
   function intlAccion(a, el, id) {
     const enPrep = prep && !S.currentEvent ? prep.id : null;
     const volver = () => { save(); if (enPrep !== null && S.contracts.some((c) => c.id === enPrep)) renderPrep(); else render(); };
-    if (a === 'intl-llevar') { if (prep) { prep.staff.add(id); snd.play('tap'); renderPrep(); } return; }
+    if (a === 'intl-llevar') { if (prep) { prep.tocada = true; prep.staff.add(id); snd.play('tap'); renderPrep(); } return; }
     if (a === 'intl-curso') {
       const r = G.cursoIntl(S, id);
       toast(TL(r.msg)); snd.play(r.ok ? 'hire' : 'error');
-      if (r.ok && prep) prep.staff.add(id);
+      if (r.ok && prep) { prep.tocada = true; prep.staff.add(id); }
       volver(); return;
     }
     if (a === 'intl-buscar') {
@@ -1376,7 +1414,7 @@
     if (a === 'intl-hire') {
       const r = G.hire(S, id);
       toast(TL(r.msg)); snd.play(r.ok ? 'hire' : 'error');
-      if (r.ok && prep) prep.staff.add(id);
+      if (r.ok && prep) { prep.tocada = true; prep.staff.add(id); }
       volver(); return;
     }
     if (a === 'intl-curso-cred') { canjearIntl('curso_intl:' + (el.dataset.k || 'director') + ':' + id, id); return; }
@@ -1414,8 +1452,59 @@
     const intl = p.eventos_internacionales || 0;
     return `<div class="exp small exp-c" title="${esc(T('personal.nacionales', { n: nac }) + ' · ' + T('personal.internacionales', { n: intl }))}"><span>${I('flag', 'sm')}<b class="num">${N(nac)}</b></span>${intl ? `<span class="intl">${I('globe', 'sm')}${T('personal.internacionales', { n: intl })}</span>` : `<span>${I('globe', 'sm')}<b class="num">0</b></span>`}</div>`;
   }
+  // Personal agrupado por función (solo para mostrar: S.staff no se toca). Dentro de cada área, los del mismo puesto van
+  // seguidos y el más hábil primero. Un puesto nuevo sin área cae en la última.
+  const AREAS = [
+    { k: 'direccion', ic: 'role_director', roles: ['director', 'productor', 'coordinador_piso', 'runner'] },
+    { k: 'camaras', ic: 'role_camarografo', roles: ['camarografo', 'operador_ptz', 'piloto_dron', 'cablero'] },
+    { k: 'sonido', ic: 'role_sonidista', roles: ['sonidista', 'microfonista'] },
+    { k: 'video', ic: 'role_operador_graficos', roles: ['operador_repeticion', 'operador_graficos', 'shader', 'tecnico_transmision'] },
+  ];
+  function porFuncion(lista) {
+    const puesto = (p) => normRole(p.role);
+    return AREAS.map((a, i) => ({
+      k: a.k, ic: a.ic,
+      gente: lista.filter((p) => a.roles.includes(puesto(p)) || (i === AREAS.length - 1 && !AREAS.some((x) => x.roles.includes(puesto(p)))))
+        .sort((x, y) => (y.owner ? 1 : 0) - (x.owner ? 1 : 0) || a.roles.indexOf(puesto(x)) - a.roles.indexOf(puesto(y)) || y.skill - x.skill),
+    })).filter((g) => g.gente.length);
+  }
+  const grupoTit = (attr, ic, nombre, n) => `<div class="sectitle areat" ${attr}>${I(ic, 'sm')}<span>${esc(nombre)}</span><b class="num">${n}</b></div>`;
+  const areaTit = (g, n) => grupoTit(`data-area="${g.k}"`, g.ic, T('personal.area_' + g.k), n);
+  // Equipos agrupados por categoría (cámaras, lentes, soportes...): en cada una, lo mejor primero y los iguales seguidos
+  function porCategoria(lista) {
+    const catDe = (e) => (G.CATALOG[e.type] || {}).cat || 'otro', q = (e) => (G.CATALOG[e.type] || {}).q || 0;
+    const cats = categorias(), sueltos = lista.filter((e) => !cats.some((c) => c.key === catDe(e)));
+    return cats.map((c) => ({ k: c.key, ic: c.icon || 'box', nombre: TL(c.nombre || c.name || c.key), equipos: lista.filter((e) => catDe(e) === c.key) }))
+      .concat({ k: 'otro', ic: 'box', nombre: T('bodega.tienda'), equipos: sueltos }).filter((g) => g.equipos.length)
+      .map((g) => { g.equipos.sort((a, b) => q(b) - q(a) || (a.type < b.type ? -1 : a.type > b.type ? 1 : 0) || b.condition - a.condition || a.id - b.id); return g; });
+  }
+  // Un lente se dice que es lente: por el modelo solo («Kanon KX21x8.2») no se entiende qué comprar
+  function piezaNombre(k) {
+    const n = itemName(k), it = G.CATALOG[k] || {};
+    const c = it.cat === 'lens' ? categorias().find((x) => x.key === 'lens') : null, cn = c ? TL(c.nombre || c.name || '') : '';
+    return cn && !n.toLowerCase().includes(cn.toLowerCase().slice(0, 4)) ? `${cn} · ${n}` : n;
+  }
+  // Qué más necesita un equipo para usarse y si ya va, lo tienes sin marcar o te falta
+  function necHtml(e, lista) {
+    if (!lista) return '';
+    if (!lista.length) return isCam(e) ? `<span class="nec-va">${I('check', 'sm')}${T('prep.nec_nada')}</span>` : '';
+    return `<span class="nec-t">${T('prep.nec_t')}</span>` + lista.map((x) => {
+      const que = esc(x.rol ? roleName(x.rol) : piezaNombre(x.key));
+      return `<span class="nec-${x.estado}">${I(x.estado === 'va' ? 'check' : x.estado === 'tienes' ? 'box' : 'close', 'sm')}<span>${x.estado === 'va' ? `${que}<span class="sr"> (${T('prep.nec_va')})</span>` : T('prep.nec_' + x.estado, { que })}</span></span>`;
+    }).join('');
+  }
+  // Qué hace cada puesto (rol.<clave>.uso): frase corta en la tarjeta; el "?" abre la hoja con el detalle (itemInfo 'rol:<clave>')
+  const rolUso = (k) => TL((G.ROLES[normRole(k)] || {}).uso || '');
+  const rolBtn = (k) => `<button type="button" class="ay-q ay-it" data-ayuda-item="rol:${esc(normRole(k))}" aria-label="${esc(T('puesto.ver', { nombre: roleName(normRole(k)) }))}">?</button>`;
   function rolLine(p) {
-    return `<div class="rolrow"><span class="roleic">${I(roleIcon(p.role), 'sm')}</span><span class="rn">${esc(roleName(normRole(p.role)))}</span></div>`;
+    return `<div class="rolrow"><span class="roleic">${I(roleIcon(p.role), 'sm')}</span><span class="rn">${esc(roleName(normRole(p.role)))}</span>${rolBtn(p.role)}</div><div class="roluso">${esc(rolUso(p.role))}</div>`;
+  }
+  function rolInfo(k) {
+    const r = G.ROLES[normRole(k)];
+    if (!r) return null;
+    const nom = roleName(normRole(k)), bloque = (t, x, cls) => (x ? `<div class="ay-sub">${T(t)}</div><p class="${cls}">${esc(TL(x))}</p>` : '');
+    return { titulo: nom, top: `<div class="ay-it-top rolrow"><span class="roleic">${I(roleIcon(k), 'sm')}</span><h3>${esc(nom)}</h3></div>`,
+      html: bloque('puesto.que_hace', r.uso, 'ay-uso') + bloque('puesto.detalle', r.desc, 'ay-tec') + bloque('puesto.si_falta', r.siFalta, 'ay-tec') };
   }
   // Capacitación internacional en la tarjeta de cada persona (si la puede hacer)
   function cursoHtml(p) {
@@ -1426,7 +1515,6 @@
     return `<div class="intl-op" style="margin-top:8px"><button class="btn sm" data-act="intl-curso" data-id="${p.id}" ${S.money < costo ? 'disabled' : ''}>${I('globe', 'sm')}${T('intl.curso', { m: M(costo) })}</button>${credBtn('intl-curso-cred', IC().curso, T('intl.curso_cred', { n: N(IC().curso) }), `data-id="${p.id}" data-k="${esc(normRole(p.role))}"`)}</div>`;
   }
   function renderPersonal() {
-    const ord = (p) => (p.owner ? -1 : ((G.ROLES[normRole(p.role)] || {}).orden || 0));
     const max = maxStaff();
     const lleno = S.staff.length >= max;
     const fee = (c) => c.wage * ((BAL().wage && BAL().wage.hireFeeDays) || 2);
@@ -1450,8 +1538,8 @@
       if (f !== 'todo' && !cuenta[f]) f = 'todo';
       const filtro = keys.length > 1 ? chipsFiltro('stFiltro', [{ k: 'todo', t: T('nav2.todos'), n: S.staff.length }]
         .concat(keys.map((k) => ({ k, t: roleName(k), ic: I(roleIcon(k), 'sm'), n: cuenta[k] }))), f) : '';
-      const lista = S.staff.filter((p) => f === 'todo' || normRole(p.role) === f).sort((a, b) => ord(a) - ord(b) || (b.skill - a.skill));
-      const staff = lista.map((p) => `<div class="card staffc sc2 ${p.owner ? 'owner' : ''}">
+      const lista = S.staff.filter((p) => f === 'todo' || normRole(p.role) === f);
+      const ficha = (p) => `<div class="card staffc sc2 ${p.owner ? 'owner' : ''}">
         <div class="sc-top">${avatarOf(p, 48)}<div class="sc-lv">${tierBadge(p)}<span class="skill" aria-label="${esc(T('personal.habilidad'))} ${p.skill}/5">${starsTxt(p.skill)}</span></div>${p.cursoIntl ? `<span class="sc-intl" title="${esc(T('intl.curso_hecho'))}">${I('globe', 'sm')}</span>` : ''}</div>
         <h3>${esc(nmP(p))}${p.premium ? `<span class="badge-p">${T('personal.estrella')}</span>` : ''}</h3>${rolLine(p)}${expCorta(p)}
         <div class="grow2"></div>
@@ -1459,10 +1547,11 @@
         <div class="sc-mor small muted">${T('personal.moral', { n: p.morale })}</div>${condBar(p.morale)}
         <div class="sc-pie"><span class="small">${T('personal.cobra_corto', { m: `<b class="num">${M(p.wage)}</b>` })}</span>
           <button class="btn sm" data-act="fire" data-id="${p.id}">${T('personal.despedir')}</button></div>`}
-      </div>`).join('');
+      </div>`;
+      const staff = porFuncion(lista).map((g) => (f === 'todo' ? areaTit(g, N(g.gente.length)) : '') + g.gente.map(ficha).join('')).join('');
       cuerpo = `<div class="sectitle">${T('personal.tu_equipo', { n: S.staff.length, max })}</div>${filtro}<div class="sgrid">${staff}</div>`;
     } else if (s === 'contratar') {
-      const cands = S.candidates.map((c) => `<div class="card staffc sc2 cand">
+      const cands = porFuncion(S.candidates).flatMap((g) => g.gente).map((c) => `<div class="card staffc sc2 cand">
         <div class="sc-top">${avatarOf(c, 48)}<div class="sc-lv">${tierBadge(c)}<span class="skill" aria-label="${esc(T('personal.habilidad'))} ${c.skill}/5">${starsTxt(c.skill)}</span></div></div>
         <h3>${esc(TL(c.name))}</h3>${rolLine(c)}${expCorta(c)}
         <div class="grow2"></div>
@@ -1475,6 +1564,7 @@
         <div class="card buscar">
           <label class="field" for="rolBuscar">${T('personal.buscar_puesto')}
             <select id="rolBuscar" data-act="rol-buscar"><option value="">${T('personal.cualquier_puesto')}</option>${opciones}</select></label>
+          <p class="small muted" id="rolBuscarUso" ${rolBuscar ? '' : 'hidden'}>${esc(rolBuscar ? rolUso(rolBuscar) : '')}</p>
           <button class="btn" data-act="search-staff" ${S.money < 30 ? 'disabled' : ''}>${I('megaphone')}${T('personal.vacante', { m: M(30) })}</button>
           ${G.intlPersonalDisponible && G.intlPersonalDisponible(S) ? (() => { const cb = BAL().intlPersonal ? BAL().intlPersonal.buscar : 400;
             return `<button class="btn" data-act="intl-buscar" data-k="" ${S.money < cb ? 'disabled' : ''}>${I('globe')}${T('intl.buscar', { m: M(cb) })}</button>
@@ -1485,7 +1575,7 @@
         <p class="small muted" style="margin-top:-4px">${T('personal.pago_inicial')}</p>
         ${cands ? `<div class="sgrid">${cands}</div>` : emptyState('people', T('personal.vacio_t'), T('personal.vacio'))}`;
     } else {
-      const pueden = S.staff.filter(puedeCap);
+      const pueden = porFuncion(S.staff.filter(puedeCap)).flatMap((g) => g.gente);
       const hechos = S.staff.filter((p) => p.cursoIntl);
       const fila = (p) => `<div class="card staffc capc"><div class="person">${avatarOf(p, 44)}
           <div class="grow who"><h3>${esc(nmP(p))}</h3>${rolLine(p)}${expLine(p, true)}</div></div>${cursoHtml(p)}</div>`;
@@ -1512,6 +1602,7 @@
   const infoBtn = (type) => { const it = G.CATALOG[type] || (G.CONSUMABLES && G.CONSUMABLES[type]); return it
     ? `<button type="button" class="ay-q ay-it" data-ayuda-item="${esc(type)}" aria-label="${esc(T('equipo.ver', { nombre: TL(it.name || type) }))}">?</button>` : ''; };
   function itemInfo(type) {
+    if (String(type).startsWith('rol:')) return rolInfo(String(type).slice(4));
     const it = G.CATALOG[type] || (G.CONSUMABLES && G.CONSUMABLES[type]);
     if (!it) return null;
     const uso = TL(it.uso || '');
@@ -1522,6 +1613,8 @@
     if (rq.length) meta.push(`<b>${T('bodega.necesita')}</b> ${rq.map(esc).join(' · ')}`);
     if (ac.length) meta.push(`<b>${T('bodega.acepta')}</b> ${ac.map(esc).join(' · ')}`);
     if (it.alquiler) meta.push(esc(T('bodega.alquiler_det')));
+    const mv = movilTxt(type);
+    if (mv) meta.push(mv);
     return {
       titulo: TL(it.name || type),
       top: `<div class="ay-it-top">${itemArt(type, 56, 'mini')}<h3>${esc(TL(it.name || type))}</h3></div>`,
@@ -1541,8 +1634,137 @@
     return [{ key: 'todo', nombre: T('bodega.tienda'), icon: 'box', items: Object.keys(G.CATALOG).filter((k) => !G.CATALOG[k].premium)
       .map((k) => Object.assign({}, G.CATALOG[k], { key: k, locked: G.CATALOG[k].minRep > S.rep, owned: S.equip.filter((e) => e.type === k).length })) }];
   }
+  /* ---------- Equipos nuevos cada 15 días (docs/EQUIPOS_NUEVOS.md) ----------
+     Categoría "Nuevos" al inicio de la tienda (normales y Edición Platino juntos) y franja en Inicio hasta que se ven. */
+  const NOV_KEY = 'envivo_novedades_vistas';
+  const novedades = () => { try { return G.novedades(S); } catch (e) { return { fecha: null, items: [], proxima: null }; } };
+  const nuevoTag = (k) => (novedades().items.includes(k) ? `<span class="nv-tag">${T('novedades.nuevo')}</span>` : '');
+  function catNuevos(cats) {
+    const nv = novedades();
+    if (!nv.items.length) return null;
+    const items = cats.reduce((a, c) => a.concat(c.items), []).filter((it) => nv.items.includes(it.key));
+    const ex = exclusivosDe(null, []).filter((x) => nv.items.includes(x.key));
+    return { key: 'nuevos', nombre: T('novedades.chip'), icon: 'sparkle', items, ex, n: items.length + ex.length, proxima: nv.proxima };
+  }
+  const proximaTxt = (p) => (!p ? '' : p.dias <= 1 ? T('novedades.proxima_manana') : T('novedades.proxima', { fecha: esc(fechaCorta(p.fecha + 'T12:00:00')), n: p.dias }));
+  window.EnVivoInicio.push({ id: 'novedades', orden: -4, banner: () => {
+    const nv = novedades();
+    if (!nv.fecha || !S || S.day < 3 || lsGet(NOV_KEY) === nv.fecha) return '';
+    const n = catNuevos(categorias()).n;
+    if (!n) return '';
+    return `<div class="card nv-card" data-novedades="${esc(nv.fecha)}"><div class="nv-fila">${nv.items.map((k) => itemArt(k, 64, 'mini')).join('')}</div>
+      <h3>${T('novedades.banner', { n })}</h3><button class="btn main" data-act="ir-bodega" data-k="nuevos">${I('sparkle', 'sm')}${T('novedades.ver')}</button></div>`;
+  } });
+  /* ---------- Unidades móviles por dentro (G.dentroDe, G.montar) ----------
+     Cada móvil trae equipo instalado y espacios para equipo extra tuyo. Lo montado va con ella: no ocupa la bodega ni
+     suma bultos, y se marca solo al llevar la móvil. paraMovil: la móvil para la que se está comprando en la tienda. */
+  let paraMovil = null;
+  const movilInfo = (type) => (G.movilDe ? G.movilDe(type) : null);
+  const movilPorId = (id) => S.equip.find((e) => e.id === id && movilInfo(e.type)) || null;
+  const catTxt = (type) => { const it = G.CATALOG[type] || {}, c = (G.CATEGORIAS || []).find((x) => x.key === it.cat); return c ? TL(c.nombre || c.name) : itemName(type); };
+  const catIco = (type) => { const it = G.CATALOG[type] || {}, c = (G.CATEGORIAS || []).find((x) => x.key === it.cat); return I((c && c.icon) || 'box', 'sm'); };
+  // Lo de adentro sin repetir (los cables iguales, juntos): [{ type, rol, listo, n }]
+  function dentroUnico(van, staff) {
+    const out = [];
+    (G.dentroDe ? G.dentroDe(van, staff) : []).forEach((x) => { const y = out.find((z) => z.type === x.type); if (y) y.n++; else out.push(Object.assign({ n: 1 }, x)); });
+    return out;
+  }
+  // Una línea para la tienda y la ficha: qué trae y cuántos espacios tiene
+  const puestoTxt = (k) => T(k === 'cam' ? 'movil.puestos' : 'movil.otros');
+  const movilUso = (v) => G.puestosMovil(S, v).reduce((r, p) => ({ n: r.n + p.n, max: r.max + p.max }), { n: 0, max: 0 });
+  const movilUsoTxt = (v) => { const u = movilUso(v); return `${N(u.n)}/${N(u.max)}`; };
+  function movilTxt(van) {
+    const m = movilInfo(van.type);
+    if (!m) return '';
+    return `<b>${T('movil.dentro')}</b> ${dentroUnico(van).map((x) => esc(catTxt(x.type)) + (x.n > 1 ? ` ×${x.n}` : '')).join(' · ')}${m.extras ? `<br><b>${T('movil.espacios')}</b> ${G.puestosMovil(S, { id: null, type: van.type }).map((p) => `${esc(puestoTxt(p.k))} <span class="num">${N(p.max)}</span>`).join(' · ')}` : ''}`;
+  }
+  // En la preparación: lo de adentro, y qué está apagado porque no va quien lo maneja
+  function movilPrepHtml(e) {
+    const m = movilInfo(e.type);
+    if (!m) {
+      const v = G.montadoEn ? G.montadoEn(S, e) : null;
+      return v ? `<span class="${prep.equip.has(v.id) ? 'nec-va' : 'nec-t'}">${I('unidad_movil', 'sm')}${T(prep.equip.has(v.id) ? 'movil.va_en' : 'movil.suelto', { movil: esc(nmE(v)) })}</span>` : '';
+    }
+    const va = prep.equip.has(e.id), staff = S.staff.filter((p) => prep.staff.has(p.id)), uso = movilUso(e);
+    return `<span class="nec-t">${T('movil.dentro')}</span>` + dentroUnico(e, staff).map((x) => (!va ? `<span class="nec-t">${esc(catTxt(x.type))}</span>`
+      : x.listo ? `<span class="nec-va">${I('check', 'sm')}${esc(catTxt(x.type))}</span>` : `<span class="nec-tienes">${I('alert', 'sm')}${T('movil.falta_rol', { que: esc(catTxt(x.type)), rol: esc(roleName(x.rol)) })}</span>`)).join('')
+      + (m.extras ? `<span class="nec-t">${T('movil.extra_n', { n: N(uso.n), max: N(uso.max) })}</span>` : '');
+  }
+  // Lo que le falta a la móvil (G.faltaMovil), con el botón para subirlo de la bodega o comprarlo ahí mismo
+  const faltaNom = (f) => { if (f.req) return rqLabel(f.req); const c = (G.CATEGORIAS || []).find((x) => x.key === f.cat); return c ? TL(c.nombre || c.name) : f.cat; };
+  function faltaMovilHtml(v, ocupado) {
+    const fs = G.faltaMovil(S, v);
+    if (!fs.length) return `<div class="mv-listo">${I('check', 'sm')}<span>${T('movil.falta_nada')}</span></div>`;
+    const cabe = (type) => G.espaciosMovil(S, v, type);
+    const tengo = fs.some((f) => f.mios.some((i) => cabe(S.equip.find((e) => e.id === i).type)));
+    return `<div class="mv-faltas">${fs.map((f) => {
+      const n = f.max - f.n, mio = f.mios.length ? S.equip.find((e) => e.id === f.mios[0]) : null, tipo = mio ? mio.type : f.key;
+      const no = (c) => (ocupado || !tipo || cabe(tipo) < c || (!mio && S.money < f.precio * c) ? 'disabled' : '');
+      const compra = (c) => `<button class="btn sm" data-act="movil-compra-falta" data-id="${v.id}" data-k="${esc(f.key)}" data-n="${c}" ${no(c)}>${c > 1 ? `×${c} · ` : ''}${T('movil.comprar_m', { m: M(f.precio * c) })}</button>`;
+      const btn = mio ? `<button class="btn sm green" data-act="movil-subir" data-id="${mio.id}" data-v="${v.id}" ${no(1)}>${T('movil.subir')}</button>`
+        : !f.key ? '' : f.fama ? `<button class="btn sm" disabled>${I('lock', 'sm')} ${T('bodega.fama_min', { n: f.fama })}</button>` : compra(1) + (n > 1 ? compra(n) : '');
+      return `<div class="mv-fila mv-falta" data-falta="${esc(f.req || f.cat)}">${tipo ? itemArt(tipo, 40, 'mini') : I('alert', 'sm')}<div class="grow" style="min-width:0"><b>${esc(faltaNom(f))} <span class="num">${N(f.n)}/${N(f.max)}</span></b><div class="small muted">${tipo ? esc(itemName(tipo)) : ''}</div></div><div class="mv-bts">${btn}</div></div>`;
+    }).join('')}${tengo ? `<button class="btn green" data-act="movil-subir-falta" data-id="${v.id}" ${ocupado ? 'disabled' : ''}>${T('movil.subir_tengo')}</button>` : ''}</div>`;
+  }
+  const faltan = (v) => { const fs = G.faltaMovil(S, v); return fs.length ? `<br><b class="mv-le">${T('movil.le_falta')}</b> ${fs.map((f) => esc(faltaNom(f)) + (f.max - f.n > 1 ? ` <span class="num">×${N(f.max - f.n)}</span>` : '')).join(' · ')}` : ''; };
+  // Sube de la bodega todo lo que tienes y a la móvil le falta
+  function subirFaltas(v) {
+    for (let n = 0; n < 200; n++) {
+      const i = G.faltaMovil(S, v).map((f) => f.mios.find((x) => G.espaciosMovil(S, v, S.equip.find((e) => e.id === x).type))).find(Boolean);
+      if (!i || !G.montar(S, v.id, i).ok) return;
+    }
+  }
+  function abrirMovil(id) {
+    const v = movilPorId(id), m = v && movilInfo(v.type);
+    if (!m || !m.extras) return;
+    const ex = G.extrasDe(S, id), pts = G.puestosMovil(S, v), libres = movilLibre(v), ocupado = !!S.currentEvent;
+    const fila = (e, act, txt, dis) => `<div class="mv-fila">${itemArt(e.type, 40, 'mini')}<div class="grow" style="min-width:0"><b>${esc(nmE(e))}</b><div class="small muted">${esc(catTxt(e.type))} · <span class="num ${e.condition < 40 ? 'neg' : ''}">${e.condition}%</span></div></div>
+      <button class="btn sm ${act === 'movil-subir' ? 'green' : ''}" data-act="${act}" data-id="${e.id}" data-v="${id}" ${dis ? 'disabled' : ''}>${txt}</button></div>`;
+    const sueltos = porCategoria(S.equip.filter((e) => e.id !== id && G.sePuedeMontar(G.CATALOG[e.type]) && !G.montadoEn(S, e)));
+    const pos = $('overlay').classList.contains('on') && $('movilSheet') ? $('modal').scrollTop : 0;
+    openModal(`<div id="movilSheet"><div class="row between"><h2>${esc(nmE(v))}</h2><button class="btn sm" data-act="close" aria-label="${esc(T('comun.cerrar'))}">${I('close', 'sm')}</button></div>
+      <div class="mv-arte">${itemArt(v.type, 150)}</div>
+      <div class="sectitle">${T('movil.falta_t')}</div><p class="small muted mv-p">${T('movil.falta_det')}</p>
+      ${faltaMovilHtml(v, ocupado)}
+      <div class="sectitle">${T('movil.dentro_t')}</div><p class="small muted mv-p">${T('movil.dentro_det')}</p>
+      <div class="mv-dentro">${dentroUnico(v).map((x) => `<div class="mv-pz">${catIco(x.type)}<div class="grow"><b>${esc(catTxt(x.type))}${x.n > 1 ? ` ×${x.n}` : ''}</b><small>${esc(itemName(x.type))} · ${T('bodega.calidad')} <span class="num">${N(G.CATALOG[x.type].q)}</span></small></div>${G.mejorasDentro(S, v, x.type).length ? `<button class="btn sm" data-act="movil-mejoras" data-id="${id}" data-k="${esc(x.type)}" ${ocupado ? 'disabled' : ''}>${I('wrench', 'sm')}${T('movil.mejorar')}</button>` : ''}</div>`).join('')}</div>
+      <div class="sectitle">${T('movil.extra_t')} <b class="num" id="movilN">${movilUsoTxt(v)}</b></div><p class="small muted mv-p">${T('movil.extra_det')}</p>
+      <div class="mv-puestos">${pts.map((p) => `<div class="mv-pu ${p.n < p.max ? '' : 'lleno'}" data-puesto="${p.k}"><div><b>${esc(puestoTxt(p.k))}</b><small>${T(p.k === 'cam' ? 'movil.puestos_det' : 'movil.otros_det')}</small></div><b class="num">${N(p.n)}/${N(p.max)}</b></div>`).join('')}</div>
+      ${ex.map((e) => fila(e, 'movil-bajar', T('movil.bajar'), ocupado)).join('') || `<p class="small">${T('movil.vacia')}</p>`}
+      <button class="btn main" data-act="movil-comprar" data-id="${id}" ${libres ? '' : 'disabled'}>${I('cart', 'sm')} ${T(libres ? 'movil.comprar' : 'movil.llena')}</button>
+      <div class="sectitle">${T('movil.de_bodega')}</div>
+      ${sueltos.map((g) => grupoTit(`data-cat="${esc(g.k)}"`, g.ic, g.nombre, N(g.equipos.length)) + g.equipos.map((e) => fila(e, 'movil-subir', T('movil.subir'), ocupado || !G.espaciosMovil(S, v, e.type))).join('')).join('') || `<p class="small muted">${T('movil.nada_bodega')}</p>`}</div>`);
+    $('modal').scrollTop = pos;
+  }
+  // Mejorar una pieza de adentro: se entrega la que trae a precio de usado y se paga la diferencia
+  function abrirMejoras(id, type) {
+    const v = movilPorId(id), ops = v ? G.mejorasDentro(S, v, type) : [];
+    if (!ops.length) return;
+    openModal(`<div id="mejoraSheet"><div class="row between"><h2>${T('movil.mejora_t', { que: esc(catTxt(type)) })}</h2><button class="btn sm" data-act="movil-abrir" data-id="${id}" aria-label="${esc(T('comun.cerrar'))}">${I('close', 'sm')}</button></div>
+      <p class="small">${T('movil.mejora_det', { item: `<b>${esc(itemName(type))}</b>`, m: `<b class="num">${M(ops[0].usado)}</b>` })}</p>
+      ${ops.map((o) => `<div class="mv-fila">${itemArt(o.type, 52, 'mini')}<div class="grow" style="min-width:0"><b>${esc(itemName(o.type))}</b><div class="small muted">${T('bodega.calidad')} <span class="num">${N(G.CATALOG[type].q)} → ${N(G.CATALOG[o.type].q)}</span> · <span class="num">${M(o.precio)} − ${M(o.usado)}</span></div></div>
+        <button class="btn sm green" data-act="movil-mejorar" data-id="${id}" data-k="${esc(type)}" data-n="${esc(o.type)}" ${o.fama || S.money < o.paga ? 'disabled' : ''}>${o.fama ? `${I('lock', 'sm')} ${T('bodega.fama_min', { n: o.fama })}` : T('movil.pagar', { m: M(o.paga) })}</button></div>`).join('')}</div>`);
+  }
+  // ¿Se está comprando para una móvil con lugar? (entonces la bodega llena no estorba)
+  // Con type: si hay lugar para ese equipo. Si no hay, lo comprado va a la bodega.
+  const movilLibre = (v) => { const u = movilUso(v); return u.max - u.n; };
+  const movilCompra = (type) => { const v = paraMovil !== null ? movilPorId(paraMovil) : null; return v && G.espaciosMovil(S, v, type) > 0 ? v : null; };
+  // Lo canjeado con créditos mientras se compra para una móvil también queda montado en ella (antes: ids de antes del canje)
+  function montarNuevos(antes) {
+    const v = paraMovil !== null ? movilPorId(paraMovil) : null;
+    if (v) S.equip.filter((e) => !antes.has(e.id)).forEach((e) => { G.montar(S, v.id, e.id); });
+    if (v) save();
+  }
+  const llenaTienda = () => enBodega() >= maxEquip();
+  function movilBanner() {
+    const v = paraMovil !== null ? movilPorId(paraMovil) : null;
+    if (!v) return '';
+    return `<div class="mv-banner">${I('unidad_movil', 'sm')}<span class="grow">${T(movilLibre(v) ? 'movil.comprando' : 'movil.comprando_llena', { movil: `<b>${esc(nmE(v))}</b>`, n: G.puestosMovil(S, v).map((p) => `${esc(puestoTxt(p.k))} <b class="num">${N(p.max - p.n)}</b>`).join(' · ') })}</span><button class="btn sm" data-act="movil-listo" data-id="${v.id}">${T('movil.listo')}</button></div>`;
+  }
+
   function shopCard(it, llena, maxEq) {
     const k = it.key;
+    llena = llena && !movilCompra(k);
     const r = rar(k);
     const locked = !!it.locked;
     const owned = it.owned || 0;
@@ -1552,11 +1774,12 @@
       : it.alquiler ? T('bodega.reservar', { m: M(it.price) }) : M(it.price);
     return `<div class="card gear shopc rf r-${r.key} ${locked ? 'locked' : ''}" data-item="${esc(k)}">
       <div class="row between">${rtag(k)}${infoBtn(k)}</div>
-      <div class="art">${itemArt(k, 110)}${owned ? `<span class="owned">×${owned}</span>` : ''}${it.alquiler ? `<span class="rent rentov" title="${esc(T('bodega.alquiler_det'))}">${I('clock', 'sm')}${T('bodega.alquiler')}</span>` : ''}${locked ? `<span class="lockov">${I('lock', 'lg')}</span>` : ''}</div>
+      <div class="art">${itemArt(k, 110)}${nuevoTag(k)}${owned ? `<span class="owned">×${owned}</span>` : ''}${it.alquiler ? `<span class="rent rentov" title="${esc(T('bodega.alquiler_det'))}">${I('clock', 'sm')}${T('bodega.alquiler')}</span>` : ''}${locked ? `<span class="lockov">${I('lock', 'lg')}</span>` : ''}</div>
       <div class="nm">${esc(TL(it.name))}</div>${usoHtml(k)}
       <div class="qrow">${T('bodega.calidad')} ${qPips(it.q)}</div>
       ${rq.length ? `<div class="rq"><b>${T('bodega.necesita')}</b> ${rq.map(esc).join(' · ')}</div>` : ''}
       ${ac.length ? `<div class="rq ac"><b>${T('bodega.acepta')}</b> ${ac.map(esc).join(' · ')}</div>` : ''}
+      ${movilInfo(k) ? `<div class="rq mv-trae">${movilTxt({ type: k })}</div>` : ''}
       ${locked ? `<div class="lockwhy">${T('bodega.desbloquea', { n: it.minRep })}</div>` : ''}
       <div class="grow2"></div>
       <button class="btn ${locked || llena ? '' : 'green'}" data-act="buy" data-k="${esc(k)}" ${locked || llena || S.money < it.price ? 'disabled' : ''}>${label}</button></div>`;
@@ -1573,25 +1796,26 @@
     if (srv) srv.forEach((p) => {
       const en = (p && p.entrega) || {};
       const it = en.tipo === 'item' ? G.CATALOG[en.item] : null;
-      if (it && it.cat === cat && !out.some((x) => x.key === en.item)) out.push({ key: en.item, it, id: p.id, creditos: Number(p.creditos) || 0, vip: !!p.vip });
+      if (it && (!cat || it.cat === cat) && !out.some((x) => x.key === en.item)) out.push({ key: en.item, it, id: p.id, creditos: Number(p.creditos) || 0, vip: !!p.vip });
     });
     else Object.keys(G.CATALOG).forEach((k) => {
       const it = G.CATALOG[k];
-      if (it.cat === cat && (it.exclusivo || it.premium) && Number(it.creditos) > 0) out.push({ key: k, it, id: k, creditos: Number(it.creditos), vip: !!it.vip });
+      if ((!cat || it.cat === cat) && (it.exclusivo || it.premium) && Number(it.creditos) > 0 && (!G.enVenta || G.enVenta(S, k))) out.push({ key: k, it, id: k, creditos: Number(it.creditos), vip: !!it.vip });
     });
     // Un exclusivo apagado en el Centro de Control sigue a la venta con dinero del juego (sin botón de créditos)
     (items || []).forEach((it) => { if (it.exclusivo && !out.some((x) => x.key === it.key)) out.push({ key: it.key, it: G.CATALOG[it.key] || it, id: it.key, creditos: 0, vip: false }); });
     return out.sort((a, b) => (b.it.exclusivo ? 1 : 0) - (a.it.exclusivo ? 1 : 0) || (b.it.q || 0) - (a.it.q || 0) || b.creditos - a.creditos);
   }
   function exPerks(it) {
-    if (!it || !it.exclusivo) return '';
+    if (!it || !(it.exclusivo || it.soloCred)) return '';
     const fc = Number(it.minRepCreditos) || 0;
-    const l = [['bolt', T('bodega.ex_perk_desgaste')], ['wrench', T('bodega.ex_perk_reparar')], ['box', T('bodega.ex_perk_bultos')]];
-    if (fc < it.minRep) l.push(['star', fc > 0 ? T('bodega.ex_perk_antes', { n: fc }) : T('bodega.ex_perk_ya')]);
+    const l = [['bolt', T('bodega.ex_perk_desgaste')], ['wrench', T('bodega.ex_perk_reparar')]].concat(typeof it.bultos === 'number' ? [['box', T('bodega.ex_perk_bultos')]] : []);
+    if (it.exclusivo && fc < it.minRep) l.push(['star', fc > 0 ? T('bodega.ex_perk_antes', { n: fc }) : T('bodega.ex_perk_ya')]);
     return `<ul class="exq-perks">${l.map(([ic, t]) => `<li>${I(ic, 'sm')}${esc(t)}</li>`).join('')}</ul>`;
   }
   function exCard(x, llena, maxEq) {
     const k = x.key, it = x.it;
+    llena = llena && !movilCompra(k);
     const owned = S.equip.filter((e) => e.type === k).length;
     const fc = Number(it.minRepCreditos) || 0;
     const bloq = S.rep < fc;
@@ -1607,14 +1831,15 @@
         : llena ? T('bodega.llena', { n: enBodega(), max: maxEq }) : T('bodega.ex_con_dinero', { m: M(it.price) })}</button>`;
     }
     return `<div class="card gear shopc exq rf r-${x.vip ? 'vip' : 'exclusivo'}" data-ex="${esc(k)}">
-      <div class="exq-top"><span class="exb ${x.vip ? 'vip' : ''}">${I('gem', 'sm')}${x.vip ? 'VIP' : T('bodega.ex_badge')}</span><span class="row" style="gap:0">${owned ? `<span class="num small" style="color:#ffe08a">×${owned}</span>` : ''}${infoBtn(k)}</span></div>
+      <div class="exq-top"><span class="exb ${x.vip ? 'vip' : it.soloCred ? 'plat' : ''}">${I('gem', 'sm')}${x.vip ? 'VIP' : T(it.soloCred ? 'novedades.platino' : 'bodega.ex_badge')}</span>${nuevoTag(k)}<span class="row" style="gap:0">${owned ? `<span class="num small" style="color:#ffe08a">×${owned}</span>` : ''}${infoBtn(k)}</span></div>
       <div class="exq-body"><div class="art">${itemArt(k, 120)}</div>
         <div><div class="nm">${esc(TL(it.name))}</div>${usoHtml(k)}
         <div class="qrow">${T('bodega.calidad')} ${qPips(it.q)}</div>${exPerks(it)}</div></div>
       ${rq.length ? `<div class="rq"><b>${T('bodega.necesita')}</b> ${rq.map(esc).join(' · ')}</div>` : ''}
       ${ac.length ? `<div class="rq ac"><b>${T('bodega.acepta')}</b> ${ac.map(esc).join(' · ')}</div>` : ''}
+      ${movilInfo(k) ? `<div class="rq mv-trae">${movilTxt({ type: k })}</div>` : ''}
       <div class="exq-btns">${cred}${libre}</div>
-      ${it.exclusivo ? `<div class="ex-nota">${T('bodega.ex_gratis', { n: it.minRep })}</div>` : x.vip ? `<div class="ex-nota">${T('bodega.ex_vip')}</div>` : ''}</div>`;
+      ${it.exclusivo ? `<div class="ex-nota">${T('bodega.ex_gratis', { n: it.minRep })}</div>` : it.soloCred ? `<div class="ex-nota">${T('novedades.solo_diamantes')}</div>` : x.vip ? `<div class="ex-nota">${T('bodega.ex_vip')}</div>` : ''}</div>`;
   }
   function exCanjear(id) {
     if (!Api.logueado()) { snd.play('tap'); abrirCuenta('registro', T('bodega.ex_cuenta')); return; }
@@ -1746,7 +1971,43 @@
       : `<span class="muted">· ${T('danos.reparar', { m: M(rc) })}</span>`}</div>`;
   }
 
+  /* ---------- Vender equipos normales (Bodega → Mis equipos): se eligen varios y se venden juntos ----------
+     Los especiales (créditos, VIP) no salen: se cambian o se venden a otros jugadores en el Mercado. */
+  const paseCambio = () => ((Api.estado && Api.estado.mercado) || {}).pase || null;   // null: el pase de cambio no está a la venta
+  const vendibles = () => S.equip.filter((e) => !(G.CATALOG[e.type] || {}).alquiler && G.sellPrice(e) > 0 && !(S.currentEvent && S.currentEvent.equipIds.includes(e.id)));
+  function venderBtn() {
+    const n = vendibles().length;
+    return n && !S.gameOver ? `<button class="btn sm" id="venderEq" data-act="vender-eq">${I('money', 'sm')}${T('venta.boton')}</button>` : '';
+  }
+  function abrirVender() {
+    const grupos = porCategoria(vendibles());
+    openModal(`<div class="row between"><h2>${T('venta.boton')}</h2><button class="btn sm" data-act="close" aria-label="${esc(T('comun.cerrar'))}">${I('close', 'sm')}</button></div>
+      <p class="small muted">${T('venta.explica', { p: Math.round(G.BALANCE.sellFactor * 100) })}</p>
+      <div id="venderLista">${grupos.map((g) => grupoTit(`data-cat="${esc(g.k)}"`, g.ic, g.nombre, N(g.equipos.length)) + g.equipos.map((e) => `<label class="card vd-it">
+        <input type="checkbox" data-id="${e.id}">${itemArt(e.type, 44, 'mini')}<span class="grow"><b>${esc(nmE(e))}</b><span class="small muted">${T('bodega.estado')}: ${e.condition}%</span></span><b class="num">${M(G.sellPrice(e))}</b></label>`).join('')).join('')}</div>
+      <div class="vd-pie"><button class="btn main" data-act="vender-sel" disabled>${T('venta.elige')}</button></div>`);
+    $('venderLista').onchange = () => {
+      const xs = venderElegidos(), b = $('modal').querySelector('[data-act="vender-sel"]');
+      b.disabled = !xs.length;
+      b.textContent = xs.length ? T('venta.vender_n', { n: xs.length, m: M(xs.reduce((a, e) => a + G.sellPrice(e), 0)) }) : T('venta.elige');
+    };
+  }
+  const venderElegidos = () => { const ids = [...$('modal').querySelectorAll('#venderLista input:checked')].map((x) => Number(x.dataset.id)); return vendibles().filter((e) => ids.includes(e.id)); };
+  function venderVarios() {
+    const xs = venderElegidos();
+    if (!xs.length) return;
+    ask(T('venta.confirma', { n: xs.length, m: M(xs.reduce((a, e) => a + G.sellPrice(e), 0)) }), T('bodega.vender_si'), () => {
+      let n = 0, total = 0;
+      xs.forEach((e) => { const p = G.sellPrice(e); if (G.sell(S, e.id).ok) { n++; total += p; } });
+      snd.play(n ? 'buy' : 'error');
+      if (n) toast(T('venta.hecho', { n, m: M(total) }));
+      save(); render();
+    });
+  }
+
   // Tarjeta de un equipo tuyo (Bodega → Mis equipos)
+  // En la Bodega: lo que no tienes y ese equipo necesita para usarse
+  const faltaCorta = (type) => { const fs = resolverFaltas(deps(type, 0), type); return fs.length ? `<div class="small neg eq-falta">${T('prep.falta_motivo', { que: fs.map((x) => esc(x.tipo === 'equipo' && x.key ? piezaNombre(x.key) : x.nombre)).join(', ') })}</div>` : ''; };
   function miEquipoCard(e) {
     const it = G.CATALOG[e.type] || { name: e.type, desc: '' };
     const r = rar(e.type);
@@ -1761,17 +2022,21 @@
       <div class="grow2"></div>
       <button class="btn sm" data-act="sell" data-id="${e.id}">${T('bodega.cancelar_alquiler', { m: M(G.sellPrice(e)) })}</button></div>`;
     }
-    const delSrv = !!(Pm && Pm.exclusivoDelServidor && Pm.exclusivoDelServidor(e));
+    const delSrv = e.srvId !== undefined && !it.premium;
     const rgo = enRiesgo(e);
+    const mvI = movilInfo(e.type), mvEn = !mvI && G.montadoEn ? G.montadoEn(S, e) : null;
+    const mvCard = mvI && mvI.extras ? `<div class="rq mv-trae">${movilTxt(e)}${faltan(e)}</div><button class="btn sm mv-btn" data-act="movil-abrir" data-id="${e.id}">${I('wrench', 'sm')}${T('movil.equipar')} <b class="num">${movilUsoTxt(e)}</b></button>`
+      : mvEn ? `<button class="btn sm mv-btn" data-act="movil-abrir" data-id="${mvEn.id}">${I('unidad_movil', 'sm')}<span>${T('movil.va_en', { movil: esc(nmE(mvEn)) })}</span></button>` : '';
     return `<div class="card gear rf r-${r.key} ${it.exclusivo ? 'exq-mia' : ''} ${rgo ? 'worn' + (e.condition < 25 ? ' dn-rojo' : '') : ''}" data-eq="${e.id}">
       <div class="row between">${rtag(e.type)}<span class="row" style="gap:0">${e.serie ? `<span class="num small muted">#${String(e.serie).padStart(4, '0')}</span>` : ''}${infoBtn(e.type)}</span></div>
       <div class="art">${itemArt(e.type, 110)}${rgo ? `<span class="dn-chip">${I('wrench', 'sm')}${T('danos.chip')}</span>` : ''}</div>
-      <div class="nm">${esc(nmE(e))}</div>${usoHtml(e.type)}
+      <div class="nm">${esc(nmE(e))}</div>${usoHtml(e.type)}${faltaCorta(e.type)}${mvCard}
       <div class="grow2"></div>
       <div class="cond"><span>${T('bodega.estado')}</span><b class="num ${e.condition < 40 ? 'neg' : ''}">${e.condition}%</b></div>${condBar(e.condition)}
       <div class="row2">
         <button class="btn sm ${rgo ? 'dn-rep' : ''}" data-act="repair" data-id="${e.id}" ${rc <= 0 ? 'disabled' : ''}>${I('wrench', 'sm')}${rc > 0 ? M(rc) : T('bodega.nuevo')}</button>
-        ${it.premium || delSrv ? `<button class="btn sm" disabled>${delSrv ? T('bodega.ex_mercado') : T('bodega.no_se_vende')}</button>` : `<button class="btn sm" data-act="sell" data-id="${e.id}">${T('bodega.vender', { m: M(G.sellPrice(e)) })}</button>`}</div></div>`;
+        ${e.srvId !== undefined && Api.estado && Api.estado.logueado && window.Mercado ? `<button class="btn sm" data-act="vista-tienda" data-k="mercado" data-srv="${e.srvId}">${I('refresh', 'sm')}${T(paseCambio() ? 'bodega.cambiar' : 'bodega.al_mercado')}</button>`
+          : it.premium || delSrv || e.regalo ? `<button class="btn sm" disabled>${delSrv ? T('bodega.ex_mercado') : T('bodega.no_se_vende')}</button>` : `<button class="btn sm" data-act="sell" data-id="${e.id}">${T('bodega.vender', { m: M(G.sellPrice(e)) })}</button>`}</div></div>`;
   }
   // Tienda de equipos: lo que se ve con la categoría, la búsqueda y el orden elegidos
   function shopHtml(cats, llena, maxEq) {
@@ -1790,6 +2055,14 @@
       const html = ordenar(xs).map((it) => shopCard(it, llena, maxEq)).join('');
       return `<div class="cathead"><b>${esc(T('nav2.resultados', { n: xs.length }))}</b><button type="button" class="btn sm" data-act="shop-borrar">${I('close', 'sm')}${T('nav2.borrar')}</button></div>
         ${html ? `<div class="ggrid">${html}</div>` : emptyState('box', T('nav2.sin_result_t'), T('nav2.sin_result'))}`;
+    }
+    const nuevos = catSel === 'nuevos' ? catNuevos(cats) : null;
+    if (nuevos) {
+      lsSet(NOV_KEY, novedades().fecha);
+      return `<div class="cathead"><b>${T('novedades.titulo')}</b><span class="small muted">${T('bodega.n_equipos', { n: nuevos.n })}</span></div>
+        <p class="small muted" style="margin-top:-2px">${T('novedades.det')}</p>
+        <div class="ggrid">${nuevos.ex.map((x) => exCard(x, llena, maxEq)).join('')}${ordenar(nuevos.items).map((it) => shopCard(it, llena, maxEq)).join('')}</div>
+        ${nuevos.proxima ? `<p class="small muted nv-prox">${I('clock', 'sm')} ${proximaTxt(nuevos.proxima)}</p>` : ''}`;
     }
     let cur = cats.find((c) => c.key === catSel);
     if (!cur) { cur = cats[0]; catSel = cur ? cur.key : ''; }
@@ -1836,22 +2109,26 @@
       if (!fs.some((x) => x.k === f)) f = 'todo';
       const repIds = new Set(porReparar().map((e) => e.id));
       const vista = sorted.filter((e) => f === 'todo' || (f === 'reparar' ? repIds.has(e.id) : catDe(e) === f));
-      const mine = vista.map(miEquipoCard).join('');
+      // Lo que necesita reparación va arriba; el resto, por categoría (las cámaras juntas y las iguales seguidas)
+      const urge = f === 'todo' ? vista.filter(enRiesgo) : [];
+      const mine = f === 'reparar' ? vista.map(miEquipoCard).join('')
+        : (urge.length ? grupoTit('data-cat="reparar"', 'wrench', T('nav2.f_reparar'), N(urge.length)) + urge.map(miEquipoCard).join('') : '')
+          + porCategoria(vista.filter((e) => !urge.includes(e))).map((g) => (f === 'todo' ? grupoTit(`data-cat="${esc(g.k)}"`, g.ic, g.nombre, N(g.equipos.length)) : '') + g.equipos.map(miEquipoCard).join('')).join('');
       cuerpo = `<div class="sectitle" id="tusEquipos">${T('bodega.tus_equipos', { n: S.equip.length })}</div>
-        ${capacidad}${repararTodoBodega()}
+        ${capacidad}${venderBtn()}${repararTodoBodega()}
         ${S.equip.length > 3 && fs.length > 2 ? chipsFiltro('eqFiltro', fs, f) : ''}
         ${mine ? `<div class="ggrid">${mine}</div>` : S.equip.length ? emptyState('box', T('nav2.f_vacio_t'), T('nav2.f_vacio')) : emptyState('box', T('bodega.vacia_t'), T('bodega.vacia'))}
         <p class="small muted">${T('bodega.desgaste')}</p>`;
     } else if (s === 'tienda') {
-      const chips = cats.length > 1 ? `<div class="catrow" role="tablist" aria-label="${esc(T('bodega.categorias'))}">${cats.map((c) =>
-        `<button class="catchip ${c.key === catSel && !shopBusca ? 'on' : ''}" role="tab" aria-selected="${c.key === catSel && !shopBusca}" data-act="cat" data-k="${esc(c.key)}">${I(c.icon || 'box', 'sm')}<span>${esc(TL(c.nombre || c.name || c.key))}</span><b>${N(c.items.length)}</b></button>`).join('')}</div>` : '';
+      const chips = cats.length > 1 ? `<div class="catrow" role="tablist" aria-label="${esc(T('bodega.categorias'))}">${[catNuevos(cats)].filter(Boolean).concat(cats).map((c) =>
+        `<button class="catchip ${c.key === catSel && !shopBusca ? 'on' : ''}" role="tab" aria-selected="${c.key === catSel && !shopBusca}" data-act="cat" data-k="${esc(c.key)}">${I(c.icon || 'box', 'sm')}<span>${esc(TL(c.nombre || c.name || c.key))}</span><b>${N(c.n || c.items.length)}</b></button>`).join('')}</div>` : '';
       const orden = `<select id="shopOrden" class="shop-orden" aria-label="${esc(T('nav2.orden'))}">${[['rec', 'nav2.o_rec'], ['precio', 'nav2.o_precio'], ['calidad', 'nav2.o_calidad']]
         .map(([k, t]) => `<option value="${k}" ${sub.shopOrden === k ? 'selected' : ''}>${esc(T(t))}</option>`).join('')}</select>`;
       cuerpo = `<div id="tiendaEq" class="shop-top">
           <div class="shop-fila"><label class="shop-busca">${ICO_BUSCA}<span class="sr">${T('nav2.buscar_eq')}</span><input type="search" id="shopBusca" enterkeyhint="search" autocomplete="off" placeholder="${esc(T('nav2.buscar_ph'))}" value="${esc(shopBusca)}" aria-label="${esc(T('nav2.buscar_eq'))}"></label>${orden}</div>
           ${chips}</div>
         ${llena ? capacidad : ''}
-        <div id="shopGrid">${shopHtml(cats, llena, maxEq)}</div>`;
+        ${movilBanner()}<div id="shopGrid">${shopHtml(cats, llenaTienda(), maxEq)}</div>`;
     } else {
       const cons = Object.keys(G.CONSUMABLES).map((k) => {
         const it = G.CONSUMABLES[k];
@@ -1885,7 +2162,7 @@
   };
   const MATS_OBRA = ['cables', 'placas', 'paneles', 'credenciales', 'planos', 'chips'];
   // Productos con pantalla propia que Google Play también vende (sus precios se piden aunque no salgan en /api/estado)
-  const PLAY_EXTRA = ['pase_premium', 'pase_premium_plus', 'pack_obra_s', 'pack_obra_m', 'pack_obra_l', 'pase_copa', 'oferta_novato', 'pase_semanal'];
+  const PLAY_EXTRA = ['pase_premium', 'pase_premium_plus', 'pack_obra_s', 'pack_obra_m', 'pack_obra_l', 'pase_copa', 'oferta_novato', 'pase_semanal', 'pase_cambio'];
   const playPedidos = new Set();
   const ICO_PASE = svgIco('<path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4z"/><path d="M14.5 6.5v11" stroke-dasharray="1.6 2.2"/><path d="M8.5 10.2l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/>');
   const ICO_OBRA = svgIco('<path d="M3.5 17a8.5 8.5 0 0 1 17 0"/><path d="M2.5 17h19v2.5h-19z"/><path d="M10 8.7V5.5h4v3.2"/><path d="M8 12v5M16 12v5"/>');
@@ -2153,7 +2430,7 @@
     const app = enApp();   // dentro de la app de Google Play: nada de Plux ni de la tienda web
     const ios = enIOS();   // dentro de la app de iPhone: nada de dinero real (solo lo que se gana jugando)
     if (!Api.disponible || !Api.estado) {
-      const vitrina = Object.keys(G.CATALOG).filter((k) => G.CATALOG[k].premium).slice(0, 4).map((k) => {
+      const vitrina = Object.keys(G.CATALOG).filter((k) => G.CATALOG[k].premium && !G.CATALOG[k].sale).slice(0, 4).map((k) => {
         const r = rar(k);
         return `<div class="card gear rf r-${r.key}"><div class="row between">${rtag(k)}${infoBtn(k)}</div><div class="art">${itemArt(k, 110)}</div><div class="nm">${esc(TL(G.CATALOG[k].name))}</div>${usoHtml(k)}</div>`;
       }).join('');
@@ -2217,7 +2494,7 @@
       const esEquipo = !!G.CATALOG[p.id];
       const rk = p.vip ? 'vip' : esEquipo ? rar(p.id).key : 'comun';
       const rl = p.vip ? { label: 'VIP', color: '#ffd34d' } : rar(p.id);
-      const exIt = esEquipo && G.CATALOG[p.id].exclusivo ? G.CATALOG[p.id] : null;
+      const exIt = esEquipo && (G.CATALOG[p.id].exclusivo || G.CATALOG[p.id].soloCred) ? G.CATALOG[p.id] : null;
       if (exIt) return `<div class="card gear rf r-exclusivo exq-mia" data-ex="${esc(p.id)}">
         <div class="row between"><span class="exb" title="${esc(T('bodega.ex_badge'))}">${I('gem', 'sm')}${T('rareza.exclusivo')}</span></div>
         <div class="art">${itemArt(p.id, 110)}</div>
@@ -2280,7 +2557,7 @@
   }
 
   function ctxMercado() {
-    return { Api, G, Pm, A, T, TL, I18N: I18, estado: () => S, toast, ask, openModal, closeModal, snd,
+    return { Api, G, Pm, A, T, TL, I18N: I18, estado: () => S, toast, ask, openModal, closeModal, snd, precioReal, botonCompra,
       sincronizar: () => { aplicarEntregas(); save(); } };
   }
   function ctxChat() {
@@ -2418,6 +2695,7 @@
   }
   // Después de una compra: el pase (premium), el nivel VIP y el Pase de Copa se ven al momento (INTEGRAR_PASE.md §7)
   function trasCompra() {
+    try { if (window.Mercado) { window.Mercado.invalidar(); if (tab === 'tienda' && vistaTienda === 'mercado') render(); } } catch (e) { /* sin mercado */ }   // pase de cambio
     try { if (window.Pase && window.Pase.recargar) window.Pase.recargar(ctxInicio()); } catch (e) { /* sin pase */ }
     try { if (window.Vip && window.Vip.invalidar) { window.Vip.invalidar(); if (window.Vip.recargar) Promise.resolve(window.Vip.recargar()).then(() => { if (tab === 'tienda') render(); }).catch(() => {}); } } catch (e) { /* sin VIP */ }
     try { if (window.Estrellas && window.Estrellas.invalidar) window.Estrellas.invalidar(); } catch (e) { /* sin estrellas */ }
@@ -2528,7 +2806,9 @@
         await Api.gastar(id);
         snd.play('buy');
         await Api.refrescar();
+        const antes = new Set(S.equip.map((e) => e.id));
         aplicarEntregas();
+        montarNuevos(antes);
         render();
         // Equipo que necesita más cosas: lo que falta para que funcione
         const en = p.entrega || {};
@@ -2555,7 +2835,8 @@
 
   /* ---------- Comprar un equipo (y el lente que necesita) ---------- */
   function comprarEquipo(k) {
-    const r = act(G.buy(S, k), 'buy');
+    const mv = movilCompra(k);
+    const r = act(G.buy(S, k, mv ? mv.id : null), 'buy');
     if (r && r.chapterDone && !Array.isArray(S.capCompletados)) showChapterDone(r.chapterDone); else continuar();
   }
   /* ---------- Combos: lo que un equipo necesita para funcionar (G.dependencias) ----------
@@ -2703,7 +2984,8 @@
     let ultimo = null, cd = null;
     for (const k of keys) {
       const antes = new Set(S.equip.map((e) => e.id));
-      const r = G.buy(S, k);
+      const mv = prep ? null : movilCompra(k);
+      const r = G.buy(S, k, mv ? mv.id : null);
       ultimo = r;
       if (!r || !r.ok) break;
       if (r.chapterDone) cd = r.chapterDone;
@@ -2724,20 +3006,57 @@
     if (!hechos) return;
     snd.play('buy');
     try { await Api.refrescar(); } catch (e) { /* queda lo que ya había */ }
+    const antes = new Set(S.equip.map((e) => e.id));
     aplicarEntregas();
+    if (enPrep === null) montarNuevos(antes);
     render();
     if (enPrep !== null && S.contracts.some((c) => c.id === enPrep)) { openPrep(enPrep); return; }
     if (item && hechos === ids.length) ofrecerCombo(item, 'despues');
   }
 
   /* ---------- Preparar evento ---------- */
+  // Selecciones hechas a mano, por contrato (en este aparato, las últimas 12). La firma evita usar las de otra partida.
+  const LS_PREP = 'envivo_prep';
+  const firmaPrep = (c) => [c.type, c.client, c.pay, c.cams].join('|');
+  const leerPreps = () => { const d = lsGet(LS_PREP); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; };
+  function leerPrep(c) {
+    const d = leerPreps()[c.id];
+    return d && d.f === firmaPrep(c) && Array.isArray(d.staff) && Array.isArray(d.equip) ? d : null;
+  }
+  function recordarPrep(c) {
+    if (prep && Array.isArray(prep.col)) prep.tocada = true;
+    if (!prep || !prep.tocada) return;
+    const d = leerPreps();
+    d[c.id] = { f: firmaPrep(c), t: Date.now(), staff: [...prep.staff], equip: [...prep.equip], staffV: S.staff.map((p) => p.id), equipV: S.equip.map((e) => e.id), col: prep.col, paso: prep.paso, cat: prep.cat };
+    Object.keys(d).sort((a, b) => (d[b].t || 0) - (d[a].t || 0)).slice(12).forEach((k) => { delete d[k]; });
+    lsSet(LS_PREP, d);
+  }
+  function olvidarPrep(id) { const d = leerPreps(); if (d[id]) { delete d[id]; lsSet(LS_PREP, d); } }
+  // "Elegir lo mejor": en Personal elige solo las personas; en Equipos, solo los equipos (lo del otro paso no se toca)
+  function elegirMejor(paso) {
+    const sg = G.suggestLoadout(S, prep.id);
+    if (paso !== 'equipos') prep.staff = new Set(sg.staffIds);
+    if (paso !== 'personal') {
+      prep.equip = new Set(sg.equipIds);
+      if (Array.isArray(prep.col) && prep.col.some((x) => !prep.equip.has(x.e))) prep.col = null;
+    }
+    prep.tocada = true; prep.selCam = null; prep.selPos = null;
+  }
   function openPrep(contractId) {
     const c = S.contracts.find((x) => x.id === contractId);
     if (!c) return;
     const sug = G.suggestLoadout(S, contractId);
     // Volver a la misma preparación (tras un canje o una compra) deja el paso en el que estaba
-    const antes = prep && prep.id === contractId ? { paso: prep.paso, cat: prep.cat, col: prep.col } : {};
-    prep = { id: contractId, staff: new Set(sug.staffIds), equip: new Set(sug.equipIds), paso: antes.paso, cat: antes.cat,
+    // Lo que marcaste a mano (personas, equipos y plan de cámaras) se recuerda aunque salgas a contratar, a la Bodega o
+    // cierres la ventana; solo se suma lo nuevo que convenga (la persona o el equipo que acabas de conseguir)
+    const antes = leerPrep(c) || (prep && prep.id === contractId ? { paso: prep.paso, cat: prep.cat, col: prep.col } : {});
+    const elegir = (lista, marcados, vistos, sugeridos) => {
+      if (!Array.isArray(marcados)) return new Set(sugeridos);
+      const m = new Set(marcados), v = new Set(vistos), g = new Set(sugeridos);
+      return new Set(lista.filter((x) => (v.has(x.id) ? m.has(x.id) : g.has(x.id))).map((x) => x.id));
+    };
+    prep = { id: contractId, staff: elegir(S.staff, antes.staff, antes.staffV, sug.staffIds), equip: elegir(S.equip, antes.equip, antes.equipV, sug.equipIds),
+      paso: antes.paso, cat: antes.cat, tocada: !!antes.staff,
       // col: plan de cámaras a mano ([{ p, e, o }]) o null = automático; selCam / selPos: lo que está tocado en el plano
       col: antes.col || null, selCam: null, selPos: null };
     renderPrep();
@@ -2756,7 +3075,14 @@
     if (!prep || !Array.isArray(prep.col) || !G.cameraPlan) return null;
     let listas;
     try { listas = new Set(G.cameraPlan(S, c, [...prep.equip], [...prep.staff]).camaras.map((x) => x.equipId)); } catch (e) { return null; }
-    prep.col = prep.col.filter((x) => listas.has(x.e)).map((x) => (x.o > 0 && !prep.staff.has(x.o) ? { p: x.p, e: x.e } : x));
+    prep.col = prep.col.filter((x) => listas.has(x.e)).map((x) => (x.o > 0 && !prep.staff.has(x.o) ? Object.assign({}, x, { o: undefined }) : x));   // la cámara sigue donde la pusiste; la maneja otra persona
+    // Si ya no llevas tantos transmisores, las que sobran vuelven al cable (y a su marca, si ahí solo se podía sin cable)
+    let tx = S.equip.filter((q) => prep.equip.has(q.id) && G.CATALOG[q.type] && G.CATALOG[q.type].subtipo === 'tx_video').length;
+    prep.col.forEach((x, i) => {
+      if (x.w !== 1 || tx-- > 0) return;
+      const z = Object.assign({}, x); delete z.w; prep.col[i] = z;
+      if (!colValida(c, [z]).ok) sinXY(z);
+    });
     return prep.col;
   }
   const colValida = (c, col) => (G.validarColocacion ? G.validarColocacion(S, c, [...prep.equip], [...prep.staff], col) : { ok: true });
@@ -2778,6 +3104,11 @@
   }
   /* Cámaras libres: mover la cámara e al sitio (x, y)% del plano. Si ya tiene toma, la conserva; si viene de la bandeja,
      toma la toma libre donde más rinde desde ahí. Devuelve la colocación o { error } con el motivo (sitio prohibido...) */
+  // El mismo plan con la cámara e sin cable (si queda un transmisor y con eso el sitio sirve); null si no
+  function colSinCable(c, col, e) {
+    const k = col.map((z) => (z.e === e ? Object.assign({}, z, { w: 1 }) : z));
+    return col.some((z) => z.e === e && z.w !== 1) && colValida(c, k).ok ? k : null;
+  }
   function colMover(c, e, x, y) {
     const base = (Array.isArray(prep.col) ? prep.col : autoCol(c)).map((z) => Object.assign({}, z));
     const g = G.camGeo ? G.camGeo(c) : null;
@@ -2787,20 +3118,21 @@
       const m = marca(yo.p);
       if (m && m.nx === x && m.ny === y) sinXY(yo); else { yo.x = x; yo.y = y; }
       const v = colValida(c, base);
-      return v.ok ? base : { error: v.msg };
+      return v.ok ? base : colSinCable(c, base, e) || { error: v.msg };
     }
     const ocupadas = new Set(base.map((z) => z.p));
     let pos = [];
     try { pos = G.cameraPlan(S, c, [...prep.equip], [...prep.staff], base).positions.filter((p) => !ocupadas.has(p.key)); } catch (err) { pos = []; }
+    { const l1 = pos.find((p) => p.libre); pos = pos.filter((p) => !p.libre || p === l1); }   // las cámaras propias vacías son iguales: basta probar una
     if (!pos.length) return { error: PE ? PE.T('pe.ed.lleno') : '' };
     const staff = S.staff.filter((p) => prep.staff.has(p.id)), equip = S.equip.filter((q) => prep.equip.has(q.id));
     let mejor = null, mq = -Infinity, error = null;
     pos.forEach((p) => {
       const m = marca(p.key);
-      const k = base.concat([m && m.nx === x && m.ny === y ? { p: p.key, e } : { p: p.key, e, x, y }]);
+      let k = base.concat([m && m.nx === x && m.ny === y ? { p: p.key, e } : { p: p.key, e, x, y }]);
       const v = colValida(c, k);
-      if (!v.ok) { if (!error) error = v.msg; return; }
-      const q = crudoQ(G.computeQuality(S, c, staff, equip, k)) - (p.opcional ? 0.5 : 0);
+      if (!v.ok) { k = colSinCable(c, k, e); if (!k) { if (!error) error = v.msg; return; } }
+      const q = crudoQ(G.computeQuality(S, c, staff, equip, k)) - (p.libre ? 0.3 : p.opcional ? 0.5 : 0);   // a igual calidad, tu cámara extra (además la paga el cliente)
       if (q > mq) { mq = q; mejor = k; }
     });
     return mejor || { error };
@@ -2818,10 +3150,12 @@
     return { x: r(q.x, vb.width), y: r(q.y, vb.height) };
   }
   function camMoverA(c, e, x, y) {
+    const teniaW = (Array.isArray(prep.col) ? prep.col : []).some((z) => z.e === e && z.w === 1);
     const r = colMover(c, e, x, y);
     if (Array.isArray(r)) {
       prep.col = r;
       const yo = r.find((z) => z.e === e);
+      if (yo && yo.w === 1 && !teniaW && PE) toast(PE.T('pe.w.sola'));
       prep.selCam = null; prep.selPos = yo ? yo.p : null;
       snd.play('tap');
       return true;
@@ -2860,6 +3194,44 @@
     });
     return o;
   }
+  // Lo que se ve de la ventana entre la barra de pasos (arriba) y la barra fija de la calidad (abajo)
+  function areaPrep() {
+    const m = $('modal'), t = m && m.querySelector('.prep-top'), p = $('prepPie');
+    if (!m || !t || !p) return null;
+    return { m, top: Math.max(m.getBoundingClientRect().top, t.getBoundingClientRect().bottom), bot: Math.min(m.getBoundingClientRect().bottom, p.getBoundingClientRect().top) };
+  }
+  // Al elegir una cámara (la lista queda debajo del plano) el plano sube solo a la vista, entero, con su panel debajo
+  function verPlanoCams() {
+    const a = areaPrep(), svg = document.querySelector('#prepCalcC svg.pe-dia');
+    if (!a || !svg) return;
+    const r = svg.getBoundingClientRect(), q = document.querySelector('#prepCalcC .pe-ed-rap');
+    const fin = q ? q.getBoundingClientRect().bottom : r.bottom;
+    if (r.top < a.top || (fin > a.bot && r.top > a.top + 8)) a.m.scrollTop += r.top - a.top - 6;
+  }
+  // Flechas: la cámara avanza en esa dirección; si topa con un sitio prohibido, sigue hasta el siguiente sitio libre
+  function camEmpujar(c, id, dx, dy) {
+    let pl = null;
+    try { pl = G.cameraPlan(S, c, [...prep.equip], [...prep.staff], Array.isArray(prep.col) ? prep.col : null); } catch (err) { pl = null; }
+    const o = pl && pl.positions.find((p) => p.equipId === id);
+    if (!o || o.x == null) return false;
+    const lim = (v) => Math.max(3, Math.min(97, v));   // sin salirse del dibujo
+    let x = o.x, y = o.y, error = null;
+    for (;;) {
+      const nx = dx ? lim(x + dx) : x, ny = dy ? lim(y + dy) : y;
+      if ((nx === x && ny === y) || (dx && Math.sign(nx - x) !== Math.sign(dx)) || (dy && Math.sign(ny - y) !== Math.sign(dy))) break;
+      x = nx; y = ny;
+      const r = colMover(c, id, x, y);
+      if (Array.isArray(r)) {
+        prep.col = r; prep.selCam = id; snd.play('tap');
+        if (error) toast(PE ? PE.T('pe.ed.q_salto') : '');
+        return true;
+      }
+      if (!error) error = r.error;
+    }
+    if (error) toast(TL(error));
+    snd.play('error');
+    return false;
+  }
   function camAccion(el, ev) {
     if (!prep) return;
     const c = S.contracts.find((x) => x.id === prep.id);
@@ -2883,6 +3255,9 @@
       if (cam == null) { toast(PE ? PE.T('pe.ed.elige') : ''); return; }
       camMoverA(c, cam, pt.x, pt.y);
       foco = `g[data-pe-act="sel"][data-id="${cam}"]`;
+    } else if (a === 'mover') {
+      camEmpujar(c, id, Number(el.dataset.dx) || 0, Number(el.dataset.dy) || 0);
+      foco = `[data-pe-act="mover"][data-k="${k}"]`;
     } else if (a === 'marca') {
       const col = (Array.isArray(prep.col) ? prep.col : autoCol(c)).map((x) => Object.assign({}, x));
       const yo = col.find((x) => x.p === k);
@@ -2926,10 +3301,23 @@
       yo.o = id > 0 ? id : 0;
       if (camAplicar(c, col)) snd.play('tap');
       foco = `[data-pe-act="op"][data-k="${k}"][data-id="${id}"]`;
+    } else if (a === 'porque') {
+      prep.porque = prep.porque === k ? null : k; snd.play('tap');
+      foco = `.pe-qm-b[data-k="${k}"]`;
+    } else if (a === 'inal') {
+      const col = (Array.isArray(prep.col) ? prep.col : autoCol(c)).map((x) => Object.assign({}, x));
+      const yo = col.find((x) => x.p === k);
+      if (!yo) return;
+      yo.w = id ? 1 : 0;
+      if (!id && !colValida(c, col).ok) sinXY(yo);   // con cable no puede quedarse en ese sitio: vuelve a su marca
+      if (camAplicar(c, col)) { prep.selCam = null; prep.selPos = k; snd.play('tap'); }
+      foco = `[data-pe-act="inal"][data-id="${id}"]`;
     } else if (a === 'cerrar') {
       prep.selPos = null; prep.selCam = null;
     }
+    if (a === 'modo') prep.tocada = true;
     renderPrep(true);
+    if (a === 'cam' && prep.selCam != null) verPlanoCams();
     prep.malPunto = null;   // la marca roja del toque inválido se ve una sola vez
     if (foco) { const n = document.querySelector('#prepCalcC ' + foco) || (/data-pe-act="sel"/.test(foco) && k ? document.querySelector(`#prepCalcC [data-pe-act="pos"][data-k="${k}"]`) : null); if (n && n.focus) { try { n.focus({ preventScroll: true }); } catch (e) { n.focus(); } } }
   }
@@ -2951,12 +3339,8 @@
       const c = S.contracts.find((x) => x.id === prep.id);
       if (!c) return;
       colPrep(c);
-      let pl = null;
-      try { pl = G.cameraPlan(S, c, [...prep.equip], [...prep.staff], Array.isArray(prep.col) ? prep.col : null); } catch (err) { pl = null; }
-      const o = pl && pl.positions.find((p) => p.equipId === prep.selCam);
-      if (!o || o.x == null) return;
       const id = prep.selCam;
-      if (camMoverA(c, id, Math.max(0, Math.min(100, o.x + flecha[0])), Math.max(0, Math.min(100, o.y + flecha[1])))) prep.selCam = id;
+      camEmpujar(c, id, flecha[0], flecha[1]);
       renderPrep(true); prep.malPunto = null;
       const n = document.querySelector(`#prepCalcC g[data-pe-act="sel"][data-id="${id}"]`); if (n) { try { n.focus({ preventScroll: true }); } catch (err) { n.focus(); } }
       return;
@@ -2966,22 +3350,33 @@
     e.preventDefault();
     camAccion(el);
   });
-  // Con mouse: arrastrar una cámara (de la bandeja o del plano) hasta un sitio del plano o una marca de piso (en el
-  // celular se toca la cámara y luego el sitio)
+  // Arrastrar una cámara hasta un sitio del plano o una marca de piso: con mouse, desde la lista o el plano; con el dedo,
+  // las que ya están en el plano (en la lista el dedo desplaza la ventana: ahí se toca la cámara y luego el sitio)
   const camArrastre = { id: null, x: 0, y: 0, fantasma: null, hecho: false };
   document.addEventListener('pointerdown', (e) => {
-    const el = (e.pointerType === 'mouse' || e.pointerType === 'pen') && e.button === 0 && e.target.closest ? e.target.closest('#prepCalcC .pe-cc[data-pe-act="cam"], #prepCalcC g[data-pe-act="sel"]') : null;
+    const dedo = e.pointerType === 'touch';
+    const el = e.isPrimary !== false && e.button === 0 && e.target.closest ? e.target.closest(`${dedo ? '' : '#prepCalcC .pe-cc[data-pe-act="cam"], '}#prepCalcC g[data-pe-act="sel"]`) : null;
     if (!el || !prep) return;
     const nombre = el.matches('.pe-cc') ? (el.querySelector('b') || {}).textContent || '' : ((document.querySelector(`#prepCalcC .pe-cc[data-id="${el.dataset.id}"] b`) || {}).textContent || '');
-    Object.assign(camArrastre, { id: Number(el.dataset.id), x: e.clientX, y: e.clientY, fantasma: null, nombre });
+    Object.assign(camArrastre, { id: Number(el.dataset.id), x: e.clientX, y: e.clientY, fantasma: null, nombre, lista: el.matches('.pe-cc') });
   });
   document.addEventListener('pointermove', (e) => {
     const d = camArrastre;
     if (d.id == null) return;
     if (!d.fantasma && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
-    if (!d.fantasma) { d.fantasma = document.createElement('div'); d.fantasma.className = 'pe-drag'; d.fantasma.textContent = d.nombre; document.body.appendChild(d.fantasma); }
+    if (!d.fantasma) { d.fantasma = document.createElement('div'); d.fantasma.className = 'pe-drag'; d.fantasma.textContent = d.nombre; document.body.appendChild(d.fantasma);
+      // Desde la lista: el plano sube a la vista con las zonas donde esa cámara puede ir
+      if (d.lista && prep) { prep.selCam = d.id; prep.selPos = null; renderPrep(true); verPlanoCams(); }
+    }
     d.fantasma.style.left = e.clientX + 'px'; d.fantasma.style.top = e.clientY + 'px';
   });
+  // En el celular, arrastrar una cámara del plano no debe desplazar la ventana (touch-action no basta dentro de un SVG).
+  // Se escucha solo en el plano, para no frenar el desplazamiento del resto del juego.
+  function enlazarPlano() {
+    const svg = document.querySelector('#prepCalcC svg.pe-dia');
+    if (svg) svg.addEventListener('touchmove', (e) => { if (camArrastre.id != null && e.cancelable) e.preventDefault(); }, { passive: false });
+  }
+  document.addEventListener('pointercancel', () => { const d = camArrastre; if (d.fantasma) d.fantasma.remove(); d.id = null; d.fantasma = null; });
   document.addEventListener('pointerup', (e) => {
     const d = camArrastre;
     if (d.id == null) return;
@@ -3059,6 +3454,78 @@
     if (!plata.length) { const v = btnVer(fs); if (v) bs.push(v.replace('class="btn"', 'class="btn sm camav-b"')); }
     return h + (bs.length ? `<div class="bq-acc">${bs.join('')}</div>` : '');
   }
+  // Lo que no llevas y puede volverse un problema en este evento (js/problemas_reales.js): sin intercom, sin UPS...
+  function riesgosHtml(c, staff, equip) {
+    const PR = window.ProblemasReales;
+    const l = PR ? PR.riesgos(S, c, staff, equip) : [];
+    if (!l.length) return '';
+    const t = (k) => esc(TL(G.tx('real.riesgo.' + k)));
+    return `<div class="riesgos-real" role="note"><b class="small">${I('tip', 'sm')} ${t('titulo')}</b><ul>${l.map((r) => `<li class="small${r.mal ? ' mal' : ''}" data-riesgo="${esc(r.k)}">${t(r.k)}${r.tiene ? ` <span class="rr-tienes">${t('tienes')}</span>` : ''}</li>`).join('')}</ul></div>`;
+  }
+  // Una cámara que no se puede usar: si la pieza ya es tuya, "Ponérselo"; si no, qué falta, qué lentes le sirven y comprarlo
+  function lentesDe(camId, cambiar) {
+    const c = contratoPrep();
+    try { return c ? G.opcionesLente(S, c, [...prep.equip], [...prep.staff], camId, !!cambiar) : []; } catch (e) { return []; }
+  }
+  // Un renglón por modelo de lente: para qué sirve, su estado y "Llevar"
+  const filasLente = (camId, ops, cambiar) => `<div class="lt-l">${ops.map((o, i) => `<div class="lt">${itemArt(o.type, 34, 'mini')}
+      <div class="grow"><b>${esc(nmE(S.equip.find((e) => e.id === o.id)))}</b>${!i && !cambiar && ops.length > 1 ? `<span class="lt-m">${T('prep.lente_mejor')}</span>` : ''}${usoHtml(o.type, 'small muted')}</div>
+      <div class="lt-a"><span class="num small muted">${o.condition}%</span><button class="btn sm ${!i && !cambiar ? 'green' : ''}" data-act="llevar-lente" data-id="${camId}" data-k="${o.id}" ${cambiar ? 'data-cambiar="1"' : ''}>${T('prep.lente_llevar_c')}</button></div></div>`).join('')}</div>`;
+  // Lentes de las cámaras que ya van, cuando tienes de varias medidas: qué lleva cada una y con cuál cambiarlo
+  function lentesHtml(camP) {
+    const f = ((camP && camP.camaras) || []).filter((x) => x.lenteId).map((x) => {
+      const ops = lentesDe(x.equipId, true);
+      if (!ops.length) return '';
+      const cam = S.equip.find((e) => e.id === x.equipId), len = S.equip.find((e) => e.id === x.lenteId);
+      return `<div class="bq">${itemArt(cam.type, 40, 'mini')}<div class="grow"><b>${esc(nmE(cam))}</b><div class="small muted">${T('prep.lente_lleva', { que: esc(nmE(len)) })}</div>
+        </div>
+        <details class="lt-d"><summary class="btn sm">${T('prep.lente_cambiar')}</summary>${filasLente(x.equipId, ops, true)}</details></div>`;
+    }).join('');
+    return f ? `<div class="bloq lentes"><div class="pe-hd"><span class="pe-ttl">${T('prep.lentes_t')}</span></div>${f}</div>` : '';
+  }
+  function llevarLente(camId, lenteId, cambiar) {
+    const o = lentesDe(camId, cambiar).find((x) => x.id === lenteId);
+    if (!o) return;
+    if (o.quita) { prep.equip.delete(o.quita); prep.auto = (prep.auto || []).filter((x) => x.pieza !== o.quita); }
+    prep.equip.add(camId);
+    o.ids.forEach((x) => prep.equip.add(x));
+    prep.auto = (prep.auto || []).concat(o.ids.map((x) => ({ cam: camId, pieza: x })));
+    prep.tocada = true;
+    toast(T('prep.pieza_auto', { que: nombresDe(o.ids) }));
+    snd.play('tap'); marcarSeleccion(); renderPrep(true);
+  }
+  function piezaHtml(b) {
+    const ops = b.motivo === 'sin_lente' ? lentesDe(b.equipId) : [];
+    if (ops.length > 1) return `<div class="small camav-t">${T('prep.lente_elige', { n: ops.length })}</div>`;   // la lista va debajo, a todo el ancho
+    if (ops.length) {
+      return `<div class="small camav-t">${T('prep.pieza_tienes', { que: esc(nombresDe(ops[0].ids)) })}</div>
+        <div class="bq-acc"><button class="btn sm camav-b green" data-act="llevar-lente" data-id="${b.equipId}" data-k="${ops[0].id}">${I('check', 'sm')}${T('prep.lente_llevar')}</button></div>`;
+    }
+    const ps = piezasDe(b.equipId);
+    if (ps.length) {
+      return `<div class="small camav-t">${T('prep.pieza_tienes', { que: esc(nombresDe(ps)) })}</div>
+        <div class="bq-acc"><button class="btn sm camav-b green" data-act="poner-pieza" data-id="${b.equipId}">${I('check', 'sm')}${T('prep.pieza_poner')}</button></div>`;
+    }
+    // Le falta quien la maneje: si lo tienes en tu equipo sin marcar, se lleva con un toque; si no, a contratar otro
+    const rol = { sin_piloto: 'piloto_dron', sin_operador_repeticion: 'operador_repeticion' }[b.motivo];
+    const libre = rol && prep ? S.staff.filter((p) => normRole(p.role) === rol && !prep.staff.has(p.id)).sort((x, y) => y.skill - x.skill)[0] : null;
+    if (libre) {
+      return `<div class="small camav-t">${T('prep.persona_libre', { nombre: esc(nmP(libre)) })}</div>
+        <div class="bq-acc"><button class="btn sm camav-b green" data-act="intl-llevar" data-id="${libre.id}">${I('check', 'sm')}${T('prep.persona_llevar', { nombre: esc(nmP(libre)) })}</button></div>`;
+    }
+    if (rol && b.ocupado) return `<div class="bq-acc"><button class="btn sm camav-b" data-act="ir-personal" data-k="${rol}">${I(roleIcon(rol), 'sm')}${T('combo.contratar', { rol: esc(roleName(rol)) })}</button></div>`;
+    const falta = arreglo(b.tipo, b.equipId);
+    let h = '';
+    if (b.motivo === 'sin_lente') {
+      const rq = ((G.CATALOG[b.tipo] || {}).requiere || []).find((x) => /^lente_/.test(x));
+      const sirven = rq ? G.opcionesDependencia(rq) : [];
+      const lentes = S.equip.filter((e) => /^lente_/.test((G.CATALOG[e.type] || {}).subtipo || ''));
+      if (sirven.length > 1 || (sirven.length && !falta)) h += `<div class="small camav-t">${T('prep.lente_sirven', { que: sirven.map((k) => esc(itemName(k))).join(', ') })}</div>`;
+      if (lentes.some((e) => sirven.includes(e.type))) h += `<div class="small muted">${T('prep.lente_ocupado')}</div>`;
+      else if (lentes.length) h += `<div class="small muted">${T('prep.lente_otros')}</div>`;
+    }
+    return falta + h;
+  }
   function bloqueadosHtml(camP, c, equip) {
     const bl = (camP && Array.isArray(camP.bloqueados)) ? camP.bloqueados.slice() : [];
     // Tus cámaras que no se eligieron porque no funcionarían con nada de lo que tienes
@@ -3066,19 +3533,26 @@
       try {
         const sel = new Set((equip || []).map((e) => e.id));
         const todo = G.cameraPlan(S, c, S.equip.map((e) => e.id), prep ? [...prep.staff] : undefined);
-        (todo.bloqueados || []).forEach((b) => { if (!sel.has(b.equipId) && !bl.some((x) => x.equipId === b.equipId || (x.tipo === b.tipo && x.motivo === b.motivo))) bl.push(b); });
+        // Ese plan prueba TODAS tus cámaras a la vez y se disputan pilotos, lentes y fibra: la que sola sí funcionaría
+        // (con tu gente y lo de tu bodega) solo está sin elegir, no le falta nada
+        const nada = S.equip.filter((e) => !isCam(e)).map((e) => e.id), gente = S.staff.map((p) => p.id);
+        const sola = (id) => !(G.cameraPlan(S, c, nada.concat(id), gente).bloqueados || []).some((x) => x.equipId === id);
+        (todo.bloqueados || []).forEach((b) => { if (!sel.has(b.equipId) && !sola(b.equipId) && !bl.some((x) => x.equipId === b.equipId || (x.tipo === b.tipo && x.motivo === b.motivo))) bl.push(b); });
       } catch (err) { /* sin plan */ }
     }
     // Otros equipos elegidos a los que les falta algo para funcionar (no cámaras)
     const otros = [];
-    (equip || []).forEach((e) => { if (!isCam(e) && !otros.some((x) => x.type === e.type) && deps(e.type, 0).length) otros.push(e); });
+    const puestos = new Set(((camP && camP.camaras) || []).map((x) => x.lenteId));   // un lente que ya va en una cámara no está incompleto
+    (equip || []).forEach((e) => { if (!isCam(e) && !puestos.has(e.id) && !otros.some((x) => x.type === e.type) && deps(e.type, 0).length) otros.push(e); });
     if (!bl.length && !otros.length) return '';
-    const fila = (tipo, e, texto, corto, extra) => `<div class="bq">${itemArt(tipo, 40, 'mini')}<div class="grow"><b>${esc(e ? nmE(e) : TL((G.CATALOG[tipo] || {}).name || tipo))}</b>${texto ? `<div class="small muted">${esc(TL(texto))}</div>` : ''}${extra}</div><span class="bqr">${I('lock', 'sm')}${esc(corto)}</span></div>`;
+    const fila = (tipo, e, texto, corto, extra, lista) => `<div class="bq">${itemArt(tipo, 40, 'mini')}<div class="grow"><b>${esc(e ? nmE(e) : TL((G.CATALOG[tipo] || {}).name || tipo))}</b>${texto ? `<div class="small muted">${esc(TL(texto))}</div>` : ''}${extra}</div><span class="bqr">${I('lock', 'sm')}${esc(corto)}</span>${lista || ''}</div>`;
     const camHtml = bl.map((b) => {
-      const corto = b.motivo && I18 && I18.T.has('prep.bloq.' + b.motivo) ? T('prep.bloq.' + b.motivo) : (b.motivo || '').replace(/_/g, ' ');
+      const mot = b.ocupado || b.motivo;
+      const corto = mot && I18 && I18.T.has('prep.bloq.' + mot) ? T('prep.bloq.' + mot) : (b.motivo || '').replace(/_/g, ' ');
       const e = S.equip.find((x) => x.id === b.equipId);
-      const extra = arreglo(b.tipo, b.equipId);
-      return fila(b.tipo, e, b.texto || '', corto, extra);
+      const extra = piezaHtml(b);
+      const ops = b.motivo === 'sin_lente' ? lentesDe(b.equipId) : [];
+      return fila(b.tipo, e, b.texto || '', corto, extra, ops.length > 1 ? filasLente(b.equipId, ops) : '');
     }).join('');
     const otrosHtml = otros.map((e) => fila(e.type, e, '', T('prep.bloq.falta'), arreglo(e.type, e.id))).join('');
     return `${bl.length ? `<div class="bloq"><div class="pe-hd"><span class="pe-ttl">${T('prep.bloqueados')}</span><span class="pe-sub">${T('prep.bloqueados_n', { n: bl.length })}</span></div>${camHtml}</div>` : ''}
@@ -3088,6 +3562,7 @@
   // nuevo y rehace el plan (la preparación sigue abierta)
   function comprarFalta(tipo, equipId) {
     if (!prep) return;
+    prep.tocada = true;
     const fs = resolverFaltas(deps(tipo, 0)).filter((f) => f.dinero);
     if (!fs.length) return;
     const r = comprarLista(fs.map((f) => f.dinero));
@@ -3100,6 +3575,44 @@
     }
     save();
     renderPrep();
+  }
+  /* Una cámara que marcas se lleva sola el lente (y la fibra) que ya tienes en la bodega: nadie tiene que adivinar cuál le
+     queda. Si desmarcas una pieza a mano se respeta: la cámara sale en "no se pueden usar" con el botón "Ponérselo". */
+  const contratoPrep = () => (prep ? S.contracts.find((x) => x.id === prep.id) : null);
+  function bloqueadas() {
+    const c = contratoPrep();
+    try { return new Set(c ? G.cameraPlan(S, c, [...prep.equip], [...prep.staff]).bloqueados.map((b) => b.equipId) : []); } catch (e) { return new Set(); }
+  }
+  function piezasDe(camId) {
+    const c = contratoPrep();
+    try { return c ? G.piezasParaCamara(S, c, [...prep.equip], [...prep.staff], camId) : []; } catch (e) { return []; }
+  }
+  const nombresDe = (ids) => ids.map((x) => nmE(S.equip.find((e) => e.id === x))).join(', ');
+  // antes: cámaras que ya estaban sin poder usarse (esas no se tocan). Se completa la marcada y la que se quedó sin su
+  // lente porque la nueva se lo llevó.
+  function ponerPiezas(id, antes) {
+    const puestas = [];
+    [id, ...bloqueadas()].forEach((camId) => {
+      if (antes.has(camId) || !isCam(S.equip.find((e) => e.id === camId))) return;
+      const ps = piezasDe(camId);
+      ps.forEach((x) => { prep.equip.add(x); puestas.push(x); });
+      if (ps.length) prep.auto = (prep.auto || []).concat(ps.map((x) => ({ cam: camId, pieza: x })));
+    });
+    if (!puestas.length) return;
+    marcarSeleccion();
+    toast(T('prep.pieza_auto', { que: nombresDe(puestas) }));
+  }
+  // Al desmarcar la cámara se devuelve a la bodega lo que se puso solo, si ninguna otra lo está usando
+  function quitarPiezas(id) {
+    const suyas = (prep.auto || []).filter((x) => x.cam === id);
+    prep.auto = (prep.auto || []).filter((x) => x.cam !== id && x.pieza !== id);
+    suyas.forEach((x) => {
+      if (!prep.equip.has(x.pieza)) return;
+      const n = bloqueadas().size;
+      prep.equip.delete(x.pieza);
+      if (bloqueadas().size > n) prep.equip.add(x.pieza);
+    });
+    if (suyas.length) marcarSeleccion();
   }
   // Avisos de las cámaras: las que elegiste y no se usan (y por qué) y, si una posición obligatoria queda vacía o mal
   // cubierta, qué cámara ya puedes comprar para ella en la Bodega
@@ -3128,6 +3641,7 @@
     const staff = S.staff.filter((p) => prep.staff.has(p.id));
     const equip = S.equip.filter((e) => prep.equip.has(e.id));
     const col = colPrep(c);
+    recordarPrep(c);
     const q = G.computeQuality(S, c, staff, equip, col);
     // Tu plan de cámaras contra el automático (en puntos de calidad, sin el tope de 100)
     let camDelta = null;
@@ -3148,13 +3662,17 @@
     let reqs = [];
     if (c.internacional && G.requisitosInternacional) { try { reqs = G.requisitosInternacional(S, c, [...prep.staff], [...prep.equip]); } catch (e) { reqs = []; } }
     const faltaReq = reqs.find((r) => r.obligatorio && !r.ok);
-    const sinViaje = c.internacional && S.money < (c.travelCost || 0);
+    // (con tu móvil: lo que cuesta con lo que llevas, menos el adelanto del cliente)
+    const loPrep = { staffIds: [...prep.staff], equipIds: [...prep.equip] };
+    const costoIntl = c.movilViaje && G.costoViaje ? G.costoViaje(S, c, loPrep.staffIds, loPrep.equipIds).total : c.travelCost || 0;
+    const pideIntl = Math.max(0, costoIntl - (c.anticipo || 0));
+    const sinViaje = c.internacional && S.money < pideIntl;
     // Sin nadie o sin cámara no se puede salir al aire: en vez del consejo, se dice qué falta
     const listo = staff.length > 0 && equip.some(isCam);
     const puede = listo && !faltaReq && !sinViaje;
     const tip = !listo ? `<p class="small hint" id="goHint">${I('tip', 'sm')} ${T('prep.falta_gente')}</p>`
       : faltaReq ? `<p class="small hint" id="goHint">${I('lock', 'sm')} ${T('prep.falta_req', { req: esc(TL(faltaReq.texto)) })}</p>`
-      : sinViaje ? `<p class="small hint" id="goHint">${I('money', 'sm')} ${T('prep.falta_viaje', { m: M(c.travelCost) })}</p>`
+      : sinViaje ? `<p class="small hint" id="goHint">${I('money', 'sm')} ${T('prep.falta_viaje', { m: M(pideIntl) })}</p>`
       : worst ? `<p class="small" style="color:var(--amber);margin:6px 0 0">${I('tip', 'sm')} ${T('prep.resta', { que: esc(TL(worst[0])), n: worst[1] })} ${esPersonal(worst) ? T('prep.contrata') : T('prep.compralo')}</p>` : '';
     // Plan del evento (js/plan_evento.js): plantilla por rol con semáforo y plano de cámaras
     let crew = null, camP = null;
@@ -3166,16 +3684,16 @@
       if (pos.length) camP = { positions: pos.map((p, i) => Object.assign({}, p, { asignado: camsSel[i] ? camsSel[i].id : null })) };
     }
     const reqVista = reqs.map((r) => ({ texto: TL(r.texto), ok: r.ok, detalle: r.ok ? '' : r.obligatorio ? T('prep.obligatorio') : T('prep.req_resta') }));
-    const intlHtml = PE && c.internacional ? PE.internacional(Object.assign({}, c, { requisitos: reqVista })) : PE ? PE.internacional(c) : '';
+    const intlHtml = PE && c.internacional ? PE.internacional(Object.assign({}, c, c.movilViaje ? { travelCost: null } : null, { requisitos: reqVista })) : PE ? PE.internacional(c) : '';
     const tHoy = turnoHoy();
     const avisoDia = !tHoy ? '' : esJornada(c) ? `<p class="small" style="color:var(--amber);margin:6px 0 0">${I('calendar', 'sm')} ${T('prep.jornada')}</p>`
       : tHoy.libres === 1 ? `<p class="small muted" style="margin:6px 0 0">${I('calendar', 'sm')} ${T('prep.ultimo_turno')}</p>` : '';
     const sinOp = camP && camP.sinOperador ? `<p class="small" style="color:var(--amber);margin:6px 0 0">${I('role_camarografo', 'sm')} ${T('prep.sin_operador', { n: camP.sinOperador })}</p>` : '';
     const avisos = camAvisosHtml(c, camP, equip);
-    const bloqHtml = bloqueadosHtml(camP, c, equip);
+    const bloqHtml = bloqueadosHtml(camP, c, equip) + lentesHtml(camP);
     const camOpts = { nombreEquipo: eqName };
     if (camP && Array.isArray(camP.camaras) && G.validarColocacion) {
-      Object.assign(camOpts, { editable: true, tutorial: camTutorial(), modo: col ? 'manual' : 'auto', delta: camDelta, selCam: prep.selCam, selPos: prep.selPos,
+      Object.assign(camOpts, { editable: true, tutorial: camTutorial(), modo: col ? 'manual' : 'auto', delta: camDelta, selCam: prep.selCam, selPos: prep.selPos, porque: prep.porque || null,
         preview: camPreview(c, staff, equip, crudoQ(q)), arte: (t) => itemArt(t, 34, 'mini'), operadores: camOperadores(),
         geo: G.camGeo ? G.camGeo(c) : null, malPunto: prep.malPunto || null });
     }
@@ -3206,14 +3724,14 @@
     const resumenSel = `<div class="pp-res small"><span>${T('nav2.llevas', { p: `<b class="num">${N(staff.length)}</b>`, e: `<b class="num">${N(equip.length)}</b>` })}</span>${pos0.length ? `<span>${T('nav2.posiciones', { n: `<b class="num">${N(cubiertas)}</b>`, t: N(pos0.length) })}</span>` : ''}</div>`;
     const calcDe = {
       personal: `${crewHtml ? `<div class="planev">${crewHtml}</div>` : ''}${c.internacional ? ayudaIntlHtml(c, prep.staff) : ''}`,
-      equipos: bloqHtml,
+      equipos: riesgosHtml(c, staff, equip) + bloqHtml,
       mov: window.Movilizacion ? window.Movilizacion.seccionPrep(ctxInicio(), c, [...prep.staff], [...prep.equip]) : '',
       // Lo que no se puede usar (y cómo arreglarlo) va en "Equipos"; aquí el plano, los avisos de cámaras y operadores
       camaras: `${camHtml || avisos || sinOp ? `<div class="planev">${camHtml}${avisos}${sinOp}</div>` : ''}`,
-      resumen: `${resumenSel}${intlHtml}
+      resumen: `${resumenSel}${viajeMovilHtml(c, loPrep, true)}${intlHtml}
         <div class="pronostico">${c.rival && typeof c.rivalQuality === 'number' ? (rg ? duelRango(rg, c.rivalQuality) : duelBars(q.q, c.rivalQuality)) : ''}
           ${puede ? tip : ''}
-          <div class="small muted" style="margin-top:6px">${T('prep.sueldos')} <b class="num">${M(wages)}</b>${c.internacional && c.travelCost ? ` · ${T('prep.viaje', { m: `<b class="num">${M(c.travelCost)}</b>` })}` : ''}${window.Movilizacion ? window.Movilizacion.resumenPrep(S, c, [...prep.staff], [...prep.equip]) : ''} · ${rg ? T('prep.rango_det') : T('prep.imprevistos')}</div>${avisoDia}</div>`,
+          <div class="small muted" style="margin-top:6px">${T('prep.sueldos')} <b class="num">${M(wages)}</b>${c.internacional && costoIntl ? ` · ${T('prep.viaje', { m: `<b class="num">${M(costoIntl)}</b>` })}` : ''}${window.Movilizacion ? window.Movilizacion.resumenPrep(S, c, [...prep.staff], [...prep.equip]) : ''} · ${rg ? T('prep.rango_det') : T('prep.imprevistos')}</div>${avisoDia}</div>`,
     };
     const tablaHtml = `${q.parts.map((p) => `<tr><td>${esc(TL(p[0]))}</td><td class="${p[1] < 0 ? 'down' : ''}">${p[1] > 0 ? '+' : ''}${p[1]}</td></tr>`).join('')}
           ${rg ? `<tr><td>${T('prep.imprevistos_esperados', { n: rg.imprevistos != null ? N(rg.imprevistos) : '?' })}</td><td class="down">${rg.esperado - q.q}</td></tr>
@@ -3224,22 +3742,37 @@
         ${puede ? '' : tip}
         <div class="pp-acc">${sig ? `<button type="button" class="btn pp-sig" data-act="prep-paso" data-k="${sig}">${T('nav2.siguiente', { paso: T('nav2.paso_' + sig) })}</button>` : ''}
         <button class="btn main pp-aire" data-act="go-live" ${puede ? '' : 'disabled aria-describedby="goHint"'}>${I('rec', 'sm')} ${T('prep.al_aire')}</button></div>`;
+    // Personal por función; junto al título de cada área, cuántos llevas de los que tienes
+    const areas = porFuncion(S.staff);
+    const llevas = (g) => `${N(g.gente.filter((p) => prep.staff.has(p.id)).length)}/${N(g.gente.length)}`;
+    const grupos = porCategoria(S.equip);
+    const llevasEq = (g) => `${N(g.equipos.filter((e) => prep.equip.has(e.id)).length)}/${N(g.equipos.length)}`;
+    let nec = {};
+    try { nec = G.necesidades ? G.necesidades(S, c, [...prep.equip], [...prep.staff], camP) : {}; } catch (e) { nec = {}; }
     const CALC_ID = { personal: 'prepCalcP', equipos: 'prepCalcE', mov: 'prepCalcM', camaras: 'prepCalcC', resumen: 'prepCalcR' };
     if (soloCalculo && $('prepPie') && $('prepPasos') && $('prepCalcP')) {
       // Al marcar o desmarcar (o al cambiar de paso): solo se rehace lo que depende de la selección (no toda la ventana)
       $('prepPasos').innerHTML = pasosHtml;
       Object.keys(CALC_ID).forEach((k) => { const n = $(CALC_ID[k]); if (n) n.innerHTML = calcDe[k]; });
       if ($('prepTabla')) $('prepTabla').innerHTML = tablaHtml;
+      areas.forEach((g) => { const n = document.querySelector(`#modal .areat[data-area="${g.k}"] b`); if (n) n.textContent = llevas(g); });
+      grupos.forEach((g) => { const n = document.querySelector(`#modal .areat[data-cat="${g.k}"] b`); if (n) n.textContent = llevasEq(g); });
+      S.equip.forEach((e) => {
+        const n = document.querySelector(`#modal [data-nec="${e.id}"]`); if (n) n.innerHTML = necHtml(e, nec[e.id]);
+        const v = document.querySelector(`#modal [data-movil="${e.id}"]`); if (v) v.innerHTML = movilPrepHtml(e);
+      });
       $('prepPie').innerHTML = pieHtml;
       document.querySelectorAll('#modal .prep-paso').forEach((x) => { x.hidden = x.dataset.paso !== paso; });
+      enlazarPlano();
       return;
     }
     // Todos los pasos quedan en la ventana (las casillas siempre están); solo se ve el elegido
-    const staffList = S.staff.map((p) => { const w = wageFor(p, c.diff); return `<label class="pick ${prep.staff.has(p.id) ? 'sel' : ''}">
+    const filaP = (p) => { const w = wageFor(p, c.diff); return `<label class="pick ${prep.staff.has(p.id) ? 'sel' : ''}">
         <input type="checkbox" id="st-${p.id}" data-act="tog-staff" data-id="${p.id}" ${prep.staff.has(p.id) ? 'checked' : ''}>
         ${avatarOf(p, 44)}
-        <div class="grow" style="min-width:0"><b>${esc(nmP(p))}</b><div class="small muted pkrol">${I(roleIcon(p.role), 'sm')}<span>${esc(roleName(normRole(p.role)))}</span>${tierBadge(p)}</div></div>
-        <span class="num small" style="text-align:end">${M(w)}${w > p.wage ? `<br><span class="muted" style="font-size:10.5px">+${Math.round((w / p.wage - 1) * 100)}%</span>` : ''}</span></label>`; }).join('');
+        <div class="grow" style="min-width:0"><b>${esc(nmP(p))}</b><div class="small muted pkrol"><span>${I(roleIcon(p.role), 'sm')} ${esc(roleName(normRole(p.role)))}${rolBtn(p.role)}</span>${tierBadge(p)}</div><div class="pkuso pkrs">${esc(rolUso(p.role))}</div></div>
+        <span class="num small" style="text-align:end">${M(w)}${w > p.wage ? `<br><span class="muted" style="font-size:10.5px">+${Math.round((w / p.wage - 1) * 100)}%</span>` : ''}</span></label>`; };
+    const staffList = areas.map((g) => areaTit(g, llevas(g)) + g.gente.map(filaP).join('')).join('');
     // Equipos: filtro por categoría (solo pantalla: las casillas de las otras categorías siguen en la ventana)
     const catDe = (e) => (G.CATALOG[e.type] || {}).cat || 'otro';
     const cats = categorias().filter((k) => S.equip.some((e) => catDe(e) === k.key));
@@ -3247,14 +3780,15 @@
     const chips = cats.length > 1 ? `<div class="catrow fchips" role="group" aria-label="${esc(T('nav2.cats_eq'))}">${[{ key: 'todo', nombre: T('nav2.todos'), icon: '' }].concat(cats).map((k) => {
       const n = k.key === 'todo' ? S.equip.length : S.equip.filter((e) => catDe(e) === k.key).length;
       return `<button type="button" class="catchip ${k.key === f ? 'on' : ''}" aria-pressed="${k.key === f}" data-act="prep-cat" data-k="${esc(k.key)}">${k.icon ? I(k.icon, 'sm') : ''}<span>${esc(k.key === 'todo' ? k.nombre : TL(k.nombre || k.name || k.key))}</span><b>${N(n)}</b></button>`; }).join('')}</div>` : '';
-    const equipList = S.equip.map((e) => {
+    const filaE = (e) => {
       const it = G.CATALOG[e.type] || { name: e.type };
       return `<label class="pick ${prep.equip.has(e.id) ? 'sel' : ''}" data-cat="${esc(catDe(e))}" ${f !== 'todo' && catDe(e) !== f ? 'hidden' : ''}>
         <input type="checkbox" id="eq-${e.id}" data-act="tog-equip" data-id="${e.id}" ${prep.equip.has(e.id) ? 'checked' : ''}>
         ${itemArt(e.type, 44, 'mini')}
-        <div class="grow" style="min-width:0"><b>${esc(nmE(e))}</b> ${rtag(e.type)}${it.alquiler ? ` <span class="rent">${T('bodega.alquiler')}</span>` : ''}${infoBtn(e.type)}${usoHtml(e.type, 'pkuso')}${it.alquiler ? '' : condBar(e.condition) + prepDano(e)}</div>
+        <div class="grow" style="min-width:0"><b>${esc(nmE(e))}</b> ${rtag(e.type)}${it.alquiler ? ` <span class="rent">${T('bodega.alquiler')}</span>` : ''}${infoBtn(e.type)}${usoHtml(e.type, 'pkuso')}<div class="nec" data-nec="${e.id}">${necHtml(e, nec[e.id])}</div><div class="nec" data-movil="${e.id}">${movilPrepHtml(e)}</div>${it.alquiler ? '' : condBar(e.condition) + prepDano(e)}</div>
         <span class="num small ${e.condition < 40 ? 'neg' : 'muted'}">${it.alquiler ? '' : e.condition + '%'}</span></label>`;
-    }).join('');
+    };
+    const equipList = grupos.map((g) => grupoTit(`data-cat="${esc(g.k)}" ${f !== 'todo' && g.k !== f ? 'hidden' : ''}`, g.ic, g.nombre, llevasEq(g)) + g.equipos.map(filaE).join('')).join('');
     const auto = `<button class="btn sm pp-auto" data-act="auto">${I('sparkle', 'sm')}${T('prep.auto')}</button>`;
     const panel = (k, html) => `<div class="prep-paso" data-paso="${k}" ${k === paso ? '' : 'hidden'}>${html}</div>`;
     const pos = $('modal').scrollTop;
@@ -3270,6 +3804,7 @@
       ${panel('resumen', `<div id="prepCalcR">${calcDe.resumen}</div><div class="sectitle">${T('nav2.calidad')}</div><table id="prepTabla" class="pp-tabla">${tablaHtml}</table>`)}
       <div class="preview prep-pie" id="prepPie">${pieHtml}</div>`);
     $('modal').scrollTop = mismo ? pos : 0;
+    enlazarPlano();
   }
   // "Elegir lo mejor": se marcan las casillas y se rehace solo el cálculo
   function marcarSeleccion() {
@@ -3327,6 +3862,7 @@
       ${incCtxHtml(inc)}
       <div class="incident">${esc(noEmoji(gtx(inc, inc.text)))}</div>
       ${rolInc}
+      ${retoBtnHtml(inc)}
       ${inc.choices.map((ch) => `<button class="btn choice" data-act="choose" data-i="${ch.i}" data-k="${esc(ch.k || '')}" ${ch.ok ? '' : 'disabled'}>
         ${esc(gtx(ch, ch.label))}${incOddsHtml(ch)}${ch.ok ? '' : `<small>${T('vivo.no_disponible', { why: esc(ch.whyK ? gtx({ k: ch.whyK, p: ch.whyP }, ch.why) : TL(ch.why)) })}</small>`}</button>`).join('')}
       ${(inc.ocultas || []).length ? `<p class="incocultas">${I('lock', 'sm')}${T('vivo.ocultas', { lista: esc([...new Set(inc.ocultas.map((o) => gtx({ k: o.whyK, p: o.whyP }, o.why)))].slice(0, 3).join(' · ')) })}</p>` : ''}
@@ -3361,6 +3897,30 @@
     return `<div class="efx">${t.join('')}</div>`;
   }
 
+  /* Mini retos (js/retos.js): el botón para resolver el imprevisto con las manos y su pantalla */
+  const conRetos = () => !!(window.Retos && G.resolverReto) && !VI;
+  function retoBtnHtml(inc) {
+    if (!inc.reto || !conRetos()) return '';
+    window.Retos.css();
+    const u = inc.reto.usado;
+    return `<button class="btn rt-abrir" data-act="reto-abrir" ${u ? 'disabled' : ''}><span class="ic" aria-hidden="true">🎮</span><span>${esc(G.tx('reto.hacer'))}<small>${esc(u ? G.tx('reto.usado') : G.tx('reto.hacer_sub', { n: window.Retos.segundos(inc.reto) }))}</small></span></button>
+      <p class="rt-o">${esc(G.tx('reto.o'))}</p>`;
+  }
+  function abrirReto() {
+    const inc = G.currentIncident(S);
+    if (!inc || !inc.reto || inc.reto.usado || !conRetos()) { showIncident(); return; }
+    openModal(`<div class="row between"><span class="live"><i></i>${T('vivo.en_vivo')}</span><span class="small muted">${T('vivo.imprevisto', { i: inc.n, total: inc.total })}</span></div>
+      <div class="incident">${esc(noEmoji(gtx(inc, inc.text)))}</div><div id="retoCaja"></div>
+      <button class="btn" id="retoVolver" data-act="next-inc">${esc(G.tx('reto.volver'))}</button>`);
+    window.Retos.montar($('retoCaja'), inc.reto, {
+      empieza: () => { if (!G.empezarReto(S)) return false; save(); const v = $('retoVolver'); if (v) v.remove(); snd.play('live'); return true; },
+      fin: (nota) => {
+        AN('m_reto_vivo', { reto: inc.reto.tipo, nota });
+        mostrarSalida(inc.key, G.resolverReto(S, nota));
+      },
+    });
+  }
+
   function choose(i) {
     const key = incKey();
     let r;
@@ -3368,6 +3928,10 @@
       r = window.EnVivoVivo.elegir(VI.v, i);
       if (r && r.ok) VI.incidentes.push({ clave: key, q: r.q });
     } else { const c0 = condsEvento(); r = G.resolveIncident(S, i); if (r && r.ok) danosImprevisto(c0, key); }
+    mostrarSalida(key, r);
+  }
+  // Lo que pasó con la decisión (o con el mini reto)
+  function mostrarSalida(key, r) {
     if (!r || !r.ok) { toast(TL((r && r.msg) || '')); snd.play('error'); return; }
     if (!VI) save();
     snd.play(r.q >= 0 ? 'good' : 'bad');
@@ -3409,7 +3973,7 @@
   }
 
   /* ---------- Avisos del día (renuncias, pagos, la rival, cancelaciones…) ---------- */
-  const AV_ICON = { pago: ['money', 'g'], fama: ['trend_down', 'a'], vencidas: ['clock', 'm'], cancelacion: ['x_circle', 'r'], internacional: ['globe', 'b'],
+  const AV_ICON = { pago: ['money', 'g'], renta: ['rec', 'b'], fama: ['trend_down', 'a'], vencidas: ['clock', 'm'], cancelacion: ['x_circle', 'r'], internacional: ['globe', 'b'],
     rival: ['rival', 'r'], animo: ['sad', 'a'], renuncia: ['user_x', 'r'], sueldo: ['money', 'a'], quiebra: ['bolt', 'r'], quiebra_aviso: ['bolt', 'r'], capitulo: ['star', 'a'] };
   const avisosPend = () => (S && Array.isArray(S.avisos) ? S.avisos.filter((a) => a && a.tipo !== 'capitulo') : []);
   function tomarAvisos() { try { if (G.takeAvisos) G.takeAvisos(S); else S.avisos = []; } catch (e) { S.avisos = []; } save(); }
@@ -3580,9 +4144,10 @@
       ${dd ? fijosRes(r, dd, gastoDesg, sgn) : ''}
       <details class="res-cuentas" id="resCuentas"><summary>${T('res.ver_cuentas')}</summary>
       <table>
-        <tr><td>${T('res.pago_cliente')}</td><td class="up">+${M(r.pay)}</td></tr>
+        <tr><td>${T('res.pago_cliente')}${r.bonoCamaras ? `<div class="small muted" id="resBonoCam" style="font-size:11.5px">${T('res.bono_camaras', { n: r.camarasExtra, m: M(r.bonoCamaras) })}</div>` : ''}</td><td class="up">+${M(r.pay)}</td></tr>
         <tr><td>${T('res.sueldos')}</td><td class="down">-${M(r.wages)}</td></tr>
-        ${r.travelCost ? `<tr><td>${T('res.viaje')}</td><td class="down">-${M(r.travelCost)}</td></tr>` : ''}
+        ${r.anticipo ? `<tr id="resAdelanto"><td>${T('vm.res_adelanto')}</td><td class="up">+${M(r.anticipo)}</td></tr>` : ''}
+        ${r.travelCost ? `<tr><td>${T(r.viaje ? 'vm.res_viaje' : 'res.viaje')}</td><td class="down">-${M(r.travelCost)}</td></tr>` : ''}
         ${window.Movilizacion ? window.Movilizacion.filaResultado(r, M) : ''}
         ${gastoDia !== null && !dd ? `<tr><td>${T('res.gastos_dia')}${AY('gastos')}${gastoDesg ? `<div class="small muted" style="font-size:11.5px">${gastoDesg}</div>` : ''}</td><td class="down">-${M(gastoDia)}</td></tr>` : ''}
         <tr><td><b>${T('res.ganancia')}</b>${AY('ganancia')}</td><td class="${tono}"><b>${M(neto)}</b></td></tr>
@@ -3958,7 +4523,7 @@
       case 'mute': snd.toggle(); render(); break;
       case 'music': mus.toggle(); mus.init(); render(); break;
       case 'soporte': if (window.Soporte) Promise.resolve(window.Soporte.abrir(ctxSoporte())).catch(() => toast(T('err.no_completo'))); break;
-      case 'vista-tienda': vistaTienda = el.dataset.k; if (vistaTienda === 'mercado') setSub('tienda', 'mercado'); else if (sub.tienda === 'mercado') setSub('tienda', 'ofertas'); if (window.Mercado) window.Mercado.invalidar(); snd.play('tap'); render(); window.scrollTo(0, 0); break;
+      case 'vista-tienda': vistaTienda = el.dataset.k; if (vistaTienda === 'mercado') setSub('tienda', 'mercado'); else if (sub.tienda === 'mercado') setSub('tienda', 'ofertas'); if (window.Mercado) { window.Mercado.invalidar(); if (el.dataset.srv) { tab = 'tienda'; window.Mercado.ofrecer(Number(el.dataset.srv)); } } snd.play('tap'); render(); window.scrollTo(0, 0); break;
       // Navegación v2: sub-pestañas, filtros y pasos de la preparación
       case 'sub': {
         const t = el.dataset.t, k = el.dataset.k;
@@ -3974,7 +4539,7 @@
       case 'prep-cat': if (prep && !S.currentEvent) {
         e.preventDefault(); prep.cat = el.dataset.k; snd.play('tap');
         document.querySelectorAll('#modal [data-act="prep-cat"]').forEach((b) => { const on = b.dataset.k === prep.cat; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-        document.querySelectorAll('#modal label.pick[data-cat]').forEach((l) => { l.hidden = prep.cat !== 'todo' && l.dataset.cat !== prep.cat; });
+        document.querySelectorAll('#modal label.pick[data-cat], #modal .areat[data-cat]').forEach((l) => { l.hidden = prep.cat !== 'todo' && l.dataset.cat !== prep.cat; });
       } break;
       case 'cuenta': abrirCuenta(el.dataset.modo, el.dataset.nota === 'nube' ? T('nube.entrar_nota') : undefined); break;
       case 'nube-bar-cerrar': try { sessionStorage.setItem(BAR_CERRADA, '1'); } catch (err) { /* nada */ } snd.play('tap'); pintarNube(); break;
@@ -4075,6 +4640,10 @@
         break;
       }
       case 'combo-canjear': canjearCombo(el.dataset.k, (el.dataset.l || '').split(','), el.dataset.item || null); break;
+      case 'llevar-lente': e.preventDefault(); if (prep) llevarLente(id, Number(el.dataset.k), !!el.dataset.cambiar); break;
+      case 'poner-pieza': { e.preventDefault(); const ps = prep ? piezasDe(id) : [];
+        if (ps.length) { prep.equip.add(id); ps.forEach((x) => prep.equip.add(x)); prep.auto = (prep.auto || []).concat(ps.map((x) => ({ cam: id, pieza: x }))); prep.tocada = true; toast(T('prep.pieza_auto', { que: nombresDe(ps) })); snd.play('tap'); marcarSeleccion(); renderPrep(true); }
+        break; }
       case 'buy-falta': e.preventDefault(); comprarFalta(el.dataset.k, id); break;
       case 'ir-pase-vip': {
         e.preventDefault();
@@ -4104,6 +4673,27 @@
         break;
       }
       case 'buy-cons': act(G.buyConsumable(S, el.dataset.k, 1), 'buy'); break;
+      case 'movil-abrir': snd.play('tap'); abrirMovil(id); break;
+      case 'movil-subir': case 'movil-bajar': {
+        const r = act(el.dataset.act === 'movil-subir' ? G.montar(S, Number(el.dataset.v), id) : G.desmontar(S, id), 'tap');
+        if (r && r.ok) { save(); abrirMovil(Number(el.dataset.v)); }
+        break;
+      }
+      case 'movil-subir-falta': { const v = movilPorId(id); if (v) { subirFaltas(v); snd.play('tap'); save(); render(); abrirMovil(id); } break; }
+      case 'movil-compra-falta': {
+        let r = null;
+        for (let n = Number(el.dataset.n) || 1; n > 0; n--) { r = G.buy(S, el.dataset.k, id); if (!r.ok) break; }
+        act(r, 'buy'); abrirMovil(id);
+        break;
+      }
+      case 'movil-mejoras': snd.play('tap'); abrirMejoras(id, el.dataset.k); break;
+      case 'movil-mejorar': {
+        const r = act(G.mejorarDentro(S, id, el.dataset.k, el.dataset.n), 'buy');
+        if (r && r.ok) { save(); abrirMovil(id); }
+        break;
+      }
+      case 'movil-comprar': paraMovil = id; closeModal(); snd.play('tap'); if (catSel === 'vehicle' || catSel === 'service') catSel = 'cam'; irA('bodega', 'tienda'); break;
+      case 'movil-listo': paraMovil = null; snd.play('tap'); irA('bodega', 'equipos'); abrirMovil(id); break;
       case 'repair': act(G.repair(S, id), 'buy'); break;
       // Equipos dañados (resultado del evento, Inicio y preparación)
       case 'repair-res': act(G.repair(S, id), 'buy'); pintarDanosRes(); break;
@@ -4119,9 +4709,11 @@
         snd.play('tap'); irA('bodega', 'equipos');
         break;
       }
+      case 'vender-eq': snd.play('tap'); abrirVender(); break;
+      case 'vender-sel': venderVarios(); break;
       case 'sell': { const it = S.equip.find((x) => x.id === id); if (it) ask(T('bodega.vender_q', { item: esc(itemName(it.type)), m: M(G.sellPrice(it)) }), T('bodega.vender_si'), () => act(G.sell(S, id), 'buy')); break; }
       case 'prep': { snd.play('tap'); const pc = S.contracts.find((x) => x.id === id); if (pc) mus.go(esFuneral(pc.type) ? 'funeral' : 'preparacion'); openPrep(id); break; }
-      case 'auto': { const sg = G.suggestLoadout(S, prep.id); prep.staff = new Set(sg.staffIds); prep.equip = new Set(sg.equipIds); prep.col = null; prep.selCam = null; prep.selPos = null; snd.play('tap'); marcarSeleccion(); renderPrep(true); break; }
+      case 'auto': { const pn = el.closest('.prep-paso'); elegirMejor(pn ? pn.dataset.paso : null); snd.play('tap'); marcarSeleccion(); renderPrep(true); break; }
       case 'go-live': {
         const cGo = S.contracts.find((x) => x.id === prep.id);
         const colGo = cGo ? colPrep(cGo) : null;
@@ -4130,6 +4722,7 @@
         danosInicio();
         save(); render();
         snd.play('live');
+        olvidarPrep(prep.id);
         const ty = S.currentEvent.contract.type;
         AN('evento_iniciado', { tipo: ty, capitulo: S.chapter, dia: S.day });
         snd.amb(['barrial', 'ligapro', 'final', 'concierto', 'boxeo', 'lucha_libre', 'internacional_host', 'internacional_unilateral'].includes(ty) ? 'crowd' : 'room');
@@ -4140,6 +4733,7 @@
         break;
       }
       case 'choose': choose(Number(el.dataset.i)); break;
+      case 'reto-abrir': abrirReto(); break;
       case 'next-inc': showIncident(); break;
       case 'finish': finish(); break;
       case 'vi-salir': cerrarIntento(false); break;
@@ -4180,19 +4774,29 @@
     if (!S || !el || el.id !== 'shopBusca') return;
     shopBusca = String(el.value || '').slice(0, 40);
     const g = $('shopGrid');
-    if (g) g.innerHTML = shopHtml(categorias(), enBodega() >= maxEquip(), maxEquip());
+    if (g) g.innerHTML = shopHtml(categorias(), llenaTienda(), maxEquip());
     document.querySelectorAll('#tab-bodega .catrow [data-act="cat"]').forEach((b) => { const on = !shopBusca && b.dataset.k === catSel; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   });
 
   document.addEventListener('change', (e) => {
     const el = e.target;
-    if (el && el.id === 'rolBuscar') { rolBuscar = el.value; return; }
-    if (el && el.id === 'shopOrden') { setSub('shopOrden', el.value); const g = $('shopGrid'); if (g) g.innerHTML = shopHtml(categorias(), enBodega() >= maxEquip(), maxEquip()); return; }
+    if (el && el.id === 'rolBuscar') {
+      rolBuscar = el.value;
+      const u = $('rolBuscarUso'); if (u) { u.textContent = rolBuscar ? rolUso(rolBuscar) : ''; u.hidden = !rolBuscar; }
+      return;
+    }
+    if (el && el.id === 'shopOrden') { setSub('shopOrden', el.value); const g = $('shopGrid'); if (g) g.innerHTML = shopHtml(categorias(), llenaTienda(), maxEquip()); return; }
     if (!el.dataset || !prep) return;
     const id = Number(el.dataset.id);
     if (el.dataset.act === 'tog-staff' || el.dataset.act === 'tog-equip') {
       const set = el.dataset.act === 'tog-staff' ? prep.staff : prep.equip;
+      const antes = el.dataset.act === 'tog-equip' ? bloqueadas() : null;
       if (el.checked) set.add(id); else set.delete(id);
+      if (antes) { if (el.checked) ponerPiezas(id, antes); else quitarPiezas(id); }
+      // Lo que está montado en una móvil sube y baja con ella
+      const extras = antes && G.extrasDe && movilInfo((S.equip.find((x) => x.id === id) || {}).type) ? G.extrasDe(S, id) : [];
+      if (extras.length) { extras.forEach((x) => { if (el.checked) prep.equip.add(x.id); else prep.equip.delete(x.id); }); marcarSeleccion(); }
+      prep.tocada = true;
       const l = el.closest('.pick'); if (l) l.classList.toggle('sel', el.checked);
       renderPrep(true);
     }

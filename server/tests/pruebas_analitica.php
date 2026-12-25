@@ -131,6 +131,29 @@ $fu = fn(string $f, int $i, int $p, int $v, int $c) => ['fuente' => $f, 'instala
 check('fuentes(): por origen, con la primera apertura', [$fu('qf_transmision', 2, 1, 1, 1), $fu('', 1, 0, 0, 0)], Analitica::fuentes('2026-10-01', '2026-10-20'));
 check('fuentes(): filtro de país', [$fu('qf_transmision', 1, 0, 0, 0)], Analitica::fuentes('2026-10-01', '2026-10-20', '*', 'PE'));
 check('fuentes(): filtro de plataforma', [$fu('', 1, 0, 0, 0)], Analitica::fuentes('2026-10-01', '2026-10-20', 'android'));
+Db::q('DELETE FROM eventos'); Db::q('DELETE FROM analitica_instalaciones');
+// Cuánto jugó cada uno: la cuenta suma todos sus aparatos; sin cuenta, por instalación; tope de 4 h por sesión
+$JT = $jug('jt@prueba.example', '2026-10-01 10:00');
+$lote('t1', 't1a', '2026-10-10 10:00', [['app_abierta', []], ['sesion_fin', ['duracion_s' => 300]]]);                 // antes de crear la cuenta: cuenta igual
+$lote('t1', 't1a', '2026-10-10 10:30', [['sesion_fin', ['duracion_s' => 900]]], $JT);                                  // misma sesión: vale la más larga
+$lote('t1', 't1b', '2026-10-12 10:00', [['sesion_fin', ['duracion_s' => 100]]], $JT);
+$lote('t2', 't2a', '2026-10-12 20:00', [['sesion_fin', ['duracion_s' => 2000]]], $JT, 'ios');                          // la misma cuenta en su iPhone
+$lote('t3', 't3a', '2026-10-11 10:00', [['sesion_fin', ['duracion_s' => 99999]]], null, 'android', 'PE');              // sin cuenta, tope de 4 h
+$lote('t4', 't4a', '2026-10-11 11:00', [['app_abierta', []]], null, 'web', '');                                        // solo abrió
+$lote('t5', 't5a', '2026-09-11 11:00', [['sesion_fin', ['duracion_s' => 50]]]);                                        // fuera del período
+$lote('t6', 't6a', '2026-10-12 11:00', [['app_abierta', []], ['evento_terminado', ['estrellas' => 3], '2026-10-12 11:08']]);   // cerró de golpe: sin sesion_fin
+$tj = fn(array $l) => array_map(fn($x) => [$x['jugador_id'], $x['segundos'], $x['sesiones'], $x['dias'], $x['plataformas'], $x['paises']], $l);
+check('jugadores(): suma por cuenta y aparato, tope por sesión, más tiempo primero, los que solo abrieron al final',
+    [[null, 14400, 1, 1, ['android' => 14400], ['PE']], [$JT, 3000, 3, 2, ['ios' => 2000, 'web' => 1000], ['EC']], [null, 480, 1, 1, ['web' => 480], ['EC']], [null, 0, 1, 1, ['web' => 0], []]],
+    $tj(Analitica::jugadores('2026-10-01', '2026-10-20')));
+check('jugadores(): filtro iPhone (solo lo jugado ahí)', [[$JT, 2000, 1, 1, ['ios' => 2000], ['EC']]], $tj(Analitica::jugadores('2026-10-01', '2026-10-20', 'ios')));
+check('jugadores(): sin sesion_fin el tiempo es estimado (y solo ahí)', [false, false, true, false], array_column(Analitica::jugadores('2026-10-01', '2026-10-20'), 'estimado'));
+check('jugadores(): trae el nombre de la cuenta', 'jt@prueba.example', Analitica::jugadores('2026-10-01', '2026-10-20', 'ios')[0]['nombre']);
+$lote('t1', 't1c', '2026-10-13 10:00', [['app_abierta', []]], $JT, 'ios');
+check('iPhone anotado antes como web se corrige al volver a abrir', 'ios', Db::valor('SELECT plataforma FROM analitica_instalaciones WHERE instalacion = ?', [$inst('t1')]));
+$lote('t2', 't2b', '2026-10-13 10:00', [['app_abierta', []]], $JT, 'web');
+check('…pero un iPhone nunca pasa a web', 'ios', Db::valor('SELECT plataforma FROM analitica_instalaciones WHERE instalacion = ?', [$inst('t2')]));
+Db::q('DELETE FROM jugadores WHERE id = ?', [$JT]);
 // Se limpia para los datos sintéticos
 Db::q('DELETE FROM eventos'); Db::q('DELETE FROM analitica_instalaciones');
 
@@ -171,6 +194,8 @@ $compra($J2, 9.99, 'pagado', "$C 19:00", 'google_play');
 $compra($J3, 2.00, 'pagado', "$C 23:40", 'google_play');
 $compra($J1, 50.00, 'rechazado', "$C 16:00");
 $compra($J2, 30.00, 'revertido', "$C 20:00", 'google_play');
+$compra($J1, 19.99, 'pagado', "$C 17:00", 'apple');   // Sandbox del App Store: no es venta
+Db::q('UPDATE compras SET pagado_por = ? WHERE id = ?', [\EnVivo\Apple::QUIEN_PRUEBA, Db::ultimoId()]);
 $compra($J4, 3.00, 'pagado', $d(1) . ' 21:00', 'google_play');
 
 Analitica::fijarReloj($ts('2026-10-20 00:40'));
@@ -183,7 +208,7 @@ $K = ['dau', 'wau', 'mau', 'nuevas', 'cuentas_nuevas', 'sesiones', 'sesiones_med
 check("Día $C (todos): DAU 5, 5 nuevas, 3 cuentas, 5 sesiones (3 medidas: 600 + 120 + 14400 s), 3 pagadores, 4 compras, 1 primer evento ≤ 10 min",
     ['dau' => 5, 'wau' => 5, 'mau' => 5, 'nuevas' => 5, 'cuentas_nuevas' => 3, 'sesiones' => 5, 'sesiones_medidas' => 3, 'duracion_total_s' => 15120, 'pagadores' => 3, 'compras' => 4, 'primer_evento_10m' => 1],
     $v($dia($C), $K));
-check("Día $C: ingresos 18,97 (sin la rechazada ni la revertida)", 18.97, (float) $dia($C)['ingresos']);
+check("Día $C: ingresos 18,97 (sin la rechazada, la revertida ni la de prueba)", 18.97, (float) $dia($C)['ingresos']);
 check("Día $C web|EC: DAU 4, 4 nuevas, 1 cuenta, 1 pagador con 2 compras (6,98)", [4, 4, 1, 1, 2, 6.98], [(int) $dia($C, 'web', 'EC')['dau'], (int) $dia($C, 'web', 'EC')['nuevas'], (int) $dia($C, 'web', 'EC')['cuentas_nuevas'], (int) $dia($C, 'web', 'EC')['pagadores'], (int) $dia($C, 'web', 'EC')['compras'], (float) $dia($C, 'web', 'EC')['ingresos']]);
 check("Día $C android (todos los países): DAU 1; J2 y J3 (por el canal) pagan 11,99; sesión con tope de 4 h", [1, 2, 11.99, 14400], [(int) $dia($C, 'android')['dau'], (int) $dia($C, 'android')['pagadores'], (float) $dia($C, 'android')['ingresos'], (int) $dia($C, 'android')['duracion_total_s']]);
 check("Día $C país desconocido (--): la cuenta y la compra de J3", [1, 1, 2.0, 0], [(int) $dia($C, '*', '--')['cuentas_nuevas'], (int) $dia($C, '*', '--')['pagadores'], (float) $dia($C, '*', '--')['ingresos'], (int) $dia($C, '*', '--')['dau']]);
@@ -275,6 +300,9 @@ check('Sin X-Envivo con Origin del juego -> 200', 200, $http('POST', '/api/event
 check('Desde otro sitio (Sec-Fetch-Site: cross-site) -> 403 cabecera_requerida', [403, 'cabecera_requerida'], (fn($r) => [$r[0], $r[1]['codigo'] ?? null])($http('POST', '/api/eventos', $sobre($iH, 1, 'c'), ['Content-Type: text/plain', 'Sec-Fetch-Site: cross-site'])));
 check('Desde otro sitio (Origin ajeno) -> 403', 403, $http('POST', '/api/eventos', $sobre($iH, 1, 'c'), ['Content-Type: text/plain', 'Origin: https://malo.example'])[0]);
 check('Sin X-Envivo ni cabeceras del navegador -> 403', 403, $http('POST', '/api/eventos', $sobre($iH, 1, 'c'), ['Content-Type: text/plain'])[0]);
+$iI = $hex(32);
+$http('POST', '/api/eventos', $sobre($iI), [...$JS, 'User-Agent: Mozilla/5.0 (iPhone) TukanIOS/1.0.0']);
+check('App de iPhone (User-Agent TukanIOS) -> plataforma ios aunque el juego diga web', 'ios', Db::valor('SELECT plataforma FROM analitica_instalaciones WHERE instalacion = ?', [$iI]));
 check('GET -> 405', 405, $http('GET', '/api/eventos')[0]);
 check('Más de 32 KB -> 413', 413, $http('POST', '/api/eventos', str_repeat('a', 40000), $JS)[0]);
 check('JSON roto -> 400 analitica_invalida', [400, 'analitica_invalida'], (fn($r) => [$r[0], $r[1]['codigo'] ?? null])($http('POST', '/api/eventos', '{no', $JS)));
@@ -383,6 +411,12 @@ check('Sin <script> ni style= en la pestaña (CSP)', [0, 0], [substr_count(explo
 check('Filtro android: la tarjeta DAU cambia al segmento', [200, true], [$c->get($TAB . '&plataforma=android'), (bool) preg_match('#id="kpi-dau"><span class="kpi-t">[^<]*</span><b class="kpi-v">' . (int) Db::valor("SELECT dau FROM analitica_dia WHERE dia = ? AND plataforma = 'android' AND pais = '*'", [$ayer]) . '</b>#', $c->cuerpo)]);
 check('Filtro país PE + cohortes por cuenta: 200 y la opción elegida', [200, true, true], [$c->get($TAB . '&pais=PE&cohorte=cuenta'), $c->tiene('<option value="PE" selected>'), $c->tiene('creación de cuenta')]);
 check('Filtros con basura -> todos (sin error)', [200, true], [$c->get($TAB . '&plataforma=%3Cx%3E&pais=%22%3E&cohorte=zz'), $c->tiene('<option value="*" selected>Todas</option>')]);
+$c->get($TAB);
+$tabla = fn(string $id) => explode('</table>', explode('id="' . $id . '"', $c->cuerpo)[1] ?? '')[0];
+$lj = array_values(array_filter(Analitica::jugadores(Analitica::mover($hoyR, -29), $hoyR), fn($x) => $x['segundos'] > 0));
+check('Cuánto jugó cada uno: una fila por jugador (máximo 100), Google Play, iPhone y Web en el resumen', [min(100, count($lj)) + 1, 4, true],
+    [substr_count($tabla('tabla-tiempo-jugado'), '<tr>'), substr_count($tabla('tabla-entran-por'), '<tr>'), str_contains($tabla('tabla-entran-por'), 'Google Play') && str_contains($tabla('tabla-entran-por'), 'iPhone')]);
+check('Cuánto jugó cada uno: 7 días y solo Google Play', [200, true, 2], [$c->get($TAB . '&dias=7&plataforma=android'), $c->tiene('(últimos 7 días)'), substr_count($tabla('tabla-entran-por'), '<tr>')]);
 check('Las demás pestañas siguen bien', [200, 200], [$c->get('/control/?t=resumen'), $c->get('/control/?t=servidores')]);
 
 $NP = getenv('NODE_PATH') ?: '/opt/npm-tools/node_modules';
@@ -409,6 +443,7 @@ const { chromium } = require('playwright');
       if (nombre === 'movil') {
         await p.evaluate(() => document.querySelectorAll('.barra, .pestanas').forEach((x) => { x.style.position = 'static'; }));   // que la barra fija no tape las capturas de una parte
         await p.locator('#panel-retencion').screenshot({ path: carpeta + '/analitica_cohortes.png' });
+        await p.locator('#panel-jugadores').screenshot({ path: carpeta + '/analitica_jugadores.png' });
         await p.locator('#panel-embudo').screenshot({ path: carpeta + '/analitica_embudo.png' });
         const z = p.locator('#g-dau .zona').last();
         await z.scrollIntoViewIfNeeded();

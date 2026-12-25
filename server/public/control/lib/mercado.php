@@ -13,7 +13,7 @@ function cc_t_mercado(): string
     $h = '<h1>Mercado entre jugadores</h1>';
     if (!Control::tablas('mercado_publicaciones', 'inventario')) return $h . cc_no_disponible('Mercado', 'Faltan las tablas mercado_publicaciones / inventario.');
     $mes = strtotime(date('Y-m-01 00:00:00'));
-    $tot = Db::fila("SELECT COUNT(*) AS n, COALESCE(SUM(precio), 0) AS mov, COALESCE(SUM(comision), 0) AS quem FROM mercado_publicaciones WHERE estado = 'vendida'");
+    $tot = Db::fila("SELECT COUNT(*) AS n, COALESCE(SUM(CASE WHEN busca IS NULL THEN precio ELSE 0 END), 0) AS mov, COALESCE(SUM(comision), 0) AS quem FROM mercado_publicaciones WHERE estado = 'vendida'");
     $quemMes = (int) Db::valor("SELECT COALESCE(SUM(comision), 0) FROM mercado_publicaciones WHERE estado = 'vendida' AND cerrado >= ?", [$mes]);
     $activas = (int) Db::valor("SELECT COUNT(*) FROM mercado_publicaciones WHERE estado = 'activa'");
     $congeladas = (int) Db::valor("SELECT COUNT(*) FROM mercado_publicaciones WHERE estado = 'congelada'");
@@ -35,7 +35,7 @@ function cc_t_mercado(): string
         if ($p['estado'] === 'congelada') $acc .= cc_boton('mercado_descongelar', ['publicacion_id' => $p['id']], 'Reactivar', 'btn btn-chico btn-sec');
         if (in_array($p['estado'], ['activa', 'congelada'], true)) $acc .= cc_boton('mercado_quitar', ['publicacion_id' => $p['id']], 'Quitar', 'btn btn-chico btn-peligro', '¿Quitar la publicación? El equipo vuelve a la bodega del vendedor.');
         return [(int) $p['id'], e(Catalogo::nombreEquipo((string) $p['item'])) . ' <span class="tenue">#' . sprintf('%04d', (int) $p['serie']) . '</span>',
-            cc_num($p['precio']) . ($p['comision'] !== null ? '<br><span class="tenue">comisión ' . cc_num($p['comision']) . '</span>' : ''),
+            ($p['busca'] !== null ? 'Cambio<br><span class="tenue">busca: ' . e(implode(', ', array_map([Catalogo::class, 'nombreEquipo'], array_filter(explode(',', $p['busca']))))) . '</span>' : cc_num($p['precio'])) . ($p['busca'] === null && $p['comision'] !== null ? '<br><span class="tenue">comisión ' . cc_num($p['comision']) . '</span>' : ''),
             $p['vendedor_id'] ? '<a href="' . e(cc_url(['t' => 'jugadores', 'id' => $p['vendedor_id']])) . '">' . e($p['v_nombre']) . '</a>' : '—',
             $p['comprador_id'] ? '<a href="' . e(cc_url(['t' => 'jugadores', 'id' => $p['comprador_id']])) . '">' . e($p['c_nombre']) . '</a>' : '—',
             cc_chip((string) $p['estado'], ['activa' => 'ok', 'congelada' => 'aviso', 'vendida' => 'vip', 'quitada' => 'mal'][$p['estado']] ?? ''),

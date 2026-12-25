@@ -59,7 +59,9 @@ Archivos (todos en `server/validador/`):
   camarógrafo libre). Sin `colocacion` (o `null`) el evento usa el plan automático, como siempre. El validador revisa con
   `Game.validarColocacion` que cada cámara exista en lo que el jugador registró, que funcione (con su lente, fibra, piloto…),
   que no esté en dos posiciones, que la posición exista y sea posible (un dron no va en un trípode) y que el operador pueda
-  manejarla; si no, `colocacion_invalida`. Máximo 16 elementos.
+  manejarla; si no, `colocacion_invalida`. Máximo 20 elementos.
+  `w` (opcional, 24-dic) = 1 sin cable (gasta uno de los transmisores `tx_video` registrados), 0 con cable. También valen las
+  cámaras propias `libre_1` a `libre_4` en cualquier evento.
   Fútbol (28-oct): también valen las tomas a mano `var`, `bancos`, `mini_arco_izq` y `mini_arco_der` (estas dos solo con
   una cámara de acción o POV; la red de cada arco solo admite esas cámaras).
 
