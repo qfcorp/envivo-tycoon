@@ -1,7 +1,7 @@
 /* EN VIVO Tycoon — Tema de temporada (línea gráfica navideña, de fin de año y de San Valentín).
    Se carga SÍNCRONO en el <head> (justo después de js/pwa.js) para que el atributo data-tema ya esté puesto antes de la
    primera pintura (si no, la pantalla parpadearía del tema normal al navideño). No hay scripts en línea (CSP).
-   - Navidad: del 1 al 26 de diciembre. Fin de Año ('finanio'): del 27 de diciembre al 6 de enero (desde el 1 de enero
+   - Navidad: del 1 al 25 de diciembre. Fin de Año ('finanio'): del 26 de diciembre al 6 de enero (desde el 1 de enero
      el saludo pasa a "¡Feliz Año!"). San Valentín ('sanvalentin'): del 7 al 14 de febrero.
      (fecha del celular; igual que js/ui.js acepta window.__ENVIVO_FECHA y ?fecha=AAAA-MM-DD).
    - ?tema=navidad, ?tema=finanio o ?tema=sanvalentin lo fuerza, ?tema=normal lo apaga (sin guardar nada: es para demos y pruebas).
@@ -26,10 +26,10 @@
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
-  // Tema que toca por la fecha (compara mes-día como texto): Navidad 1 – 26 dic; Fin de Año 27 dic – 6 ene; San Valentín 7 – 14 feb
+  // Tema que toca por la fecha (compara mes-día como texto): Navidad 1 – 25 dic; Fin de Año 26 dic – 6 ene; San Valentín 7 – 14 feb
   function cual() {
     const md = fechaHoy().slice(5);
-    if (md >= '12-27' || md <= '01-06') return 'finanio';
+    if (md >= '12-26' || md <= '01-06') return 'finanio';
     if (md >= '12-01') return 'navidad';
     if (md >= '02-07' && md <= '02-14') return 'sanvalentin';
     return null;
@@ -66,7 +66,7 @@
   function anioNuevo() { return Number(fechaHoy().slice(0, 4)) + (yaEsAnioNuevo() ? 0 : 1); }
 
   // Clave de la temporada actual ('navidad-2026', 'sanvalentin-2027'): para avisos que se cierran una vez.
-  // Fin de Año tiene dos: 'finanio-2027' (27–31 dic) y 'finanio-2027-nuevo' (desde el 1 ene), así el "¡Feliz Año!" sale aunque se haya cerrado el primero
+  // Fin de Año tiene dos: 'finanio-2027' (26–31 dic) y 'finanio-2027-nuevo' (desde el 1 ene), así el "¡Feliz Año!" sale aunque se haya cerrado el primero
   function temporadaId() {
     const t = activo() || cual() || 'navidad';
     if (t === 'finanio') return 'finanio-' + anioNuevo() + (yaEsAnioNuevo() ? '-nuevo' : '');

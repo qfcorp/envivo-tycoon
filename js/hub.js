@@ -357,7 +357,7 @@
     return { cielo, techo, suelo, arbol, copos: `<g class="hq-nav hqn-copos" pointer-events="none">${css}${copos}</g>` };
   }
 
-  /* --- Fin de Año en el hub (27 dic - 6 ene): el dibujo es finAnioSede de art.js con las medidas de esta escena --- */
+  /* --- Fin de Año en el hub (26 dic - 6 ene): el dibujo es finAnioSede de art.js con las medidas de esta escena --- */
   function finHub(e, noche, k) {
     const [lx, ly, lw, lh] = NAV_SIGNO[e], L = NAV_TECHO[e].luz;
     const g = k.finAnioSede({ cielo: [0, SUELO], fuegos: [[34, 50, 17], [326, 24, 16], [112, 34, 12], [152, 40, 9], [338, 66, 10]], luces: [[8, L], [352, L]], letrero: [lx, ly, lw, lh],

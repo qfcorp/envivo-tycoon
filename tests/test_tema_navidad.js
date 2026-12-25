@@ -1,5 +1,5 @@
 /* Prueba del tema navideño (js/tema.js + CSS bajo html[data-tema="navidad"]).
-   Fechas: 2026-12-01 y 2026-12-26 lo activan; 2026-11-20 no; del 27 dic al 6 ene va Fin de Año (tests/test_tema_fin_anio.js); ?tema=normal lo apaga; el interruptor de ⋯ Más lo apaga y prende sin recargar.
+   Fechas: 2026-12-01 y 2026-12-25 lo activan; 2026-11-20 no; del 26 dic al 6 ene va Fin de Año (tests/test_tema_fin_anio.js); ?tema=normal lo apaga; el interruptor de ⋯ Más lo apaga y prende sin recargar.
    Capturas (390x844) en /home/claude/shots/tema/ (o TEMA_SHOTS=carpeta).
    Uso: NODE_PATH=/opt/node22/lib/node_modules node tests/test_tema_navidad.js */
 const path = require('path');
@@ -36,7 +36,7 @@ const { chromium } = require('playwright');
   const tema = (page) => page.evaluate(() => document.documentElement.getAttribute('data-tema'));
 
   // 1) Fechas
-  for (const [q, esperado] of [['fecha=2026-12-10', 'navidad'], ['fecha=2026-11-20', null], ['fecha=2026-12-01', 'navidad'], ['fecha=2026-12-26', 'navidad'], ['fecha=2026-12-27', 'finanio'], ['fecha=2027-01-06', 'finanio'], ['fecha=2027-01-07', null], ['fecha=2026-12-10&tema=normal', null], ['fecha=2026-11-20&tema=navidad', 'navidad'],
+  for (const [q, esperado] of [['fecha=2026-12-10', 'navidad'], ['fecha=2026-11-20', null], ['fecha=2026-12-01', 'navidad'], ['fecha=2026-12-25', 'navidad'], ['fecha=2026-12-26', 'finanio'], ['fecha=2027-01-06', 'finanio'], ['fecha=2027-01-07', null], ['fecha=2026-12-10&tema=normal', null], ['fecha=2026-11-20&tema=navidad', 'navidad'],
     ['fecha=2027-02-07', 'sanvalentin'], ['fecha=2027-02-14', 'sanvalentin'], ['fecha=2027-02-15', null], ['fecha=2027-02-06', null], ['fecha=2026-11-20&tema=sanvalentin', 'sanvalentin']]) {
     const { ctx, page } = await abrir(q);
     ok((await tema(page)) === esperado, `?${q} → data-tema=${esperado}`);

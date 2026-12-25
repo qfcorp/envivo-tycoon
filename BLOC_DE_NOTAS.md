@@ -249,12 +249,12 @@ Dimitry eligió hacer todo en orden. Listo:
 - **Falta:** unir e instalar en el servidor (con el sí de Dimitry). La v90 la usa el PR #36.
 
 ## Temática de Fin de Año (24 dic 2026) — envivo-v89
-- **Qué es:** del **27 de diciembre al 6 de enero** el juego cambia solo de Navidad a Fin de Año: noche azul y dorada, fuegos artificiales, luces, confeti, el letrero «2027» y el año viejo en la vereda. Desde el 1 de enero el saludo dice «¡Feliz Año 2027!» y salen globos. El 7 de enero vuelve el diseño normal. Se repite cada año.
-- Navidad ahora termina el 26 de diciembre. Los eventos especiales de Fin de Año y Reyes no cambian.
+- **Qué es:** del **26 de diciembre al 6 de enero** (Dimitry lo adelantó un día el 25 dic 2026) el juego cambia solo de Navidad a Fin de Año: noche azul y dorada, fuegos artificiales, luces, confeti, el letrero «2027» y el año viejo en la vereda. Desde el 1 de enero el saludo dice «¡Feliz Año 2027!» y salen globos. El 7 de enero vuelve el diseño normal. Se repite cada año.
+- Navidad ahora termina el 25 de diciembre. Los eventos especiales de Fin de Año y Reyes no cambian.
 - El jugador la puede apagar en Inicio → ⋯. Está en los 10 idiomas.
 - Pruebas: `tests/test_tema_fin_anio.js` (celular y computadora simulados, 93 bien). Para verla antes: `juego.tukanec.com/?tema=finanio`.
 - **Arreglo de las guirnaldas (reportado por Dimitry):** las luces tapaban el borde de arriba de las pestañas (Mi equipo / Contratar / Capacitar, y las de Clientes y Bodega). Ahora quedan separadas, en Navidad, Fin de Año y San Valentín. La nieve y el confeti pasan por detrás de textos y botones.
-- **Falta:** instalarla en el servidor antes del 27 de diciembre.
+- Instalada en el servidor el 24 dic 2026 (v89); el cambio de fecha al 26 va en `envivo-v102`.
 
 ## Navidad 2026 (5 dic 2026) — HECHO
 - Línea gráfica navideña automática (1 dic – 6 ene), sede con nieve y luces, saludo de fiestas, interruptor para apagarla.

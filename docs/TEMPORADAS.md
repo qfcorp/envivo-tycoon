@@ -65,14 +65,14 @@ porque los intentos en línea nunca aplican extensiones.
 
 ## Tema navideño de la pantalla (diciembre 2026)
 
-Aparte de las temporadas de la partida, `js/tema.js` cambia la **línea gráfica** del 1 al 26 de diciembre (hasta el 6 de enero en la versión original):
+Aparte de las temporadas de la partida, `js/tema.js` cambia la **línea gráfica** del 1 al 25 de diciembre (hasta el 6 de enero en la versión original):
 pone `<html data-tema="navidad">` y todo el CSS navideño vive bajo `html[data-tema="navidad"]` en `index.html`.
 La sede navideña la dibujan `js/hub.js` (`navHub`, Inicio) y `js/art.js` (`navidadSede`, `Art.hq`); los dos usan
 `Art.temaNavidad()` (en Node se puede forzar con `Art.temaNavidad(true)`). Para demos: `?tema=navidad`, `?tema=normal`
 o `?fecha=AAAA-MM-DD`. El jugador lo apaga en Inicio → ⋯ Más (`localStorage envivo_tema = 'normal'`).
 Para otra fecha se agrega su ventana en `cual()` de `js/tema.js` y su bloque de CSS con otro valor de `data-tema`.
 
-**Fin de Año (desde dic. 2026):** del 27 de diciembre al 6 de enero `js/tema.js` pone `data-tema="finanio"`: noche azul y
+**Fin de Año (desde dic. 2026):** del 26 de diciembre al 6 de enero `js/tema.js` pone `data-tema="finanio"`: noche azul y
 dorada, destello de fuegos en vez del punto "en vivo", luces doradas y confeti. Sede propia (`finAnioSede` en `js/art.js`, la usan
 `Art.hq` y `js/hub.js`): fuegos artificiales, luces, el año que llega en dorado y el "año viejo" (monigote); desde el 1 de enero,
 globos. El saludo es "¡Feliz Fin de Año!" y desde el 1 de enero "¡Feliz Año 2027!" (el año sale solo; textos `tema.fa_*`).
