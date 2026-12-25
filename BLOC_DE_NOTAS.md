@@ -3,7 +3,7 @@
 - **Hecho:** no queda nada pendiente (`node tools/pendientes_traduccion.js`). Son 246 textos por idioma: plan de cámaras (elegir lugar, cámaras extra, sin cable, el «?» del porcentaje), premios por constancia, sede con 💎, invitar amigos y ganar VIP, compras del App Store y los avisos de lo que llega a la bodega.
 - **Lo más importante:** la pantalla de Inicio (los cuartos del edificio, los avisos y «qué hacer ahora») salía en español en todos los idiomas. La lista de pendientes no la veía, porque esos textos estaban dentro del código. Ahora están en `js/lang/` (`hub.*`, `mision.*`, `sedehq.dm_*`, `prem.*`, `pe.*`).
 - Se revisó jugando en alemán en un celular simulado y buscando español a la vista.
-- **Falta:** el sí de Dimitry para unirla e instalarla.
+- Dimitry dio el sí. **Instalada en el servidor** el 24 dic 2026 (PR #47).
 
 ## Vender equipos y cambiar los súper especiales (24 dic 2026) — envivo-v100
 - Pedido de Dimitry: un botón para vender los equipos normales, y que los súper especiales se cambien con otros jugadores con un pase de $4 que paga quien recibe.
@@ -189,6 +189,14 @@
 - **Falta:** compartir la invitación.
 - Después: abrir todos los canales con `--completo` cuando haya unas 100 personas.
 
+## PayPal encendido en la tienda web (20 dic 2026)
+- Pedido de dimi: cobrar también por PayPal usando la cuenta que ya está activa en **Tukán Tienda**.
+- El código ya existía (`server/src/PayPal.php`, guía `docs/PAYPAL.md`); faltaban las llaves. Se usaron las llaves **Live** de Tukán Tienda (misma cuenta y misma app de PayPal) y se creó en esa app el aviso (webhook) `https://juego.tukanec.com/api/paypal/webhook` con los 6 eventos.
+- En el servidor del juego: `/etc/envivo/config.env` con `PAYPAL_AMBIENTE=produccion`, las 3 llaves y `PAYPAL_MINIMO=4.99` (respaldo `config.env.bak_paypal_*`). Conexión con PayPal comprobada (token OK).
+- Solo en la web (juego.tukanec.com), productos desde $4,99; nunca en las apps de Android/iPhone. Comisión 5,4 % + $0,30.
+- Pruebas: `server/tests/pruebas_paypal.php` 96/0.
+- **Falta:** una compra real de $4,99 con PayPal y su reembolso para ver la entrega y la reversión de punta a punta.
+
 ## Mejoras 2027 — partes 1 y 2 HECHAS (19 dic 2026, envivo-v62)
 Dimitry eligió hacer todo en orden. Listo:
 - **Taller compartido** de la asociación ya baja el costo de reparar (`js/premium.js` `costoReparar`, se suma al descuento VIP).
@@ -200,6 +208,7 @@ Dimitry eligió hacer todo en orden. Listo:
 - **Temporada 2** (`js/saga2.js`, capítulos 7–10 después de la final): Rumbo al exterior, MegaVisión vuelve (Valeria Escudero), La gran cadena, Productora del continente. Bot: 84 % la termina, mediana 146 días más. Números en `AJ` de `saga2.js`. Prueba `tests/test_temporada2.js`.
 - **Parte 3 (v63):** temporadas nuevas Esports (10 abr–1 may), Fiestas de agosto (1–15 ago), Bodas y graduaciones (1–20 sep) y Festival de octubre (1–20 oct), con imprevistos y adornos propios. **Productor del Año** (`server/src/ProductorAnio.php`, `js/productor.js`): cada 4 semanas, lunes a domingo, primera edición 2027-01-04; puntos solo de lo que el servidor valida, tope 100 por día; premios por buzón (1.º 20 créditos + $15.000, 2.º 15 + $10.000, 3.º 10 + $7.500, todos $2.500). Cron nuevo cada 15 min (`bin/productor.php`).
 - **Traer jugadores:** cartel con QR para las transmisiones de QF (`cartel_transmision_1920x1080.png`, fondo transparente para vMix/OBS) e imagen de historia (1080x1920), en los archivos del proyecto (carpeta mejoras). La mayoría de instalaciones en inglés parecen robots de revisión de las tiendas (sin versión, se van en la primera pantalla el mismo día). Embudo real: 87 instalaciones → 78 ven la primera pantalla → 29 tocan Clientes → 15 terminan la guía.
+- **Banner animado 1080x150 para las transmisiones** (20 dic 2026): `assets/promo/banner/banner_envivo_1080x150.mp4` (22,7 s en bucle, 30 fps): presentación → 5 imágenes del juego → final con QR de iPhone y Android. Se vuelve a generar con `python3 assets/promo/src/banner_transmision.py assets/promo/screens_es assets/promo/icon_512.png <salida> <enlace_app_store> <enlace_google_play>` (necesita `pip install qrcode pillow` y ffmpeg). **Pendiente:** el QR de iPhone apunta a una búsqueda del App Store hasta tener el enlace real de la app (apps.apple.com/app/id...).
 - **Falta:** anuncios pagados (decisión y presupuesto de Dimitry).
 
 ## Estadísticas: cuánto jugó cada uno y por dónde entra (24 dic 2026) — envivo-v67
