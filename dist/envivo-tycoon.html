@@ -11,7 +11,7 @@
 /* EN VIVO Tycoon — Tema de temporada (línea gráfica navideña, de fin de año y de San Valentín).
    Se carga SÍNCRONO en el <head> (justo después de js/pwa.js) para que el atributo data-tema ya esté puesto antes de la
    primera pintura (si no, la pantalla parpadearía del tema normal al navideño). No hay scripts en línea (CSP).
-   - Navidad: del 1 al 26 de diciembre. Fin de Año ('finanio'): del 27 de diciembre al 6 de enero (desde el 1 de enero
+   - Navidad: del 1 al 25 de diciembre. Fin de Año ('finanio'): del 26 de diciembre al 6 de enero (desde el 1 de enero
      el saludo pasa a "¡Feliz Año!"). San Valentín ('sanvalentin'): del 7 al 14 de febrero.
      (fecha del celular; igual que js/ui.js acepta window.__ENVIVO_FECHA y ?fecha=AAAA-MM-DD).
    - ?tema=navidad, ?tema=finanio o ?tema=sanvalentin lo fuerza, ?tema=normal lo apaga (sin guardar nada: es para demos y pruebas).
@@ -36,10 +36,10 @@
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
-  // Tema que toca por la fecha (compara mes-día como texto): Navidad 1 – 26 dic; Fin de Año 27 dic – 6 ene; San Valentín 7 – 14 feb
+  // Tema que toca por la fecha (compara mes-día como texto): Navidad 1 – 25 dic; Fin de Año 26 dic – 6 ene; San Valentín 7 – 14 feb
   function cual() {
     const md = fechaHoy().slice(5);
-    if (md >= '12-27' || md <= '01-06') return 'finanio';
+    if (md >= '12-26' || md <= '01-06') return 'finanio';
     if (md >= '12-01') return 'navidad';
     if (md >= '02-07' && md <= '02-14') return 'sanvalentin';
     return null;
@@ -76,7 +76,7 @@
   function anioNuevo() { return Number(fechaHoy().slice(0, 4)) + (yaEsAnioNuevo() ? 0 : 1); }
 
   // Clave de la temporada actual ('navidad-2026', 'sanvalentin-2027'): para avisos que se cierran una vez.
-  // Fin de Año tiene dos: 'finanio-2027' (27–31 dic) y 'finanio-2027-nuevo' (desde el 1 ene), así el "¡Feliz Año!" sale aunque se haya cerrado el primero
+  // Fin de Año tiene dos: 'finanio-2027' (26–31 dic) y 'finanio-2027-nuevo' (desde el 1 ene), así el "¡Feliz Año!" sale aunque se haya cerrado el primero
   function temporadaId() {
     const t = activo() || cual() || 'navidad';
     if (t === 'finanio') return 'finanio-' + anioNuevo() + (yaEsAnioNuevo() ? '-nuevo' : '');
@@ -1049,7 +1049,7 @@
   .pick input{flex:none;margin:0}
 
   /* =====================================================================================================
-     Tema de temporada: NAVIDAD. Solo existe con <html data-tema="navidad"> (lo pone js/tema.js del 1 al 26 dic,
+     Tema de temporada: NAVIDAD. Solo existe con <html data-tema="navidad"> (lo pone js/tema.js del 1 al 25 dic,
      o ?tema=navidad). Fuera de la temporada nada de esto se aplica. Sin imágenes externas: SVG en data: y degradados.
      ===================================================================================================== */
   html[data-tema="navidad"]{
@@ -1126,7 +1126,7 @@
   }
 
   /* =====================================================================================================
-     Tema de temporada: FIN DE AÑO. Solo con <html data-tema="finanio"> (js/tema.js del 27 de diciembre al 6 de enero,
+     Tema de temporada: FIN DE AÑO. Solo con <html data-tema="finanio"> (js/tema.js del 26 de diciembre al 6 de enero,
      o ?tema=finanio). Noche azul y dorada, luces doradas, confeti que cae y saludo. Los fuegos de la sede van en js/art.js.
      ===================================================================================================== */
   html[data-tema="finanio"]{
@@ -63420,10 +63420,10 @@
     };
   }
   /* ---------- Sede en Navidad: nieve, guirnalda de luces, corona, arbolito y gorro de Papá Noel ----------
-     Se activa con data-tema="navidad" en <html> (js/tema.js, 1 - 26 dic). Seguro en Node (sin documento → apagado).
+     Se activa con data-tema="navidad" en <html> (js/tema.js, 1 - 25 dic). Seguro en Node (sin documento → apagado).
      Las pruebas lo fuerzan con Art.temaNavidad(true|false|null) o con el campo temaNavidad del estado. Clases "hqn-". */
   let temaForzado;   // undefined: sin forzar · 'navidad' · 'finanio' · null: apagado
-  // Qué decoración lleva la sede: 'navidad', 'finanio' (27 dic - 6 ene) o null
+  // Qué decoración lleva la sede: 'navidad', 'finanio' (26 dic - 6 ene) o null
   function temaSede(st) {
     if (st && typeof st.temaNavidad === 'boolean') return st.temaNavidad ? 'navidad' : null;
     if (temaForzado !== undefined) return temaForzado;
@@ -63536,7 +63536,7 @@
     const css = ensureNavCss() ? '' : `<style>${NAV_CSS}</style>`;
     return { cielo, suelo, fachada, arbol, copos: `<g class="hq-nav hqn-copos">${css}${copos}</g>` };
   }
-  /* ---------- Sede en Fin de Año (27 dic - 6 ene): fuegos artificiales, luces doradas, letrero del año, confeti y el año viejo ----------
+  /* ---------- Sede en Fin de Año (26 dic - 6 ene): fuegos artificiales, luces doradas, letrero del año, confeti y el año viejo ----------
      La usan Art.hq y js/hub.js; cada una manda su geometría en g:
      cielo [y, alto] · fuegos [[x, y, radio]...] · luces [[x, y]...] (puntos del cable) · letrero [x, y, ancho, alto]
      anio [x, y, escala] · piso [x, y, escala] (muñeco o globos) · copos [y de cada franja]. Clases "hqf-" y las luces "hqn-luz". */
@@ -65595,7 +65595,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     try {
       const r = await fetch(ruta, {
         method,
-        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v101', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
+        headers: Object.assign({ 'Content-Type': 'application/json', 'X-Envivo': '1', 'X-EnVivo-Version': 'envivo-v102', 'Accept-Language': (root.I18N && root.I18N.idioma) || 'es' },   // X-EnVivo-Version = VERSION de sw.js (el servidor no deja guardar a juegos viejos)
           canalIOS()),   // app de iPhone (también con ?origen=ios): el servidor rechaza los pagos con dinero real
         credentials: 'same-origin',
         cache: 'no-store',
@@ -71962,7 +71962,7 @@ button.pe-clr.pe-on{background:#1d2230;box-shadow:inset 3px 0 0 var(--text,#e9ed
     return { cielo, techo, suelo, arbol, copos: `<g class="hq-nav hqn-copos" pointer-events="none">${css}${copos}</g>` };
   }
 
-  /* --- Fin de Año en el hub (27 dic - 6 ene): el dibujo es finAnioSede de art.js con las medidas de esta escena --- */
+  /* --- Fin de Año en el hub (26 dic - 6 ene): el dibujo es finAnioSede de art.js con las medidas de esta escena --- */
   function finHub(e, noche, k) {
     const [lx, ly, lw, lh] = NAV_SIGNO[e], L = NAV_TECHO[e].luz;
     const g = k.finAnioSede({ cielo: [0, SUELO], fuegos: [[34, 50, 17], [326, 24, 16], [112, 34, 12], [152, 40, 9], [338, 66, 10]], luces: [[8, L], [352, L]], letrero: [lx, ly, lw, lh],

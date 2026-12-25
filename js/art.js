@@ -1543,10 +1543,10 @@
     };
   }
   /* ---------- Sede en Navidad: nieve, guirnalda de luces, corona, arbolito y gorro de Papá Noel ----------
-     Se activa con data-tema="navidad" en <html> (js/tema.js, 1 - 26 dic). Seguro en Node (sin documento → apagado).
+     Se activa con data-tema="navidad" en <html> (js/tema.js, 1 - 25 dic). Seguro en Node (sin documento → apagado).
      Las pruebas lo fuerzan con Art.temaNavidad(true|false|null) o con el campo temaNavidad del estado. Clases "hqn-". */
   let temaForzado;   // undefined: sin forzar · 'navidad' · 'finanio' · null: apagado
-  // Qué decoración lleva la sede: 'navidad', 'finanio' (27 dic - 6 ene) o null
+  // Qué decoración lleva la sede: 'navidad', 'finanio' (26 dic - 6 ene) o null
   function temaSede(st) {
     if (st && typeof st.temaNavidad === 'boolean') return st.temaNavidad ? 'navidad' : null;
     if (temaForzado !== undefined) return temaForzado;
@@ -1659,7 +1659,7 @@
     const css = ensureNavCss() ? '' : `<style>${NAV_CSS}</style>`;
     return { cielo, suelo, fachada, arbol, copos: `<g class="hq-nav hqn-copos">${css}${copos}</g>` };
   }
-  /* ---------- Sede en Fin de Año (27 dic - 6 ene): fuegos artificiales, luces doradas, letrero del año, confeti y el año viejo ----------
+  /* ---------- Sede en Fin de Año (26 dic - 6 ene): fuegos artificiales, luces doradas, letrero del año, confeti y el año viejo ----------
      La usan Art.hq y js/hub.js; cada una manda su geometría en g:
      cielo [y, alto] · fuegos [[x, y, radio]...] · luces [[x, y]...] (puntos del cable) · letrero [x, y, ancho, alto]
      anio [x, y, escala] · piso [x, y, escala] (muñeco o globos) · copos [y de cada franja]. Clases "hqf-" y las luces "hqn-luz". */

@@ -1,8 +1,8 @@
-/* Prueba del tema de Fin de Año (js/tema.js 'finanio', 27 dic - 6 ene; CSS en index.html; sede en js/art.js y js/hub.js).
-   - Fechas: 26 dic es Navidad, 27 dic - 6 ene es Fin de Año, 7 ene no hay tema; ?tema=finanio lo fuerza.
+/* Prueba del tema de Fin de Año (js/tema.js 'finanio', 26 dic - 6 ene; CSS en index.html; sede en js/art.js y js/hub.js).
+   - Fechas: 25 dic es Navidad, 26 dic - 6 ene es Fin de Año, 7 ene no hay tema; ?tema=finanio lo fuerza.
    - Saludo: "¡Feliz Fin de Año!" hasta el 31 y "¡Feliz Año 2027!" desde el 1 (y vuelve a salir aunque se cerrara el primero).
    - Sede: fuegos, luces, año y muñeco (globos desde el 1 ene), sin nieve; en las 4 etapas, de día y de noche.
-   - Interruptor de ⋯ Más, los 10 idiomas y la app que queda abierta la noche del 26.
+   - Interruptor de ⋯ Más, los 10 idiomas y la app que queda abierta la noche del 25.
    Capturas en /home/claude/shots/finanio/ (o TEMA_SHOTS=carpeta).
    Uso: NODE_PATH=/opt/node22/lib/node_modules node tests/test_tema_fin_anio.js */
 'use strict';
@@ -72,14 +72,14 @@ const tema = (page) => page.evaluate(() => document.documentElement.getAttribute
   }
   const browser = await chromium.launch();
   try {
-    for (const [q, t, saludo] of [['fecha=2026-12-26', 'navidad', 'Felices fiestas'], ['fecha=2026-12-27', 'finanio', 'Feliz Fin de Año'], ['fecha=2026-12-31', 'finanio', 'Feliz Fin de Año'],
+    for (const [q, t, saludo] of [['fecha=2026-12-25', 'navidad', 'Felices fiestas'], ['fecha=2026-12-26', 'finanio', 'Feliz Fin de Año'], ['fecha=2026-12-27', 'finanio', 'Feliz Fin de Año'], ['fecha=2026-12-31', 'finanio', 'Feliz Fin de Año'],
       ['fecha=2027-01-01', 'finanio', 'Feliz Año 2027'], ['fecha=2027-01-06', 'finanio', 'Feliz Año 2027'], ['fecha=2027-01-07', null, null], ['fecha=2027-12-28', 'finanio', 'Feliz Fin de Año'],
       ['fecha=2028-01-02', 'finanio', 'Feliz Año 2028'], ['fecha=2026-06-10&tema=finanio', 'finanio', 'Feliz Año 2026'], ['fecha=2026-12-28&tema=normal', null, null]]) {
       const a = await abrir(browser, q);
       const txt = await a.page.evaluate(() => (document.querySelector('.navi-saludo') || {}).textContent || '');
       bien((await tema(a.page)) === t && (saludo ? txt.includes(saludo) : !txt), `?${q} → ${t}${saludo ? ' · «' + saludo + '»' : ''}`);
       bien(!a.errores.length, `?${q}: sin errores ${a.errores.join(' ; ')}`);
-      if (q === 'fecha=2026-12-27') await a.page.screenshot({ path: path.join(OUT, 'bienvenida.png') });
+      if (q === 'fecha=2026-12-26') await a.page.screenshot({ path: path.join(OUT, 'bienvenida.png') });
       await a.ctx.close();
     }
     // Las 4 etapas, de día y de noche
@@ -126,13 +126,13 @@ const tema = (page) => page.evaluate(() => document.documentElement.getAttribute
       bien((await tema(a.page)) === 'finanio', 'y se vuelve a prender');
       await a.ctx.close();
     }
-    // La app queda abierta el 26 y se vuelve a ella el 27
+    // La app queda abierta el 25 y se vuelve a ella el 26
     {
-      const a = await abrir(browser, 'x=1', { save: partida(1, true), hoy: '2026-12-26' });
+      const a = await abrir(browser, 'x=1', { save: partida(1, true), hoy: '2026-12-25' });
       await cerrarVentanas(a.page);
-      bien((await tema(a.page)) === 'navidad', 'el 26 es Navidad');
-      await a.page.evaluate(() => { window.__ENVIVO_FECHA = '2026-12-27'; document.dispatchEvent(new Event('visibilitychange')); });
-      bien((await tema(a.page)) === 'finanio', 'app abierta desde el 26: al volver el 27 ya está Fin de Año');
+      bien((await tema(a.page)) === 'navidad', 'el 25 es Navidad');
+      await a.page.evaluate(() => { window.__ENVIVO_FECHA = '2026-12-26'; document.dispatchEvent(new Event('visibilitychange')); });
+      bien((await tema(a.page)) === 'finanio', 'app abierta desde el 25: al volver el 26 ya está Fin de Año');
       await a.page.waitForTimeout(300);
       bien(await a.page.locator('.hub-svg .hqf-fx').count() === 5 && await a.page.locator('.hub-svg .hq-nav').count() === 0, 'y la sede también se redibuja');
       await a.page.evaluate(() => { window.__ENVIVO_FECHA = '2027-01-01'; document.dispatchEvent(new Event('visibilitychange')); });
